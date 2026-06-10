@@ -2,8 +2,6 @@
 #include "SDL_image.h"
 #include <ResEmbed/ResEmbed.h>
 
-/* ******************************************** */
-
 CIMG::CIMG() {}
 
 CIMG::CIMG(std::string fileName, SDL_Renderer& renderer)
@@ -15,8 +13,6 @@ CIMG::~CIMG()
 {
     SDL_DestroyTexture(img);
 }
-
-/* ******************************************** */
 
 void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset)
 {
@@ -54,8 +50,6 @@ void CIMG::draw(SDL_Renderer& renderer, SDL_Rect crop, SDL_Rect rect)
 {
     SDL_RenderCopy(&renderer, img, &crop, &rect);
 }
-
-/* ******************************************** */
 
 void CIMG::setIMG(std::string fileName, SDL_Renderer& renderer)
 {

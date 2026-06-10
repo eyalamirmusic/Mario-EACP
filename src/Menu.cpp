@@ -1,8 +1,6 @@
 #include "Menu.h"
 #include "CFG.h"
 
-/* ******************************************** */
-
 void Menu::update() {}
 
 void Menu::draw(SDL_Renderer& renderer)
@@ -17,8 +15,6 @@ void Menu::draw(SDL_Renderer& renderer)
                                           mo[activeMenuOption]->getXPos() - 32,
                                           mo[activeMenuOption]->getYPos());
 }
-
-/* ******************************************** */
 
 void Menu::addOption(std::string text, int x, int y)
 {
@@ -68,8 +64,6 @@ void Menu::drawHighlightedOptions(SDL_Renderer& renderer, bool centerX)
         }
     }
 }
-
-/* ******************************************** */
 
 void Menu::updateActiveButton(int dir)
 {

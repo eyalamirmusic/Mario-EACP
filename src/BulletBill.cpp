@@ -1,8 +1,6 @@
 #include "BulletBill.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 BulletBill::BulletBill(int xPos, int yPos, bool, int minionStateToUse)
 {
     xPos = (float) xPos;
@@ -35,8 +33,6 @@ BulletBill::BulletBill(int xPos, int yPos, bool, int minionStateToUse)
 
     CCFG::getMusic().playChunk(CCFG::getMusic().cBULLETBILL);
 }
-
-/* ******************************************** */
 
 void BulletBill::update()
 {
@@ -78,8 +74,6 @@ void BulletBill::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void BulletBill::minionPhysics() {}
-
-/* ******************************************** */
 
 void BulletBill::collisionWithPlayer(bool TOP)
 {

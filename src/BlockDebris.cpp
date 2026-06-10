@@ -2,8 +2,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 BlockDebris::BlockDebris(int xPos, int yPos)
 {
     positionL = new Vector2(xPos, yPos);
@@ -11,8 +9,6 @@ BlockDebris::BlockDebris(int xPos, int yPos)
     positionL2 = new Vector2(xPos, yPos + 16);
     positionR2 = new Vector2(xPos + 16, yPos + 16);
 }
-
-/* ******************************************** */
 
 void BlockDebris::update()
 {
@@ -73,8 +69,6 @@ void BlockDebris::draw(SDL_Renderer& renderer)
                       rotate);
     }
 }
-
-/* ******************************************** */
 
 int BlockDebris::getDebrisState()
 {

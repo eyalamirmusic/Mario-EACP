@@ -1,8 +1,6 @@
 #include "Flag.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Flag::Flag(int xPosToUse, int yPosToUse)
 {
     xPos = xPosToUse;
@@ -15,8 +13,6 @@ Flag::Flag(int xPosToUse, int yPosToUse)
             ? 168
             : 42;
 }
-
-/* ******************************************** */
 
 void Flag::update()
 {
@@ -52,5 +48,3 @@ void Flag::drawCastleFlag(SDL_Renderer& renderer, CIMG* img)
         (int) (xPos + CCore::getMap().getXPos() + castleFlagExtraXPos + 7 * 32 - 14),
         CCFG::GAME_HEIGHT + 14 - 6 * 32 - castleFlagY);
 }
-
-/* ******************************************** */

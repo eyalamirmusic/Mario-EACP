@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 HammerBro::HammerBro(int xPos, int yPos)
 {
     xPos = (float) xPos;
@@ -25,8 +23,6 @@ HammerBro::HammerBro(int xPos, int yPos)
     currentJumpDistance = 0;
     jumpDistance = 0;
 }
-
-/* ******************************************** */
 
 void HammerBro::update()
 {
@@ -177,8 +173,6 @@ void HammerBro::minionPhysics()
         }
     }
 }
-
-/* ******************************************** */
 
 void HammerBro::collisionWithPlayer(bool TOP)
 {

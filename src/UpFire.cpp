@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 UpFire::UpFire(int xPos, int yJumpToUse)
 {
     xPos = (float) xPos;
@@ -21,8 +19,6 @@ UpFire::UpFire(int xPos, int yJumpToUse)
 
     srand((unsigned) time(NULL));
 }
-
-/* ******************************************** */
 
 void UpFire::update()
 {
@@ -111,8 +107,6 @@ void UpFire::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void UpFire::minionPhysics() {}
-
-/* ******************************************** */
 
 void UpFire::collisionWithPlayer(bool)
 {

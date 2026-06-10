@@ -1,8 +1,6 @@
 #include "Text.h"
 #include "CFG.h"
 
-/* ******************************************** */
-
 void Text::draw(
     SDL_Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse)
 {
@@ -100,8 +98,6 @@ void Text::drawWS(SDL_Renderer& renderer,
     }
 }
 
-/* ******************************************** */
-
 int Text::getTextWidth(std::string text, int fontSize)
 {
     int output = text.size() * fontSize;
@@ -133,8 +129,6 @@ int Text::getPos(int character)
     return 0;
 }
 
-/* ******************************************** */
-
 void Text::checkExtra(int character)
 {
     switch (character)
@@ -147,8 +141,6 @@ void Text::checkExtra(int character)
             break;
     }
 }
-
-/* ******************************************** */
 
 void Text::setFont(SDL_Renderer& renderer, std::string fileName)
 {

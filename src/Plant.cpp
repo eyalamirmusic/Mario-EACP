@@ -1,8 +1,6 @@
 #include "Plant.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
 {
     xPos = (float) xPosToUse + 2;
@@ -21,8 +19,6 @@ Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
     X = CCore::getMap().getBlockIDX((int) xPosToUse);
     Y = CCore::getMap().getBlockIDY((int) yPosToUse);
 }
-
-/* ******************************************** */
 
 void Plant::update()
 {
@@ -97,8 +93,6 @@ void Plant::draw(SDL_Renderer& renderer, CIMG* img)
 
 void Plant::minionPhysics() {}
 
-/* ******************************************** */
-
 void Plant::collisionWithPlayer(bool)
 {
     if (CCore::getMap().getPlayer().getStarEffect())
@@ -143,5 +137,3 @@ void Plant::setMinionState(int minionStateToUse)
         minionState = minionStateToUse;
     }
 }
-
-/* ******************************************** */

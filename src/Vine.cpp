@@ -1,8 +1,6 @@
 #include "Vine.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Vine::Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse)
 {
     xPos = (float) xPos * 32 + 4;
@@ -24,8 +22,6 @@ Vine::Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse)
     hitBoxX = 24;
     hitBoxY = -32;
 }
-
-/* ******************************************** */
 
 void Vine::update()
 {
@@ -86,8 +82,6 @@ void Vine::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void Vine::minionPhysics() {}
-
-/* ******************************************** */
 
 void Vine::collisionWithPlayer(bool)
 {

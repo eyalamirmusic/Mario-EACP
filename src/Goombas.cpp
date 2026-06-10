@@ -1,8 +1,6 @@
 #include "Goombas.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
 {
     xPos = (float) x;
@@ -11,8 +9,6 @@ Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
     moveDirection = moveDirectionToUse;
     moveSpeed = 1;
 }
-
-/* ******************************************** */
 
 void Goombas::update()
 {
@@ -34,8 +30,6 @@ void Goombas::draw(SDL_Renderer& renderer, CIMG* img)
 {
     drawAliveOrDead(renderer, img, 0, 2, false);
 }
-
-/* ******************************************** */
 
 void Goombas::collisionWithPlayer(bool TOP)
 {
@@ -61,8 +55,6 @@ void Goombas::collisionWithPlayer(bool TOP)
         CCore::getMap().playerDeath(true, false);
     }
 }
-
-/* ******************************************** */
 
 void Goombas::setMinionState(int minionStateToUse)
 {

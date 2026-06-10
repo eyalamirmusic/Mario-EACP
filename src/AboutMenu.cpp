@@ -4,16 +4,12 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 AboutMenu::AboutMenu()
 {
     addOption("MAIN MENU", 150, 340);
 
     srand((unsigned) ::time(NULL));
 }
-
-/* ******************************************** */
 
 void AboutMenu::update()
 {
@@ -100,7 +96,6 @@ void AboutMenu::update()
 
     CCore::getMap().setXPos(CCore::getMap().getXPos()
                             + 4 * (moveDirection ? -1 : 1));
-    //CCore::getMap().getPlayer().setXPos((float)CCore::getMap().getPlayer().getXPos() + 4 * (moveDirection ? -1 : 1));
 }
 
 void AboutMenu::draw(SDL_Renderer& renderer)
@@ -127,8 +122,6 @@ void AboutMenu::draw(SDL_Renderer& renderer)
                                           mo[activeMenuOption]->getYPos());
 }
 
-/* ******************************************** */
-
 void AboutMenu::enter()
 {
     CCFG::getMM().resetActiveOptionID(CCFG::getMM().eMainMenu);
@@ -136,8 +129,6 @@ void AboutMenu::enter()
     reset();
     CCFG::getMusic().stopMusic();
 }
-
-/* ******************************************** */
 
 void AboutMenu::launch()
 {
@@ -151,8 +142,6 @@ void AboutMenu::reset()
     CCore::getMap().setXPos(0);
     CCore::getMap().loadLVL();
 }
-
-/* ******************************************** */
 
 void AboutMenu::nextColor()
 {
@@ -256,8 +245,6 @@ int AboutMenu::getColorStep(int oldValue, int newValue)
            + (oldValue > newValue ? (newValue - oldValue) * colorStepID / 30
                                   : (newValue - oldValue) * colorStepID / 30);
 }
-
-/* ******************************************** */
 
 void AboutMenu::setBackgroundColor(SDL_Renderer& renderer)
 {

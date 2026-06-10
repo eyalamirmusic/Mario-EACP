@@ -2,8 +2,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 OptionsMenu::OptionsMenu()
 {
     addOption("VOLUME", 73, 65);
@@ -15,8 +13,6 @@ OptionsMenu::OptionsMenu()
     addOption("CAN MOVE BACKWARD", 73, 209);
     addOption("MAIN MENU", 73, 257);
 }
-
-/* ******************************************** */
 
 void OptionsMenu::update()
 {
@@ -130,8 +126,6 @@ void OptionsMenu::draw(SDL_Renderer& renderer)
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
     CCore::getMap().setBackgroundColor(renderer);
 }
-
-/* ******************************************** */
 
 void OptionsMenu::enter()
 {
@@ -262,8 +256,6 @@ void OptionsMenu::updateActiveButton(int dir)
         Menu::updateActiveButton(dir);
     }
 }
-
-/* ******************************************** */
 
 void OptionsMenu::updateVolumeRect()
 {

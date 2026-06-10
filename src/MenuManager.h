@@ -47,8 +47,6 @@ public:
     LoadingMenu* getLoadingMenu();
     AboutMenu* getAboutMenu();
 
-    //Console* getConsole();
-    //LevelEditor* getLE();
     OptionsMenu* getOptions();
 
 private:
@@ -59,8 +57,6 @@ private:
     EA::OwningPointer<AboutMenu> aboutMenu;
     EA::OwningPointer<OptionsMenu> optionsMenu;
     EA::OwningPointer<PauseMenu> pauseMenu;
-    //EA::OwningPointer<Console> console;
-    //EA::OwningPointer<LevelEditor> le;
 
 public:
     gameState currentGameState = eMainMenu;

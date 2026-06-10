@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 Player::Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse)
 {
     xPos = xPosToUse;
@@ -303,8 +301,6 @@ Player::Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse)
     tempS.clear();
 }
 
-/* ******************************************** */
-
 void Player::update()
 {
     playerPhysics();
@@ -430,7 +426,6 @@ void Player::playerPhysics()
                 {
                     yPos += CCore::getMap().getPlatform(onPlatformID)->getMoveY();
                     CCore::getMap().getPlatform(onPlatformID)->moveY();
-                    //if(moveSpeed == 0)
                     CCore::getMap().setXPos(
                         CCore::getMap().getXPos()
                         - CCore::getMap().getPlatform(onPlatformID)->getMoveX());
@@ -637,8 +632,6 @@ void Player::movePlayer()
     }
 }
 
-/* ******************************************** */
-
 void Player::powerUPAnimation()
 {
     if (inLevelDownAnimation)
@@ -838,8 +831,6 @@ void Player::createFireBall()
     }
 }
 
-/* ******************************************** */
-
 void Player::jump()
 {
     if (CCore::getMap().getUnderWater())
@@ -898,8 +889,6 @@ void Player::resetJump()
     nextFallFrameID = 0;
     springJump = false;
 }
-
-/* ******************************************** */
 
 void Player::updateXPos(int n)
 {
@@ -1231,8 +1220,6 @@ void Player::updateYPos(int n)
     }
 }
 
-/* ******************************************** */
-
 bool Player::checkCollisionBot(int nX, int nY)
 {
     Vector2 lt = getBlockLB(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
@@ -1364,8 +1351,6 @@ bool Player::checkCollisionCenter(int nX, int nY)
     return true;
 }
 
-/* ******************************************** */
-
 Vector2 Player::getBlockLB(float nX, float nY)
 {
     return CCore::getMap().getBlockID((int) nX + 1, (int) nY + getHitBoxY() + 2);
@@ -1398,8 +1383,6 @@ Vector2 Player::getBlockRT(float nX, float nY)
     return CCore::getMap().getBlockID((int) nX + getHitBoxX() - 1, (int) nY);
 }
 
-/* ******************************************** */
-
 void Player::draw(SDL_Renderer& renderer)
 {
     if (!inLevelDownAnimation || CCore::getMap().getInEvent())
@@ -1427,8 +1410,6 @@ void Player::draw(SDL_Renderer& renderer)
         }
     }
 }
-
-/* ******************************************** */
 
 int Player::getMarioSpriteID()
 {
@@ -1507,15 +1488,11 @@ int Player::getHitBoxY()
     return powerLVL == 0 ? smallY : squat ? 44 : bigY;
 }
 
-/* ******************************************** */
-
 void Player::addCoin()
 {
     ++coins;
     score += 100;
 }
-
-/* ******************************************** */
 
 void Player::setMoveDirection(bool moveDirectionToUse)
 {
@@ -1532,8 +1509,6 @@ void Player::setChangeMoveDirection()
     changeMoveDirection = true;
     newMoveDirection = !moveDirection;
 }
-
-/* ******************************************** */
 
 bool Player::getInLevelAnimation()
 {

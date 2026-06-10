@@ -1,8 +1,6 @@
 #include "Mushroom.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Mushroom::Mushroom(
     int xPos, int yPosToUse, bool powerUPToUse, int xToUse, int yToUse)
 {
@@ -21,8 +19,6 @@ Mushroom::Mushroom(
     x = xToUse;
     y = yToUse;
 }
-
-/* ******************************************** */
 
 void Mushroom::update()
 {
@@ -60,8 +56,6 @@ void Mushroom::draw(SDL_Renderer& renderer, CIMG* img)
         }
     }
 }
-
-/* ******************************************** */
 
 void Mushroom::collisionWithPlayer(bool)
 {

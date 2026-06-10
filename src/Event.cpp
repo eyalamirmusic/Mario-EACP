@@ -1,8 +1,6 @@
 #include "Event.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 void Event::draw(SDL_Renderer& renderer)
 {
     for (int i = 0; i < reDrawX.size(); i++)
@@ -17,8 +15,6 @@ void Event::draw(SDL_Renderer& renderer)
                        CCFG::GAME_HEIGHT - 32 * reDrawY[i] - 16);
     }
 }
-
-/* ******************************************** */
 
 void Event::animation()
 {
@@ -190,15 +186,12 @@ void Event::normal()
                                 break;
                             }
                         }
-                        //CCore::getMap().getMapBlock(CCore::getMap().getBlockIDX((int)(CCore::getMap().getPlayer().getXPos() + CCore::getMap().getPlayer().getHitBoxX()/2 - CCore::getMap().getXPos()) + oldLength[stepID] - 1), 6)->setBlockID(0);
                         CCore::getMap().clearPlatforms();
                         CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
                         oldLength[stepID] = 0;
                         CCore::getMap().getPlayer().setMoveDirection(false);
                         break;
                     case eBOSSEND2:
-                        //CCore::getMap().getMapBlock(CCore::getMap().getBlockIDX((int)(CCore::getMap().getPlayer().getXPos() + CCore::getMap().getPlayer().getHitBoxX()/2 - CCore::getMap().getXPos())) - 1, 5)->setBlockID(0);
-                        //CCore::getMap().getMapBlock(CCore::getMap().getBlockIDX((int)(CCore::getMap().getPlayer().getXPos() + CCore::getMap().getPlayer().getHitBoxX()/2 - CCore::getMap().getXPos())) - 1, 4)->setBlockID(0);
                         for (int i = CCore::getMap().getMapWidth() - 1; i > 0; i--)
                         {
                             if (CCore::getMap().getMapBlock(i, 5)->getBlockID()
@@ -230,7 +223,6 @@ void Event::normal()
                                 break;
                             }
                         }
-                        //CCore::getMap().getMapBlock(CCore::getMap().getBlockIDX((int)(CCore::getMap().getPlayer().getXPos() + CCore::getMap().getPlayer().getHitBoxX()/2 - CCore::getMap().getXPos())) - oldLength[stepID], 4)->setBlockID(0);
                         CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
                         CCore::getMap().getPlayer().setMoveDirection(true);
                         oldLength[stepID] = 0;
@@ -443,8 +435,6 @@ void Event::newLevel()
 
     CCore::getMap().lockMinions();
 }
-
-/* ******************************************** */
 
 void Event::resetData()
 {

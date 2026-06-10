@@ -2,8 +2,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 PauseMenu::PauseMenu()
 {
     addOption("RESUME", 0, 156);
@@ -12,8 +10,6 @@ PauseMenu::PauseMenu()
     addOption("QUIT TO MENU", 0, 228);
     addOption("QUIT TO DESKTOP", 0, 252);
 }
-
-/* ******************************************** */
 
 void PauseMenu::update() {}
 
@@ -27,8 +23,6 @@ void PauseMenu::draw(SDL_Renderer& renderer)
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
     CCore::getMap().setBackgroundColor(renderer);
 }
-
-/* ******************************************** */
 
 void PauseMenu::enter()
 {

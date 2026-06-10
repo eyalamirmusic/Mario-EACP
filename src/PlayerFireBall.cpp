@@ -1,8 +1,6 @@
 #include "PlayerFireBall.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 PlayerFireBall::PlayerFireBall(int xPos, int yPos, bool moveDirectionToUse)
 {
     xPos = (float) xPos;
@@ -23,8 +21,6 @@ PlayerFireBall::PlayerFireBall(int xPos, int yPos, bool moveDirectionToUse)
     hitBoxX = 16;
     hitBoxY = 16;
 }
-
-/* ******************************************** */
 
 void PlayerFireBall::update()
 {
@@ -164,8 +160,6 @@ void PlayerFireBall::minionPhysics()
         Minion::minionPhysics();
     }
 }
-
-/* ******************************************** */
 
 void PlayerFireBall::collisionWithPlayer(bool) {}
 

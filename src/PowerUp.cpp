@@ -1,8 +1,6 @@
 #include "PowerUp.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 void PowerUp::updateSpawnAnimation()
 {
     if (inSpawnY <= 0)

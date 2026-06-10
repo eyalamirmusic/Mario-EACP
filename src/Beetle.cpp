@@ -1,8 +1,6 @@
 #include "Beetle.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Beetle::Beetle(int xPos, int yPos, bool moveDirectionToUse)
 {
     xPos = (float) xPos;
@@ -13,8 +11,6 @@ Beetle::Beetle(int xPos, int yPos, bool moveDirectionToUse)
     moveDirection = moveDirectionToUse;
     moveSpeed = 1;
 }
-
-/* ******************************************** */
 
 void Beetle::update()
 {
@@ -32,8 +28,6 @@ void Beetle::draw(SDL_Renderer& renderer, CIMG* img)
 {
     drawAliveOrDead(renderer, img, 0, 0, !moveDirection);
 }
-
-/* ******************************************** */
 
 void Beetle::collisionWithPlayer(bool TOP)
 {
@@ -95,7 +89,6 @@ void Beetle::collisionWithPlayer(bool TOP)
         {
             if (moveSpeed == 0)
             {
-                //moveDirection = !CCore::getMap().getPlayer().getMoveDirection();
                 moveDirection =
                     (xPos + hitBoxX / 2
                      < CCore::getMap().getPlayer().getXPos()

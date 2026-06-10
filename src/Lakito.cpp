@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 Lakito::Lakito(int xPos, int yPos, int maxXPosToUse)
 {
     xPos = (float) xPos + 16;
@@ -24,8 +22,6 @@ Lakito::Lakito(int xPos, int yPos, int maxXPosToUse)
 
     srand((unsigned) time(NULL));
 }
-
-/* ******************************************** */
 
 void Lakito::update()
 {
@@ -150,8 +146,6 @@ void Lakito::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void Lakito::minionPhysics() {}
-
-/* ******************************************** */
 
 void Lakito::collisionWithPlayer(bool TOP)
 {

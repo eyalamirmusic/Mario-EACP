@@ -1,8 +1,6 @@
 #include "Flower.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Flower::Flower(int xPos, int yPosToUse, int xToUse, int yToUse)
 {
     xPos = (float) xPos;
@@ -19,8 +17,6 @@ Flower::Flower(int xPos, int yPosToUse, int xToUse, int yToUse)
 
     inSpawnY = 32;
 }
-
-/* ******************************************** */
 
 void Flower::update()
 {
@@ -49,8 +45,6 @@ void Flower::draw(SDL_Renderer& renderer, CIMG* img)
         }
     }
 }
-
-/* ******************************************** */
 
 void Flower::collisionWithPlayer(bool)
 {

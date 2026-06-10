@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 Bowser::Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse)
 {
     xPos = xPosToUse;
@@ -29,8 +27,6 @@ Bowser::Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse)
     numOfHammers = 3 + rand() % 6;
     spawnHammer = spawnHammerToUse;
 }
-
-/* ******************************************** */
 
 void Bowser::update()
 {
@@ -208,8 +204,6 @@ void Bowser::createFire()
         fireID = 0;
     }
 }
-
-/* ******************************************** */
 
 void Bowser::collisionWithPlayer(bool)
 {

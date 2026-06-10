@@ -1,8 +1,6 @@
 #include "Spikey.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Spikey::Spikey(int xPos, int yPos)
 {
     xPos = (float) xPos;
@@ -17,8 +15,6 @@ Spikey::Spikey(int xPos, int yPos)
 
     moveSpeed = 0;
 }
-
-/* ******************************************** */
 
 void Spikey::update()
 {
@@ -81,8 +77,6 @@ void Spikey::minionPhysics()
         }
     }
 }
-
-/* ******************************************** */
 
 void Spikey::collisionWithPlayer(bool)
 {

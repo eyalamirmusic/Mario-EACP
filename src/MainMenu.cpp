@@ -2,16 +2,12 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 MainMenu::MainMenu()
 {
     addOption("1 PLAYER GAME", 178, 276);
     addOption("OPTIONS", 222, 308);
     addOption("ABOUT", 237, 340);
 }
-
-/* ******************************************** */
 
 void MainMenu::update()
 {
@@ -67,13 +63,6 @@ void MainMenu::draw(SDL_Renderer& renderer)
 
                 extraX = 32;
 
-                /*for(int j = 0; j < 4; j++) {
-					if(j == activeSecondWorldID) {
-						CCFG::getText().draw(renderer, std::to_string(j + 1), selectWorldRect.x + 16*(i + 1) + 16*i, selectWorldRect.y + 40 + 24*j, 16, 255, 255, 255);
-					} else {
-						CCFG::getText().draw(renderer, std::to_string(j + 1), selectWorldRect.x + 16*(i + 1) + 16*i, selectWorldRect.y + 40 + 24*j, 16, 90, 90, 90);
-					}
-				}*/
             }
             else
             {
@@ -93,8 +82,6 @@ void MainMenu::draw(SDL_Renderer& renderer)
         CCore::getMap().setBackgroundColor(renderer);
     }
 }
-
-/* ******************************************** */
 
 void MainMenu::enter()
 {

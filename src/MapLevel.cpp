@@ -1,13 +1,9 @@
 #include "MapLevel.h"
 
-/* ******************************************** */
-
 MapLevel::MapLevel(int blockIDToUse)
 {
     blockID = blockIDToUse;
 }
-
-/* ******************************************** */
 
 void MapLevel::startBlockAnimation()
 {
@@ -60,8 +56,6 @@ int MapLevel::updateYPos()
 
     return yPos;
 }
-
-/* ******************************************** */
 
 int MapLevel::getBlockID()
 {

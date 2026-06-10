@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 BulletBillSpawner::BulletBillSpawner(int xPos, int yPos, int minionStateToUse)
 {
     xPos = (float) xPos;
@@ -21,8 +19,6 @@ BulletBillSpawner::BulletBillSpawner(int xPos, int yPos, int minionStateToUse)
 
     srand((unsigned) time(NULL));
 }
-
-/* ******************************************** */
 
 void BulletBillSpawner::update()
 {
@@ -74,5 +70,3 @@ void BulletBillSpawner::update()
 }
 
 void BulletBillSpawner::minionPhysics() {}
-
-/* ******************************************** */

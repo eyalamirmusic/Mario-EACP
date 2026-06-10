@@ -1,8 +1,6 @@
 #include "Fire.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
 {
     xPos = xPosToUse;
@@ -19,8 +17,6 @@ Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
 
     minionSpawned = true;
 }
-
-/* ******************************************** */
 
 void Fire::update()
 {
@@ -47,8 +43,6 @@ void Fire::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void Fire::minionPhysics() {}
-
-/* ******************************************** */
 
 void Fire::collisionWithPlayer(bool)
 {

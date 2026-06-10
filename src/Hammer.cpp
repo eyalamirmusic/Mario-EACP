@@ -1,8 +1,6 @@
 #include "Hammer.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Hammer::Hammer(int xPos, int yPos, bool moveDirectionToUse)
 {
     xPos = (float) xPos + 4;
@@ -24,8 +22,6 @@ Hammer::Hammer(int xPos, int yPos, bool moveDirectionToUse)
 
     minionSpawned = true;
 }
-
-/* ******************************************** */
 
 void Hammer::update()
 {
@@ -79,8 +75,6 @@ void Hammer::minionPhysics()
         }
     }
 }
-
-/* ******************************************** */
 
 void Hammer::collisionWithPlayer(bool)
 {

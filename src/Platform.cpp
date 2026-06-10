@@ -3,8 +3,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Platform::Platform(int sizeToUse,
                    int typeToUse,
                    int xStartToUse,
@@ -33,8 +31,6 @@ Platform::Platform(int sizeToUse,
         xStart = (int) yPosToUse;
     }
 }
-
-/* ******************************************** */
 
 void Platform::update()
 {
@@ -170,8 +166,6 @@ void Platform::draw(SDL_Renderer& renderer)
     }
 }
 
-/* ******************************************** */
-
 float Platform::getMoveX()
 {
     switch (type)
@@ -284,8 +278,6 @@ void Platform::moveYReverse()
             break;
     }
 }
-
-/* ******************************************** */
 
 int Platform::getXPos()
 {

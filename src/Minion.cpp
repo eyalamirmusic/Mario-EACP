@@ -1,8 +1,6 @@
 #include "Minion.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 void Minion::update() {}
 void Minion::draw(SDL_Renderer&, CIMG*) {}
 
@@ -203,8 +201,6 @@ void Minion::collisionWithAnotherUnit() {};
 
 void Minion::lockMinion() {}
 
-/* ******************************************** */
-
 void Minion::spawn()
 {
     if ((xPos >= -CCore::getMap().getXPos()
@@ -259,8 +255,6 @@ void Minion::minionDeathAnimation()
         minionState = -1;
     }
 }
-
-/* ******************************************** */
 
 int Minion::getBloockID()
 {

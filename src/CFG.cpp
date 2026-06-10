@@ -1,7 +1,5 @@
 #include "CFG.h"
 
-/* ******************************************** */
-
 int CCFG::GAME_WIDTH = 800;
 int CCFG::GAME_HEIGHT = 448;
 
@@ -20,8 +18,6 @@ int CCFG::keyIDSpace = 0;
 int CCFG::keyIDShift = 0;
 
 bool CCFG::canMoveBackward = true;
-
-/* ******************************************** */
 
 Text& CCFG::getText()
 {

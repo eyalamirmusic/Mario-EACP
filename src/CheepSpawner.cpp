@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 CheepSpawner::CheepSpawner(int xPos, int xEndToUse)
 {
     xPos = (float) xPos;
@@ -23,8 +21,6 @@ CheepSpawner::CheepSpawner(int xPos, int xEndToUse)
     srand((unsigned) time(NULL));
 }
 
-/* ******************************************** */
-
 void CheepSpawner::update()
 {
     if (spawnTime < SDL_GetTicks())
@@ -35,8 +31,6 @@ void CheepSpawner::update()
 }
 
 void CheepSpawner::minionPhysics() {}
-
-/* ******************************************** */
 
 void CheepSpawner::spawnCheep()
 {

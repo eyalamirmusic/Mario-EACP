@@ -7,8 +7,6 @@
 #include "SDL_image.h"
 #include <ResEmbed/ResEmbed.h>
 
-/* ******************************************** */
-
 EA::OwningPointer<Map> CCore::map = new Map();
 bool CCore::mouseLeftPressed = false;
 bool CCore::mouseRightPressed = false;
@@ -85,8 +83,6 @@ CCore::~CCore()
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
 }
-
-/* ******************************************** */
 
 void CCore::mainLoop()
 {
@@ -412,8 +408,6 @@ void CCore::mouseInput()
         case SDL_MOUSEMOTION:
         {
             SDL_GetMouseState(&mouseX, &mouseY);
-            //CCFG::getMM().getConsole()->print("x:" + std::to_string(mouseX));
-            //CCFG::getMM().getConsole()->print("y:" + std::to_string(mouseY));
             break;
         }
         case SDL_MOUSEBUTTONUP:
@@ -430,10 +424,6 @@ void CCore::mouseInput()
             break;
         }
         case SDL_MOUSEWHEEL:
-            if (mainEvent->wheel.timestamp > SDL_GetTicks() - 2)
-            {
-                //CCFG::getMM().getLE()->mouseWheel(mainEvent->wheel.y);
-            }
             break;
     }
 }
@@ -453,8 +443,6 @@ void CCore::draw()
 {
     CCFG::getMM().draw(*renderer);
 }
-
-/* ******************************************** */
 
 void CCore::resetMove()
 {

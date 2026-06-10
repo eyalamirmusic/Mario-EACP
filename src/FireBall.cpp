@@ -2,8 +2,6 @@
 #include "Core.h"
 #include <math.h>
 
-/* ******************************************** */
-
 FireBall::FireBall(
     int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse)
 {
@@ -29,8 +27,6 @@ FireBall::FireBall(
 
     blockID = 23;
 }
-
-/* ******************************************** */
 
 void FireBall::update()
 {
@@ -76,8 +72,6 @@ void FireBall::draw(SDL_Renderer& renderer, CIMG* img)
 void FireBall::minionPhysics() {}
 
 void FireBall::updateXPos() {}
-
-/* ******************************************** */
 
 void FireBall::collisionWithPlayer(bool)
 {

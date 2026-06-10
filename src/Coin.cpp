@@ -7,15 +7,11 @@
 #include "Coin.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Coin::Coin(int xPosToUse, int yPosToUse)
 {
     xPos = xPosToUse;
     yPos = yPosToUse;
 }
-
-/* ******************************************** */
 
 void Coin::update()
 {
@@ -51,8 +47,6 @@ void Coin::draw(SDL_Renderer& renderer)
     CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->draw(
         renderer, xPos + (int) CCore::getMap().getXPos(), yPos);
 }
-
-/* ******************************************** */
 
 int Coin::getXPos()
 {

@@ -2,15 +2,11 @@
 #include "Core.h"
 #include "CFG.h"
 
-/* ******************************************** */
-
 Bubble::Bubble(int xPosToUse, int yPosToUse)
 {
     xPos = xPosToUse;
     yPos = yPosToUse;
 }
-
-/* ******************************************** */
 
 void Bubble::update()
 {
@@ -28,8 +24,6 @@ void Bubble::draw(SDL_Renderer& renderer, CIMG* img)
 {
     img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 }
-
-/* ******************************************** */
 
 int Bubble::getBlockID()
 {

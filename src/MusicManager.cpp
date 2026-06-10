@@ -6,8 +6,6 @@
 
 #include "MusicManager.h"
 
-/* ******************************************** */
-
 void MusicManager::playMusic()
 {
     music.add(Mix_LoadMUS("files/sounds/overworld.wav"));
@@ -17,12 +15,8 @@ void MusicManager::playMusic()
     Mix_PlayMusic(music[0], -1);
 }
 
-/* ******************************************** */
-
 Mix_Music* MusicManager::loadMusic(std::string fileName)
 {
     fileName = "files/sounds/" + fileName + ".wav";
     return Mix_LoadMUS("files/sounds/overworld.wav");
 }
-
-/* ******************************************** */

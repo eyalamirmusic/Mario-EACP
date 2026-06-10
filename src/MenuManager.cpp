@@ -1,20 +1,14 @@
 #include "MenuManager.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 MenuManager::MenuManager()
 {
     mainMenu = new MainMenu();
     loadingMenu = new LoadingMenu();
     aboutMenu = new AboutMenu();
-    //console = new Console();
     optionsMenu = new OptionsMenu();
-    //le = new LevelEditor();
     pauseMenu = new PauseMenu();
 }
-
-/* ******************************************** */
 
 void MenuManager::update()
 {
@@ -30,7 +24,6 @@ void MenuManager::update()
         case eGame:
             CCore::getMap().update();
             CCore::getMap().updateMinionsCollisions();
-            //le->update();
             break;
         case eAbout:
             CCore::getMap().updateMinions();
@@ -62,11 +55,9 @@ void MenuManager::draw(SDL_Renderer& renderer)
             break;
         case eGame:
             CCore::getMap().draw(renderer);
-            //le->draw(renderer);
             break;
         case eAbout:
             CCore::getMap().drawMap(renderer);
-            //CCore::getMap().getPlayer().draw(renderer);
             CCore::getMap().drawMinions(renderer);
             aboutMenu->draw(renderer);
             break;
@@ -85,17 +76,6 @@ void MenuManager::draw(SDL_Renderer& renderer)
             pauseMenu->draw(renderer);
             break;
     }
-    /* -- CRT EFFECT
-	SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
-	SDL_SetRenderDrawColor(&renderer, 0, 0, 0, CCFG::getMusic().getVolume());
-	for(int i = 0; i < CCFG::GAME_WIDTH; i += 2) {
-		SDL_RenderDrawLine(&renderer, i, 0, i, CCFG::GAME_WIDTH);
-	}
-	for(int i = 0; i < CCFG::GAME_HEIGHT; i += 2) {
-		SDL_RenderDrawLine(&renderer, 0, i, CCFG::GAME_WIDTH, i);
-	}*/
-
-    //console->draw(renderer);
 }
 
 void MenuManager::setBackgroundColor(SDL_Renderer& renderer)
@@ -118,8 +98,6 @@ void MenuManager::setBackgroundColor(SDL_Renderer& renderer)
             break;
     }
 }
-
-/* ******************************************** */
 
 void MenuManager::enter()
 {
@@ -217,8 +195,6 @@ void MenuManager::resetActiveOptionID(gameState ID)
     }
 }
 
-/* ******************************************** */
-
 int MenuManager::getViewID()
 {
     return currentGameState;
@@ -248,15 +224,6 @@ AboutMenu* MenuManager::getAboutMenu()
 {
     return aboutMenu;
 }
-/*
-Console* MenuManager::getConsole() {
-	return console;
-}
-
-LevelEditor* MenuManager::getLE() {
-	return le;
-}
-*/
 OptionsMenu* MenuManager::getOptions()
 {
     return optionsMenu;

@@ -1,8 +1,6 @@
 #include "Toad.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Toad::Toad(int xPos, int yPos, bool peach)
 {
     xPos = (float) xPos;
@@ -18,8 +16,6 @@ Toad::Toad(int xPos, int yPos, bool peach)
     hitBoxY = 48;
 }
 
-/* ******************************************** */
-
 void Toad::update() {}
 void Toad::minionPhysics() {}
 
@@ -30,8 +26,6 @@ void Toad::draw(SDL_Renderer& renderer, CIMG* img)
               (int) yPos,
               !moveDirection);
 }
-
-/* ******************************************** */
 
 void Toad::collisionWithPlayer(bool) {}
 

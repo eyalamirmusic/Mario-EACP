@@ -1,7 +1,5 @@
 #include "Sprite.h"
 
-/* ******************************************** */
-
 Sprite::Sprite() {}
 
 Sprite::Sprite(SDL_Renderer& renderer,
@@ -20,8 +18,6 @@ Sprite::Sprite(SDL_Renderer& renderer,
     }
 }
 
-/* ******************************************** */
-
 void Sprite::update()
 {
     if (SDL_GetTicks() - delay[currentFrame] > timePassed)
@@ -38,8 +34,6 @@ void Sprite::update()
         }
     }
 }
-
-/* ******************************************** */
 
 CIMG* Sprite::getTexture()
 {

@@ -1,14 +1,10 @@
 #include "Vector2.h"
 
-/* ******************************************** */
-
 Vector2::Vector2(int XToUse, int YToUse)
 {
     X = XToUse;
     Y = YToUse;
 }
-
-/* ******************************************** */
 
 int Vector2::getX()
 {

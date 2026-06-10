@@ -1,15 +1,11 @@
 #include "MenuOption.h"
 
-/* ******************************************** */
-
 MenuOption::MenuOption(std::string textToUse, int xPosToUse, int yPosToUse)
 {
     text = textToUse;
     xPos = xPosToUse;
     yPos = yPosToUse;
 }
-
-/* ******************************************** */
 
 std::string MenuOption::getText()
 {

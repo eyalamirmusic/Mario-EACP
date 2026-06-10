@@ -2,8 +2,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 void LoadingMenu::update()
 {
     if (SDL_GetTicks() >= time + 2500 + (loadingType ? 0 : 2750))
@@ -66,8 +64,6 @@ void LoadingMenu::draw(SDL_Renderer& renderer)
         CCFG::getText().drawCenterX(renderer, "GAME OVER", 240, 16);
     }
 }
-
-/* ******************************************** */
 
 void LoadingMenu::updateTime()
 {

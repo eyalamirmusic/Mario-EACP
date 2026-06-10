@@ -3,8 +3,6 @@
 #include "SDL_mixer.h"
 #include <ResEmbed/ResEmbed.h>
 
-/* ******************************************** */
-
 Music::Music()
 {
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
@@ -61,8 +59,6 @@ Music::~Music()
 
     chunk.clear();
 }
-
-/* ******************************************** */
 
 void Music::changeMusic(bool musicByLevel, bool forceChange)
 {
@@ -166,15 +162,11 @@ void Music::pauseMusic()
     }
 }
 
-/* ******************************************** */
-
 void Music::playChunk(eChunk chunkID)
 {
     Mix_VolumeChunk(chunk[(int) chunkID], volume);
     Mix_PlayChannel(-1, chunk[(int) chunkID], 0);
 }
-
-/* ******************************************** */
 
 Mix_Music* Music::loadMusic(std::string fileName)
 {

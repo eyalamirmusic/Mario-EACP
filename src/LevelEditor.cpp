@@ -2,8 +2,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 void LevelEditor::update()
 {
     if (CCore::mouseRightPressed)
@@ -54,8 +52,6 @@ void LevelEditor::draw(SDL_Renderer& renderer)
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
 }
 
-/* ******************************************** */
-
 void LevelEditor::mouseWheel(int Y)
 {
     if (Y > 0)
@@ -87,8 +83,6 @@ void LevelEditor::editMap()
             ->setBlockID(currentBlockID);
     }
 }
-
-/* ******************************************** */
 
 void LevelEditor::drawStruct(SDL_Renderer& renderer)
 {

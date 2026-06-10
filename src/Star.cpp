@@ -1,8 +1,6 @@
 #include "Star.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Star::Star(int xPos, int yPos, int xToUse, int yToUse)
 {
     xPos = (float) xPos + 2;
@@ -24,8 +22,6 @@ Star::Star(int xPos, int yPos, int xToUse, int yToUse)
     hitBoxX = 28;
     hitBoxY = 32;
 }
-
-/* ******************************************** */
 
 void Star::update()
 {
@@ -96,8 +92,6 @@ void Star::draw(SDL_Renderer& renderer, CIMG* img)
         drawSpawnBlock(renderer, -2, 0);
     }
 }
-
-/* ******************************************** */
 
 void Star::collisionWithPlayer(bool)
 {

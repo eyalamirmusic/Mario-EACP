@@ -4,8 +4,6 @@
 #include "Sprite.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
 
-/* ******************************************** */
-
 class Block
 {
 public:

@@ -1,15 +1,11 @@
 #include "LevelText.h"
 
-/* ******************************************** */
-
 LevelText::LevelText(int xPosToUse, int yPosToUse, std::string textToUse)
 {
     xPos = xPosToUse;
     yPos = yPosToUse;
     text = textToUse;
 }
-
-/* ******************************************** */
 
 int LevelText::getXPos()
 {

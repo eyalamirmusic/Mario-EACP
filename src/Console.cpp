@@ -1,8 +1,6 @@
 #include "Console.h"
 #include "CFG.h"
 
-/* ******************************************** */
-
 void Console::draw(SDL_Renderer& renderer)
 {
     if (lines.size() > 0)
@@ -27,8 +25,6 @@ void Console::draw(SDL_Renderer& renderer)
         SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
     }
 }
-
-/* ******************************************** */
 
 void Console::print(int value)
 {

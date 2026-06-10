@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 Cheep::Cheep(
     int xPos, int yPos, int minionType, int moveSpeedToUse, bool moveDirectionToUse)
 {
@@ -46,8 +44,6 @@ Cheep::Cheep(
 
     collisionOnlyWithPlayer = true;
 }
-
-/* ******************************************** */
 
 void Cheep::update()
 {
@@ -230,8 +226,6 @@ void Cheep::draw(SDL_Renderer& renderer, CIMG* img)
                   moveDirection);
     }
 }
-
-/* ******************************************** */
 
 void Cheep::minionPhysics() {}
 

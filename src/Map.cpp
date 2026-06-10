@@ -4,8 +4,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 Map::Map(SDL_Renderer& renderer)
 {
     player = new Player(renderer, 84, 368);
@@ -19,8 +17,6 @@ Map::Map(SDL_Renderer& renderer)
     loadGameData(renderer);
     loadLVL();
 }
-
-/* ******************************************** */
 
 void Map::update()
 {
@@ -428,14 +424,6 @@ void Map::updateMinionsCollisions()
                                         minion[i][j]->setMinionState(-2);
                                         minion[i + 1][k]->collisionWithAnotherUnit();
                                     }
-                                    /*
-									if(minion[i][j]->getYPos() + minion[i][j]->hitBoxY < minion[i + 1][k]->getYPos() + minion[i + 1][k]->hitBoxY) {
-										minion[i][j]->onAnotherMinion = true;
-										continue;
-									} else {
-										minion[i + 1][k]->onAnotherMinion = true;
-										continue;
-									}*/
 
                                     if (minion[i][j]->getYPos() - 4
                                             <= minion[i + 1][k]->getYPos()
@@ -565,8 +553,6 @@ void Map::updateMinionBlocks()
     minionBlocks[62]->getSprite()->update();
 }
 
-/* ******************************************** */
-
 void Map::draw(SDL_Renderer& renderer)
 {
     drawMap(renderer);
@@ -598,11 +584,6 @@ void Map::draw(SDL_Renderer& renderer)
         CCFG::getText().draw(
             renderer, t->getText(), t->getXPos() + (int) xPos, t->getYPos());
     }
-    /*
-	if(shouldDrawLines) {
-		aa->draw(renderer, (int)xPos, -16);
-		drawLines(renderer);
-	}*/
 
     for (auto& b: bubble)
     {
@@ -656,7 +637,6 @@ void Map::drawMinions(SDL_Renderer& renderer)
                                minionBlocks[minion[i][j]->getBloockID()]
                                    ->getSprite()
                                    ->getTexture());
-            //CCFG::getText().drawWS(renderer, std::to_string(i), minion[i][j]->getXPos() + (int)xPos, minion[i][j]->getYPos(), 0, 0, 0, 8);
         }
     }
 }
@@ -777,8 +757,6 @@ void Map::drawLines(SDL_Renderer& renderer)
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE); // APLHA OFF !
 }
 
-/* ******************************************** */
-
 void Map::moveMap(int nX, int)
 {
     if (xPos + nX > 0)
@@ -802,9 +780,6 @@ int Map::getEndBlock()
     return (int) (-xPos - (-(int) xPos) % 32 + CCFG::GAME_WIDTH) / 32 + 2;
 }
 
-/* ******************************************** */
-
-/* ******************************************** */
 /* ---------------- COLLISION ---------------- */
 
 Vector2 Map::getBlockID(int nX, int nY)
@@ -924,7 +899,6 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
 }
 
 /* ---------------- COLLISION ---------------- */
-/* ******************************************** */
 /* ----------------- MINIONS ----------------- */
 
 int Map::getListID(int nX)
@@ -1071,7 +1045,6 @@ void Map::addVine(int X, int Y, int minionState, int blockID)
 void Map::addSpring(int X, int Y)
 {
     minion[getListID(X)].add(new Spring(X, Y));
-    //map[X/32][(CCFG::GAME_HEIGHT - 16 - Y)/32 - 1]->setBlockID(83);
 }
 
 void Map::addBulletBillSpawner(int X, int Y, int minionState)
@@ -1113,7 +1086,6 @@ int Map::getNumOfMinions()
 }
 
 /* ----------------- MINIONS ----------------- */
-/* ******************************************** */
 
 /* ---------- LOAD GAME DATA ---------- */
 
@@ -3017,8 +2989,6 @@ void Map::loadGameData(SDL_Renderer& renderer)
     minionSize = minionBlocks.size();
 }
 
-/* ******************************************** */
-
 void Map::clearMap()
 {
     map.clear();
@@ -3051,8 +3021,6 @@ void Map::clearBubbles()
 {
     bubble.clear();
 }
-
-/* ******************************************** */
 
 void Map::setBackgroundColor(SDL_Renderer& renderer)
 {
@@ -10292,8 +10260,6 @@ void Map::loadLVL_8_4()
     levelType = 3;
 }
 
-/* ******************************************** */
-
 // ----- POS 0 = TOP, 1 = BOT
 bool Map::blockUse(int nX, int nY, int blockID, int POS)
 {
@@ -11842,8 +11808,6 @@ void Map::tpUse3()
     }
 }
 
-/* ******************************************** */
-
 void Map::structBush(int X, int Y, int size)
 {
     // ----- LEFT & RIGHT
@@ -12405,8 +12369,6 @@ void Map::structBulletBill(int X, int Y, int hieght)
     addBulletBillSpawner(X, Y + hieght + 1, 0);
 }
 
-/* ******************************************** */
-
 void Map::setBlockID(int X, int Y, int blockID)
 {
     if (X >= 0 && X < mapWidth)
@@ -12414,8 +12376,6 @@ void Map::setBlockID(int X, int Y, int blockID)
         map[X][Y]->setBlockID(blockID);
     }
 }
-
-/* ******************************************** */
 
 Player& Map::getPlayer()
 {
@@ -12537,8 +12497,6 @@ void Map::setDrawLines(bool drawLinesToUse)
     shouldDrawLines = drawLinesToUse;
 }
 
-/* ******************************************** */
-
 Event& Map::getEvent()
 {
     return *event;
@@ -12553,8 +12511,6 @@ void Map::setInEvent(bool inEventToUse)
 {
     inEvent = inEventToUse;
 }
-
-/* ******************************************** */
 
 Block* Map::getBlock(int id)
 {

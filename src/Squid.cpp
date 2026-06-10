@@ -3,8 +3,6 @@
 #include "stdlib.h"
 #include "time.h"
 
-/* ******************************************** */
-
 Squid::Squid(int xPos, int yPos)
 {
     xPos = (float) xPos;
@@ -22,8 +20,6 @@ Squid::Squid(int xPos, int yPos)
 
     srand((unsigned) time(NULL));
 }
-
-/* ******************************************** */
 
 void Squid::update()
 {
@@ -84,8 +80,6 @@ void Squid::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void Squid::minionPhysics() {}
-
-/* ******************************************** */
 
 void Squid::collisionWithPlayer(bool)
 {

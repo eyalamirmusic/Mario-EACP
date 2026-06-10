@@ -1,8 +1,6 @@
 #include "Pipe.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Pipe::Pipe(int typeToUse,
            int lxToUse,
            int lyToUse,
@@ -37,8 +35,6 @@ Pipe::Pipe(int typeToUse,
     speed = speedToUse;
 }
 
-/* ******************************************** */
-
 void Pipe::checkUse()
 {
     if (type == 0 || type == 2)
@@ -72,8 +68,6 @@ void Pipe::checkUse()
         }
     }
 }
-
-/* ******************************************** */
 
 void Pipe::setEvent()
 {

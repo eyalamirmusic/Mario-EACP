@@ -43,8 +43,6 @@
 #include <ea_data_structures/Structures/OwnedVector.h>
 #include <vector>
 
-/* ******************************************** */
-
 class Map
 {
 private:

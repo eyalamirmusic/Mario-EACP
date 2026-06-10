@@ -8,8 +8,6 @@
 #include "CFG.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Points::Points(int xPosToUse, int yPosToUse, std::string textToUse)
 {
     xPos = xPosToUse;
@@ -27,8 +25,6 @@ Points::Points(
     w = wToUse;
     h = hToUse;
 }
-
-/* ******************************************** */
 
 void Points::update()
 {
@@ -48,8 +44,6 @@ void Points::draw(SDL_Renderer& renderer)
     CCFG::getText().draw(
         renderer, text, xPos + (int) CCore::getMap().getXPos(), yPos, w, h);
 }
-
-/* ******************************************** */
 
 bool Points::getDelete()
 {

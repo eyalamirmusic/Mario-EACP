@@ -1,8 +1,6 @@
 #include "Spring.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Spring::Spring(int xPos, int yPos)
 {
     xPos = (float) xPos;
@@ -15,8 +13,6 @@ Spring::Spring(int xPos, int yPos)
 
     minionState = 0;
 }
-
-/* ******************************************** */
 
 void Spring::update()
 {
@@ -86,8 +82,6 @@ void Spring::draw(SDL_Renderer& renderer, CIMG* img)
 }
 
 void Spring::minionPhysics() {}
-
-/* ******************************************** */
 
 void Spring::collisionWithPlayer(bool TOP)
 {

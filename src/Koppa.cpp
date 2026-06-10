@@ -1,8 +1,6 @@
 #include "Koppa.h"
 #include "Core.h"
 
-/* ******************************************** */
-
 Koppa::Koppa(
     int x, int y, int minionStateToUse, bool moveDirectionToUse, int blockIDToUse)
 {
@@ -40,8 +38,6 @@ Koppa::Koppa(
             break;
     }
 }
-
-/* ******************************************** */
 
 void Koppa::minionPhysics()
 {
@@ -236,8 +232,6 @@ void Koppa::updateXPos()
     }
 }
 
-/* ******************************************** */
-
 void Koppa::collisionWithPlayer(bool TOP)
 {
     if (CCore::getMap().getPlayer().getStarEffect())
@@ -306,7 +300,6 @@ void Koppa::collisionWithPlayer(bool TOP)
         {
             if (moveSpeed == 0)
             {
-                //moveDirection = !CCore::getMap().getPlayer().getMoveDirection();
                 moveDirection =
                     (xPos + hitBoxX / 2
                      < CCore::getMap().getPlayer().getXPos()
@@ -339,8 +332,6 @@ void Koppa::collisionEffect()
     }
 }
 
-/* ******************************************** */
-
 void Koppa::setMinionState(int minionStateToUse)
 {
     minionState = minionStateToUse;
@@ -352,8 +343,6 @@ void Koppa::setMinionState(int minionStateToUse)
 
     Minion::setMinionState(minionStateToUse);
 }
-
-/* ******************************************** */
 
 void Koppa::setMinion()
 {
