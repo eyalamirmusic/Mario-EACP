@@ -1,13 +1,20 @@
 #pragma once
 
-#ifndef BLOCKDEBRIS_H
-#define BLOCKDEBRIS_H
 
 #include "header.h"
 #include "Vector2.h"
 
 class BlockDebris
 {
+public:
+	BlockDebris(int iXPos, int iYPos);
+	~BlockDebris();
+
+	void Update();
+	void Draw(SDL_Renderer* rR);
+
+	int getDebrisState();
+
 private:
 	// ----- 0 = Animation, -1 = Delete
 	int debrisState;
@@ -22,14 +29,5 @@ private:
 	float fSpeedX, fSpeedY;
 
 	bool bRotate;
-public:
-	BlockDebris(int iXPos, int iYPos);
-	~BlockDebris(void);
-
-	void Update();
-	void Draw(SDL_Renderer* rR);
-
-	int getDebrisState();
 };
 
-#endif

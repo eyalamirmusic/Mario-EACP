@@ -4,24 +4,24 @@
 
 /* ******************************************** */
 
-MainMenu::MainMenu(void) {
-	this->lMO.push_back(new MenuOption("1 PLAYER GAME", 178, 276));
-	this->lMO.push_back(new MenuOption("OPTIONS", 222, 308));
-	this->lMO.push_back(new MenuOption("ABOUT", 237, 340));
+MainMenu::MainMenu() {
+	lMO.push_back(new MenuOption("1 PLAYER GAME", 178, 276));
+	lMO.push_back(new MenuOption("OPTIONS", 222, 308));
+	lMO.push_back(new MenuOption("ABOUT", 237, 340));
 
-	this->numOfMenuOptions = lMO.size();
+	numOfMenuOptions = lMO.size();
 
-	this->selectWorld = false;
+	selectWorld = false;
 
 	rSelectWorld.x = 122;
 	rSelectWorld.y = 280;
 	rSelectWorld.w = 306;
 	rSelectWorld.h = 72;
 
-	this->activeWorldID = this->activeSecondWorldID = 0;
+	activeWorldID = activeSecondWorldID = 0;
 }
 
-MainMenu::~MainMenu(void) {
+MainMenu::~MainMenu() {
 
 }
 

@@ -2,18 +2,18 @@
 
 /* ******************************************** */
 
-Block::Block(void) { }
+Block::Block() { }
 
-Block::Block(int iBlockID, Sprite* sSprite, bool bCollision, bool bDeath, bool bUse, bool bVisible) {
-	this->iBlockID = iBlockID;
-	this->sSprite = sSprite;
-	this->bCollision = bCollision;
-	this->bDeath = bDeath;
-	this->bUse = bUse;
-	this->bVisible = bVisible;
+Block::Block(int iBlockIDToUse, Sprite* sSpriteToUse, bool bCollisionToUse, bool bDeathToUse, bool bUseToUse, bool bVisibleToUse) {
+	iBlockID = iBlockIDToUse;
+	sSprite = sSpriteToUse;
+	bCollision = bCollisionToUse;
+	bDeath = bDeathToUse;
+	bUse = bUseToUse;
+	bVisible = bVisibleToUse;
 }
 
-Block::~Block(void) {
+Block::~Block() {
 	delete sSprite;
 }
 
@@ -29,8 +29,8 @@ int Block::getBlockID() {
 	return iBlockID;
 }
 
-void Block::setBlockID(int iBlockID) {
-	this->iBlockID = iBlockID;
+void Block::setBlockID(int iBlockIDToUse) {
+	iBlockID = iBlockIDToUse;
 }
 
 Sprite* Block::getSprite() {

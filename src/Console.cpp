@@ -3,16 +3,16 @@
 
 /* ******************************************** */
 
-Console::Console(void) {
+Console::Console() {
 	rRect.x = 5;
 	rRect.y = 5;
 	rRect.w = 175;
 	rRect.h = 105;
 
-	this->iMax = (rRect.h - rRect.y)/12;
+	iMax = (rRect.h - rRect.y)/12;
 }
 
-Console::~Console(void) {
+Console::~Console() {
 
 }
 

@@ -5,50 +5,50 @@
 
 /* ******************************************** */
 
-Player::Player(SDL_Renderer* rR, float fXPos, float fYPos) {
-	this->fXPos = fXPos;
-	this->fYPos = fYPos;
-	this->iNumOfLives = 3;
+Player::Player(SDL_Renderer* rR, float fXPosToUse, float fYPosToUse) {
+	fXPos = fXPosToUse;
+	fYPos = fYPosToUse;
+	iNumOfLives = 3;
 
-	this->iSpriteID = 1;
+	iSpriteID = 1;
 
-	this->iScore = this->iCoins = 0;
-	this->iFrameID = 0, this->iComboPoints = 1;
+	iScore = iCoins = 0;
+	iFrameID = 0, iComboPoints = 1;
 
-	this->nextBubbleTime = 0;
-	this->nextFallFrameID = 0;
+	nextBubbleTime = 0;
+	nextFallFrameID = 0;
 
-	this->powerLVL = 0;
-	this->inLevelAnimation = false;
-	this->inLevelAnimationType = false;
+	powerLVL = 0;
+	inLevelAnimation = false;
+	inLevelAnimationType = false;
 
-	this->unKillAble = false;
-	this->starEffect = false;
-	this->unKillAbleTimeFrameID = 0;
+	unKillAble = false;
+	starEffect = false;
+	unKillAbleTimeFrameID = 0;
 
-	this->inLevelDownAnimation = false;
-	this->inLevelDownAnimationFrameID = 0;
+	inLevelDownAnimation = false;
+	inLevelDownAnimationFrameID = 0;
 
-	this->moveDirection = true;
-	this->currentMaxMove = 4;
-	this->moveSpeed = 0;
-	this->bMove = false;
-	this->changeMoveDirection = false;
-	this->bSquat = false;
+	moveDirection = true;
+	currentMaxMove = 4;
+	moveSpeed = 0;
+	bMove = false;
+	changeMoveDirection = false;
+	bSquat = false;
 
-	this->onPlatformID = -1;
+	onPlatformID = -1;
 
-	this->springJump = false;
+	springJump = false;
 
-	this->iTimePassed = SDL_GetTicks();
+	iTimePassed = SDL_GetTicks();
 
-	this->jumpState = 0;
-	this->startJumpSpeed = 7.65f;
-	this->currentFallingSpeed = 2.7f;
+	jumpState = 0;
+	startJumpSpeed = 7.65f;
+	currentFallingSpeed = 2.7f;
 
-	this->iMoveAnimationTime = 0;
+	iMoveAnimationTime = 0;
 
-	this->nextFireBallFrameID = 8;
+	nextFireBallFrameID = 8;
 
 	// ----- LOAD SPRITE
 	std::vector<std::string> tempS;
@@ -341,7 +341,7 @@ Player::Player(SDL_Renderer* rR, float fXPos, float fYPos) {
 	tempS.clear();
 }
 
-Player::~Player(void) {
+Player::~Player() {
 	for(std::vector<Sprite*>::iterator i = sMario.begin(); i != sMario.end(); i++) {
 		delete (*i);
 	}
@@ -1052,7 +1052,7 @@ int Player::getMarioSpriteID() {
 }
 
 void Player::setMarioSpriteID(int iID) {
-	this->iSpriteID = iID + 11 * powerLVL;
+	iSpriteID = iID + 11 * powerLVL;
 }
 
 int Player::getHitBoxX() {
@@ -1072,8 +1072,8 @@ void Player::addCoin() {
 
 /* ******************************************** */
 
-void Player::setMoveDirection(bool moveDirection) {
-	this->moveDirection = moveDirection;
+void Player::setMoveDirection(bool moveDirectionToUse) {
+	moveDirection = moveDirectionToUse;
 }
 
 bool Player::getChangeMoveDirection() {
@@ -1081,8 +1081,8 @@ bool Player::getChangeMoveDirection() {
 }
 
 void Player::setChangeMoveDirection() {
-	this->changeMoveDirection = true;
-	this->newMoveDirection = !moveDirection;
+	changeMoveDirection = true;
+	newMoveDirection = !moveDirection;
 }
 
 /* ******************************************** */
@@ -1091,16 +1091,16 @@ bool Player::getInLevelAnimation() {
 	return inLevelAnimation;
 }
 
-void Player::setInLevelAnimation(bool inLevelAnimation) {
-	this->inLevelAnimation = inLevelAnimation;
+void Player::setInLevelAnimation(bool inLevelAnimationToUse) {
+	inLevelAnimation = inLevelAnimationToUse;
 }
 
 int Player::getXPos() {
 	return (int)fXPos;
 }
 
-void Player::setXPos(float fXPos) {
-	this->fXPos = fXPos;
+void Player::setXPos(float fXPosToUse) {
+	fXPos = fXPosToUse;
 }
 
 int Player::getYPos() {
@@ -1111,9 +1111,9 @@ int Player::getPowerLVL() {
 	return powerLVL;
 }
 
-void Player::setPowerLVL(int powerLVL) {
-	if(powerLVL <= 2) {
-		if(this->powerLVL < powerLVL) {
+void Player::setPowerLVL(int powerLVLToUse) {
+	if(powerLVLToUse <= 2) {
+		if(powerLVL < powerLVLToUse) {
 			CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cMUSHROOMMEAT);
 			setScore(getScore() + 1000);
 			CCore::getMap()->addPoints((int)(fXPos - CCore::getMap()->getXPos() + getHitBoxX() / 2), (int)fYPos + 16, "1000", 8, 16);
@@ -1121,14 +1121,14 @@ void Player::setPowerLVL(int powerLVL) {
 			inLevelAnimationFrameID = 0;
 			inLevelDownAnimationFrameID = 0;
 			inLevelDownAnimation = false;
-			this->powerLVL = powerLVL;
-		} else if(this->powerLVL > 0) {
+			powerLVL = powerLVLToUse;
+		} else if(powerLVL > 0) {
 			CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cSHRINK);
 			inLevelDownAnimation = true;
 			inLevelDownAnimationFrameID = 180;
 			inLevelAnimation = true;
 			inLevelAnimationFrameID = 0;
-			this->powerLVL = 0;
+			powerLVL = 0;
 			unKillAble = true;
 		}
 	} else {
@@ -1139,8 +1139,8 @@ void Player::setPowerLVL(int powerLVL) {
 }
 
 void Player::resetPowerLVL() {
-	this->powerLVL = 0;
-	this->iSpriteID = 1;
+	powerLVL = 0;
+	iSpriteID = 1;
 }
 
 int Player::getNumOfLives() {
@@ -1151,24 +1151,24 @@ bool Player::getStarEffect() {
 	return starEffect;
 }
 
-void Player::setStarEffect(bool starEffect) {
-	if(starEffect && this->starEffect != starEffect) {
+void Player::setStarEffect(bool starEffectToUse) {
+	if(starEffectToUse && starEffect != starEffectToUse) {
 		CCFG::getMusic()->PlayMusic(CCFG::getMusic()->mSTAR);
 	}
-	this->starEffect = starEffect;
-	this->unKillAble = starEffect;
+	starEffect = starEffectToUse;
+	unKillAble = starEffectToUse;
 
-	this->unKillAbleFrameID = 0;
+	unKillAbleFrameID = 0;
 
-	this->unKillAbleTimeFrameID = 550;
+	unKillAbleTimeFrameID = 550;
 }
 
 bool Player::getUnkillAble() {
 	return unKillAble;
 }
 
-void Player::setNumOfLives(int iNumOfLives) {
-	this->iNumOfLives = iNumOfLives;
+void Player::setNumOfLives(int iNumOfLivesToUse) {
+	iNumOfLives = iNumOfLivesToUse;
 }
 
 int Player::getMoveSpeed() {
@@ -1187,50 +1187,50 @@ bool Player::getMoveDirection() {
 	return moveDirection;
 }
 
-void Player::setNextFallFrameID(int nextFallFrameID) {
-	this->nextFallFrameID = nextFallFrameID;
+void Player::setNextFallFrameID(int nextFallFrameIDToUse) {
+	nextFallFrameID = nextFallFrameIDToUse;
 }
 
-void Player::setCurrentJumpSpeed(float currentJumpSpeed) {
-	this->currentJumpSpeed = currentJumpSpeed;
+void Player::setCurrentJumpSpeed(float currentJumpSpeedToUse) {
+	currentJumpSpeed = currentJumpSpeedToUse;
 }
 
-void Player::setMoveSpeed(int moveSpeed) {
-	this->moveSpeed = moveSpeed;
+void Player::setMoveSpeed(int moveSpeedToUse) {
+	moveSpeed = moveSpeedToUse;
 }
 
-void Player::setYPos(float fYPos) {
-	this->fYPos = fYPos;
+void Player::setYPos(float fYPosToUse) {
+	fYPos = fYPosToUse;
 }
 
 bool Player::getSquat() {
 	return bSquat;
 }
 
-void Player::setSquat(bool bSquat) {
-	if(bSquat && this->bSquat != bSquat) {
+void Player::setSquat(bool bSquatToUse) {
+	if(bSquatToUse && bSquat != bSquatToUse) {
 		if(powerLVL > 0) {
 			fYPos += 20;
 		}
-		this->bSquat = bSquat;
-	} else if(this->bSquat != bSquat && !CCore::getMap()->getUnderWater()) {
+		bSquat = bSquatToUse;
+	} else if(bSquat != bSquatToUse && !CCore::getMap()->getUnderWater()) {
 		if(powerLVL > 0) {
 			fYPos -= 20;
 		}
-		this->bSquat = bSquat;
+		bSquat = bSquatToUse;
 	}
 }
 
-void Player::setSpringJump(bool springJump) {
-	this->springJump = springJump;
+void Player::setSpringJump(bool springJumpToUse) {
+	springJump = springJumpToUse;
 }
 
 unsigned int Player::getScore() {
 	return iScore;
 }
 
-void Player::setScore(unsigned int iScore) {
-	this->iScore = iScore;
+void Player::setScore(unsigned int iScoreToUse) {
+	iScore = iScoreToUse;
 }
 
 void Player::addComboPoints() {
@@ -1246,8 +1246,8 @@ unsigned int Player::getCoins() {
 	return iCoins;
 }
 
-void Player::setCoins(unsigned int iCoins) {
-	this->iCoins = iCoins;
+void Player::setCoins(unsigned int iCoinsToUse) {
+	iCoins = iCoinsToUse;
 }
 
 Sprite* Player::getMarioSprite() {

@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef SPIKEY_H
-#define SPIKEY_H
 
 #include "Minion.h"
 
@@ -11,7 +9,7 @@ private:
 
 public:
 	Spikey(int iXPos, int iYPos);
-	~Spikey(void);
+	~Spikey();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -21,4 +19,3 @@ public:
 	void collisionWithPlayer(bool TOP);
 };
 
-#endif

@@ -1,19 +1,13 @@
 #pragma once
 
-#ifndef VINE_H
-#define VINE_H
 
 #include "Minion.h"
 
 class Vine : public Minion
 {
-private:
-	// -- minionState = 0 VINE START, minionState = 1 VINE END
-
-	int iX, iY;
 public:
-	Vine(int iXPos, int iYPos, int minionState, int iBlockID);
-	~Vine(void);
+	Vine(int iXPos, int iYPos, int minionStateToUse, int iBlockIDToUse);
+	~Vine();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -21,6 +15,9 @@ public:
 	void minionPhysics();
 
 	void collisionWithPlayer(bool TOP);
+private:
+	// -- minionState = 0 VINE START, minionState = 1 VINE END
+
+	int iX, iY;
 };
 
-#endif

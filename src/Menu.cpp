@@ -3,12 +3,12 @@
 
 /* ******************************************** */
 
-Menu::Menu(void) {
-	this->activeMenuOption = 0;
+Menu::Menu() {
+	activeMenuOption = 0;
 }
 
 
-Menu::~Menu(void) {
+Menu::~Menu() {
 
 }
 

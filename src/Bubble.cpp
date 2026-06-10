@@ -4,16 +4,16 @@
 
 /* ******************************************** */
 
-Bubble::Bubble(int iXPos, int iYPos) {
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
+Bubble::Bubble(int iXPosToUse, int iYPosToUse) {
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
 
-	this->bDestoy = false;
+	bDestoy = false;
 
-	this->iBlockID = 96;
+	iBlockID = 96;
 }
 
-Bubble::~Bubble(void) {
+Bubble::~Bubble() {
 
 }
 

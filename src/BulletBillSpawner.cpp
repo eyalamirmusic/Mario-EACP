@@ -5,25 +5,25 @@
 
 /* ******************************************** */
 
-BulletBillSpawner::BulletBillSpawner(int iXPos, int iYPos, int minionState) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos;
+BulletBillSpawner::BulletBillSpawner(int iXPos, int iYPos, int minionStateToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos;
 
-	this->moveSpeed = 0;
+	moveSpeed = 0;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->minionState = minionState;
+	minionState = minionStateToUse;
 
-	this->iBlockID = 0;
-	this->minionSpawned = minionState != 0;
+	iBlockID = 0;
+	minionSpawned = minionStateToUse != 0;
 
 	srand((unsigned)time(NULL));
 
-	this->nextBulletBillFrameID = 12;
+	nextBulletBillFrameID = 12;
 }
 
-BulletBillSpawner::~BulletBillSpawner(void) {
+BulletBillSpawner::~BulletBillSpawner() {
 
 }
 

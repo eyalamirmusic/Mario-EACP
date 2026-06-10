@@ -9,20 +9,20 @@
 
 /* ******************************************** */
 
-Coin::Coin(int iXPos, int iYPos) {
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
+Coin::Coin(int iXPosToUse, int iYPosToUse) {
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
 
-	this->iSpriteID = 0;
-	this->iStepID = 0;
+	iSpriteID = 0;
+	iStepID = 0;
 
-	this->iLEFT = 80;
-	this->bTOP = true;
-	this->bDelete = false;
+	iLEFT = 80;
+	bTOP = true;
+	bDelete = false;
 }
 
 
-Coin::~Coin(void) {
+Coin::~Coin() {
 
 }
 

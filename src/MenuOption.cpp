@@ -2,14 +2,14 @@
 
 /* ******************************************** */
 
-MenuOption::MenuOption(std::string sText, int iXPos, int iYPos) {
-	this->sText = sText;
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
+MenuOption::MenuOption(std::string sTextToUse, int iXPosToUse, int iYPosToUse) {
+	sText = sTextToUse;
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
 }
 
 
-MenuOption::~MenuOption(void) {
+MenuOption::~MenuOption() {
 
 }
 
@@ -19,8 +19,8 @@ std::string MenuOption::getText() {
 	return sText;
 }
 
-void MenuOption::setText(std::string sText) {
-	this->sText = sText;
+void MenuOption::setText(std::string sTextToUse) {
+	sText = sTextToUse;
 }
 
 int MenuOption::getXPos() {

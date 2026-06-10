@@ -5,24 +5,24 @@
 
 /* ******************************************** */
 
-UpFire::UpFire(int iXPos, int iYJump) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)CCFG::GAME_HEIGHT + 16;
+UpFire::UpFire(int iXPos, int iYJumpToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)CCFG::GAME_HEIGHT + 16;
 
-	this->moveDirection = true;
+	moveDirection = true;
 
-	this->nextJumpFrameID = 0;
-	this->collisionOnlyWithPlayer = true;
+	nextJumpFrameID = 0;
+	collisionOnlyWithPlayer = true;
 
-	this->iYJump = iYJump + 16;
-	this->jumpDistance = (float)iYJump + 16;
+	iYJump = iYJumpToUse + 16;
+	jumpDistance = (float)iYJumpToUse + 16;
 
-	this->iBlockID = 32;
+	iBlockID = 32;
 
 	srand((unsigned)time(NULL));
 }
 
-UpFire::~UpFire(void) {
+UpFire::~UpFire() {
 
 }
 

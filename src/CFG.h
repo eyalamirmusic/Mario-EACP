@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef CFG_H
-#define CFG_H
 
 #include "Text.h"
 #include "MenuManager.h"
@@ -9,20 +7,9 @@
 
 class CCFG
 {
-private:
-	static MenuManager* oMM;
-	static Text* oText;
-	static CIMG* tSMBLOGO;
-	static Music* oMusic;
 public:
-	CCFG(void);
-	~CCFG(void);
-
-	static int GAME_WIDTH, GAME_HEIGHT;
-
-	static bool keySpace;
-
-	static int keyIDA, keyIDS, keyIDD, keyIDSpace, keyIDShift;
+	CCFG();
+	~CCFG();
 
 	static std::string getKeyString(int keyID);
 
@@ -33,7 +20,18 @@ public:
 	static MenuManager* getMM();
 	static Music* getMusic();
 
+private:
+	static MenuManager* oMM;
+	static Text* oText;
+	static CIMG* tSMBLOGO;
+	static Music* oMusic;
+public:
+	static int GAME_WIDTH, GAME_HEIGHT;
+
+	static bool keySpace;
+
+	static int keyIDA, keyIDS, keyIDD, keyIDSpace, keyIDShift;
+
 	static bool canMoveBackward;
 };
 
-#endif

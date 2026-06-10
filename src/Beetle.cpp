@@ -3,17 +3,17 @@
 
 /* ******************************************** */
 
-Beetle::Beetle(int iXPos, int iYPos, bool moveDirection) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos;
+Beetle::Beetle(int iXPos, int iYPos, bool moveDirectionToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos;
 
-	this->minionState = 0;
-	this->iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 53 : CCore::getMap()->getLevelType() == 1 ? 55 : 57;
-	this->moveDirection = moveDirection;
-	this->moveSpeed = 1;
+	minionState = 0;
+	iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 53 : CCore::getMap()->getLevelType() == 1 ? 55 : 57;
+	moveDirection = moveDirectionToUse;
+	moveSpeed = 1;
 }
 
-Beetle::~Beetle(void) {
+Beetle::~Beetle() {
 
 }
 

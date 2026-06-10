@@ -1,25 +1,22 @@
 #pragma once
 
-#ifndef MENUOPTION_H
-#define MENUOPTION_H
 
 #include <string>
 
 class MenuOption
 {
-private:
-	std::string sText;
-	int iXPos, iYPos;
-
 public:
-	MenuOption(std::string sText, int iXPos, int iYPos);
-	~MenuOption(void);
+	MenuOption(std::string sTextToUse, int iXPosToUse, int iYPosToUse);
+	~MenuOption();
 
 	std::string getText();
-	void setText(std::string sText);
+	void setText(std::string sTextToUse);
 
 	int getXPos();
 	int getYPos();
+
+private:
+	std::string sText;
+	int iXPos, iYPos;
 };
 
-#endif

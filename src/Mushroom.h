@@ -1,21 +1,13 @@
 #pragma once
 
-#ifndef MUSHROOM_H
-#define MUSHROOM_H
 
 #include "Minion.h"
 
 class Mushroom : public Minion
 {
-private:
-	bool inSpawnState;
-	int inSpawnY;
-	bool powerUP;
-	int iX, iY; // inSpawnState draw Block
-
 public:
-	Mushroom(int iXPos, int iYPos, bool powerUP, int iX, int iY);
-	~Mushroom(void);
+	Mushroom(int iXPos, int iYPos, bool powerUPToUse, int iXToUse, int iYToUse);
+	~Mushroom();
 
 	void Update();
 	bool updateMinion();
@@ -25,6 +17,11 @@ public:
 	void collisionWithPlayer(bool TOP);
 
 	void setMinionState(int minionState);
+
+private:
+	bool inSpawnState;
+	int inSpawnY;
+	bool powerUP;
+	int iX, iY; // inSpawnState draw Block
 };
 
-#endif

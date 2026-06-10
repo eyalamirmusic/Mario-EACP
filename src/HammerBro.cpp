@@ -6,34 +6,34 @@
 /* ******************************************** */
 
 HammerBro::HammerBro(int iXPos, int iYPos) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos + 18;
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos + 18;
 
-	this->moveDIR = true;
-	this->moveDirection = true;
-	this->moveSpeed = 1;
-	this->minionState = 0;
+	moveDIR = true;
+	moveDirection = true;
+	moveSpeed = 1;
+	minionState = 0;
 
-	this->iHitBoxX = 32;
-	this->iHitBoxY = 48;
+	iHitBoxX = 32;
+	iHitBoxY = 48;
 
-	this->iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 43 : 45;
+	iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 43 : 45;
 
-	this->moveDistance = 16.0f;
+	moveDistance = 16.0f;
 
-	this->newY = true;
+	newY = true;
 
 	srand((unsigned)time(NULL));
 
-	this->nextJumpFrameID = rand()%175 + 125;
-	this->currentJumpDistance = 0;
-	this->jumpDistance = 0;
+	nextJumpFrameID = rand()%175 + 125;
+	currentJumpDistance = 0;
+	jumpDistance = 0;
 
-	this->hammerID = 0;
-	this->nextHammerFrameID = 65;
+	hammerID = 0;
+	nextHammerFrameID = 65;
 }
 
-HammerBro::~HammerBro(void) {
+HammerBro::~HammerBro() {
 
 }
 
@@ -93,9 +93,9 @@ void HammerBro::Update() {
 		}
 
 		if(nextHammerFrameID < 15) {
-			this->iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 44 : 46;
+			iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 44 : 46;
 		} else {
-			this->iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 43 : 45;
+			iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 43 : 45;
 		}
 
 		if(nextHammerFrameID < 0) {

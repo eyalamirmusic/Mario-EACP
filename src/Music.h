@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef MUSIC_H
-#define MUSIC_H
 
 #include "SDL_mixer.h"
 #include <string>
@@ -9,17 +7,7 @@
 
 class Music
 {
-private:
-	std::vector<Mix_Music*> vMusic;
-	std::vector<Mix_Chunk*> vChunk;
-
-	int iVolume;
 public:
-	Music(void);
-	~Music(void);
-
-	bool musicStopped;
-
 	enum eMusic {
 		mNOTHING,
 		mOVERWORLD,
@@ -35,8 +23,6 @@ public:
 		mSTARFAST,
 		mSCORERING,
 	};
-
-	eMusic currentMusic;
 
 	enum eChunk {
 		cCOIN,
@@ -70,6 +56,9 @@ public:
 		cPRINCESSMUSIC,
 	};
 
+	Music();
+	~Music();
+
 	void changeMusic(bool musicByLevel, bool forceChange);
 
 	void PlayMusic();
@@ -85,7 +74,16 @@ public:
 	// -- get & set
 
 	int getVolume();
-	void setVolume(int iVolume);
+	void setVolume(int iVolumeToUse);
+
+private:
+	std::vector<Mix_Music*> vMusic;
+	std::vector<Mix_Chunk*> vChunk;
+
+	int iVolume;
+public:
+	bool musicStopped;
+
+	eMusic currentMusic;
 };
 
-#endif

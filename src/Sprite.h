@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef SPRITE_H
-#define SPRITE_H
 
 #include "IMG.h"
 #include <string>
@@ -9,6 +7,16 @@
 
 class Sprite
 {
+public:
+	Sprite();
+	Sprite(SDL_Renderer* rR, std::vector<std::string> tSprite, std::vector<unsigned int> iDelayToUse, bool bRotateToUse);
+	~Sprite();
+
+	void Update();
+
+	/* ----- get & set ----- */
+	CIMG* getTexture();
+	CIMG* getTexture(int iID);
 private:
 	std::vector<CIMG*> tSprite;
 	std::vector<unsigned int> iDelay;
@@ -20,18 +28,6 @@ private:
 	int iEndFrame;
 
 	unsigned long lTimePassed;
-
-public:
-	Sprite(void);
-	Sprite(SDL_Renderer* rR, std::vector<std::string> tSprite, std::vector<unsigned int> iDelay, bool bRotate);
-	~Sprite(void);
-
-	void Update();
-
-	/* ----- get & set ----- */
-	CIMG* getTexture();
-	CIMG* getTexture(int iID);
 };
 
-#endif
 

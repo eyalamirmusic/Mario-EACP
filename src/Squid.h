@@ -1,17 +1,13 @@
 #pragma once
 
-#ifndef SQUID_H
-#define SQUID_H
 
 #include "Minion.h"
 
 class Squid : public Minion
 {
-private:
-	int moveXDistance, moveYDistance;
 public:
 	Squid(int iXPos, int iYPos);
-	~Squid(void);
+	~Squid();
 	
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -20,6 +16,7 @@ public:
 	void collisionWithPlayer(bool TOP);
 
 	void changeBlockID();
+private:
+	int moveXDistance, moveYDistance;
 };
 
-#endif

@@ -3,30 +3,30 @@
 
 /* ******************************************** */
 
-Plant::Plant(int fXPos, int fYPos, int iBlockID) {
-	this->fXPos = (float)fXPos + 2;
-	this->fYPos = (float)fYPos + 6;
+Plant::Plant(int fXPosToUse, int fYPosToUse, int iBlockIDToUse) {
+	fXPos = (float)fXPosToUse + 2;
+	fYPos = (float)fYPosToUse + 6;
 
-	this->iHitBoxX = 28;
-	this->iHitBoxY = 38;
+	iHitBoxX = 28;
+	iHitBoxY = 38;
 
-	this->iBlockID = iBlockID;
+	iBlockID = iBlockIDToUse;
 
-	this->bWait = true;
-	this->iTime = SDL_GetTicks();
+	bWait = true;
+	iTime = SDL_GetTicks();
 
-	this->lockPlant = false;
+	lockPlant = false;
 
 	// -- true = TOP, false = BOT
-	this->moveDirection = true;
+	moveDirection = true;
 
-	this->iLength = 50;
+	iLength = 50;
 
-	this->X = CCore::getMap()->getBlockIDX((int)fXPos);
-	this->Y = CCore::getMap()->getBlockIDY((int)fYPos);
+	X = CCore::getMap()->getBlockIDX((int)fXPosToUse);
+	Y = CCore::getMap()->getBlockIDY((int)fYPosToUse);
 }
 
-Plant::~Plant(void) {
+Plant::~Plant() {
 
 }
 
@@ -104,12 +104,12 @@ void Plant::lockMinion() {
 	iTime = SDL_GetTicks();
 }
 
-void Plant::setMinionState(int minionState) {
-	if(minionState < 0) {
-		this->minionState = -1;
+void Plant::setMinionState(int minionStateToUse) {
+	if(minionStateToUse < 0) {
+		minionState = -1;
 		points(200);
 	} else {
-		this->minionState = minionState;
+		minionState = minionStateToUse;
 	}
 }
 

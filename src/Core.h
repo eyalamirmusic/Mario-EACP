@@ -1,12 +1,31 @@
 #pragma once
 
-#ifndef CORE_H
-#define CORE_H
 
 #include "Map.h"
 
 class CCore
 {
+private:
+	// ----- Methods
+
+	void Input();
+	void MouseInput();
+	void InputPlayer();
+	void InputMenu();
+public:
+	CCore();
+	~CCore();
+
+	void mainLoop();
+
+	void Update();
+	void Draw();
+
+	void resetMove();
+	static void resetKeys();
+	
+	/* ----- get & set ----- */
+	static Map* getMap();
 private:
 	SDL_Window* window;
 	SDL_Renderer* rR;
@@ -32,32 +51,10 @@ private:
 	// ----- INPUT
 
 	static Map* oMap;
-
-	// ----- Methods
-
-	void Input();
-	void MouseInput();
-	void InputPlayer();
-	void InputMenu();
 public:
-	CCore(void);
-	~CCore(void);
-
 	static bool quitGame;
-
-	void mainLoop();
-
-	void Update();
-	void Draw();
-
-	void resetMove();
-	static void resetKeys();
 
 	static bool mouseLeftPressed, mouseRightPressed;
 	static int mouseX, mouseY;
-	
-	/* ----- get & set ----- */
-	static Map* getMap();
 };
 
-#endif

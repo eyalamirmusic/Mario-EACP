@@ -2,33 +2,33 @@
 
 /* ******************************************** */
 
-MapLevel::MapLevel(void) { }
+MapLevel::MapLevel() { }
 
-MapLevel::MapLevel(int iBlockID) {
-	this->iBlockID = iBlockID;
+MapLevel::MapLevel(int iBlockIDToUse) {
+	iBlockID = iBlockIDToUse;
 
-	this->iNumOfUse = 0;
+	iNumOfUse = 0;
 
-	this->blockAnimation = false;
-	this->iYPos = 0;
-	this->bYDirection = true;
+	blockAnimation = false;
+	iYPos = 0;
+	bYDirection = true;
 
-	this->spawnMushroom = false;
-	this->spawnStar = false;
+	spawnMushroom = false;
+	spawnStar = false;
 
-	this->powerUP = true;
+	powerUP = true;
 }
 
-MapLevel::~MapLevel(void) {
+MapLevel::~MapLevel() {
 
 }
 
 /* ******************************************** */
 
 void MapLevel::startBlockAnimation() {
-	this->blockAnimation = true;
-	this->iYPos = 0;
-	this->bYDirection = true;
+	blockAnimation = true;
+	iYPos = 0;
+	bYDirection = true;
 }
 
 int MapLevel::updateYPos() {
@@ -70,8 +70,8 @@ int MapLevel::getBlockID() {
 	return iBlockID;
 }
 
-void MapLevel::setBlockID(int iBlockID) {
-	this->iBlockID = iBlockID;
+void MapLevel::setBlockID(int iBlockIDToUse) {
+	iBlockID = iBlockIDToUse;
 }
 
 int MapLevel::getYPos() {
@@ -82,30 +82,30 @@ int MapLevel::getNumOfUse() {
 	return iNumOfUse;
 }
 
-void MapLevel::setNumOfUse(int iNumOfUse) {
-	this->iNumOfUse = iNumOfUse;
+void MapLevel::setNumOfUse(int iNumOfUseToUse) {
+	iNumOfUse = iNumOfUseToUse;
 }
 
 bool MapLevel::getSpawnMushroom() {
 	return spawnMushroom;
 }
 
-void MapLevel::setSpawnMushroom(bool spawnMushroom) {
-	this->spawnMushroom = spawnMushroom;
+void MapLevel::setSpawnMushroom(bool spawnMushroomToUse) {
+	spawnMushroom = spawnMushroomToUse;
 }
 
 bool MapLevel::getPowerUP() {
 	return powerUP;
 }
 
-void MapLevel::setPowerUP(bool powerUP) {
-	this->powerUP = powerUP;
+void MapLevel::setPowerUP(bool powerUPToUse) {
+	powerUP = powerUPToUse;
 }
 
 bool MapLevel::getSpawnStar() {
 	return spawnStar;
 }
 
-void MapLevel::setSpawnStar(bool spawnStar) {
-	this->spawnStar = spawnStar;
+void MapLevel::setSpawnStar(bool spawnStarToUse) {
+	spawnStar = spawnStarToUse;
 }

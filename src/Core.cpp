@@ -26,11 +26,11 @@ bool CCore::keyShift = false;
 bool CCore::keyAPressed = false;
 bool CCore::keyDPressed = false;
 
-CCore::CCore(void) {
-	this->quitGame = false;
-	this->iFPS = 0;
-	this->iNumOfFPS = 0;
-	this->lFPSTime = 0;
+CCore::CCore() {
+	quitGame = false;
+	iFPS = 0;
+	iNumOfFPS = 0;
+	lFPSTime = 0;
 
 	SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_AUDIO);
 	
@@ -61,11 +61,11 @@ CCore::CCore(void) {
 
 	CCFG::getMusic()->PlayMusic();
 
-	this->keyMenuPressed = this->movePressed = this->keyS = this->keyW = this->keyA = this->keyD = this->keyShift = false;
+	keyMenuPressed = movePressed = keyS = keyW = keyA = keyD = keyShift = false;
 
-	this->keyAPressed = this->keyDPressed = this->firstDir = false;
+	keyAPressed = keyDPressed = firstDir = false;
 
-	this->mouseX = this->mouseY = 0;
+	mouseX = mouseY = 0;
 
 	CCFG::keyIDA = SDLK_a;
 	CCFG::keyIDS = SDLK_s;
@@ -74,7 +74,7 @@ CCore::CCore(void) {
 	CCFG::keyIDShift = SDLK_LSHIFT;
 }
 
-CCore::~CCore(void) {
+CCore::~CCore() {
 	delete oMap;
 	delete mainEvent;
 	SDL_DestroyRenderer(rR);
@@ -370,7 +370,7 @@ void CCore::Draw() {
 /* ******************************************** */
 
 void CCore::resetMove() {
-	this->keyAPressed = this->keyDPressed = false;
+	keyAPressed = keyDPressed = false;
 }
 
 Map* CCore::getMap() {

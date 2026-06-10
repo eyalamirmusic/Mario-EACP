@@ -3,15 +3,15 @@
 
 /* ******************************************** */
 
-Goombas::Goombas(int iX, int iY, int iBlockID, bool moveDirection) {
-	this->fXPos = (float)iX;
-	this->fYPos = (float)iY;
-	this->iBlockID = iBlockID;
-	this->moveDirection = moveDirection;
-	this->moveSpeed = 1;
+Goombas::Goombas(int iX, int iY, int iBlockIDToUse, bool moveDirectionToUse) {
+	fXPos = (float)iX;
+	fYPos = (float)iY;
+	iBlockID = iBlockIDToUse;
+	moveDirection = moveDirectionToUse;
+	moveSpeed = 1;
 }
 
-Goombas::~Goombas(void) {
+Goombas::~Goombas() {
 
 }
 
@@ -57,12 +57,12 @@ void Goombas::collisionWithPlayer(bool TOP) {
 
 /* ******************************************** */
 
-void Goombas::setMinionState(int minionState) {
-	this->minionState = minionState;
+void Goombas::setMinionState(int minionStateToUse) {
+	minionState = minionStateToUse;
 
-	if (this->minionState == 1) {
+	if (minionState == 1) {
 		deadTime = SDL_GetTicks();
 	}
 
-	Minion::setMinionState(minionState);
+	Minion::setMinionState(minionStateToUse);
 }

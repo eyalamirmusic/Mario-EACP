@@ -3,28 +3,28 @@
 
 /* ******************************************** */
 
-Hammer::Hammer(int iXPos, int iYPos, bool moveDirection) {
-	this->fXPos = (float)iXPos + 4;
-	this->fYPos = (float)iYPos + 4;
+Hammer::Hammer(int iXPos, int iYPos, bool moveDirectionToUse) {
+	fXPos = (float)iXPos + 4;
+	fYPos = (float)iYPos + 4;
 
-	this->iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 47 : 48;
+	iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 47 : 48;
 
-	this->iHitBoxX = 24;
-	this->iHitBoxY = 24;
+	iHitBoxX = 24;
+	iHitBoxY = 24;
 
-	this->moveDirection = moveDirection;
-	this->jumpState = 1;
-	this->jumpDistance = 48;
-	this->currentJumpDistance = 0;
-	this->moveSpeed = 0;
-	this->minionState = 0;
+	moveDirection = moveDirectionToUse;
+	jumpState = 1;
+	jumpDistance = 48;
+	currentJumpDistance = 0;
+	moveSpeed = 0;
+	minionState = 0;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 }
 
-Hammer::~Hammer(void) {
+Hammer::~Hammer() {
 
 }
 

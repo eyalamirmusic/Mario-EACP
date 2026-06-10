@@ -4,12 +4,12 @@
 
 /* ******************************************** */
 
-LoadingMenu::LoadingMenu(void) {
-	this->iTime = 0;
-	this->loadingType = true;
+LoadingMenu::LoadingMenu() {
+	iTime = 0;
+	loadingType = true;
 }
 
-LoadingMenu::~LoadingMenu(void) {
+LoadingMenu::~LoadingMenu() {
 
 }
 
@@ -58,5 +58,5 @@ void LoadingMenu::Draw(SDL_Renderer* rR) {
 /* ******************************************** */
 
 void LoadingMenu::updateTime() {
-	this->iTime = SDL_GetTicks();
+	iTime = SDL_GetTicks();
 }

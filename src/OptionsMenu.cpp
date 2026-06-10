@@ -4,24 +4,24 @@
 
 /* ******************************************** */
 
-OptionsMenu::OptionsMenu(void) {
+OptionsMenu::OptionsMenu() {
 	rRect.x = 58;
 	rRect.y = 48;
 	rRect.w = 403;
 	rRect.h = 324;
 
-	this->lMO.push_back(new MenuOption("VOLUME", 73, 65));
-	this->lMO.push_back(new MenuOption("LEFT", 73, 89));
-	this->lMO.push_back(new MenuOption("DOWN", 73, 113));
-	this->lMO.push_back(new MenuOption("RIGHT", 73, 137));
-	this->lMO.push_back(new MenuOption("JUMP", 73, 161));
-	this->lMO.push_back(new MenuOption("RUN", 73, 185));
-	this->lMO.push_back(new MenuOption("CAN MOVE BACKWARD", 73, 209));
-	this->lMO.push_back(new MenuOption("MAIN MENU", 73, 257));
+	lMO.push_back(new MenuOption("VOLUME", 73, 65));
+	lMO.push_back(new MenuOption("LEFT", 73, 89));
+	lMO.push_back(new MenuOption("DOWN", 73, 113));
+	lMO.push_back(new MenuOption("RIGHT", 73, 137));
+	lMO.push_back(new MenuOption("JUMP", 73, 161));
+	lMO.push_back(new MenuOption("RUN", 73, 185));
+	lMO.push_back(new MenuOption("CAN MOVE BACKWARD", 73, 209));
+	lMO.push_back(new MenuOption("MAIN MENU", 73, 257));
 
-	this->numOfMenuOptions = lMO.size();
+	numOfMenuOptions = lMO.size();
 
-	this->inSetKey = this->resetSetKey = false;
+	inSetKey = resetSetKey = false;
 
 	rSetKeyRect.x = 75;
 	rSetKeyRect.y = 284;
@@ -38,10 +38,10 @@ OptionsMenu::OptionsMenu(void) {
 	rVolume.h = 16;
 	rVolume.w = 100;
 
-	this->escapeToMainMenu = true;
+	escapeToMainMenu = true;
 }
 
-OptionsMenu::~OptionsMenu(void) {
+OptionsMenu::~OptionsMenu() {
 
 }
 
@@ -231,6 +231,6 @@ void OptionsMenu::updateVolumeRect() {
 	rVolume.w = CCFG::getMusic()->getVolume()*2;
 }
 
-void OptionsMenu::setEscapeToMainMenu(bool escapeToMainMenu) {
-	this->escapeToMainMenu = escapeToMainMenu;
+void OptionsMenu::setEscapeToMainMenu(bool escapeToMainMenuToUse) {
+	escapeToMainMenu = escapeToMainMenuToUse;
 }

@@ -5,7 +5,7 @@
 
 /* ******************************************** */
 
-Music::Music(void) {
+Music::Music() {
 	Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
 	vMusic.push_back(loadMusic("overworld"));
@@ -52,10 +52,10 @@ Music::Music(void) {
 	vChunk.push_back(loadChunk("princessmusic"));
 
 	setVolume(100);
-	this->currentMusic = mNOTHING;
+	currentMusic = mNOTHING;
 }
 
-Music::~Music(void) {
+Music::~Music() {
 	for(unsigned int i = 0; i < vMusic.size(); i++) {
 		Mix_FreeMusic(vMusic[i]);
 	}
@@ -171,7 +171,7 @@ int Music::getVolume() {
 	return iVolume;
 }
 
-void Music::setVolume(int iVolume) {
-	this->iVolume = iVolume;
-	Mix_VolumeMusic(iVolume);
+void Music::setVolume(int iVolumeToUse) {
+	iVolume = iVolumeToUse;
+	Mix_VolumeMusic(iVolumeToUse);
 }

@@ -1,12 +1,19 @@
 #pragma once
 
-#ifndef POINTS_H
-#define POINTS_H
 
 #include "header.h"
 
 class Points
 {
+public:
+	Points(int iXPosToUse, int iYPosToUse, std::string sTextToUse);
+	Points(int iXPosToUse, int iYPosToUse, std::string sTextToUse, int iWToUse, int iHToUse);
+	~Points();
+
+	void Update();
+	void Draw(SDL_Renderer* rR);
+
+	bool getDelete();
 private:
 	int iXPos, iYPos, iYLEFT;
 
@@ -15,15 +22,5 @@ private:
 	int iW, iH;
 
 	bool bDelete;
-public:
-	Points(int iXPos, int iYPos, std::string sText);
-	Points(int iXPos, int iYPos, std::string sText, int iW, int iH);
-	~Points(void);
-
-	void Update();
-	void Draw(SDL_Renderer* rR);
-
-	bool getDelete();
 };
 
-#endif

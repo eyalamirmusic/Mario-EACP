@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef FLAG_H
-#define FLAG_H
 
 #include "header.h"
 #include "IMG.h"
@@ -11,8 +9,13 @@ class Flag
 private:
 	
 public:
-	Flag(int iXPos, int iYPos);
-	~Flag(void);
+	Flag(int iXPosToUse, int iYPosToUse);
+	~Flag();
+
+	void Update();
+	void UpdateCastleFlag();
+	void Draw(SDL_Renderer* rR, CIMG* iIMG);
+	void DrawCastleFlag(SDL_Renderer* rR, CIMG* iIMG);
 
 	int iXPos, iYPos;
 	int iBlockID;
@@ -22,11 +25,5 @@ public:
 
 	int castleFlagExtraXPos;
 	int castleFlagY;
-
-	void Update();
-	void UpdateCastleFlag();
-	void Draw(SDL_Renderer* rR, CIMG* iIMG);
-	void DrawCastleFlag(SDL_Renderer* rR, CIMG* iIMG);
 };
 
-#endif

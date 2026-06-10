@@ -3,29 +3,29 @@
 
 /* ******************************************** */
 
-Pipe::Pipe(int iType, int iLX, int iLY, int iRX, int iRY, int newPlayerPosX, int newPlayerPosY, int newCurrentLevel, int newLevelType, bool newMoveMap, int iDelay, int iSpeed, bool newUnderWater) {
-	this->iType = iType;
+Pipe::Pipe(int iTypeToUse, int iLXToUse, int iLYToUse, int iRXToUse, int iRYToUse, int newPlayerPosXToUse, int newPlayerPosYToUse, int newCurrentLevelToUse, int newLevelTypeToUse, bool newMoveMapToUse, int iDelayToUse, int iSpeedToUse, bool newUnderWaterToUse) {
+	iType = iTypeToUse;
 	
-	this->iLX = iLX;
-	this->iLY = iLY;
-	this->iRX = iRX;
-	this->iRY = iRY;
+	iLX = iLXToUse;
+	iLY = iLYToUse;
+	iRX = iRXToUse;
+	iRY = iRYToUse;
 
-	this->newPlayerPosX = newPlayerPosX;
-	this->newPlayerPosY = newPlayerPosY;
+	newPlayerPosX = newPlayerPosXToUse;
+	newPlayerPosY = newPlayerPosYToUse;
 
-	this->newCurrentLevel = newCurrentLevel;
-	this->newLevelType = newLevelType;
-	this->newMoveMap = newMoveMap;
-	this->newUnderWater = newUnderWater;
+	newCurrentLevel = newCurrentLevelToUse;
+	newLevelType = newLevelTypeToUse;
+	newMoveMap = newMoveMapToUse;
+	newUnderWater = newUnderWaterToUse;
 
-	this->iDelay = iDelay;
+	iDelay = iDelayToUse;
 
-	this->iSpeed = iSpeed;
+	iSpeed = iSpeedToUse;
 }
 
 
-Pipe::~Pipe(void) {
+Pipe::~Pipe() {
 
 }
 

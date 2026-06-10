@@ -3,20 +3,20 @@
 
 /* ******************************************** */
 
-MenuManager::MenuManager(void) {
-	this->currentGameState = eMainMenu;
+MenuManager::MenuManager() {
+	currentGameState = eMainMenu;
 
-	this->oMainMenu = new MainMenu();
-	this->oLoadingMenu = new LoadingMenu();
-	this->oAboutMenu = new AboutMenu();
-	//this->oConsole = new Console();
-	this->oOptionsMenu = new OptionsMenu();
-	//this->oLE = new LevelEditor();
-	this->oPauseMenu = new PauseMenu();
+	oMainMenu = new MainMenu();
+	oLoadingMenu = new LoadingMenu();
+	oAboutMenu = new AboutMenu();
+	//oConsole = new Console();
+	oOptionsMenu = new OptionsMenu();
+	//oLE = new LevelEditor();
+	oPauseMenu = new PauseMenu();
 }
 
 
-MenuManager::~MenuManager(void) {
+MenuManager::~MenuManager() {
 	delete activeOption;
 	delete oMainMenu;
 	delete oLoadingMenu;
@@ -205,7 +205,7 @@ int MenuManager::getViewID() {
 }
 
 void MenuManager::setViewID(gameState viewID) {
-	this->currentGameState = viewID;
+	currentGameState = viewID;
 }
 
 CIMG* MenuManager::getActiveOption() {

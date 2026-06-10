@@ -10,31 +10,31 @@
 
 /* ******************************************** */
 
-Points::Points(int iXPos, int iYPos, std::string sText) {
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
-	this->sText = sText;
-	this->iYLEFT = 96;
+Points::Points(int iXPosToUse, int iYPosToUse, std::string sTextToUse) {
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
+	sText = sTextToUse;
+	iYLEFT = 96;
 
-	this->iW = 8;
-	this->iH = 16;
+	iW = 8;
+	iH = 16;
 
-	this->bDelete = false;
+	bDelete = false;
 }
 
-Points::Points(int iXPos, int iYPos, std::string sText, int iW, int iH) {
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
-	this->sText = sText;
-	this->iYLEFT = 96;
+Points::Points(int iXPosToUse, int iYPosToUse, std::string sTextToUse, int iWToUse, int iHToUse) {
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
+	sText = sTextToUse;
+	iYLEFT = 96;
 
-	this->iW = iW;
-	this->iH = iH;
+	iW = iWToUse;
+	iH = iHToUse;
 
-	this->bDelete = false;
+	bDelete = false;
 }
 
-Points::~Points(void) {
+Points::~Points() {
 	
 }
 

@@ -3,23 +3,23 @@
 
 /* ******************************************** */
 
-Fire::Fire(float fXPos, float fYPos, int toYPos) {
-	this->fXPos = fXPos;
-	this->fYPos = fYPos;
-	this->toYPos = toYPos;
+Fire::Fire(float fXPosToUse, float fYPosToUse, int toYPosToUse) {
+	fXPos = fXPosToUse;
+	fYPos = fYPosToUse;
+	toYPos = toYPosToUse;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->moveDirection = true;
+	moveDirection = true;
 
-	this->iBlockID = 22;
-	this->iHitBoxX = 48;
-	this->iHitBoxY = 10;
+	iBlockID = 22;
+	iHitBoxX = 48;
+	iHitBoxY = 10;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 }
 
-Fire::~Fire(void) {
+Fire::~Fire() {
 
 }
 

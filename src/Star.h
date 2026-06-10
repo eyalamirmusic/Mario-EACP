@@ -1,19 +1,13 @@
 #pragma once
 
-#ifndef STAR_H
-#define STAR_H
 
 #include "Minion.h"
 
 class Star : public Minion
 {
-private:
-	bool inSpawnState;
-	int inSpawnY;
-	int iX, iY; // inSpawnState draw Block
 public:
-	Star(int iXPos, int iYPos, int iX, int iY);
-	~Star(void);
+	Star(int iXPos, int iYPos, int iXToUse, int iYToUse);
+	~Star();
 
 	void Update();
 	bool updateMinion();
@@ -25,6 +19,9 @@ public:
 	void collisionWithPlayer(bool TOP);
 
 	void setMinionState(int minionState);
+private:
+	bool inSpawnState;
+	int inSpawnY;
+	int iX, iY; // inSpawnState draw Block
 };
 
-#endif

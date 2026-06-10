@@ -3,31 +3,31 @@
 
 /* ******************************************** */
 
-Minion::Minion(void) {
-	this->minionState = 0;
-	this->iHitBoxX = this->iHitBoxY = 32;
+Minion::Minion() {
+	minionState = 0;
+	iHitBoxX = iHitBoxY = 32;
 
-	this->killOtherUnits = false;
-	this->minionSpawned = false;
-	this->collisionOnlyWithPlayer = false;
+	killOtherUnits = false;
+	minionSpawned = false;
+	collisionOnlyWithPlayer = false;
 
-	this->moveDirection = true;
-	this->moveSpeed = 1;
+	moveDirection = true;
+	moveSpeed = 1;
 
-	this->jumpState = 0;
-	this->startJumpSpeed = 6.65f;
-	this->currentFallingSpeed = 2.2f;
+	jumpState = 0;
+	startJumpSpeed = 6.65f;
+	currentFallingSpeed = 2.2f;
 
-	this->currentJumpSpeed = 0;
-	this->jumpDistance = 0;
-	this->currentJumpDistance = 0;
+	currentJumpSpeed = 0;
+	jumpDistance = 0;
+	currentJumpDistance = 0;
 
-	this->deadTime = -1;
+	deadTime = -1;
 
-	this->onAnotherMinion = false;
+	onAnotherMinion = false;
 }
 
-Minion::~Minion(void) {
+Minion::~Minion() {
 	
 }
 
@@ -198,8 +198,8 @@ int Minion::getBloockID() {
 	return iBlockID;
 }
 
-void Minion::setBlockID(int iBlockID) {
-	this->iBlockID = iBlockID;
+void Minion::setBlockID(int iBlockIDToUse) {
+	iBlockID = iBlockIDToUse;
 }
 
 int Minion::getXPos() {
@@ -211,16 +211,16 @@ int Minion::getYPos() {
 }
 
 void Minion::setYPos(int iYPos) {
-	this->fYPos = (float)iYPos;
+	fYPos = (float)iYPos;
 }
 
 int Minion::getMinionState() {
 	return minionState;
 }
 
-void Minion::setMinionState(int minionState) {
-	this->minionState = minionState;
-	if(minionState == -2) {
+void Minion::setMinionState(int minionStateToUse) {
+	minionState = minionStateToUse;
+	if(minionStateToUse == -2) {
 		deadTime = 16;
 		fYPos -= iHitBoxY/4;
 		points(200);

@@ -1,20 +1,13 @@
 #pragma once
 
-#ifndef MAINMENU_H
-#define MAINMENU_H
 
 #include "Menu.h"
 
 class MainMenu : public Menu
 {
-private:
-	bool selectWorld;
-	int activeWorldID, activeSecondWorldID;
-
-	SDL_Rect rSelectWorld;
 public:
-	MainMenu(void);
-	~MainMenu(void);
+	MainMenu();
+	~MainMenu();
 
 	void Update();
 	void Draw(SDL_Renderer* rR);
@@ -23,6 +16,10 @@ public:
 	void escape();
 
 	void updateActiveButton(int iDir);
+private:
+	bool selectWorld;
+	int activeWorldID, activeSecondWorldID;
+
+	SDL_Rect rSelectWorld;
 };
 
-#endif

@@ -3,23 +3,23 @@
 
 /* ******************************************** */
 
-Flower::Flower(int iXPos, int fYPos, int iX, int iY) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)fYPos;
+Flower::Flower(int iXPos, int fYPosToUse, int iXToUse, int iYToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)fYPosToUse;
 
-	this->iBlockID = 6;
-	this->moveSpeed = 2;
-	this->inSpawnState = true;
-	this->minionSpawned = true;
-	this->inSpawnY = 32;
-	this->moveDirection = false;
-	this->collisionOnlyWithPlayer = true;
+	iBlockID = 6;
+	moveSpeed = 2;
+	inSpawnState = true;
+	minionSpawned = true;
+	inSpawnY = 32;
+	moveDirection = false;
+	collisionOnlyWithPlayer = true;
 
-	this->iX = iX;
-	this->iY = iY;
+	iX = iXToUse;
+	iY = iYToUse;
 }
 
-Flower::~Flower(void) {
+Flower::~Flower() {
 
 }
 

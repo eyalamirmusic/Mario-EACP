@@ -3,19 +3,19 @@
 
 /* ******************************************** */
 
-Flag::Flag(int iXPos, int iYPos) {
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
+Flag::Flag(int iXPosToUse, int iYPosToUse) {
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
 
-	this->iYTextPos = CCFG::GAME_HEIGHT - 3*32;
-	this->iPoints = -1;
+	iYTextPos = CCFG::GAME_HEIGHT - 3*32;
+	iPoints = -1;
 
-	this->iBlockID = CCore::getMap()->getLevelType() == 4 || CCore::getMap()->getLevelType() == 3 ? 168 : 42;
+	iBlockID = CCore::getMap()->getLevelType() == 4 || CCore::getMap()->getLevelType() == 3 ? 168 : 42;
 
-	this->castleFlagExtraXPos = this->castleFlagY = 0;
+	castleFlagExtraXPos = castleFlagY = 0;
 }
 
-Flag::~Flag(void) {
+Flag::~Flag() {
 
 }
 

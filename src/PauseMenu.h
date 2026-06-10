@@ -1,17 +1,13 @@
 #pragma once
 
-#ifndef PAUSEMENU_H
-#define PAUSEMENU_H
 
 #include "Menu.h"
 
 class PauseMenu : public Menu
 {
-private:
-	SDL_Rect rPause;
 public:
-	PauseMenu(void);
-	~PauseMenu(void);
+	PauseMenu();
+	~PauseMenu();
 
 	void Update();
 	void Draw(SDL_Renderer* rR);
@@ -20,6 +16,8 @@ public:
 	void escape();
 
 	void updateActiveButton(int iDir);
+
+private:
+	SDL_Rect rPause;
 };
 
-#endif

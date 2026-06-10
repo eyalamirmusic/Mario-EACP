@@ -1,12 +1,23 @@
 #pragma once
 
-#ifndef BOWSER_H
-#define BOWSER_H
 
 #include "Minion.h"
 
 class Bowser : public Minion
 {
+public:
+	Bowser(float fXPosToUse, float fYPosToUse, bool spawnHammerToUse = false);
+	~Bowser();
+
+	void Update();
+	void Draw(SDL_Renderer* rR, CIMG* iIMG);
+
+	void minionPhysics();
+
+	void collisionWithPlayer(bool TOP);
+
+	void createFire();
+
 private:
 	// -- minionState, 0 = Normal, 1 = Shot, -1 = Dead
 
@@ -22,18 +33,5 @@ private:
 
 	int iYFireStart;
 	int iFireID;
-public:
-	Bowser(float fXPos, float fYPos, bool spawnHammer = false);
-	~Bowser(void);
-
-	void Update();
-	void Draw(SDL_Renderer* rR, CIMG* iIMG);
-
-	void minionPhysics();
-
-	void collisionWithPlayer(bool TOP);
-
-	void createFire();
 };
 
-#endif

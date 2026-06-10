@@ -4,12 +4,12 @@
 
 /* ******************************************** */
 
-LevelEditor::LevelEditor(void) {
-	this->rBlock.h = this->rBlock.w = 32;
-	this->currentBlockID = 0;
+LevelEditor::LevelEditor() {
+	rBlock.h = rBlock.w = 32;
+	currentBlockID = 0;
 }
 
-LevelEditor::~LevelEditor(void) {
+LevelEditor::~LevelEditor() {
 
 }
 

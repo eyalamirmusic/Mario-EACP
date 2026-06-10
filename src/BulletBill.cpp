@@ -3,33 +3,33 @@
 
 /* ******************************************** */
 
-BulletBill::BulletBill(int iXPos, int iYPos, bool moveDirection, int minionState) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos - 2;
+BulletBill::BulletBill(int iXPos, int iYPos, bool moveDirectionToUse, int minionStateToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos - 2;
 
-	this->moveDirection = CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos() + CCore::getMap()->getPlayer()->getHitBoxX()/32 < fXPos + iHitBoxX/32;
-	this->moveSpeed = 4;
+	moveDirection = CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos() + CCore::getMap()->getPlayer()->getHitBoxX()/32 < fXPos + iHitBoxX/32;
+	moveSpeed = 4;
 
-	this->iHitBoxY = 30;
+	iHitBoxY = 30;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->iBlockID = CCore::getMap()->getCurrentLevelID() == 22 ? 60 : 59;
+	iBlockID = CCore::getMap()->getCurrentLevelID() == 22 ? 60 : 59;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 
-	this->minionState = minionState;
+	minionState = minionStateToUse;
 
-	this->currentJumpSpeed = (float)CCore::getMap()->getBlockIDX((int)(fXPos + 16));
-	this->currentFallingSpeed = (float)CCore::getMap()->getBlockIDY((int)(fYPos));
+	currentJumpSpeed = (float)CCore::getMap()->getBlockIDX((int)(fXPos + 16));
+	currentFallingSpeed = (float)CCore::getMap()->getBlockIDY((int)(fYPos));
 
-	this->currentJumpDistance = (float)(CCore::getMap()->getCurrentLevelID() == 17 ? 73*32 : 0); // -- MIN X
-	this->jumpState = CCore::getMap()->getCurrentLevelID() == 17 ? 303*32 : CCore::getMap()->getMapWidth()*32; // -- MAX X
+	currentJumpDistance = (float)(CCore::getMap()->getCurrentLevelID() == 17 ? 73*32 : 0); // -- MIN X
+	jumpState = CCore::getMap()->getCurrentLevelID() == 17 ? 303*32 : CCore::getMap()->getMapWidth()*32; // -- MAX X
 
 	CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBULLETBILL);
 }
 
-BulletBill::~BulletBill(void) {
+BulletBill::~BulletBill() {
 
 }
 

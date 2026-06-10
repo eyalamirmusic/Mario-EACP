@@ -4,20 +4,20 @@
 /* ******************************************** */
 
 Spikey::Spikey(int iXPos, int iYPos) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos + 6;
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos + 6;
 
-	this->iHitBoxX = 32;
-	this->iHitBoxY = 26;
+	iHitBoxX = 32;
+	iHitBoxY = 26;
 
-	this->iBlockID = 52;
+	iBlockID = 52;
 
-	this->startJump(1);
+	startJump(1);
 
-	this->moveSpeed = 0;
+	moveSpeed = 0;
 }
 
-Spikey::~Spikey(void) {
+Spikey::~Spikey() {
 
 }
 

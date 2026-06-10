@@ -5,43 +5,43 @@
 
 /* ******************************************** */
 
-Cheep::Cheep(int iXPos, int iYPos, int minionType, int moveSpeed, bool moveDirection) {
+Cheep::Cheep(int iXPos, int iYPos, int minionType, int moveSpeedToUse, bool moveDirectionToUse) {
 	srand((unsigned)time(NULL));
 
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos + rand() % 16;
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos + rand() % 16;
 
-	this->moveY = false;
-	this->moveDirection = false;
+	moveY = false;
+	moveDirection = false;
 
-	this->iHitBoxX = 30;
-	this->iHitBoxY = 28;
+	iHitBoxX = 30;
+	iHitBoxY = 28;
 
 	if(minionType == 1) {
-		this->minionState = 1;
-		this->moveSpeed = 2;
-		this->iBlockID = 31;
+		minionState = 1;
+		moveSpeed = 2;
+		iBlockID = 31;
 	} else if(minionType == 0) {
-		this->minionState = 0;
-		this->moveSpeed = 1;
-		this->iBlockID = 30;
+		minionState = 0;
+		moveSpeed = 1;
+		iBlockID = 30;
 	} else {
-		this->minionState = minionType;
-		this->moveSpeed = moveSpeed;
-		this->iBlockID = 31;
+		minionState = minionType;
+		moveSpeed = moveSpeedToUse;
+		iBlockID = 31;
 
-		this->moveDirection = moveDirection;
+		moveDirection = moveDirectionToUse;
 
-		this->iHitBoxY = 20;
+		iHitBoxY = 20;
 
-		this->jumpDistance = 11*32.0f + rand()%80;
+		jumpDistance = 11*32.0f + rand()%80;
 		moveYDIR = true;
 	}
 	
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 }
 
-Cheep::~Cheep(void) {
+Cheep::~Cheep() {
 
 }
 
@@ -117,7 +117,7 @@ void Cheep::Update() {
 				jumpDistance -= 2.5f;
 			} else {
 				moveYDIR = !moveYDIR;
-				this->jumpDistance = 13*32;
+				jumpDistance = 13*32;
 			}
 		} else {
 			if(jumpDistance > 11*32) {
@@ -168,9 +168,9 @@ void Cheep::minionPhysics() { }
 void Cheep::collisionWithPlayer(bool TOP) {
 	if(minionState > 1 && TOP) {
 		setMinionState(-2);
-		this->minionState = -2;
+		minionState = -2;
 		moveYDIR = false;
-		this->jumpDistance = CCFG::GAME_HEIGHT - fYPos;
+		jumpDistance = CCFG::GAME_HEIGHT - fYPos;
 	} else {
 		CCore::getMap()->playerDeath(true, false);
 	}

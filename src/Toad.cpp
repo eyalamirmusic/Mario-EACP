@@ -4,20 +4,20 @@
 /* ******************************************** */
 
 Toad::Toad(int iXPos, int iYPos, bool peach) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos;
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos;
 
-	this->moveSpeed = 0;
-	this->collisionOnlyWithPlayer = true;
+	moveSpeed = 0;
+	collisionOnlyWithPlayer = true;
 
-	this->minionSpawned = true;
-	this->iBlockID = peach ? 27 : 26;
+	minionSpawned = true;
+	iBlockID = peach ? 27 : 26;
 
-	this->iHitBoxX = 32;
-	this->iHitBoxY = 48;
+	iHitBoxX = 32;
+	iHitBoxY = 48;
 }
 
-Toad::~Toad(void) {
+Toad::~Toad() {
 
 }
 

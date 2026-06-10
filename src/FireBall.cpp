@@ -4,31 +4,31 @@
 
 /* ******************************************** */
 
-FireBall::FireBall(int iXPos, int iYPos, int radius, int nSliceID, bool moveDirection) {
-	this->iCenterX = iXPos;
-	this->iCenterY = iYPos;
+FireBall::FireBall(int iXPos, int iYPos, int radiusToUse, int nSliceID, bool moveDirectionToUse) {
+	iCenterX = iXPos;
+	iCenterY = iYPos;
 
-	this->iHitBoxX = 16;
-	this->iHitBoxY = 16;
+	iHitBoxX = 16;
+	iHitBoxY = 16;
 
-	this->radius = radius;
+	radius = radiusToUse;
 
-	this->moveDirection = moveDirection;
-	this->collisionOnlyWithPlayer = true;
+	moveDirection = moveDirectionToUse;
+	collisionOnlyWithPlayer = true;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 	
-	this->slice = 2 * M_PI / 360;
-	this->sliceID = nSliceID;
-	this->angle = slice * sliceID;
+	slice = 2 * M_PI / 360;
+	sliceID = nSliceID;
+	angle = slice * sliceID;
 
-	this->fXPos = (float)(iXPos + radius*cos(angle));
-	this->fYPos = (float)(iYPos + radius*sin(angle));
+	fXPos = (float)(iXPos + radiusToUse*cos(angle));
+	fYPos = (float)(iYPos + radiusToUse*sin(angle));
 
-	this->iBlockID = 23;
+	iBlockID = 23;
 }
 
-FireBall::~FireBall(void) {
+FireBall::~FireBall() {
 
 }
 
@@ -36,10 +36,10 @@ FireBall::~FireBall(void) {
 
 void FireBall::Update() {
 	if(moveDirection) {
-		this->angle = slice * sliceID;
+		angle = slice * sliceID;
 
-		this->fXPos = (float)(iCenterX + radius*cos(angle));
-		this->fYPos = (float)(iCenterY + radius*sin(angle));
+		fXPos = (float)(iCenterX + radius*cos(angle));
+		fYPos = (float)(iCenterY + radius*sin(angle));
 	
 		if(sliceID <= 0) {
 			sliceID = 360;
@@ -47,10 +47,10 @@ void FireBall::Update() {
 			sliceID -= 2;
 		}
 	} else {
-		this->angle = slice * sliceID;
+		angle = slice * sliceID;
 
-		this->fXPos = (float)(iCenterX + radius*cos(angle));
-		this->fYPos = (float)(iCenterY + radius*sin(angle));
+		fXPos = (float)(iCenterX + radius*cos(angle));
+		fYPos = (float)(iCenterY + radius*sin(angle));
 	
 		if(sliceID > 359) {
 			sliceID = 0;

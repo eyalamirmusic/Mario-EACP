@@ -3,16 +3,16 @@
 
 /* ******************************************** */
 
-Event::Event(void) {
-	this->iDelay = 0;
-	this->newUnderWater = false;
-	this->endGame = false;
-	this->iTime = 0;
-	this->bState = true;
-	this->stepID = 0;
+Event::Event() {
+	iDelay = 0;
+	newUnderWater = false;
+	endGame = false;
+	iTime = 0;
+	bState = true;
+	stepID = 0;
 }
 
-Event::~Event(void) {
+Event::~Event() {
 
 }
 
@@ -367,13 +367,13 @@ void Event::resetData() {
 	vOLDLength.clear();
 	resetRedraw();
 
-	this->eventTypeID = eNormal;
+	eventTypeID = eNormal;
 
-	this->bState = true;
-	this->stepID = 0;
-	this->inEvent = false;
-	this->endGame = false;
-	this->newUnderWater = false;
+	bState = true;
+	stepID = 0;
+	inEvent = false;
+	endGame = false;
+	newUnderWater = false;
 }
 
 void Event::resetRedraw() {

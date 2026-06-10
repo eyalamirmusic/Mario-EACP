@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef MENUMANAGER_H
-#define MENUMANAGER_H
 
 #include "IMG.h"
 #include "MainMenu.h"
@@ -14,20 +12,9 @@
 
 class MenuManager
 {
-private:
-	CIMG* activeOption;
-
-	MainMenu* oMainMenu;
-	LoadingMenu* oLoadingMenu;
-	AboutMenu* oAboutMenu;
-	OptionsMenu* oOptionsMenu;
-	PauseMenu* oPauseMenu;
-	//Console* oConsole;
-	//LevelEditor* oLE;
-
 public:
-	MenuManager(void);
-	~MenuManager(void);
+	MenuManager();
+	~MenuManager();
 
 	enum gameState {
 		eMainMenu,
@@ -38,8 +25,6 @@ public:
 		ePasue,
 		//eLevelEditor,
 	};
-
-	gameState currentGameState;
 
 	void Update();
 	void Draw(SDL_Renderer* rR);
@@ -65,6 +50,18 @@ public:
 	//Console* getConsole();
 	//LevelEditor* getLE();
 	OptionsMenu* getOptions();
+private:
+	CIMG* activeOption;
+
+	MainMenu* oMainMenu;
+	LoadingMenu* oLoadingMenu;
+	AboutMenu* oAboutMenu;
+	OptionsMenu* oOptionsMenu;
+	PauseMenu* oPauseMenu;
+	//Console* oConsole;
+	//LevelEditor* oLE;
+
+public:
+	gameState currentGameState;
 };
 
-#endif

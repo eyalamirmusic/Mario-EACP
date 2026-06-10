@@ -3,26 +3,26 @@
 
 /* ******************************************** */
 
-Mushroom::Mushroom(int iXPos, int fYPos, bool powerUP, int iX, int iY) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)fYPos - 2;
+Mushroom::Mushroom(int iXPos, int fYPosToUse, bool powerUPToUse, int iXToUse, int iYToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)fYPosToUse - 2;
 
-	this->iBlockID = powerUP ? 2 : CCore::getMap()->getLevelType() == 1 ? 25 : 3;
-	this->moveSpeed = 2;
-	this->inSpawnState = true;
-	this->minionSpawned = true;
-	this->inSpawnY = 30;
-	this->moveDirection = false;
-	this->powerUP = powerUP;
-	this->collisionOnlyWithPlayer = true;
+	iBlockID = powerUPToUse ? 2 : CCore::getMap()->getLevelType() == 1 ? 25 : 3;
+	moveSpeed = 2;
+	inSpawnState = true;
+	minionSpawned = true;
+	inSpawnY = 30;
+	moveDirection = false;
+	powerUP = powerUPToUse;
+	collisionOnlyWithPlayer = true;
 
-	this->minionState = 0;
+	minionState = 0;
 
-	this->iX = iX;
-	this->iY = iY;
+	iX = iXToUse;
+	iY = iYToUse;
 }
 
-Mushroom::~Mushroom(void) {
+Mushroom::~Mushroom() {
 
 }
 

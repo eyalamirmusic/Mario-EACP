@@ -1,24 +1,22 @@
 #pragma once
 
-#ifndef LOADINGMENU_H
-#define LOADINGMENU_H
 
 #include "Menu.h"
 
 class LoadingMenu : public Menu
 {
-private:
-	unsigned int iTime;
 public:
-	LoadingMenu(void);
-	~LoadingMenu(void);
+	LoadingMenu();
+	~LoadingMenu();
 
 	void Update();
 	void Draw(SDL_Renderer* rR);
 
 	void updateTime();
 
+private:
+	unsigned int iTime;
+public:
 	bool loadingType; // -- true = LOADING, false = GAME OVER
 };
 
-#endif

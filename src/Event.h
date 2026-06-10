@@ -1,20 +1,12 @@
 #pragma once
 
-#ifndef Event_H
-#define Event_H
 
 #include "header.h"
 #include <vector>
 
 class Event
 {
-private:
-	bool bState; // true = OLD, false = NEW
-	unsigned int stepID;
 public:
-	Event(void);
-	~Event(void);
-
 	enum animationType {
 		eTOP,
 		eRIGHT,
@@ -48,6 +40,32 @@ public:
 		eVINESPAWN,
 	};
 
+	enum eventType {
+		eNormal,
+		eEnd,
+		eBossEnd,
+	};
+
+	Event();
+	~Event();
+
+	void Normal();
+	void end();
+
+	void resetData();
+
+	// ----- Methods
+
+	void Draw(SDL_Renderer* rR);
+
+	void Animation();
+	void newLevel();
+
+	void resetRedraw();
+private:
+	bool bState; // true = OLD, false = NEW
+	unsigned int stepID;
+public:
 	std::vector<animationType> vOLDDir;
 	std::vector<int> vOLDLength;
 
@@ -57,20 +75,9 @@ public:
 	std::vector<int> reDrawX;
 	std::vector<int> reDrawY;
 
-	enum eventType {
-		eNormal,
-		eEnd,
-		eBossEnd,
-	};
-
 	eventType eventTypeID;
 
-	void Normal();
-	void end();
-
 	int iSpeed;
-
-	void resetData();
 
 	int newLevelType;
 	int newMapXPos;
@@ -86,15 +93,5 @@ public:
 	bool newUnderWater;
 
 	bool endGame;
-
-	// ----- Methods
-
-	void Draw(SDL_Renderer* rR);
-
-	void Animation();
-	void newLevel();
-
-	void resetRedraw();
 };
 
-#endif

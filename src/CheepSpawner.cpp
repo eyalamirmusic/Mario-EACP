@@ -5,24 +5,24 @@
 
 /* ******************************************** */
 
-CheepSpawner::CheepSpawner(int iXPos, int iXEnd) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = 0;
-	this->iXEnd = iXEnd;
+CheepSpawner::CheepSpawner(int iXPos, int iXEndToUse) {
+	fXPos = (float)iXPos;
+	fYPos = 0;
+	iXEnd = iXEndToUse;
 
-	this->collisionOnlyWithPlayer = true;
-	this->iHitBoxX = this->iHitBoxY = 1;
+	collisionOnlyWithPlayer = true;
+	iHitBoxX = iHitBoxY = 1;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 
 	nextCheep();
 
-	this->iBlockID = 0;
+	iBlockID = 0;
 
 	srand((unsigned)time(NULL));
 }
 
-CheepSpawner::~CheepSpawner(void) {
+CheepSpawner::~CheepSpawner() {
 
 }
 

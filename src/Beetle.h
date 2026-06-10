@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef BEETLE_H
-#define BEETLE_H
 
 #include "Minion.h"
 
@@ -11,8 +9,8 @@ private:
 
 
 public:
-	Beetle(int iXPos, int iYPos, bool moveDirection);
-	~Beetle(void);
+	Beetle(int iXPos, int iYPos, bool moveDirectionToUse);
+	~Beetle();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -24,4 +22,3 @@ public:
 	void setMinionState(int minionState);
 };
 
-#endif

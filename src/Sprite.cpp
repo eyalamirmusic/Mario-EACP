@@ -2,24 +2,24 @@
 
 /* ******************************************** */
 
-Sprite::Sprite(void) { }
+Sprite::Sprite() { }
 
-Sprite::Sprite(SDL_Renderer* rR, std::vector<std::string> sSprite, std::vector<unsigned int> iDelay, bool bRotate) {
-	this->iDelay = iDelay;
-	this->bRotate = bRotate;
+Sprite::Sprite(SDL_Renderer* rR, std::vector<std::string> sSprite, std::vector<unsigned int> iDelayToUse, bool bRotateToUse) {
+	iDelay = iDelayToUse;
+	bRotate = bRotateToUse;
 
-	this->iCurrentFrame = 0;
-	this->iStartFrame = 0;
-	this->iEndFrame = sSprite.size() - 1;
+	iCurrentFrame = 0;
+	iStartFrame = 0;
+	iEndFrame = sSprite.size() - 1;
 
-	for(int i = 0; i < this->iEndFrame + 1; i++) {
-		this->tSprite.push_back(new CIMG(sSprite[i], rR));
+	for(int i = 0; i < iEndFrame + 1; i++) {
+		tSprite.push_back(new CIMG(sSprite[i], rR));
 	}
 
-	this->lTimePassed = 0;
+	lTimePassed = 0;
 }
 
-Sprite::~Sprite(void) {
+Sprite::~Sprite() {
 	for(std::vector<CIMG*>::iterator i = tSprite.begin(); i != tSprite.end(); i++) {
 		delete (*i);
 	}

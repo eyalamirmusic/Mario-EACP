@@ -1,19 +1,13 @@
 #pragma once
 
-#ifndef UPFIRE_H
-#define UPFIRE_H
 
 #include "Minion.h"
 
 class UpFire : public Minion
 {
-private:
-	// moveDirection true = TOP, false = BOT
-	int iYJump;
-	int nextJumpFrameID;
 public:
-	UpFire(int iXPos, int iYJump);
-	~UpFire(void);
+	UpFire(int iXPos, int iYJumpToUse);
+	~UpFire();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -21,6 +15,9 @@ public:
 	void minionPhysics();
 
 	void collisionWithPlayer(bool TOP);
+private:
+	// moveDirection true = TOP, false = BOT
+	int iYJump;
+	int nextJumpFrameID;
 };
 
-#endif

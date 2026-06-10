@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef MAP_H
-#define MAP_H
 
 #include "header.h"
 #include "IMG.h"
@@ -49,67 +47,9 @@
 class Map
 {
 private:
-	float fXPos, fYPos;
-
-	std::vector<Block*> vBlock;
-	int iBlockSize; // Size of vBlock
-
-	std::vector<Block*> vMinion;
-	int iMinionSize; // Size of vBlock
-
-	std::vector<std::vector<MapLevel*>> lMap;
-	int iMapWidth, iMapHeight;
-
-	std::vector<BlockDebris*> lBlockDebris;
-
-	std::vector<Platform*> vPlatform;
-
-	std::vector<LevelText*> vLevelText;
-
-	std::vector<Bubble*> lBubble;
-
-	int currentLevelID;
-	int iLevelType; // 0, 1, 2;
-	bool underWater;
-
-	int iSpawnPointID;
-
-	bool bMoveMap;
-
-	int iFrameID;
-	int iMapTime;
-	
-	bool inEvent;
-	Event* oEvent;
-
-	// ----- PLAYER -----
-	Player* oPlayer;
-
-	// ----- MINIONS -----
-	std::vector<std::vector<Minion*>> lMinion;
-	int iMinionListSize;
-
 	int getListID(int nXPos);
 
 	int getNumOfMinions(); // ----- Ilosc minionow w grze.
-	// ----- MINIONS -----
-
-	// ----- POINTS & COIN -----
-
-	std::vector<Coin*> lCoin;
-	std::vector<Points*> lPoints;
-
-	// ----- POINTS & COIN -----
-
-	// ----- PIPEEVENTS -----
-
-	std::vector<Pipe*> lPipe;
-
-	// ----- ENDEVENTS
-
-	Flag* oFlag;
-
-	bool drawLines;
 
 	// ---------- Methods ----------
 
@@ -221,16 +161,14 @@ private:
 	void TPUse2();
 	void TPUse3();
 
-	bool bTP; // -- TP LOOP
-
 	void spawnVine(int nX, int nY, int iBlockID);
 
 	void clearMap();
 	void clearMinions();
 public:
-	Map(void);
+	Map();
 	Map(SDL_Renderer* rR);
-	~Map(void);
+	~Map();
 
 	void Update();
 
@@ -371,21 +309,21 @@ public:
 	void setYPos(float iYPos);
 
 	int getLevelType();
-	void setLevelType(int iLevelType);
+	void setLevelType(int iLevelTypeToUse);
 
 	int getCurrentLevelID();
-	void setCurrentLevelID(int currentLevelID);
+	void setCurrentLevelID(int currentLevelIDToUse);
 
 	bool getUnderWater();
-	void setUnderWater(bool underWater);
+	void setUnderWater(bool underWaterToUse);
 
 	int getMapTime();
-	void setMapTime(int iMapTime);
+	void setMapTime(int iMapTimeToUse);
 
 	bool getDrawLines();
-	void setDrawLines(bool drawLines);
+	void setDrawLines(bool drawLinesToUse);
 
-	void setSpawnPointID(int iSpawnPointID);
+	void setSpawnPointID(int iSpawnPointIDToUse);
 
 	int getMapWidth();
 
@@ -399,11 +337,71 @@ public:
 	Flag* getFlag();
 
 	bool getMoveMap();
-	void setMoveMap(bool bMoveMap);
+	void setMoveMap(bool bMoveMapToUse);
 
 	Event* getEvent();
 	bool getInEvent();
-	void setInEvent(bool inEvent);
+	void setInEvent(bool inEventToUse);
+
+private:
+	float fXPos, fYPos;
+
+	std::vector<Block*> vBlock;
+	int iBlockSize; // Size of vBlock
+
+	std::vector<Block*> vMinion;
+	int iMinionSize; // Size of vBlock
+
+	std::vector<std::vector<MapLevel*>> lMap;
+	int iMapWidth, iMapHeight;
+
+	std::vector<BlockDebris*> lBlockDebris;
+
+	std::vector<Platform*> vPlatform;
+
+	std::vector<LevelText*> vLevelText;
+
+	std::vector<Bubble*> lBubble;
+
+	int currentLevelID;
+	int iLevelType; // 0, 1, 2;
+	bool underWater;
+
+	int iSpawnPointID;
+
+	bool bMoveMap;
+
+	int iFrameID;
+	int iMapTime;
+	
+	bool inEvent;
+	Event* oEvent;
+
+	// ----- PLAYER -----
+	Player* oPlayer;
+
+	// ----- MINIONS -----
+	std::vector<std::vector<Minion*>> lMinion;
+	int iMinionListSize;
+	// ----- MINIONS -----
+
+	// ----- POINTS & COIN -----
+
+	std::vector<Coin*> lCoin;
+	std::vector<Points*> lPoints;
+
+	// ----- POINTS & COIN -----
+
+	// ----- PIPEEVENTS -----
+
+	std::vector<Pipe*> lPipe;
+
+	// ----- ENDEVENTS
+
+	Flag* oFlag;
+
+	bool drawLines;
+
+	bool bTP; // -- TP LOOP
 };
 
-#endif

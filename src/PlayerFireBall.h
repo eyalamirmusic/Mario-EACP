@@ -1,18 +1,13 @@
 #pragma once
 
-#ifndef PLAYERFIREBALL_H
-#define PLAYERFIREBALL_H
 
 #include "Minion.h"
 
 class PlayerFireBall : public Minion
 {
-private:
-	bool bDestroy;
-	int destroyFrameID;
 public:
-	PlayerFireBall(int X, int Y, bool moveDirection);
-	~PlayerFireBall(void);
+	PlayerFireBall(int X, int Y, bool moveDirectionToUse);
+	~PlayerFireBall();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -28,6 +23,8 @@ public:
 	void collisionEffect();
 
 	void setMinionState(int minionState);
+private:
+	bool bDestroy;
+	int destroyFrameID;
 };
 
-#endif

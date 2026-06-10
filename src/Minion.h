@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef MINION_H
-#define MINION_H
 
 #include "header.h"
 #include "CFG.h"
@@ -10,34 +8,8 @@
 class Minion
 {
 public:
-	Minion(void);
-	~Minion(void);
-
-	int minionState;
-
-	bool killOtherUnits;
-
-	int iBlockID;
-	float fXPos, fYPos;
-	int iHitBoxX, iHitBoxY;
-	bool minionSpawned;
-	bool collisionOnlyWithPlayer;
-
-	int deadTime;
-
-	bool onAnotherMinion;
-
-	// ----- true = LEFT, false = RIGHT
-	bool moveDirection;
-	int moveSpeed;
-
-	int jumpState;
-
-	float startJumpSpeed;
-	float currentJumpSpeed;
-	float jumpDistance;
-	float currentJumpDistance;
-	float currentFallingSpeed;
+	Minion();
+	~Minion();
 
 	// ---------- Methods
 	virtual void Update();
@@ -71,15 +43,40 @@ public:
 
 	// ----- get & set -----
 	int getBloockID();
-	void setBlockID(int iBlockID);
+	void setBlockID(int iBlockIDToUse);
 	int getMinionState();
 
-	virtual void setMinionState(int minionState);
+	virtual void setMinionState(int minionStateToUse);
 	virtual bool getPowerUP();
 
 	int getXPos();
 	int getYPos();
 	void setYPos(int iYPos);
+
+	int minionState;
+
+	bool killOtherUnits;
+
+	int iBlockID;
+	float fXPos, fYPos;
+	int iHitBoxX, iHitBoxY;
+	bool minionSpawned;
+	bool collisionOnlyWithPlayer;
+
+	int deadTime;
+
+	bool onAnotherMinion;
+
+	// ----- true = LEFT, false = RIGHT
+	bool moveDirection;
+	int moveSpeed;
+
+	int jumpState;
+
+	float startJumpSpeed;
+	float currentJumpSpeed;
+	float jumpDistance;
+	float currentJumpDistance;
+	float currentFallingSpeed;
 };
 
-#endif 

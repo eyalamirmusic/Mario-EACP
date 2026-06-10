@@ -4,20 +4,20 @@
 /* ******************************************** */
 
 Spring::Spring(int iXPos, int iYPos) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos + 2;
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos + 2;
 
-	this->iHitBoxX = 32;
-	this->iHitBoxY = 72;
+	iHitBoxX = 32;
+	iHitBoxY = 72;
 
-	this->iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 37 : 40;
+	iBlockID = CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 37 : 40;
 
-	this->minionState = 0;
-	this->nextFrameID = 4;
-	this->inAnimation = false;
+	minionState = 0;
+	nextFrameID = 4;
+	inAnimation = false;
 }
 
-Spring::~Spring(void) {
+Spring::~Spring() {
 
 }
 

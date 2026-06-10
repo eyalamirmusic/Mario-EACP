@@ -1,10 +1,34 @@
 #pragma once
 
-#ifndef MAP_LEVEL_H
-#define MAP_LEVEL_H
 
 class MapLevel
 {
+public:
+	MapLevel();
+	MapLevel(int iBlockIDToUse);
+	~MapLevel();
+
+	void startBlockAnimation();
+
+	int updateYPos();
+
+	/* ----- get & set ----- */
+
+	int getBlockID();
+	void setBlockID(int iBlockIDToUse);
+
+	int getYPos();
+
+	int getNumOfUse();
+	void setNumOfUse(int iNumOfUseToUse);
+
+	bool getSpawnMushroom();
+	void setSpawnMushroom(bool spawnMushroomToUse);
+	bool getPowerUP();
+	void setPowerUP(bool powerUPToUse);
+	bool getSpawnStar();
+	void setSpawnStar(bool spawnStarToUse);
+
 private:
 	int iBlockID;
 
@@ -20,32 +44,5 @@ private:
 	bool bYDirection;	// ----- true TOP, false BOTTOM
 
 	// ----- Animation -----
-
-public:
-	MapLevel(void);
-	MapLevel(int iBlockID);
-	~MapLevel(void);
-
-	void startBlockAnimation();
-
-	int updateYPos();
-
-	/* ----- get & set ----- */
-
-	int getBlockID();
-	void setBlockID(int iBlockID);
-
-	int getYPos();
-
-	int getNumOfUse();
-	void setNumOfUse(int iNumOfUse);
-
-	bool getSpawnMushroom();
-	void setSpawnMushroom(bool spawnMushroom);
-	bool getPowerUP();
-	void setPowerUP(bool powerUP);
-	bool getSpawnStar();
-	void setSpawnStar(bool spawnStar);
 };
 
-#endif

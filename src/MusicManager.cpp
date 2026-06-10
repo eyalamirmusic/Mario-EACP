@@ -8,13 +8,13 @@
 
 /* ******************************************** */
 
-MusicManager::MusicManager(void) {
+MusicManager::MusicManager() {
 	
 
 	
 }
 
-MusicManager::~MusicManager(void) {
+MusicManager::~MusicManager() {
 
 }
 

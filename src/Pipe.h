@@ -1,10 +1,15 @@
 #pragma once
 
-#ifndef PIPE_H
-#define PIPE_H
 
 class Pipe
 {
+public:
+	Pipe(int iTypeToUse, int iLXToUse, int iLYToUse, int iRXToUse, int iRYToUse, int newPlayerPosXToUse, int newPlayerPosYToUse, int newCurrentLevelToUse, int newLevelTypeToUse, bool newMoveMapToUse, int iDelayToUse, int iSpeedToUse, bool newUnderWaterToUse);
+	~Pipe();
+
+	void checkUse();
+	void setEvent();
+
 private:
 	// ----- 0 = VERTICAL, 1 = HORIZONTAL -> VERTICAL, 2 = VERTICAL -> VERTICAL
 	int iType;
@@ -25,12 +30,5 @@ private:
 	int iDelay;
 
 	int iSpeed;
-public:
-	Pipe(int iType, int iLX, int iLY, int iRX, int iRY, int newPlayerPosX, int newPlayerPosY, int newCurrentLevel, int newLevelType, bool newMoveMap, int iDelay, int iSpeed, bool underWater);
-	~Pipe(void);
-
-	void checkUse();
-	void setEvent();
 };
 
-#endif

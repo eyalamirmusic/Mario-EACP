@@ -5,19 +5,19 @@
 /* ******************************************** */
 
 BlockDebris::BlockDebris(int iXPos, int iYPos) {
-	this->debrisState = 0;
-	this->bRotate = false;
+	debrisState = 0;
+	bRotate = false;
 
-	this->vPositionL = new Vector2(iXPos, iYPos);
-	this->vPositionR = new Vector2(iXPos + 16, iYPos);
-	this->vPositionL2 = new Vector2(iXPos, iYPos + 16);
-	this->vPositionR2 = new Vector2(iXPos + 16, iYPos + 16);
+	vPositionL = new Vector2(iXPos, iYPos);
+	vPositionR = new Vector2(iXPos + 16, iYPos);
+	vPositionL2 = new Vector2(iXPos, iYPos + 16);
+	vPositionR2 = new Vector2(iXPos + 16, iYPos + 16);
 
-	this->fSpeedX = 2.15f;
-	this->fSpeedY = 1;
+	fSpeedX = 2.15f;
+	fSpeedY = 1;
 }
 
-BlockDebris::~BlockDebris(void) {
+BlockDebris::~BlockDebris() {
 	delete vPositionL;
 	delete vPositionR;
 	delete vPositionL2;

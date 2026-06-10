@@ -5,38 +5,38 @@
 
 /* ******************************************** */
 
-Bowser::Bowser(float fXPos, float fYPos, bool spawnHammer) {
-	this->fXPos = fXPos;
-	this->fYPos = fYPos;
+Bowser::Bowser(float fXPosToUse, float fYPosToUse, bool spawnHammerToUse) {
+	fXPos = fXPosToUse;
+	fYPos = fYPosToUse;
 	
-	this->iHitBoxX = this->iHitBoxY = 64;
+	iHitBoxX = iHitBoxY = 64;
 
-	this->iBlockID = 20;
-	this->moveDirection = true;
+	iBlockID = 20;
+	moveDirection = true;
 
-	this->nextJumpFrameID = 128;
-	this->nextFireFrameID = 1;
+	nextJumpFrameID = 128;
+	nextFireFrameID = 1;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 
-	this->iMinBlockID = (int)fXPos/32 - 4;
-	this->iMaxBlockID = (int)fXPos/32 + 4;
+	iMinBlockID = (int)fXPosToUse/32 - 4;
+	iMaxBlockID = (int)fXPosToUse/32 + 4;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->moveDir = true;
+	moveDir = true;
 
-	this->iYFireStart = (int)fYPos - 32;
-	this->iFireID = 0;
+	iYFireStart = (int)fYPosToUse - 32;
+	iFireID = 0;
 
 	srand((unsigned)time(NULL));
 
-	this->nextHammerFrameID = 128;
-	this->numOfHammers = 3 + rand()%6;
-	this->spawnHammer = spawnHammer;
+	nextHammerFrameID = 128;
+	numOfHammers = 3 + rand()%6;
+	spawnHammer = spawnHammerToUse;
 }
 
-Bowser::~Bowser(void) {
+Bowser::~Bowser() {
 
 }
 

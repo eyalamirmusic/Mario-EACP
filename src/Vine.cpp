@@ -3,28 +3,28 @@
 
 /* ******************************************** */
 
-Vine::Vine(int iXPos, int iYPos, int minionState, int iBlockID) {
-	this->fXPos = (float)iXPos*32 + 4;
-	this->fYPos = (float)(CCFG::GAME_HEIGHT - 16 - iYPos*32);
+Vine::Vine(int iXPos, int iYPos, int minionStateToUse, int iBlockIDToUse) {
+	fXPos = (float)iXPos*32 + 4;
+	fYPos = (float)(CCFG::GAME_HEIGHT - 16 - iYPos*32);
 
-	this->iX = iXPos;
-	this->iY = iYPos;
+	iX = iXPos;
+	iY = iYPos;
 
-	this->minionState = minionState;
-	this->iBlockID = iBlockID;
+	minionState = minionStateToUse;
+	iBlockID = iBlockIDToUse;
 
-	this->moveSpeed = 0;
+	moveSpeed = 0;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->jumpDistance = 0;
-	this->minionSpawned = true;
+	jumpDistance = 0;
+	minionSpawned = true;
 
-	this->iHitBoxX = 24;
-	this->iHitBoxY = -32;
+	iHitBoxX = 24;
+	iHitBoxY = -32;
 }
 
-Vine::~Vine(void) {
+Vine::~Vine() {
 
 }
 

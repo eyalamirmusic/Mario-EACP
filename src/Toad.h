@@ -1,7 +1,5 @@
 #pragma once
 
-#ifndef TOAD_H
-#define TOAD_H
 
 #include "Minion.h"
 
@@ -12,7 +10,7 @@ private:
 
 public:
 	Toad(int iXPos, int iYPos, bool peach);
-	~Toad(void);
+	~Toad();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -23,4 +21,3 @@ public:
 	void setMinionState(int minionState);
 };
 
-#endif

@@ -6,29 +6,29 @@
 
 /* ******************************************** */
 
-AboutMenu::AboutMenu(void) {
+AboutMenu::AboutMenu() {
 	lMO.push_back(new MenuOption("MAIN MENU", 150, 340));
 
-	this->numOfMenuOptions = lMO.size();
+	numOfMenuOptions = lMO.size();
 
-	this->cR = 93;
-	this->cG = 148;
-	this->cB = 252;
-	this->nR = 0;
-	this->nG = 0;
-	this->nB = 0;
-	this->colorStepID = 1;
-	this->iColorID = 0;
+	cR = 93;
+	cG = 148;
+	cB = 252;
+	nR = 0;
+	nG = 0;
+	nB = 0;
+	colorStepID = 1;
+	iColorID = 0;
 
-	this->moveDirection = true;
+	moveDirection = true;
 
-	this->iNumOfUnits = 0;
+	iNumOfUnits = 0;
 
 	srand((unsigned)time(NULL));
 }
 
 
-AboutMenu::~AboutMenu(void) {
+AboutMenu::~AboutMenu() {
 
 }
 
@@ -36,9 +36,9 @@ AboutMenu::~AboutMenu(void) {
 
 void AboutMenu::Update() {
 	if(SDL_GetTicks() >= iTime + 35) {
-		this->cR = getColorStep(cR, nR);
-		this->cG = getColorStep(cG, nG);
-		this->cB = getColorStep(cB, nB);
+		cR = getColorStep(cR, nR);
+		cG = getColorStep(cG, nG);
+		cB = getColorStep(cB, nB);
 
 		if (colorStepID >= 15 || (cR == nR && cG == nG && cB == nB)) {
 			nextColor();
@@ -109,9 +109,9 @@ void AboutMenu::enter() {
 /* ******************************************** */
 
 void AboutMenu::launch() {
-	this->cR = 93;
-	this->cG = 148;
-	this->cB = 252;
+	cR = 93;
+	cG = 148;
+	cB = 252;
 }
 
 void AboutMenu::reset() {
@@ -225,5 +225,5 @@ void AboutMenu::setBackgroundColor(SDL_Renderer* rR) {
 }
 
 void AboutMenu::updateTime() {
-	this->iTime = SDL_GetTicks();
+	iTime = SDL_GetTicks();
 }

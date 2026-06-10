@@ -2,13 +2,13 @@
 
 /* ******************************************** */
 
-LevelText::LevelText(int iXPos, int iYPos, std::string sText) {
-	this->iXPos = iXPos;
-	this->iYPos = iYPos;
-	this->sText = sText;
+LevelText::LevelText(int iXPosToUse, int iYPosToUse, std::string sTextToUse) {
+	iXPos = iXPosToUse;
+	iYPos = iYPosToUse;
+	sText = sTextToUse;
 }
 
-LevelText::~LevelText(void) {
+LevelText::~LevelText() {
 
 }
 
@@ -22,8 +22,8 @@ int LevelText::getYPos() {
 	return iYPos;
 }
 
-void LevelText::setText(std::string sText) {
-	this->sText = sText;
+void LevelText::setText(std::string sTextToUse) {
+	sText = sTextToUse;
 }
 
 std::string LevelText::getText() {

@@ -1,25 +1,13 @@
 #pragma once
 
-#ifndef PLANT_H
-#define PLANT_H
 
 #include "Minion.h"
 
 class Plant : public Minion
 {
-private:
-	bool bWait;
-	unsigned int iTime;
-
-	bool lockPlant;
-
-	int iLength;
-
-	int X, Y;
-
 public:
-	Plant(int fXPos, int fYPos, int iBlockID);
-	~Plant(void);
+	Plant(int fXPosToUse, int fYPosToUse, int iBlockIDToUse);
+	~Plant();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
@@ -32,7 +20,16 @@ public:
 
 	void lockMinion();
 
-	void setMinionState(int minionState);
+	void setMinionState(int minionStateToUse);
+
+private:
+	bool bWait;
+	unsigned int iTime;
+
+	bool lockPlant;
+
+	int iLength;
+
+	int X, Y;
 };
 
-#endif

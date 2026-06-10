@@ -3,31 +3,31 @@
 
 /* ******************************************** */
 
-PlayerFireBall::PlayerFireBall(int iXPos, int iYPos, bool moveDirection) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos;
+PlayerFireBall::PlayerFireBall(int iXPos, int iYPos, bool moveDirectionToUse) {
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos;
 
-	this->moveDirection = moveDirection;
+	moveDirection = moveDirectionToUse;
 
-	this->killOtherUnits = true;
+	killOtherUnits = true;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 
-	this->moveSpeed = 14;
+	moveSpeed = 14;
 
-	this->iBlockID = 62;
+	iBlockID = 62;
 
-	this->jumpState = 2;
+	jumpState = 2;
 
-	this->iHitBoxX = 16;
-	this->iHitBoxY = 16;
+	iHitBoxX = 16;
+	iHitBoxY = 16;
 
-	this->bDestroy = false;
+	bDestroy = false;
 
-	this->destroyFrameID = 15;
+	destroyFrameID = 15;
 }
 
-PlayerFireBall::~PlayerFireBall(void) {
+PlayerFireBall::~PlayerFireBall() {
 
 }
 
@@ -36,11 +36,11 @@ PlayerFireBall::~PlayerFireBall(void) {
 void PlayerFireBall::Update() {
 	if(bDestroy) {
 		if(destroyFrameID > 10) {
-			this->iBlockID = 63;
+			iBlockID = 63;
 		} else if(destroyFrameID > 5) {
-			this->iBlockID = 64;
+			iBlockID = 64;
 		} else if(destroyFrameID > 0) {
-			this->iBlockID = 65;
+			iBlockID = 65;
 		} else {
 			minionState = -1;
 		}

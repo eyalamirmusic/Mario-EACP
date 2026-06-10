@@ -3,30 +3,30 @@
 
 /* ******************************************** */
 
-Star::Star(int iXPos, int iYPos, int iX, int iY) {
-	this->fXPos = (float)iXPos + 2;
-	this->fYPos = (float)iYPos;
+Star::Star(int iXPos, int iYPos, int iXToUse, int iYToUse) {
+	fXPos = (float)iXPos + 2;
+	fYPos = (float)iYPos;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
-	this->moveDirection = false;
-	this->moveSpeed = 3;
+	moveDirection = false;
+	moveSpeed = 3;
 
-	this->inSpawnState = true;
-	this->minionSpawned = true;
-	this->inSpawnY = 30;
-	this->startJumpSpeed = 4;
+	inSpawnState = true;
+	minionSpawned = true;
+	inSpawnY = 30;
+	startJumpSpeed = 4;
 
-	this->iX = iX;
-	this->iY = iY;
+	iX = iXToUse;
+	iY = iYToUse;
 
-	this->iBlockID = 24;
+	iBlockID = 24;
 
-	this->iHitBoxX = 28;
-	this->iHitBoxY = 32;
+	iHitBoxX = 28;
+	iHitBoxY = 32;
 }
 
-Star::~Star(void) {
+Star::~Star() {
 
 }
 

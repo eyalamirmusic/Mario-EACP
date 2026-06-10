@@ -1,27 +1,25 @@
 #pragma once
 
-#ifndef BUBBLE_H
-#define BUBBlE_H
 
 #include "header.h"
 #include "IMG.h"
 
 class Bubble
 {
-private:
-	int iXPos, iYPos;
-
-	bool bDestoy; // -- DELETE BUBBLE
-	int iBlockID;
 public:
-	Bubble(int iXPos, int iYPos);
-	~Bubble(void);
+	Bubble(int iXPosToUse, int iYPosToUse);
+	~Bubble();
 
 	void Update();
 	void Draw(SDL_Renderer* rR, CIMG* iIMG);
 	
 	int getBlockID();
 	bool getDestroy();
+
+private:
+	int iXPos, iYPos;
+
+	bool bDestoy; // -- DELETE BUBBLE
+	int iBlockID;
 };
 
-#endif

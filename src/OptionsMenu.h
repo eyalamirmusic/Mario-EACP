@@ -1,24 +1,13 @@
 #pragma once
 
-#ifndef OPTIONSMENU_H
-#define OPTIONSMENU_H
 
 #include "Menu.h"
 
 class OptionsMenu : public Menu
 {
-private:
-	SDL_Rect rRect;
-	SDL_Rect rSetKeyRect;
-	SDL_Rect rVolumeBG;
-	SDL_Rect rVolume;
-
-	bool inSetKey, resetSetKey;
-
-	bool escapeToMainMenu;
 public:
-	OptionsMenu(void);
-	~OptionsMenu(void);
+	OptionsMenu();
+	~OptionsMenu();
 
 	void Update();
 	void Draw(SDL_Renderer* rR);
@@ -31,7 +20,16 @@ public:
 
 	void updateVolumeRect();
 
-	void setEscapeToMainMenu(bool escapeToMainMenu);
+	void setEscapeToMainMenu(bool escapeToMainMenuToUse);
+
+private:
+	SDL_Rect rRect;
+	SDL_Rect rSetKeyRect;
+	SDL_Rect rVolumeBG;
+	SDL_Rect rVolume;
+
+	bool inSetKey, resetSetKey;
+
+	bool escapeToMainMenu;
 };
 
-#endif

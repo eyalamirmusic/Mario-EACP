@@ -1,7 +1,7 @@
 #include "header.h"
 #include "Core.h"
 
-int main(int argc, char *argv[])
+int main()
 {
 	CCore oCore;
 	

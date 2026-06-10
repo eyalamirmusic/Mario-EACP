@@ -3,44 +3,44 @@
 
 /* ******************************************** */
 
-Koppa::Koppa(int iX, int iY, int minionState, bool moveDirection, int iBlockID) {
-	this->fXPos = (float)iX;
-	this->fYPos = (float)iY;
-	this->minionState = minionState;
+Koppa::Koppa(int iX, int iY, int minionStateToUse, bool moveDirectionToUse, int iBlockIDToUse) {
+	fXPos = (float)iX;
+	fYPos = (float)iY;
+	minionState = minionStateToUse;
 
-	this->moveDirection = moveDirection;
-	this->flyDirection = moveDirection;
+	moveDirection = moveDirectionToUse;
+	flyDirection = moveDirectionToUse;
 
-	this->moveSpeed = 1;
+	moveSpeed = 1;
 
-	this->iBlockID = iBlockID;
+	iBlockID = iBlockIDToUse;
 
-	switch(minionState) {
+	switch(minionStateToUse) {
 		case 0:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 32;
+			iHitBoxX = 32;
+			iHitBoxY = 32;
 			break;
 		case 1:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 32;
+			iHitBoxX = 32;
+			iHitBoxY = 32;
 			break;
 		case 2:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 28;
-			this->moveSpeed = 0;
-			this->killOtherUnits = true;
+			iHitBoxX = 32;
+			iHitBoxY = 28;
+			moveSpeed = 0;
+			killOtherUnits = true;
 			break;
 		case 3:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 32;
-			this->moveDirection = true;
+			iHitBoxX = 32;
+			iHitBoxY = 32;
+			moveDirection = true;
 			break;
 	}
 
-	this->iDistance = 7*32;
+	iDistance = 7*32;
 }
 
-Koppa::~Koppa(void) {
+Koppa::~Koppa() {
 
 }
 
@@ -224,14 +224,14 @@ void Koppa::collisionEffect() {
 
 /* ******************************************** */
 
-void Koppa::setMinionState(int minionState) {
-	this->minionState = minionState;
+void Koppa::setMinionState(int minionStateToUse) {
+	minionState = minionStateToUse;
 
-	if (this->minionState == 3) {
+	if (minionState == 3) {
 		deadTime = SDL_GetTicks();
 	}
 
-	Minion::setMinionState(minionState);
+	Minion::setMinionState(minionStateToUse);
 }
 
 /* ******************************************** */
@@ -239,18 +239,18 @@ void Koppa::setMinionState(int minionState) {
 void Koppa::setMinion() {
 	switch(minionState) {
 		case 0: case 3:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 32;
+			iHitBoxX = 32;
+			iHitBoxY = 32;
 			break;
 		case 1:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 32;
+			iHitBoxX = 32;
+			iHitBoxY = 32;
 			break;
 		case 2:
-			this->iHitBoxX = 32;
-			this->iHitBoxY = 28;
-			this->moveSpeed = 0;
-			this->killOtherUnits = true;
+			iHitBoxX = 32;
+			iHitBoxY = 28;
+			moveSpeed = 0;
+			killOtherUnits = true;
 			break;
 	}
 

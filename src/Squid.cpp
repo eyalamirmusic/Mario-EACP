@@ -6,26 +6,26 @@
 /* ******************************************** */
 
 Squid::Squid(int iXPos, int iYPos) {
-	this->fXPos = (float)iXPos;
-	this->fYPos = (float)iYPos;
+	fXPos = (float)iXPos;
+	fYPos = (float)iYPos;
 
-	this->iHitBoxX = 32;
-	this->iBlockID = 29;
+	iHitBoxX = 32;
+	iBlockID = 29;
 
-	this->minionState = 0;
+	minionState = 0;
 
-	this->moveDirection = false;
-	this->moveSpeed = 2;
+	moveDirection = false;
+	moveSpeed = 2;
 
-	this->moveXDistance = 96;
-	this->moveYDistance = 32;
+	moveXDistance = 96;
+	moveYDistance = 32;
 
-	this->collisionOnlyWithPlayer = true;
+	collisionOnlyWithPlayer = true;
 
 	srand((unsigned)time(NULL));
 }
 
-Squid::~Squid(void) {
+Squid::~Squid() {
 
 }
 
@@ -80,12 +80,12 @@ void Squid::collisionWithPlayer(bool TOP) {
 void Squid::changeBlockID() {
 	switch(iBlockID) {
 		case 28:
-			this->iBlockID = 29;
-			this->iHitBoxY = 28;
+			iBlockID = 29;
+			iHitBoxY = 28;
 			break;
 		default:
-			this->iBlockID = 28;
-			this->iHitBoxY = 28;
+			iBlockID = 28;
+			iHitBoxY = 28;
 			break;
 	}
 }

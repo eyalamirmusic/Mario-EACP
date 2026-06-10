@@ -5,27 +5,27 @@
 
 /* ******************************************** */
 
-Platform::Platform(int iSize, int iType, int iXStart, int iXEnd, int iYStart, int iYEnd, float fXPos, float fYPos, bool direction, int seesawPlatformID) {
-	this->iSize = iSize;
-	this->iType = iType;
-	this->iXStart = iXStart;
-	this->iXEnd = iXEnd;
-	this->iYStart = iYStart;
-	this->iYEnd = iYEnd;
-	this->fXPos = fXPos;
-	this->fYPos = fYPos;
+Platform::Platform(int iSizeToUse, int iTypeToUse, int iXStartToUse, int iXEndToUse, int iYStartToUse, int iYEndToUse, float fXPosToUse, float fYPosToUse, bool directionToUse, int seesawPlatformIDToUse) {
+	iSize = iSizeToUse;
+	iType = iTypeToUse;
+	iXStart = iXStartToUse;
+	iXEnd = iXEndToUse;
+	iYStart = iYStartToUse;
+	iYEnd = iYEndToUse;
+	fXPos = fXPosToUse;
+	fYPos = fYPosToUse;
 
-	this->direction = direction;
-	this->seesawPlatformID = seesawPlatformID;
+	direction = directionToUse;
+	seesawPlatformID = seesawPlatformIDToUse;
 
-	if(iType == 6) {
-		this->iXStart = (int)fYPos;
+	if(iTypeToUse == 6) {
+		iXStart = (int)fYPosToUse;
 	}
 
-	this->ON = false;
+	ON = false;
 }
 
-Platform::~Platform(void) {
+Platform::~Platform() {
 
 }
 
@@ -216,8 +216,8 @@ int Platform::getSize() {
 	return iSize;
 }
 
-void Platform::setTypeID(int iType) {
-	this->iType = iType;
+void Platform::setTypeID(int iTypeToUse) {
+	iType = iTypeToUse;
 }
 
 int Platform::getTypeID() {
@@ -225,5 +225,5 @@ int Platform::getTypeID() {
 }
 
 void Platform::turnON() {
-	this->ON = true;
+	ON = true;
 }

@@ -5,30 +5,30 @@
 
 /* ******************************************** */
 
-Lakito::Lakito(int iXPos, int iYPos, int iMaxXPos) {
-	this->fXPos = (float)iXPos + 16;
-	this->fYPos = (float)iYPos;
+Lakito::Lakito(int iXPos, int iYPos, int iMaxXPosToUse) {
+	fXPos = (float)iXPos + 16;
+	fYPos = (float)iYPos;
 
-	this->iMaxXPos = iMaxXPos;
-	this->followPlayer = false;
-	this->end = false;
+	iMaxXPos = iMaxXPosToUse;
+	followPlayer = false;
+	end = false;
 
-	this->iBlockID = 50;
+	iBlockID = 50;
 
-	this->collisionOnlyWithPlayer = true;
-	this->iHitBoxX = 32;
-	this->iHitBoxY = 26;
+	collisionOnlyWithPlayer = true;
+	iHitBoxX = 32;
+	iHitBoxY = 26;
 
-	this->moveDirection = true;
+	moveDirection = true;
 
-	this->nextSpikeyFrameID = 128;
+	nextSpikeyFrameID = 128;
 
-	this->minionSpawned = true;
+	minionSpawned = true;
 
 	srand((unsigned)time(NULL));
 }
 
-Lakito::~Lakito(void) {
+Lakito::~Lakito() {
 
 }
 

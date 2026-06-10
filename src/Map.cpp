@@ -6,32 +6,32 @@
 
 /* ******************************************** */
 
-Map::Map(void) {
+Map::Map() {
 
 }
 
 Map::Map(SDL_Renderer* rR) {
 	oPlayer = new Player(rR, 84, 368);
 
-	this->currentLevelID = 0;
+	currentLevelID = 0;
 
-	this->iMapWidth = 0;
-	this->iMapHeight = 0;
-	this->iLevelType = 0;
+	iMapWidth = 0;
+	iMapHeight = 0;
+	iLevelType = 0;
 
-	this->drawLines = false;
-	this->fXPos = 0;
-	this->fYPos = 0;
+	drawLines = false;
+	fXPos = 0;
+	fYPos = 0;
 
-	this->inEvent = false;
+	inEvent = false;
 
-	this->iSpawnPointID = 0;
+	iSpawnPointID = 0;
 
-	this->bMoveMap = true;
+	bMoveMap = true;
 
-	this->iFrameID = 0;
+	iFrameID = 0;
 
-	this->bTP = false;
+	bTP = false;
 
 	CCFG::getText()->setFont(rR, "font");
 
@@ -44,7 +44,7 @@ Map::Map(SDL_Renderer* rR) {
 	loadLVL();
 }
 
-Map::~Map(void) {
+Map::~Map() {
 	for(std::vector<Block*>::iterator i = vBlock.begin(); i != vBlock.end(); i++) {
 		delete (*i);
 	}
@@ -492,7 +492,7 @@ void Map::moveMap(int nX, int nY) {
 		fXPos = 0;
 	}
 	else {
-		this->fXPos += nX;
+		fXPos += nX;
 	}
 }
 
@@ -2394,7 +2394,7 @@ void Map::clearMap() {
 	}
 	lMap.clear();
 
-	this->iMapWidth = this->iMapHeight = 0;
+	iMapWidth = iMapHeight = 0;
 
 	if(oFlag != NULL) {
 		delete oFlag;
@@ -2488,7 +2488,7 @@ void Map::loadMinionsLVL_1_1() {
 void Map::loadMinionsLVL_1_2() {
 	clearMinions();
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	addGoombas(16*32, 368, true);
 	addGoombas(17*32 + 8, 368 - 32, true);
@@ -2517,25 +2517,25 @@ void Map::loadMinionsLVL_1_2() {
 	addGoombas(135*32, 368 - 3*32, true);
 	addGoombas(136*32 + 16, 368 - 4*32, true);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addKoppa(146*32, 368, 1, false);
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 	addPlant(103*32 + 16, CCFG::GAME_HEIGHT - 10 - 4*32);
 	addPlant(109*32 + 16, CCFG::GAME_HEIGHT - 10 - 5*32);
 	addPlant(115*32 + 16, CCFG::GAME_HEIGHT - 10 - 3*32);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 	addPlant(284*32 + 16, CCFG::GAME_HEIGHT - 10 - 3*32);
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 }
 
 void Map::loadMinionsLVL_1_3() {
 	clearMinions();
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addKoppa(30*32 - 8, CCFG::GAME_HEIGHT - 16 - 10*32, 1, true);
 	addKoppa(110*32 - 8, CCFG::GAME_HEIGHT - 16 - 8*32, 1, true);
@@ -2544,7 +2544,7 @@ void Map::loadMinionsLVL_1_3() {
 	addKoppa(114*32 - 8, CCFG::GAME_HEIGHT - 16 - 9*32, 3, false);
 
 	addKoppa(133*32 - 8, CCFG::GAME_HEIGHT - 16 - 2*32, 1, true);
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	addGoombas(44*32, CCFG::GAME_HEIGHT - 16 - 11*32, true);
 	addGoombas(46*32, CCFG::GAME_HEIGHT - 16 - 11*32, true);
@@ -2646,10 +2646,10 @@ void Map::loadMinionsLVL_2_2() {
 	addCheep(183*32, CCFG::GAME_HEIGHT - 16 - 10*32, 1, 1);
 	addCheep(186*32 + 16, CCFG::GAME_HEIGHT - 16 - 7*32, 1, 1);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 	addPlant(274*32 + 16, CCFG::GAME_HEIGHT - 10 - 3*32);
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 }
 
 void Map::loadMinionsLVL_2_3() {
@@ -2844,17 +2844,17 @@ void Map::loadMinionsLVL_4_2() {
 	addBeetle(154*32, CCFG::GAME_HEIGHT - 16 - 5*32, true);
 	addBeetle(179*32, CCFG::GAME_HEIGHT - 16 - 2*32, true);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	addPlant(394*32 + 16, CCFG::GAME_HEIGHT - 10 - 3*32);
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 }
 
 void Map::loadMinionsLVL_4_3() {
 	clearMinions();
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addKoppa(28*32 - 2, CCFG::GAME_HEIGHT - 16 - 6*32, 1, true);
 	addKoppa(29*32, CCFG::GAME_HEIGHT - 16 - 6*32, 1, true);
@@ -2864,7 +2864,7 @@ void Map::loadMinionsLVL_4_3() {
 
 	addKoppa(35*32, CCFG::GAME_HEIGHT - 16 - 11*32, 3, false);
 	
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 
@@ -2883,11 +2883,11 @@ void Map::loadMinionsLVL_4_4() {
 
 	addUpFire(165*32, 9*32);
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	addPlant(40*32 + 16, CCFG::GAME_HEIGHT - 10 - 4*32);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 }
 
 void Map::loadMinionsLVL_5_1() {
@@ -2959,11 +2959,11 @@ void Map::loadMinionsLVL_5_2() {
 	addBeetle(217*32 + 4, CCFG::GAME_HEIGHT - 16 - 2*32, true);
 	addBeetle(218*32 + 8, CCFG::GAME_HEIGHT - 16 - 2*32, true);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addKoppa(237*32, CCFG::GAME_HEIGHT - 16 - 10*32, 1, true);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	// -- MAP 5-2-2
 
@@ -2980,7 +2980,7 @@ void Map::loadMinionsLVL_5_2() {
 void Map::loadMinionsLVL_5_3() {
 	clearMinions();
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addKoppa(30*32 - 8, CCFG::GAME_HEIGHT - 16 - 10*32, 1, true);
 	addKoppa(110*32 - 8, CCFG::GAME_HEIGHT - 16 - 8*32, 1, true);
@@ -2989,7 +2989,7 @@ void Map::loadMinionsLVL_5_3() {
 	addKoppa(114*32 - 8, CCFG::GAME_HEIGHT - 16 - 9*32, 3, false);
 
 	addKoppa(133*32 - 8, CCFG::GAME_HEIGHT - 16 - 2*32, 1, true);
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	addGoombas(44*32, CCFG::GAME_HEIGHT - 16 - 11*32, true);
 	addGoombas(46*32, CCFG::GAME_HEIGHT - 16 - 11*32, true);
@@ -3031,13 +3031,13 @@ void Map::loadMinionsLVL_5_4() {
 void Map::loadMinionsLVL_6_1() {
 	clearMinions();
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	addLakito(23*32, CCFG::GAME_HEIGHT - 16 - 11*32, 176*32);
 
 	addPlant(102*32 + 16, CCFG::GAME_HEIGHT - 10 - 4*32);
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 }
 
 void Map::loadMinionsLVL_6_2() {
@@ -3186,10 +3186,10 @@ void Map::loadMinionsLVL_7_2() {
 	addCheep(183*32, CCFG::GAME_HEIGHT - 16 - 10*32, 1, 1);
 	addCheep(186*32 + 16, CCFG::GAME_HEIGHT - 16 - 7*32, 1, 1);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 	addPlant(274*32 + 16, CCFG::GAME_HEIGHT - 10 - 3*32);
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 }
 
 void Map::loadMinionsLVL_7_3() {
@@ -3201,13 +3201,13 @@ void Map::loadMinionsLVL_7_3() {
 	addKoppa(140*32, CCFG::GAME_HEIGHT - 16 - 7*32, 0, true);
 	addKoppa(156*32, CCFG::GAME_HEIGHT - 16 - 5*32, 0, true);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addKoppa(79*32, CCFG::GAME_HEIGHT - 16 - 5*32, 1, true);
 	addKoppa(95*32, CCFG::GAME_HEIGHT - 16 - 5*32, 1, true);
 	addKoppa(119*32, CCFG::GAME_HEIGHT - 16 - 2*32, 1, true);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadMinionsLVL_7_4() {
@@ -3373,14 +3373,14 @@ void Map::loadMinionsLVL_8_4() {
 
 	addHammerBro(316*32, CCFG::GAME_HEIGHT - 16 - 3*32);
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	addKoppa(150*32 - 8, CCFG::GAME_HEIGHT - 16 - 4*32, 0, true);
 	addKoppa(152*32 - 8, CCFG::GAME_HEIGHT - 16 - 3*32, 0, true);
 	addKoppa(165*32 - 8, CCFG::GAME_HEIGHT - 16 - 3*32, 0, true);
 	addKoppa(167*32 - 8, CCFG::GAME_HEIGHT - 16 - 4*32, 0, true);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	addCheepSpawner(224*32, 237*32);
 
@@ -3425,8 +3425,8 @@ void Map::createMap() {
 
 	// ----- CREATE MAP -----
 
-	this->underWater = false;
-	this->bTP = false;
+	underWater = false;
+	bTP = false;
 }
 
 void Map::checkSpawnPoint() {
@@ -3637,8 +3637,8 @@ void Map::setSpawnPoint() {
 }
 
 void Map::resetGameData() {
-	this->currentLevelID = 0;
-	this->iSpawnPointID = 0;
+	currentLevelID = 0;
+	iSpawnPointID = 0;
 
 	oPlayer->setCoins(0);
 	oPlayer->setScore(0);
@@ -3901,10 +3901,10 @@ void Map::loadPipeEventsLVL_8_4() {
 void Map::loadLVL_1_1() {
 	clearMap();
 
-	this->iMapWidth = 260;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 260;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -4068,7 +4068,7 @@ void Map::loadLVL_1_1() {
 
 	// ----- MAP 1_1_2 -----
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(240, 0, 17, 2);
 
@@ -4085,16 +4085,16 @@ void Map::loadLVL_1_1() {
 
 	// ----- END LEVEL
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_1_2() {
 	clearMap();
 
-	this->iMapWidth = 330;
-	this->iMapHeight = 25;
-	this->iLevelType = 1;
-	this->iMapTime = 400;
+	iMapWidth = 330;
+	iMapHeight = 25;
+	iLevelType = 1;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -4241,7 +4241,7 @@ void Map::loadLVL_1_2() {
 
 	// ----- MAP 1-1-2
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structGND(210, 0, 24, 2);
 
@@ -4257,7 +4257,7 @@ void Map::loadLVL_1_2() {
 	// ----- MAP 1-1-2
 	// ----- MAP 1-1-3
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(240, 0, 17, 2);
 
@@ -4277,7 +4277,7 @@ void Map::loadLVL_1_2() {
 	// ----- MAP 1-1-3
 	// ----- MAP 1-1-4
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structCloud(285, 11, 2);
 	structCloud(305, 10, 1);
@@ -4305,16 +4305,16 @@ void Map::loadLVL_1_2() {
 
 	// ----- END
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 }
 
 void Map::loadLVL_1_3() {
 	clearMap();
 
-	this->iMapWidth = 270;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 270;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -4414,16 +4414,16 @@ void Map::loadLVL_1_3() {
 	structCastleBig(155, 2);
 	structCastleWall(164, 2, 12, 6);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_1_4() {
 	clearMap();
 
-	this->iMapWidth = 180;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 300;
+	iMapWidth = 180;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -4488,16 +4488,16 @@ void Map::loadLVL_1_4() {
 	struckBlockQ2(110, 9, 1);
 	struckBlockQ2(113, 9, 1);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 }
 
 void Map::loadLVL_2_1() {
 	clearMap();
 
-	this->iMapWidth = 365;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 365;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -4632,7 +4632,7 @@ void Map::loadLVL_2_1() {
 
 	// -- MAP 2-1-2
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(230, 0, 17, 2);
 
@@ -4649,7 +4649,7 @@ void Map::loadLVL_2_1() {
 
 	// -- MAP 2-1-3
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	lMap[83][9]->setBlockID(128);
 
@@ -4671,16 +4671,16 @@ void Map::loadLVL_2_1() {
 
 	// -- BONUS END
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_2_2() {
 	clearMap();
 
-	this->iMapWidth = 320;
-	this->iMapHeight = 25;
-	this->iLevelType = 2;
-	this->iMapTime = 400;
+	iMapWidth = 320;
+	iMapHeight = 25;
+	iLevelType = 2;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -4689,7 +4689,7 @@ void Map::loadLVL_2_2() {
 	loadMinionsLVL_2_2();
 	loadPipeEventsLVL_2_2();
 
-	this->underWater = true;
+	underWater = true;
 
 	structWater(0, 0, 200, 13);
 
@@ -4765,7 +4765,7 @@ void Map::loadLVL_2_2() {
 
 	// -- MAP 2-2-2
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structGND(220, 0, 24, 2);
 
@@ -4804,16 +4804,16 @@ void Map::loadLVL_2_2() {
 
 	// -- END
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 }
 
 void Map::loadLVL_2_3() {
 	clearMap();
 
-	this->iMapWidth = 250;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 250;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -4936,16 +4936,16 @@ void Map::loadLVL_2_3() {
 	
 	// -- END
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_2_4() {
 	clearMap();
 
-	this->iMapWidth = 190;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 300;
+	iMapWidth = 190;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -5022,16 +5022,16 @@ void Map::loadLVL_2_4() {
 	structPlatformLine(86);
 	structPlatformLine(89);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 }
 
 void Map::loadLVL_3_1() {
 	clearMap();
 
-	this->iMapWidth = 375;
-	this->iMapHeight = 25;
-	this->iLevelType = 4;
-	this->iMapTime = 400;
+	iMapWidth = 375;
+	iMapHeight = 25;
+	iLevelType = 4;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -5172,7 +5172,7 @@ void Map::loadLVL_3_1() {
 
 	// -- MAP 3-1-2
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(240, 0, 17, 2);
 
@@ -5214,7 +5214,7 @@ void Map::loadLVL_3_1() {
 
 	// -- MAP 3-1-3 BONUS
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	lMap[131][9]->setBlockID(128);
 
@@ -5247,16 +5247,16 @@ void Map::loadLVL_3_1() {
 
 	// -- END
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 }
 
 void Map::loadLVL_3_2() {
 	clearMap();
 
-	this->iMapWidth = 230;
-	this->iMapHeight = 25;
-	this->iLevelType = 4;
-	this->iMapTime = 300;
+	iMapWidth = 230;
+	iMapHeight = 25;
+	iLevelType = 4;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -5370,10 +5370,10 @@ void Map::loadLVL_3_2() {
 void Map::loadLVL_3_3() {
 	clearMap();
 
-	this->iMapWidth = 180;
-	this->iMapHeight = 25;
-	this->iLevelType = 4;
-	this->iMapTime = 300;
+	iMapWidth = 180;
+	iMapHeight = 25;
+	iLevelType = 4;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -5448,7 +5448,7 @@ void Map::loadLVL_3_3() {
 	structCastleBig(154, 2);
 	structCastleWall(163, 2, 10, 6);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structGND2(151, 2, 1, 1);
 	structEnd(151, 3, 9);
@@ -5473,16 +5473,16 @@ void Map::loadLVL_3_3() {
 
 	vPlatform.push_back(new Platform(6, 5, 60*32, 60*32, CCFG::GAME_HEIGHT - 16 - 8*32, CCFG::GAME_HEIGHT - 16 - 8*32, 60*32, (float)CCFG::GAME_HEIGHT - 16 - 8*32, true));
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 }
 
 void Map::loadLVL_3_4() {
 	clearMap();
 
-	this->iMapWidth = 225;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 300;
+	iMapWidth = 225;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -5554,10 +5554,10 @@ void Map::loadLVL_3_4() {
 void Map::loadLVL_4_1() {
 	clearMap();
 
-	this->iMapWidth = 325;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 325;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -5668,7 +5668,7 @@ void Map::loadLVL_4_1() {
 	
 	// -- MAP 4-1-2
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(250, 0, 17, 2);
 
@@ -5689,16 +5689,16 @@ void Map::loadLVL_4_1() {
 
 	// -- END
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_4_2() {
 	clearMap();
 
-	this->iMapWidth = 435;
-	this->iMapHeight = 25;
-	this->iLevelType = 1;
-	this->iMapTime = 400;
+	iMapWidth = 435;
+	iMapHeight = 25;
+	iLevelType = 1;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -5808,7 +5808,7 @@ void Map::loadLVL_4_2() {
 
 	// -- MAP 4-2-2
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structGND(240, 0, 24, 2);
 
@@ -5827,7 +5827,7 @@ void Map::loadLVL_4_2() {
 
 	// -- MAP 4-2-3
 	
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(270, 0, 17, 2);
 
@@ -5849,7 +5849,7 @@ void Map::loadLVL_4_2() {
 
 	// -- MAP 4-2-4
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structCloud(308, 2, 1);
 	structCloud(313, 10, 2);
@@ -5894,7 +5894,7 @@ void Map::loadLVL_4_2() {
 		lMap[374][i]->setBlockID(83);
 	}
 
-	this->iLevelType = 5;
+	iLevelType = 5;
 
 	structPipe(360, 2, 2);
 	structPipe(364, 2, 2);
@@ -5905,7 +5905,7 @@ void Map::loadLVL_4_2() {
 
 	// -- MAP 4-2-5
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	for(int i = 0; i < 19; i++) {
 		lMap[390][i]->setBlockID(83);
@@ -5935,16 +5935,16 @@ void Map::loadLVL_4_2() {
 
 	// -- END
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 }
 
 void Map::loadLVL_4_3() {
 	clearMap();
 
-	this->iMapWidth = 170;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 170;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -6047,10 +6047,10 @@ void Map::loadLVL_4_3() {
 void Map::loadLVL_4_4() {
 	clearMap();
 
-	this->iMapWidth = 200;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 300;
+	iMapWidth = 200;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -6126,22 +6126,22 @@ void Map::loadLVL_4_4() {
 	structLava(88, 0, 2, 2);
 	structLava(91, 0, 4, 2);
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	structPipe(40, 2, 2);
 
 	// -- END
 
-	this->iLevelType  = 3;
+	iLevelType  = 3;
 }
 
 void Map::loadLVL_5_1() {
 	clearMap();
 
-	this->iMapWidth = 300;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 300;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -6201,7 +6201,7 @@ void Map::loadLVL_5_1() {
 	structGND2(182, 2, 5, true);
 	structGND2(189, 4, 2, 6);
 	
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	structTree(11, 2, 1, false);
 	structTree(13, 2, 1, true);
@@ -6242,7 +6242,7 @@ void Map::loadLVL_5_1() {
 	structGND2(199, 2, 1, 1);
 	structEnd(199, 3, 9);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structBulletBill(111, 2, 0);
 	structBulletBill(159, 2, 0);
@@ -6259,7 +6259,7 @@ void Map::loadLVL_5_1() {
 
 	// -- MAP 5-1-2
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(228, 0, 17, 2);
 
@@ -6281,16 +6281,16 @@ void Map::loadLVL_5_1() {
 
 	// -- END
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_5_2() {
 	clearMap();
 
-	this->iMapWidth = 415;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 415;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -6354,7 +6354,7 @@ void Map::loadLVL_5_2() {
 	structBulletBill(97, 6, 0);
 	structBulletBill(187, 2, 0);
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	structGND2(280, 2, 1, 1);
 	structEnd(280, 3, 9);
@@ -6447,7 +6447,7 @@ void Map::loadLVL_5_2() {
 
 	// -- MAP 5-2-2
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 
 	structWater(0, 0, 65, 13);
 
@@ -6488,11 +6488,11 @@ void Map::loadLVL_5_2() {
 	vPlatform.push_back(new Platform(6, 2, 22*32, 22*32, CCFG::GAME_HEIGHT - 12*32, CCFG::GAME_HEIGHT - 16 - 3*32, 22*32 + 16, (float)CCFG::GAME_HEIGHT - 16 - 4*32, true));
 	vPlatform.push_back(new Platform(6, 2, 28*32, 28*32, CCFG::GAME_HEIGHT - 12*32, CCFG::GAME_HEIGHT - 16 - 3*32, 28*32 + 16, (float)CCFG::GAME_HEIGHT - 12*32, false));
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	// -- MAP 5-2-3 BONUS
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	lMap[165][9]->setBlockID(128);
 
@@ -6516,10 +6516,10 @@ void Map::loadLVL_5_2() {
 void Map::loadLVL_5_3() {
 	clearMap();
 
-	this->iMapWidth = 270;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 270;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -6619,16 +6619,16 @@ void Map::loadLVL_5_3() {
 	structCastleBig(155, 2);
 	structCastleWall(164, 2, 12, 6);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_5_4() {
 	clearMap();
 
-	this->iMapWidth = 190;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 300;
+	iMapWidth = 190;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -6705,16 +6705,16 @@ void Map::loadLVL_5_4() {
 	structPlatformLine(86);
 	structPlatformLine(89);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 }
 
 void Map::loadLVL_6_1() {
 	clearMap();
 
-	this->iMapWidth = 210;
-	this->iMapHeight = 25;
-	this->iLevelType = 4;
-	this->iMapTime = 400;
+	iMapWidth = 210;
+	iMapHeight = 25;
+	iLevelType = 4;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -6820,23 +6820,23 @@ void Map::loadLVL_6_1() {
 	structCoins(76, 7, 2, 1);
 	structCoins(105, 6, 3, 1);
 	
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structPipe(102, 2, 2);
 
 	structGND2(186, 2, 1, 1);
 	structEnd(186, 3, 9);
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 }
 
 void Map::loadLVL_6_2() {
 	clearMap();
 
-	this->iMapWidth = 495;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 495;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -6938,7 +6938,7 @@ void Map::loadLVL_6_2() {
 	struckBlockQ2(109, 5, 1);
 	struckBlockQ2(167, 5, 1);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structPipe(104, 2, 3);
 	structPipe(113, 2, 3);
@@ -6974,7 +6974,7 @@ void Map::loadLVL_6_2() {
 
 	// -- MAP 6-2-2
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 
 	structWater(0, 0, 65, 13);
 
@@ -7017,7 +7017,7 @@ void Map::loadLVL_6_2() {
 
 	// -- MAP 6-2-3
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 	
 	structGND(330, 0, 17, 2);
 
@@ -7039,7 +7039,7 @@ void Map::loadLVL_6_2() {
 
 	// -- MAP 6-2-4
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(360, 0, 17, 2);
 
@@ -7060,7 +7060,7 @@ void Map::loadLVL_6_2() {
 
 	// -- MAP 6-2-5 BONUS
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	lMap[166][9]->setBlockID(128);
 
@@ -7097,16 +7097,16 @@ void Map::loadLVL_6_2() {
 
 	// -- END
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 }
 
 void Map::loadLVL_6_3() {
 	clearMap();
 
-	this->iMapWidth = 200;
-	this->iMapHeight = 25;
-	this->iLevelType = 6;
-	this->iMapTime = 300;
+	iMapWidth = 200;
+	iMapHeight = 25;
+	iLevelType = 6;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -7117,7 +7117,7 @@ void Map::loadLVL_6_3() {
 	structGND(0, 0, 16, 2);
 	structGND(160, 0, 30, 2);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 
 	structCloud(3, 10, 2);
 	structCloud(18, 11, 2);
@@ -7208,7 +7208,7 @@ void Map::loadLVL_6_3() {
 
 	structGND2(167, 2, 1, 1);
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	structEnd(167, 3, 9);
 
@@ -7226,16 +7226,16 @@ void Map::loadLVL_6_3() {
 
 	// -- END
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 }
 
 void Map::loadLVL_6_4() {
 	clearMap();
 
-	this->iMapWidth = 180;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 300;
+	iMapWidth = 180;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -7300,16 +7300,16 @@ void Map::loadLVL_6_4() {
 	struckBlockQ2(110, 9, 1);
 	struckBlockQ2(113, 9, 1);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 }
 
 void Map::loadLVL_7_1() {
 	clearMap();
 
-	this->iMapWidth = 300;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 300;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -7373,7 +7373,7 @@ void Map::loadLVL_7_1() {
 	structFence(159, 2, 3);
 	structFence(182, 2, 1);
 
-	this->iLevelType = 4;
+	iLevelType = 4;
 
 	structTree(11, 2, 1, false);
 	structTree(13, 2, 1, true);
@@ -7405,7 +7405,7 @@ void Map::loadLVL_7_1() {
 	structGND2(179, 2, 1, 1);
 	structEnd(179, 3, 9);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structBrick(27, 9, 3, 1);
 	lMap[27][9]->setSpawnMushroom(true);
@@ -7440,7 +7440,7 @@ void Map::loadLVL_7_1() {
 
 	// -- MAP 7-1-2
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(210, 0, 17, 2);
 
@@ -7457,16 +7457,16 @@ void Map::loadLVL_7_1() {
 
 	// -- END
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_7_2() {
 	clearMap();
 
-	this->iMapWidth = 320;
-	this->iMapHeight = 25;
-	this->iLevelType = 2;
-	this->iMapTime = 400;
+	iMapWidth = 320;
+	iMapHeight = 25;
+	iLevelType = 2;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -7475,7 +7475,7 @@ void Map::loadLVL_7_2() {
 	loadMinionsLVL_7_2();
 	loadPipeEventsLVL_7_2();
 
-	this->underWater = true;
+	underWater = true;
 
 	structWater(0, 0, 200, 13);
 
@@ -7551,7 +7551,7 @@ void Map::loadLVL_7_2() {
 
 	// -- MAP 2-2-2
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 
 	structGND(220, 0, 24, 2);
 
@@ -7590,16 +7590,16 @@ void Map::loadLVL_7_2() {
 
 	// -- END
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 }
 
 void Map::loadLVL_7_3() {
 	clearMap();
 
-	this->iMapWidth = 250;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 250;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -7722,16 +7722,16 @@ void Map::loadLVL_7_3() {
 	
 	// -- END
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_7_4() {
 	clearMap();
 
-	this->iMapWidth = 300;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 400;
+	iMapWidth = 300;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 	createMap();
@@ -7860,10 +7860,10 @@ void Map::loadLVL_7_4() {
 void Map::loadLVL_8_1() {
 	clearMap();
 
-	this->iMapWidth = 440;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 440;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -8086,7 +8086,7 @@ void Map::loadLVL_8_1() {
 	structGND2(376, 2, 1, 1);
 	structEnd(376, 3, 9);
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(410, 0, 17, 2);
 
@@ -8103,16 +8103,16 @@ void Map::loadLVL_8_1() {
 	structPipeVertical(425, 2, 10);
 	structPipeHorizontal(423, 2, 1);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_8_2() {
 	clearMap();
 
-	this->iMapWidth = 400;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 400;
+	iMapWidth = 400;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -8256,7 +8256,7 @@ void Map::loadLVL_8_2() {
 
 	// -- MAP 8-2-2
 
-	this->iLevelType = 1;
+	iLevelType = 1;
 
 	structGND(240, 0, 17, 2);
 
@@ -8276,16 +8276,16 @@ void Map::loadLVL_8_2() {
 	structPipeVertical(255, 2, 10);
 	structPipeHorizontal(253, 2, 1);
 
-	this->iLevelType = 0;
+	iLevelType = 0;
 }
 
 void Map::loadLVL_8_3() {
 	clearMap();
 
-	this->iMapWidth = 240;
-	this->iMapHeight = 25;
-	this->iLevelType = 0;
-	this->iMapTime = 300;
+	iMapWidth = 240;
+	iMapHeight = 25;
+	iLevelType = 0;
+	iMapTime = 300;
 
 	// ---------- LOAD LISTS ----------
 
@@ -8397,10 +8397,10 @@ void Map::loadLVL_8_3() {
 void Map::loadLVL_8_4() {
 	clearMap();
 
-	this->iMapWidth = 480;
-	this->iMapHeight = 25;
-	this->iLevelType = 3;
-	this->iMapTime = 400;
+	iMapWidth = 480;
+	iMapHeight = 25;
+	iLevelType = 3;
+	iMapTime = 400;
 
 	// ---------- LOAD LISTS ----------
 
@@ -8483,12 +8483,12 @@ void Map::loadLVL_8_4() {
 	structGND(344, 2, 3, 4);
 	structGND(345, 9, 2, 3);
 
-	this->iLevelType = 2;
+	iLevelType = 2;
 
 	structWater(392, 2, 67, 11);
 	structPipeHorizontal(458, 6, 1);
 
-	this->iLevelType = 7;
+	iLevelType = 7;
 
 	structGND(385, 0, 7, 13);
 	structGND(392, 0, 79, 2);
@@ -8509,7 +8509,7 @@ void Map::loadLVL_8_4() {
 
 	structPipe(393, 0, 3);
 
-	this->iLevelType = 3;
+	iLevelType = 3;
 }
 
 /* ******************************************** */
@@ -10260,7 +10260,7 @@ float Map::getXPos() {
 }
 
 void Map::setXPos(float iXPos) {
-	this->fXPos = iXPos;
+	fXPos = iXPos;
 }
 
 float Map::getYPos() {
@@ -10268,50 +10268,50 @@ float Map::getYPos() {
 }
 
 void Map::setYPos(float iYPos) {
-	this->fYPos = iYPos;
+	fYPos = iYPos;
 }
 
 int Map::getLevelType() {
 	return iLevelType;
 }
 
-void Map::setLevelType(int iLevelType) {
-	this->iLevelType = iLevelType;
+void Map::setLevelType(int iLevelTypeToUse) {
+	iLevelType = iLevelTypeToUse;
 }
 
 int Map::getCurrentLevelID() {
 	return currentLevelID;
 }
 
-void Map::setCurrentLevelID(int currentLevelID) {
-	if(this->currentLevelID != currentLevelID) {
-		this->currentLevelID = currentLevelID;
+void Map::setCurrentLevelID(int currentLevelIDToUse) {
+	if(currentLevelID != currentLevelIDToUse) {
+		currentLevelID = currentLevelIDToUse;
 		oEvent->resetRedraw();
 		loadLVL();
 		iSpawnPointID = 0;
 	}
 
-	this->currentLevelID = currentLevelID;
+	currentLevelID = currentLevelIDToUse;
 }
 
 bool Map::getUnderWater() {
 	return underWater;
 }
 
-void Map::setUnderWater(bool underWater) {
-	this->underWater = underWater;
+void Map::setUnderWater(bool underWaterToUse) {
+	underWater = underWaterToUse;
 }
 
-void Map::setSpawnPointID(int iSpawnPointID) {
-	this->iSpawnPointID = iSpawnPointID;
+void Map::setSpawnPointID(int iSpawnPointIDToUse) {
+	iSpawnPointID = iSpawnPointIDToUse;
 }
 
 int Map::getMapTime() {
 	return iMapTime;
 }
 
-void Map::setMapTime(int iMapTime) {
-	this->iMapTime = iMapTime;
+void Map::setMapTime(int iMapTimeToUse) {
+	iMapTime = iMapTimeToUse;
 }
 
 int Map::getMapWidth() {
@@ -10322,16 +10322,16 @@ bool Map::getMoveMap() {
 	return bMoveMap;
 }
 
-void Map::setMoveMap(bool bMoveMap) {
-	this->bMoveMap = bMoveMap;
+void Map::setMoveMap(bool bMoveMapToUse) {
+	bMoveMap = bMoveMapToUse;
 }
 
 bool Map::getDrawLines() {
 	return drawLines;
 }
 
-void Map::setDrawLines(bool drawLines) {
-	this->drawLines = drawLines;
+void Map::setDrawLines(bool drawLinesToUse) {
+	drawLines = drawLinesToUse;
 }
 
 /* ******************************************** */
@@ -10344,8 +10344,8 @@ bool Map::getInEvent() {
 	return inEvent;
 }
 
-void Map::setInEvent(bool inEvent) {
-	this->inEvent = inEvent;
+void Map::setInEvent(bool inEventToUse) {
+	inEvent = inEventToUse;
 }
 
 /* ******************************************** */
