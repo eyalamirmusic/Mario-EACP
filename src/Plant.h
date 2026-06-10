@@ -1,35 +1,33 @@
 #pragma once
 
-
 #include "Minion.h"
 
 class Plant : public Minion
 {
 public:
-	Plant(int fXPosToUse, int fYPosToUse, int iBlockIDToUse);
-	~Plant();
+    Plant(int fXPosToUse, int fYPosToUse, int iBlockIDToUse);
+    ~Plant();
 
-	void Update();
-	void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Update();
+    void Draw(SDL_Renderer* rR, CIMG* iIMG);
 
-	void minionPhysics();
+    void minionPhysics();
 
-	void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP);
 
-	void collisionEffect();
+    void collisionEffect();
 
-	void lockMinion();
+    void lockMinion();
 
-	void setMinionState(int minionStateToUse);
+    void setMinionState(int minionStateToUse);
 
 private:
-	bool bWait;
-	unsigned int iTime;
+    bool bWait;
+    unsigned int iTime;
 
-	bool lockPlant;
+    bool lockPlant;
 
-	int iLength;
+    int iLength;
 
-	int X, Y;
+    int X, Y;
 };
-

@@ -4,39 +4,45 @@
 
 /* ******************************************** */
 
-Bubble::Bubble(int iXPosToUse, int iYPosToUse) {
-	iXPos = iXPosToUse;
-	iYPos = iYPosToUse;
+Bubble::Bubble(int iXPosToUse, int iYPosToUse)
+{
+    iXPos = iXPosToUse;
+    iYPos = iYPosToUse;
 
-	bDestoy = false;
+    bDestoy = false;
 
-	iBlockID = 96;
+    iBlockID = 96;
 }
 
-Bubble::~Bubble() {
+Bubble::~Bubble() {}
 
+/* ******************************************** */
+
+void Bubble::Update()
+{
+    if (iYPos < CCFG::GAME_HEIGHT - 12 * 32 - 8)
+    {
+        bDestoy = true;
+    }
+    else
+    {
+        iYPos -= 1;
+    }
+}
+
+void Bubble::Draw(SDL_Renderer* rR, CIMG* iIMG)
+{
+    iIMG->Draw(rR, (int) (iXPos + CCore::getMap()->getXPos()), iYPos);
 }
 
 /* ******************************************** */
 
-void Bubble::Update() {
-	if(iYPos < CCFG::GAME_HEIGHT - 12*32 - 8) {
-		bDestoy = true;
-	} else {
-		iYPos -= 1;
-	}
+int Bubble::getBlockID()
+{
+    return iBlockID;
 }
 
-void Bubble::Draw(SDL_Renderer* rR, CIMG* iIMG) {
-	iIMG->Draw(rR,(int)(iXPos + CCore::getMap()->getXPos()), iYPos);
-}
-
-/* ******************************************** */
-
-int Bubble::getBlockID() {
-	return iBlockID;
-}
-
-bool Bubble::getDestroy() {
-	return bDestoy;
+bool Bubble::getDestroy()
+{
+    return bDestoy;
 }

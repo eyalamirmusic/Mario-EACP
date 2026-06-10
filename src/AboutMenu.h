@@ -1,37 +1,35 @@
 #pragma once
 
-
 #include "Menu.h"
 
 class AboutMenu : public Menu
 {
 public:
-	AboutMenu();
-	~AboutMenu();
+    AboutMenu();
+    ~AboutMenu();
 
-	void Update();
-	void Draw(SDL_Renderer* rR);
+    void Update();
+    void Draw(SDL_Renderer* rR);
 
-	void enter();
+    void enter();
 
-	void launch();
-	void reset();
+    void launch();
+    void reset();
 
-	void nextColor();
-	int getColorStep(int iOld, int iNew);
+    void nextColor();
+    int getColorStep(int iOld, int iNew);
 
-	void setBackgroundColor(SDL_Renderer* rR);
-	void updateTime();
+    void setBackgroundColor(SDL_Renderer* rR);
+    void updateTime();
 
 private:
-	unsigned int iTime;
+    unsigned int iTime;
 
-	int cR, cG, cB, nR, nG, nB;
-	int colorStepID, iColorID;
+    int cR, cG, cB, nR, nG, nB;
+    int colorStepID, iColorID;
 
-	// ----- true = RIGHT, false = LEFT
-	bool moveDirection;
+    // ----- true = RIGHT, false = LEFT
+    bool moveDirection;
 
-	int iNumOfUnits;
+    int iNumOfUnits;
 };
-

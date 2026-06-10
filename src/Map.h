@@ -1,6 +1,5 @@
 #pragma once
 
-
 #include "header.h"
 #include "IMG.h"
 #include "Block.h"
@@ -47,361 +46,365 @@
 class Map
 {
 private:
-	int getListID(int nXPos);
+    int getListID(int nXPos);
 
-	int getNumOfMinions(); // ----- Ilosc minionow w grze.
+    int getNumOfMinions(); // ----- Ilosc minionow w grze.
 
-	// ---------- Methods ----------
+    // ---------- Methods ----------
 
-	int getStartBlock();
-	int getEndBlock();
+    int getStartBlock();
+    int getEndBlock();
 
-	// ----- Load -----
-	void loadGameData(SDL_Renderer* rR);
+    // ----- Load -----
+    void loadGameData(SDL_Renderer* rR);
 
-	void createMap();
+    void createMap();
 
-	void checkSpawnPoint();
-	int getNumOfSpawnPoints();
-	int getSpawnPointXPos(int iID);
-	int getSpawnPointYPos(int iID);
+    void checkSpawnPoint();
+    int getNumOfSpawnPoints();
+    int getSpawnPointXPos(int iID);
+    int getSpawnPointYPos(int iID);
 
-	void loadLVL_1_1();
-	void loadLVL_1_2();
-	void loadLVL_1_3();
-	void loadLVL_1_4();
-	void loadLVL_2_1();
-	void loadLVL_2_2();
-	void loadLVL_2_3();
-	void loadLVL_2_4();
-	void loadLVL_3_1();
-	void loadLVL_3_2();
-	void loadLVL_3_3();
-	void loadLVL_3_4();
-	void loadLVL_4_1();
-	void loadLVL_4_2();
-	void loadLVL_4_3();
-	void loadLVL_4_4();
-	void loadLVL_5_1();
-	void loadLVL_5_2();
-	void loadLVL_5_3();
-	void loadLVL_5_4();
-	void loadLVL_6_1();
-	void loadLVL_6_2();
-	void loadLVL_6_3();
-	void loadLVL_6_4();
-	void loadLVL_7_1();
-	void loadLVL_7_2();
-	void loadLVL_7_3();
-	void loadLVL_7_4();
-	void loadLVL_8_1();
-	void loadLVL_8_2();
-	void loadLVL_8_3();
-	void loadLVL_8_4();
+    void loadLVL_1_1();
+    void loadLVL_1_2();
+    void loadLVL_1_3();
+    void loadLVL_1_4();
+    void loadLVL_2_1();
+    void loadLVL_2_2();
+    void loadLVL_2_3();
+    void loadLVL_2_4();
+    void loadLVL_3_1();
+    void loadLVL_3_2();
+    void loadLVL_3_3();
+    void loadLVL_3_4();
+    void loadLVL_4_1();
+    void loadLVL_4_2();
+    void loadLVL_4_3();
+    void loadLVL_4_4();
+    void loadLVL_5_1();
+    void loadLVL_5_2();
+    void loadLVL_5_3();
+    void loadLVL_5_4();
+    void loadLVL_6_1();
+    void loadLVL_6_2();
+    void loadLVL_6_3();
+    void loadLVL_6_4();
+    void loadLVL_7_1();
+    void loadLVL_7_2();
+    void loadLVL_7_3();
+    void loadLVL_7_4();
+    void loadLVL_8_1();
+    void loadLVL_8_2();
+    void loadLVL_8_3();
+    void loadLVL_8_4();
 
-	void loadMinionsLVL_1_1();
-	void loadMinionsLVL_1_2();
-	void loadMinionsLVL_1_3();
-	void loadMinionsLVL_1_4();
-	void loadMinionsLVL_2_1();
-	void loadMinionsLVL_2_2();
-	void loadMinionsLVL_2_3();
-	void loadMinionsLVL_2_4();
-	void loadMinionsLVL_3_1();
-	void loadMinionsLVL_3_2();
-	void loadMinionsLVL_3_3();
-	void loadMinionsLVL_3_4();
-	void loadMinionsLVL_4_1();
-	void loadMinionsLVL_4_2();
-	void loadMinionsLVL_4_3();
-	void loadMinionsLVL_4_4();
-	void loadMinionsLVL_5_1();
-	void loadMinionsLVL_5_2();
-	void loadMinionsLVL_5_3();
-	void loadMinionsLVL_5_4();
-	void loadMinionsLVL_6_1();
-	void loadMinionsLVL_6_2();
-	void loadMinionsLVL_6_3();
-	void loadMinionsLVL_6_4();
-	void loadMinionsLVL_7_1();
-	void loadMinionsLVL_7_2();
-	void loadMinionsLVL_7_3();
-	void loadMinionsLVL_7_4();
-	void loadMinionsLVL_8_1();
-	void loadMinionsLVL_8_2();
-	void loadMinionsLVL_8_3();
-	void loadMinionsLVL_8_4();
+    void loadMinionsLVL_1_1();
+    void loadMinionsLVL_1_2();
+    void loadMinionsLVL_1_3();
+    void loadMinionsLVL_1_4();
+    void loadMinionsLVL_2_1();
+    void loadMinionsLVL_2_2();
+    void loadMinionsLVL_2_3();
+    void loadMinionsLVL_2_4();
+    void loadMinionsLVL_3_1();
+    void loadMinionsLVL_3_2();
+    void loadMinionsLVL_3_3();
+    void loadMinionsLVL_3_4();
+    void loadMinionsLVL_4_1();
+    void loadMinionsLVL_4_2();
+    void loadMinionsLVL_4_3();
+    void loadMinionsLVL_4_4();
+    void loadMinionsLVL_5_1();
+    void loadMinionsLVL_5_2();
+    void loadMinionsLVL_5_3();
+    void loadMinionsLVL_5_4();
+    void loadMinionsLVL_6_1();
+    void loadMinionsLVL_6_2();
+    void loadMinionsLVL_6_3();
+    void loadMinionsLVL_6_4();
+    void loadMinionsLVL_7_1();
+    void loadMinionsLVL_7_2();
+    void loadMinionsLVL_7_3();
+    void loadMinionsLVL_7_4();
+    void loadMinionsLVL_8_1();
+    void loadMinionsLVL_8_2();
+    void loadMinionsLVL_8_3();
+    void loadMinionsLVL_8_4();
 
-	void clearPipeEvents();
-	void loadPipeEventsLVL_1_1();
-	void loadPipeEventsLVL_1_2();
-	void loadPipeEventsLVL_1_3();
-	void loadPipeEventsLVL_2_1();
-	void loadPipeEventsLVL_2_2();
-	void loadPipeEventsLVL_3_1();
-	void loadPipeEventsLVL_4_1();
-	void loadPipeEventsLVL_4_2();
-	void loadPipeEventsLVL_5_1();
-	void loadPipeEventsLVL_5_2();
-	void loadPipeEventsLVL_6_2();
-	void loadPipeEventsLVL_7_1();
-	void loadPipeEventsLVL_7_2();
-	void loadPipeEventsLVL_8_1();
-	void loadPipeEventsLVL_8_2();
-	void loadPipeEventsLVL_8_4();
+    void clearPipeEvents();
+    void loadPipeEventsLVL_1_1();
+    void loadPipeEventsLVL_1_2();
+    void loadPipeEventsLVL_1_3();
+    void loadPipeEventsLVL_2_1();
+    void loadPipeEventsLVL_2_2();
+    void loadPipeEventsLVL_3_1();
+    void loadPipeEventsLVL_4_1();
+    void loadPipeEventsLVL_4_2();
+    void loadPipeEventsLVL_5_1();
+    void loadPipeEventsLVL_5_2();
+    void loadPipeEventsLVL_6_2();
+    void loadPipeEventsLVL_7_1();
+    void loadPipeEventsLVL_7_2();
+    void loadPipeEventsLVL_8_1();
+    void loadPipeEventsLVL_8_2();
+    void loadPipeEventsLVL_8_4();
 
-	void clearLevelText();
+    void clearLevelText();
 
-	void pipeUse();
-	void EndUse();
-	void EndBoss();
-	void EndBonus();
+    void pipeUse();
+    void EndUse();
+    void EndBoss();
+    void EndBonus();
 
-	void TPUse();
-	void TPUse2();
-	void TPUse3();
+    void TPUse();
+    void TPUse2();
+    void TPUse3();
 
-	void spawnVine(int nX, int nY, int iBlockID);
+    void spawnVine(int nX, int nY, int iBlockID);
 
-	void clearMap();
-	void clearMinions();
+    void clearMap();
+    void clearMinions();
+
 public:
-	Map();
-	Map(SDL_Renderer* rR);
-	~Map();
+    Map();
+    Map(SDL_Renderer* rR);
+    ~Map();
 
-	void Update();
+    void Update();
 
-	void UpdatePlayer();
-	void UpdateMinions();
-	void UpdateMinionsCollisions();
-	void UpdateBlocks();
-	void UpdateMinionBlokcs();
+    void UpdatePlayer();
+    void UpdateMinions();
+    void UpdateMinionsCollisions();
+    void UpdateBlocks();
+    void UpdateMinionBlokcs();
 
-	void Draw(SDL_Renderer* rR);
-	void DrawMap(SDL_Renderer* rR);
-	void DrawMinions(SDL_Renderer* rR);
-	void DrawGameLayout(SDL_Renderer* rR);
-	void DrawLines(SDL_Renderer* rR);
+    void Draw(SDL_Renderer* rR);
+    void DrawMap(SDL_Renderer* rR);
+    void DrawMinions(SDL_Renderer* rR);
+    void DrawGameLayout(SDL_Renderer* rR);
+    void DrawLines(SDL_Renderer* rR);
 
-	void moveMap(int iX, int iY);
-	void setSpawnPoint();
+    void moveMap(int iX, int iY);
+    void setSpawnPoint();
 
-	bool blockUse(int nX, int nY, int iBlockID, int POS);
+    bool blockUse(int nX, int nY, int iBlockID, int POS);
 
-	void addPoints(int X, int Y, std::string sText, int iW, int iH);
-	void addGoombas(int iX, int iY, bool moveDirection);
-	void addKoppa(int iX, int iY, int minionState, bool moveDirection);
-	void addBeetle(int X, int Y, bool moveDirection);
-	void addPlant(int iX, int iY);
-	void addToad(int X, int Y, bool peach);
-	void addSquid(int X, int Y);
-	void addCheep(int X, int Y, int minionType, int moveSpeed, bool moveDirection = false);
-	void addCheepSpawner(int X, int XEnd);
-	void addHammerBro(int X, int Y);
-	void addHammer(int X, int Y, bool moveDirection);
-	void addLakito(int X, int Y, int iMaxXPos);
-	void addSpikey(int X, int Y);
+    void addPoints(int X, int Y, std::string sText, int iW, int iH);
+    void addGoombas(int iX, int iY, bool moveDirection);
+    void addKoppa(int iX, int iY, int minionState, bool moveDirection);
+    void addBeetle(int X, int Y, bool moveDirection);
+    void addPlant(int iX, int iY);
+    void addToad(int X, int Y, bool peach);
+    void addSquid(int X, int Y);
+    void addCheep(
+        int X, int Y, int minionType, int moveSpeed, bool moveDirection = false);
+    void addCheepSpawner(int X, int XEnd);
+    void addHammerBro(int X, int Y);
+    void addHammer(int X, int Y, bool moveDirection);
+    void addLakito(int X, int Y, int iMaxXPos);
+    void addSpikey(int X, int Y);
 
-	void addPlayerFireBall(int X, int Y, bool moveDirection);
+    void addPlayerFireBall(int X, int Y, bool moveDirection);
 
-	void addUpFire(int X, int iYEnd);
-	void addSpring(int X, int Y);
+    void addUpFire(int X, int iYEnd);
+    void addSpring(int X, int Y);
 
-	void addBowser(int X, int Y, bool spawnHammer = false);
+    void addBowser(int X, int Y, bool spawnHammer = false);
 
-	void addFire(float fX, float fY, int toYPos);
-	void addFireBall(int X, int Y, int iWidth, int iSliceID, bool LEFT);
+    void addFire(float fX, float fY, int toYPos);
+    void addFireBall(int X, int Y, int iWidth, int iSliceID, bool LEFT);
 
-	void addVine(int X, int Y, int minionState, int iBlockID);
+    void addVine(int X, int Y, int minionState, int iBlockID);
 
-	void addText(int X, int Y, std::string sText);
+    void addText(int X, int Y, std::string sText);
 
-	void addBubble(int X, int Y);
-	void addBulletBillSpawner(int X, int Y, int minionState);
-	void addBulletBill(int X, int Y, bool moveDirection, int minionState);
+    void addBubble(int X, int Y);
+    void addBulletBillSpawner(int X, int Y, int minionState);
+    void addBulletBill(int X, int Y, bool moveDirection, int minionState);
 
-	void lockMinions();
-	void clearPlatforms();
-	void clearBubbles();
+    void lockMinions();
+    void clearPlatforms();
+    void clearBubbles();
 
-	// ********** COLLISION
-	Vector2* getBlockID(int nX, int nY);
-	int getBlockIDX(int nX);
-	int getBlockIDY(int nY);
+    // ********** COLLISION
+    Vector2* getBlockID(int nX, int nY);
+    int getBlockIDX(int nX);
+    int getBlockIDY(int nY);
 
-	// ----- LEFT
-	bool checkCollisionLB(int nX, int nY, int nHitBoxY, bool checkVisible);
-	bool checkCollisionLT(int nX, int nY, bool checkVisible);
-	// ----- CENTER
-	bool checkCollisionLC(int nX, int nY, int nHitBoxY, bool checkVisible);
-	bool checkCollisionRC(int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
-	// ----- RIGHT
-	bool checkCollisionRB(int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
-	bool checkCollisionRT(int nX, int nY, int nHitBoxX, bool checkVisible);
+    // ----- LEFT
+    bool checkCollisionLB(int nX, int nY, int nHitBoxY, bool checkVisible);
+    bool checkCollisionLT(int nX, int nY, bool checkVisible);
+    // ----- CENTER
+    bool checkCollisionLC(int nX, int nY, int nHitBoxY, bool checkVisible);
+    bool checkCollisionRC(
+        int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
+    // ----- RIGHT
+    bool checkCollisionRB(
+        int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
+    bool checkCollisionRT(int nX, int nY, int nHitBoxX, bool checkVisible);
 
-	int checkCollisionWithPlatform(int nX, int nY, int iHitBoxX, int iHitBoxY);
+    int checkCollisionWithPlatform(int nX, int nY, int iHitBoxX, int iHitBoxY);
 
-	bool checkCollision(Vector2* nV, bool checkVisible);
+    bool checkCollision(Vector2* nV, bool checkVisible);
 
-	void checkCollisionOnTopOfTheBlock(int nX, int nY);
-	// ********** COLLISION
+    void checkCollisionOnTopOfTheBlock(int nX, int nY);
+    // ********** COLLISION
 
-	void playerDeath(bool animation, bool instantDeath);
+    void playerDeath(bool animation, bool instantDeath);
 
-	// ----- LOAD
-	void resetGameData();
-	void loadLVL();
-	void setBackgroundColor(SDL_Renderer* rR);
-	std::string getLevelName();
+    // ----- LOAD
+    void resetGameData();
+    void loadLVL();
+    void setBackgroundColor(SDL_Renderer* rR);
+    std::string getLevelName();
 
-	void startLevelAnimation();
+    void startLevelAnimation();
 
-	void structBush(int X, int Y, int iSze);
-	void structGrass(int X, int Y, int iSize);
-	void structCloud(int X, int Y, int iSize);
-	void structGND(int X, int Y, int iWidth, int iHeight);
-	void structGND2(int X, int Y, int iSize, bool bDir); // true = LEFT, false = RIGHT
-	void structGND2(int X, int Y, int iWidth, int iHeight);
-	void structUW1(int X, int Y, int iWidth, int iHeight);
+    void structBush(int X, int Y, int iSze);
+    void structGrass(int X, int Y, int iSize);
+    void structCloud(int X, int Y, int iSize);
+    void structGND(int X, int Y, int iWidth, int iHeight);
+    void
+        structGND2(int X, int Y, int iSize, bool bDir); // true = LEFT, false = RIGHT
+    void structGND2(int X, int Y, int iWidth, int iHeight);
+    void structUW1(int X, int Y, int iWidth, int iHeight);
 
-	void structBonus(int X, int Y, int iWidth);
-	void structBonusEnd(int X);
+    void structBonus(int X, int Y, int iWidth);
+    void structBonusEnd(int X);
 
-	void structPipe(int X, int Y, int iHeight);
-	void structPipeVertical(int X, int Y, int iHeight);
-	void structPipeHorizontal(int X, int Y, int iWidth);
+    void structPipe(int X, int Y, int iHeight);
+    void structPipeVertical(int X, int Y, int iHeight);
+    void structPipeHorizontal(int X, int Y, int iWidth);
 
-	void structCoins(int X, int Y, int iWidth, int iHeight);
+    void structCoins(int X, int Y, int iWidth, int iHeight);
 
-	void structBrick(int X, int Y, int iWidth, int iHeight);
-	void struckBlockQ(int X, int Y, int iWidth);
-	void struckBlockQ2(int X, int Y, int iWidth);
+    void structBrick(int X, int Y, int iWidth, int iHeight);
+    void struckBlockQ(int X, int Y, int iWidth);
+    void struckBlockQ2(int X, int Y, int iWidth);
 
-	void structEnd(int X, int Y, int iHeight);
+    void structEnd(int X, int Y, int iHeight);
 
-	void structCastleSmall(int X, int Y);
-	void structCastleBig(int X, int Y);
-	void structCastleWall(int X, int Y, int iWidth, int iHeight);
+    void structCastleSmall(int X, int Y);
+    void structCastleBig(int X, int Y);
+    void structCastleWall(int X, int Y, int iWidth, int iHeight);
 
-	void structT(int X, int Y, int iWidth, int iHeight);
-	void structTMush(int X, int Y, int iWidth, int iHeight);
+    void structT(int X, int Y, int iWidth, int iHeight);
+    void structTMush(int X, int Y, int iWidth, int iHeight);
 
-	void structWater(int X, int Y, int iWidth, int iHeight);
-	void structLava(int X, int Y, int iWidth, int iHeight);
-	void structBridge(int X, int Y, int iWidth);
+    void structWater(int X, int Y, int iWidth, int iHeight);
+    void structLava(int X, int Y, int iWidth, int iHeight);
+    void structBridge(int X, int Y, int iWidth);
 
-	void structTree(int X, int Y, int iHeigth, bool BIG);
-	void structFence(int X, int Y, int iWidth);
-	void structBridge2(int X, int Y, int iWidth);
+    void structTree(int X, int Y, int iHeigth, bool BIG);
+    void structFence(int X, int Y, int iWidth);
+    void structBridge2(int X, int Y, int iWidth);
 
-	void structSeeSaw(int X, int Y, int iWidth);
-	void structPlatformLine(int X);
+    void structSeeSaw(int X, int Y, int iWidth);
+    void structPlatformLine(int X);
 
-	void structBulletBill(int X, int Y, int iHieght);
+    void structBulletBill(int X, int Y, int iHieght);
 
-	void setBlockID(int X, int Y, int iBlockID);
+    void setBlockID(int X, int Y, int iBlockID);
 
-	// ----- get & set -----
-	float getXPos();
-	void setXPos(float iYPos);
-	float getYPos();
-	void setYPos(float iYPos);
+    // ----- get & set -----
+    float getXPos();
+    void setXPos(float iYPos);
+    float getYPos();
+    void setYPos(float iYPos);
 
-	int getLevelType();
-	void setLevelType(int iLevelTypeToUse);
+    int getLevelType();
+    void setLevelType(int iLevelTypeToUse);
 
-	int getCurrentLevelID();
-	void setCurrentLevelID(int currentLevelIDToUse);
+    int getCurrentLevelID();
+    void setCurrentLevelID(int currentLevelIDToUse);
 
-	bool getUnderWater();
-	void setUnderWater(bool underWaterToUse);
+    bool getUnderWater();
+    void setUnderWater(bool underWaterToUse);
 
-	int getMapTime();
-	void setMapTime(int iMapTimeToUse);
+    int getMapTime();
+    void setMapTime(int iMapTimeToUse);
 
-	bool getDrawLines();
-	void setDrawLines(bool drawLinesToUse);
+    bool getDrawLines();
+    void setDrawLines(bool drawLinesToUse);
 
-	void setSpawnPointID(int iSpawnPointIDToUse);
+    void setSpawnPointID(int iSpawnPointIDToUse);
 
-	int getMapWidth();
+    int getMapWidth();
 
-	Block* getBlock(int iID);
-	Block* getMinionBlock(int iID);
-	MapLevel* getMapBlock(int iX, int iY);
+    Block* getBlock(int iID);
+    Block* getMinionBlock(int iID);
+    MapLevel* getMapBlock(int iX, int iY);
 
-	Player* getPlayer();
-	Platform* getPlatform(int iID);
+    Player* getPlayer();
+    Platform* getPlatform(int iID);
 
-	Flag* getFlag();
+    Flag* getFlag();
 
-	bool getMoveMap();
-	void setMoveMap(bool bMoveMapToUse);
+    bool getMoveMap();
+    void setMoveMap(bool bMoveMapToUse);
 
-	Event* getEvent();
-	bool getInEvent();
-	void setInEvent(bool inEventToUse);
+    Event* getEvent();
+    bool getInEvent();
+    void setInEvent(bool inEventToUse);
 
 private:
-	float fXPos, fYPos;
+    float fXPos, fYPos;
 
-	std::vector<Block*> vBlock;
-	int iBlockSize; // Size of vBlock
+    std::vector<Block*> vBlock;
+    int iBlockSize; // Size of vBlock
 
-	std::vector<Block*> vMinion;
-	int iMinionSize; // Size of vBlock
+    std::vector<Block*> vMinion;
+    int iMinionSize; // Size of vBlock
 
-	std::vector<std::vector<MapLevel*>> lMap;
-	int iMapWidth, iMapHeight;
+    std::vector<std::vector<MapLevel*>> lMap;
+    int iMapWidth, iMapHeight;
 
-	std::vector<BlockDebris*> lBlockDebris;
+    std::vector<BlockDebris*> lBlockDebris;
 
-	std::vector<Platform*> vPlatform;
+    std::vector<Platform*> vPlatform;
 
-	std::vector<LevelText*> vLevelText;
+    std::vector<LevelText*> vLevelText;
 
-	std::vector<Bubble*> lBubble;
+    std::vector<Bubble*> lBubble;
 
-	int currentLevelID;
-	int iLevelType; // 0, 1, 2;
-	bool underWater;
+    int currentLevelID;
+    int iLevelType; // 0, 1, 2;
+    bool underWater;
 
-	int iSpawnPointID;
+    int iSpawnPointID;
 
-	bool bMoveMap;
+    bool bMoveMap;
 
-	int iFrameID;
-	int iMapTime;
-	
-	bool inEvent;
-	Event* oEvent;
+    int iFrameID;
+    int iMapTime;
 
-	// ----- PLAYER -----
-	Player* oPlayer;
+    bool inEvent;
+    Event* oEvent;
 
-	// ----- MINIONS -----
-	std::vector<std::vector<Minion*>> lMinion;
-	int iMinionListSize;
-	// ----- MINIONS -----
+    // ----- PLAYER -----
+    Player* oPlayer;
 
-	// ----- POINTS & COIN -----
+    // ----- MINIONS -----
+    std::vector<std::vector<Minion*>> lMinion;
+    int iMinionListSize;
+    // ----- MINIONS -----
 
-	std::vector<Coin*> lCoin;
-	std::vector<Points*> lPoints;
+    // ----- POINTS & COIN -----
 
-	// ----- POINTS & COIN -----
+    std::vector<Coin*> lCoin;
+    std::vector<Points*> lPoints;
 
-	// ----- PIPEEVENTS -----
+    // ----- POINTS & COIN -----
 
-	std::vector<Pipe*> lPipe;
+    // ----- PIPEEVENTS -----
 
-	// ----- ENDEVENTS
+    std::vector<Pipe*> lPipe;
 
-	Flag* oFlag;
+    // ----- ENDEVENTS
 
-	bool drawLines;
+    Flag* oFlag;
 
-	bool bTP; // -- TP LOOP
+    bool drawLines;
+
+    bool bTP; // -- TP LOOP
 };
-

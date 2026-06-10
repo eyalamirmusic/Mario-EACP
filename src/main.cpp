@@ -3,9 +3,9 @@
 
 int main()
 {
-	CCore oCore;
-	
-	oCore.mainLoop();
+    CCore oCore;
 
-	return 0;
+    oCore.mainLoop();
+
+    return 0;
 }

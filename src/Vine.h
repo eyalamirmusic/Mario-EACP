@@ -1,23 +1,22 @@
 #pragma once
 
-
 #include "Minion.h"
 
 class Vine : public Minion
 {
 public:
-	Vine(int iXPos, int iYPos, int minionStateToUse, int iBlockIDToUse);
-	~Vine();
+    Vine(int iXPos, int iYPos, int minionStateToUse, int iBlockIDToUse);
+    ~Vine();
 
-	void Update();
-	void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Update();
+    void Draw(SDL_Renderer* rR, CIMG* iIMG);
 
-	void minionPhysics();
+    void minionPhysics();
 
-	void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP);
+
 private:
-	// -- minionState = 0 VINE START, minionState = 1 VINE END
+    // -- minionState = 0 VINE START, minionState = 1 VINE END
 
-	int iX, iY;
+    int iX, iY;
 };
-

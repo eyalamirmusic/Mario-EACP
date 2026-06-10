@@ -9,60 +9,71 @@
 
 /* ******************************************** */
 
-Coin::Coin(int iXPosToUse, int iYPosToUse) {
-	iXPos = iXPosToUse;
-	iYPos = iYPosToUse;
+Coin::Coin(int iXPosToUse, int iYPosToUse)
+{
+    iXPos = iXPosToUse;
+    iYPos = iYPosToUse;
 
-	iSpriteID = 0;
-	iStepID = 0;
+    iSpriteID = 0;
+    iStepID = 0;
 
-	iLEFT = 80;
-	bTOP = true;
-	bDelete = false;
+    iLEFT = 80;
+    bTOP = true;
+    bDelete = false;
 }
 
+Coin::~Coin() {}
 
-Coin::~Coin() {
+/* ******************************************** */
 
+void Coin::Update()
+{
+    if (iLEFT > 0)
+    {
+        iLEFT -= 5;
+        iYPos = iYPos + (bTOP ? -5 : 5);
+
+        ++iStepID;
+        if (iStepID > 2)
+        {
+            iStepID = 0;
+            ++iSpriteID;
+            if (iSpriteID > 3)
+            {
+                iSpriteID = 0;
+            }
+        }
+    }
+    else if (bTOP)
+    {
+        bTOP = false;
+        iLEFT = 80;
+    }
+    else
+    {
+        bDelete = true;
+    }
+}
+
+void Coin::Draw(SDL_Renderer* rR)
+{
+    CCore::getMap()->getBlock(50)->getSprite()->getTexture(iSpriteID)->Draw(
+        rR, iXPos + (int) CCore::getMap()->getXPos(), iYPos);
 }
 
 /* ******************************************** */
 
-void Coin::Update() {
-	if(iLEFT > 0) {
-		iLEFT -= 5;
-		iYPos = iYPos + (bTOP ? - 5 : 5);
-
-		++iStepID;
-		if(iStepID > 2) {
-			iStepID = 0;
-			++iSpriteID;
-			if(iSpriteID > 3) {
-				iSpriteID = 0;
-			}
-		}
-	} else if(bTOP) {
-		bTOP = false;
-		iLEFT = 80;
-	} else {
-		bDelete = true;
-	}
+int Coin::getXPos()
+{
+    return iXPos;
 }
 
-void Coin::Draw(SDL_Renderer* rR) {
-	CCore::getMap()->getBlock(50)->getSprite()->getTexture(iSpriteID)->Draw(rR, iXPos + (int)CCore::getMap()->getXPos(), iYPos);
+int Coin::getYPos()
+{
+    return iYPos;
 }
 
-/* ******************************************** */
-
-int Coin::getXPos() {
-	return iXPos;
-}
-
-int Coin::getYPos() {
-	return iYPos;
-}
-
-bool Coin::getDelete() {
-	return bDelete;
+bool Coin::getDelete()
+{
+    return bDelete;
 }

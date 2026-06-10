@@ -1,25 +1,24 @@
 #pragma once
 
-
 #include "Menu.h"
 
 class MainMenu : public Menu
 {
 public:
-	MainMenu();
-	~MainMenu();
+    MainMenu();
+    ~MainMenu();
 
-	void Update();
-	void Draw(SDL_Renderer* rR);
+    void Update();
+    void Draw(SDL_Renderer* rR);
 
-	void enter();
-	void escape();
+    void enter();
+    void escape();
 
-	void updateActiveButton(int iDir);
+    void updateActiveButton(int iDir);
+
 private:
-	bool selectWorld;
-	int activeWorldID, activeSecondWorldID;
+    bool selectWorld;
+    int activeWorldID, activeSecondWorldID;
 
-	SDL_Rect rSelectWorld;
+    SDL_Rect rSelectWorld;
 };
-

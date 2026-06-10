@@ -1,31 +1,33 @@
 #pragma once
 
-
 #include "Minion.h"
 
 class FireBall : public Minion
 {
 public:
-	FireBall(int iXPos, int iYPos, int radiusToUse, int nSliceID, bool moveDirectionToUse);
-	~FireBall();
+    FireBall(int iXPos,
+             int iYPos,
+             int radiusToUse,
+             int nSliceID,
+             bool moveDirectionToUse);
+    ~FireBall();
 
-	void Draw(SDL_Renderer* rR, CIMG* iIMG);
-	void Update();
+    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Update();
 
-	void updateXPos();
+    void updateXPos();
 
-	void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP);
 
-	void minionPhysics();
+    void minionPhysics();
+
 private:
-	int radius; // -- r
-	double angle;
+    int radius; // -- r
+    double angle;
 
-	int iCenterX, iCenterY;
+    int iCenterX, iCenterY;
 
-	double slice;
+    double slice;
 
-	int sliceID;
-
+    int sliceID;
 };
-

@@ -1,19 +1,17 @@
 #pragma once
 
-
 #include "Minion.h"
 
 class BulletBillSpawner : public Minion
 {
 public:
-	BulletBillSpawner(int iXPos, int iYPos, int minionStateToUse);
-	~BulletBillSpawner();
+    BulletBillSpawner(int iXPos, int iYPos, int minionStateToUse);
+    ~BulletBillSpawner();
 
-	void Update();
+    void Update();
 
-	void minionPhysics();
+    void minionPhysics();
 
 private:
-	int nextBulletBillFrameID;
+    int nextBulletBillFrameID;
 };
-

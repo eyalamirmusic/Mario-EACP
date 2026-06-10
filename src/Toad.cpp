@@ -3,35 +3,36 @@
 
 /* ******************************************** */
 
-Toad::Toad(int iXPos, int iYPos, bool peach) {
-	fXPos = (float)iXPos;
-	fYPos = (float)iYPos;
+Toad::Toad(int iXPos, int iYPos, bool peach)
+{
+    fXPos = (float) iXPos;
+    fYPos = (float) iYPos;
 
-	moveSpeed = 0;
-	collisionOnlyWithPlayer = true;
+    moveSpeed = 0;
+    collisionOnlyWithPlayer = true;
 
-	minionSpawned = true;
-	iBlockID = peach ? 27 : 26;
+    minionSpawned = true;
+    iBlockID = peach ? 27 : 26;
 
-	iHitBoxX = 32;
-	iHitBoxY = 48;
+    iHitBoxX = 32;
+    iHitBoxY = 48;
 }
 
-Toad::~Toad() {
+Toad::~Toad() {}
 
+/* ******************************************** */
+
+void Toad::Update() {}
+void Toad::minionPhysics() {}
+
+void Toad::Draw(SDL_Renderer* rR, CIMG* iIMG)
+{
+    iIMG->Draw(
+        rR, (int) (fXPos + CCore::getMap()->getXPos()), (int) fYPos, !moveDirection);
 }
 
 /* ******************************************** */
 
-void Toad::Update() { }
-void Toad::minionPhysics() { }
+void Toad::collisionWithPlayer(bool TOP) {}
 
-void Toad::Draw(SDL_Renderer* rR, CIMG* iIMG) {
-	iIMG->Draw(rR,(int)(fXPos + CCore::getMap()->getXPos()), (int)fYPos, !moveDirection);
-}
-
-/* ******************************************** */
-
-void Toad::collisionWithPlayer(bool TOP) { }
-
-void Toad::setMinionState(int minionState) { }
+void Toad::setMinionState(int minionState) {}

@@ -1,23 +1,19 @@
 #pragma once
 
-
 #include "Minion.h"
 
 class Toad : public Minion
 {
 private:
-
-
 public:
-	Toad(int iXPos, int iYPos, bool peach);
-	~Toad();
+    Toad(int iXPos, int iYPos, bool peach);
+    ~Toad();
 
-	void Update();
-	void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Update();
+    void Draw(SDL_Renderer* rR, CIMG* iIMG);
 
-	void minionPhysics();
-	void collisionWithPlayer(bool TOP);
+    void minionPhysics();
+    void collisionWithPlayer(bool TOP);
 
-	void setMinionState(int minionState);
+    void setMinionState(int minionState);
 };
-

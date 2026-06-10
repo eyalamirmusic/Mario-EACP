@@ -3,94 +3,99 @@
 
 /* ******************************************** */
 
-MenuManager::MenuManager() {
-	currentGameState = eMainMenu;
+MenuManager::MenuManager()
+{
+    currentGameState = eMainMenu;
 
-	oMainMenu = new MainMenu();
-	oLoadingMenu = new LoadingMenu();
-	oAboutMenu = new AboutMenu();
-	//oConsole = new Console();
-	oOptionsMenu = new OptionsMenu();
-	//oLE = new LevelEditor();
-	oPauseMenu = new PauseMenu();
+    oMainMenu = new MainMenu();
+    oLoadingMenu = new LoadingMenu();
+    oAboutMenu = new AboutMenu();
+    //oConsole = new Console();
+    oOptionsMenu = new OptionsMenu();
+    //oLE = new LevelEditor();
+    oPauseMenu = new PauseMenu();
 }
 
-
-MenuManager::~MenuManager() {
-	delete activeOption;
-	delete oMainMenu;
-	delete oLoadingMenu;
-	delete oAboutMenu;
+MenuManager::~MenuManager()
+{
+    delete activeOption;
+    delete oMainMenu;
+    delete oLoadingMenu;
+    delete oAboutMenu;
 }
 
 /* ******************************************** */
 
-void MenuManager::Update() {
-	switch(currentGameState) {
-		case eMainMenu:
-			oMainMenu->Update();
-			CCore::getMap()->UpdateBlocks();
-			break;
-		case eGameLoading:
-			oLoadingMenu->Update();
-			break;
-		case eGame:
-			CCore::getMap()->Update();
-			CCore::getMap()->UpdateMinionsCollisions();
-			//oLE->Update();
-			break;
-		case eAbout:
-			CCore::getMap()->UpdateMinions();
-			CCore::getMap()->UpdateMinionBlokcs();
-			CCore::getMap()->UpdateBlocks();
-			oAboutMenu->Update();
-			break;
-		case eOptions:
-			oOptionsMenu->Update();
-			break;
-		case ePasue:
-			oPauseMenu->Update();
-			break;
-	}
+void MenuManager::Update()
+{
+    switch (currentGameState)
+    {
+        case eMainMenu:
+            oMainMenu->Update();
+            CCore::getMap()->UpdateBlocks();
+            break;
+        case eGameLoading:
+            oLoadingMenu->Update();
+            break;
+        case eGame:
+            CCore::getMap()->Update();
+            CCore::getMap()->UpdateMinionsCollisions();
+            //oLE->Update();
+            break;
+        case eAbout:
+            CCore::getMap()->UpdateMinions();
+            CCore::getMap()->UpdateMinionBlokcs();
+            CCore::getMap()->UpdateBlocks();
+            oAboutMenu->Update();
+            break;
+        case eOptions:
+            oOptionsMenu->Update();
+            break;
+        case ePasue:
+            oPauseMenu->Update();
+            break;
+    }
 }
 
-void MenuManager::Draw(SDL_Renderer* rR) {
-	switch(currentGameState) {
-		case eMainMenu:
-			CCore::getMap()->DrawMap(rR);
-			CCore::getMap()->getPlayer()->Draw(rR);
-			CCore::getMap()->DrawGameLayout(rR);
-			oMainMenu->Draw(rR);
-			break;
-		case eGameLoading:
-			oLoadingMenu->Draw(rR);
-			break;
-		case eGame:
-			CCore::getMap()->Draw(rR);
-			//oLE->Draw(rR);
-			break;
-		case eAbout:
-			CCore::getMap()->DrawMap(rR);
-			//CCore::getMap()->getPlayer()->Draw(rR);
-			CCore::getMap()->DrawMinions(rR);
-			oAboutMenu->Draw(rR);
-			break;
-		case eOptions:
-			CCore::getMap()->DrawMap(rR);
-			CCore::getMap()->DrawMinions(rR);
-			CCore::getMap()->getPlayer()->Draw(rR);
-			CCore::getMap()->DrawGameLayout(rR);
-			oOptionsMenu->Draw(rR);
-			break;
-		case ePasue:
-			CCore::getMap()->DrawMap(rR);
-			CCore::getMap()->DrawMinions(rR);
-			CCore::getMap()->getPlayer()->Draw(rR);
-			CCore::getMap()->DrawGameLayout(rR);
-			oPauseMenu->Draw(rR);
-			break;
-	}
-	/* -- CRT EFFECT
+void MenuManager::Draw(SDL_Renderer* rR)
+{
+    switch (currentGameState)
+    {
+        case eMainMenu:
+            CCore::getMap()->DrawMap(rR);
+            CCore::getMap()->getPlayer()->Draw(rR);
+            CCore::getMap()->DrawGameLayout(rR);
+            oMainMenu->Draw(rR);
+            break;
+        case eGameLoading:
+            oLoadingMenu->Draw(rR);
+            break;
+        case eGame:
+            CCore::getMap()->Draw(rR);
+            //oLE->Draw(rR);
+            break;
+        case eAbout:
+            CCore::getMap()->DrawMap(rR);
+            //CCore::getMap()->getPlayer()->Draw(rR);
+            CCore::getMap()->DrawMinions(rR);
+            oAboutMenu->Draw(rR);
+            break;
+        case eOptions:
+            CCore::getMap()->DrawMap(rR);
+            CCore::getMap()->DrawMinions(rR);
+            CCore::getMap()->getPlayer()->Draw(rR);
+            CCore::getMap()->DrawGameLayout(rR);
+            oOptionsMenu->Draw(rR);
+            break;
+        case ePasue:
+            CCore::getMap()->DrawMap(rR);
+            CCore::getMap()->DrawMinions(rR);
+            CCore::getMap()->getPlayer()->Draw(rR);
+            CCore::getMap()->DrawGameLayout(rR);
+            oPauseMenu->Draw(rR);
+            break;
+    }
+    /* -- CRT EFFECT
 	SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_BLEND);
 	SDL_SetRenderDrawColor(rR, 0, 0, 0, CCFG::getMusic()->getVolume());
 	for(int i = 0; i < CCFG::GAME_WIDTH; i += 2) {
@@ -100,128 +105,146 @@ void MenuManager::Draw(SDL_Renderer* rR) {
 		SDL_RenderDrawLine(rR, 0, i, CCFG::GAME_WIDTH, i);
 	}*/
 
-	//oConsole->Draw(rR);
+    //oConsole->Draw(rR);
 }
 
-void MenuManager::setBackgroundColor(SDL_Renderer* rR) {
-	switch(currentGameState) {
-		case eMainMenu:
-			CCore::getMap()->setBackgroundColor(rR);
-			break;
-		case eGameLoading:
-			SDL_SetRenderDrawColor(rR, 0, 0, 0, 255);
-			break;
-		case eGame:
-			CCore::getMap()->setBackgroundColor(rR);
-			break;
-		case eAbout:
-			oAboutMenu->setBackgroundColor(rR);
-			break;
-	}
-}
-
-/* ******************************************** */
-
-void MenuManager::enter() {
-	switch(currentGameState) {
-		case eMainMenu:
-			oMainMenu->enter();
-			break;
-		case eGame:
-			CCore::getMap()->setDrawLines(!CCore::getMap()->getDrawLines());
-			break;
-		case eAbout:
-			oAboutMenu->enter();
-			break;
-		case eOptions:
-			oOptionsMenu->enter();
-			break;
-		case ePasue:
-			oPauseMenu->enter();
-			break;
-	}
-}
-
-void MenuManager::escape() {
-	switch(currentGameState) {
-		case eGame:
-			
-			break;
-		case eAbout:
-			oAboutMenu->enter();
-			break;
-		case eOptions:
-			oOptionsMenu->escape();
-			break;
-		case ePasue:
-			oPauseMenu->escape();
-			break;
-		case eMainMenu:
-			oMainMenu->escape();
-			break;
-	}
-}
-
-void MenuManager::setKey(int keyID) {
-	switch(currentGameState) {
-		case eOptions:
-			oOptionsMenu->setKey(keyID);
-			break;
-	}
-}
-
-void MenuManager::keyPressed(int iDir) {
-	switch(currentGameState) {
-		case eMainMenu:
-			oMainMenu->updateActiveButton(iDir);
-			break;
-		case eOptions:
-			oOptionsMenu->updateActiveButton(iDir);
-			break;
-		case ePasue:
-			oPauseMenu->updateActiveButton(iDir);
-			break;
-	}
-}
-
-void MenuManager::resetActiveOptionID(gameState ID) {
-	switch(ID) {
-		case eMainMenu:
-			oMainMenu->activeMenuOption = 0;
-			break;
-		case eOptions:
-			oOptionsMenu->activeMenuOption = 0;
-			break;
-		case ePasue:
-			oPauseMenu->activeMenuOption = 0;
-			break;
-	}
+void MenuManager::setBackgroundColor(SDL_Renderer* rR)
+{
+    switch (currentGameState)
+    {
+        case eMainMenu:
+            CCore::getMap()->setBackgroundColor(rR);
+            break;
+        case eGameLoading:
+            SDL_SetRenderDrawColor(rR, 0, 0, 0, 255);
+            break;
+        case eGame:
+            CCore::getMap()->setBackgroundColor(rR);
+            break;
+        case eAbout:
+            oAboutMenu->setBackgroundColor(rR);
+            break;
+    }
 }
 
 /* ******************************************** */
 
-int MenuManager::getViewID() {
-	return currentGameState;
+void MenuManager::enter()
+{
+    switch (currentGameState)
+    {
+        case eMainMenu:
+            oMainMenu->enter();
+            break;
+        case eGame:
+            CCore::getMap()->setDrawLines(!CCore::getMap()->getDrawLines());
+            break;
+        case eAbout:
+            oAboutMenu->enter();
+            break;
+        case eOptions:
+            oOptionsMenu->enter();
+            break;
+        case ePasue:
+            oPauseMenu->enter();
+            break;
+    }
 }
 
-void MenuManager::setViewID(gameState viewID) {
-	currentGameState = viewID;
+void MenuManager::escape()
+{
+    switch (currentGameState)
+    {
+        case eGame:
+
+            break;
+        case eAbout:
+            oAboutMenu->enter();
+            break;
+        case eOptions:
+            oOptionsMenu->escape();
+            break;
+        case ePasue:
+            oPauseMenu->escape();
+            break;
+        case eMainMenu:
+            oMainMenu->escape();
+            break;
+    }
 }
 
-CIMG* MenuManager::getActiveOption() {
-	return activeOption;
+void MenuManager::setKey(int keyID)
+{
+    switch (currentGameState)
+    {
+        case eOptions:
+            oOptionsMenu->setKey(keyID);
+            break;
+    }
 }
 
-void MenuManager::setActiveOption(SDL_Renderer* rR) {
-	activeOption = new CIMG("active_option", rR);
+void MenuManager::keyPressed(int iDir)
+{
+    switch (currentGameState)
+    {
+        case eMainMenu:
+            oMainMenu->updateActiveButton(iDir);
+            break;
+        case eOptions:
+            oOptionsMenu->updateActiveButton(iDir);
+            break;
+        case ePasue:
+            oPauseMenu->updateActiveButton(iDir);
+            break;
+    }
 }
 
-LoadingMenu* MenuManager::getLoadingMenu() {
-	return oLoadingMenu;
+void MenuManager::resetActiveOptionID(gameState ID)
+{
+    switch (ID)
+    {
+        case eMainMenu:
+            oMainMenu->activeMenuOption = 0;
+            break;
+        case eOptions:
+            oOptionsMenu->activeMenuOption = 0;
+            break;
+        case ePasue:
+            oPauseMenu->activeMenuOption = 0;
+            break;
+    }
 }
 
-AboutMenu* MenuManager::getAboutMenu() {
-	return oAboutMenu;
+/* ******************************************** */
+
+int MenuManager::getViewID()
+{
+    return currentGameState;
+}
+
+void MenuManager::setViewID(gameState viewID)
+{
+    currentGameState = viewID;
+}
+
+CIMG* MenuManager::getActiveOption()
+{
+    return activeOption;
+}
+
+void MenuManager::setActiveOption(SDL_Renderer* rR)
+{
+    activeOption = new CIMG("active_option", rR);
+}
+
+LoadingMenu* MenuManager::getLoadingMenu()
+{
+    return oLoadingMenu;
+}
+
+AboutMenu* MenuManager::getAboutMenu()
+{
+    return oAboutMenu;
 }
 /*
 Console* MenuManager::getConsole() {
@@ -232,6 +255,7 @@ LevelEditor* MenuManager::getLE() {
 	return oLE;
 }
 */
-OptionsMenu* MenuManager::getOptions() {
-	return oOptionsMenu;
+OptionsMenu* MenuManager::getOptions()
+{
+    return oOptionsMenu;
 }

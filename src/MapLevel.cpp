@@ -2,110 +2,133 @@
 
 /* ******************************************** */
 
-MapLevel::MapLevel() { }
+MapLevel::MapLevel() {}
 
-MapLevel::MapLevel(int iBlockIDToUse) {
-	iBlockID = iBlockIDToUse;
+MapLevel::MapLevel(int iBlockIDToUse)
+{
+    iBlockID = iBlockIDToUse;
 
-	iNumOfUse = 0;
+    iNumOfUse = 0;
 
-	blockAnimation = false;
-	iYPos = 0;
-	bYDirection = true;
+    blockAnimation = false;
+    iYPos = 0;
+    bYDirection = true;
 
-	spawnMushroom = false;
-	spawnStar = false;
+    spawnMushroom = false;
+    spawnStar = false;
 
-	powerUP = true;
+    powerUP = true;
 }
 
-MapLevel::~MapLevel() {
+MapLevel::~MapLevel() {}
 
+/* ******************************************** */
+
+void MapLevel::startBlockAnimation()
+{
+    blockAnimation = true;
+    iYPos = 0;
+    bYDirection = true;
+}
+
+int MapLevel::updateYPos()
+{
+    if (blockAnimation)
+    {
+        if (bYDirection)
+        {
+            if (iYPos < 10)
+            {
+                if (iYPos < 5)
+                {
+                    iYPos += 2;
+                }
+                else
+                {
+                    iYPos += 1;
+                }
+            }
+            else
+            {
+                bYDirection = false;
+            }
+        }
+        else
+        {
+            if (iYPos > 0)
+            {
+                if (iYPos > 5)
+                {
+                    iYPos -= 2;
+                }
+                else
+                {
+                    iYPos -= 1;
+                }
+            }
+            else
+            {
+                blockAnimation = false;
+            }
+        }
+    }
+
+    return iYPos;
 }
 
 /* ******************************************** */
 
-void MapLevel::startBlockAnimation() {
-	blockAnimation = true;
-	iYPos = 0;
-	bYDirection = true;
+int MapLevel::getBlockID()
+{
+    return iBlockID;
 }
 
-int MapLevel::updateYPos() {
-	if(blockAnimation) {
-		if (bYDirection)
-		{
-			if (iYPos < 10)
-			{
-				if (iYPos < 5) {
-					iYPos += 2;
-				} else {
-					 iYPos += 1;
-				}
-			}
-			else {
-				bYDirection = false;
-			}
-		}
-		else {
-			if (iYPos > 0) {
-				if (iYPos > 5) {
-					iYPos -= 2;
-				} else {
-					iYPos -= 1;
-				}
-			}
-			else {
-				blockAnimation = false;
-			}
-		}
-	}
-
-	return iYPos;
+void MapLevel::setBlockID(int iBlockIDToUse)
+{
+    iBlockID = iBlockIDToUse;
 }
 
-/* ******************************************** */
-
-int MapLevel::getBlockID() {
-	return iBlockID;
+int MapLevel::getYPos()
+{
+    return iYPos;
 }
 
-void MapLevel::setBlockID(int iBlockIDToUse) {
-	iBlockID = iBlockIDToUse;
+int MapLevel::getNumOfUse()
+{
+    return iNumOfUse;
 }
 
-int MapLevel::getYPos() {
-	return iYPos;
+void MapLevel::setNumOfUse(int iNumOfUseToUse)
+{
+    iNumOfUse = iNumOfUseToUse;
 }
 
-int MapLevel::getNumOfUse() {
-	return iNumOfUse;
+bool MapLevel::getSpawnMushroom()
+{
+    return spawnMushroom;
 }
 
-void MapLevel::setNumOfUse(int iNumOfUseToUse) {
-	iNumOfUse = iNumOfUseToUse;
+void MapLevel::setSpawnMushroom(bool spawnMushroomToUse)
+{
+    spawnMushroom = spawnMushroomToUse;
 }
 
-bool MapLevel::getSpawnMushroom() {
-	return spawnMushroom;
+bool MapLevel::getPowerUP()
+{
+    return powerUP;
 }
 
-void MapLevel::setSpawnMushroom(bool spawnMushroomToUse) {
-	spawnMushroom = spawnMushroomToUse;
+void MapLevel::setPowerUP(bool powerUPToUse)
+{
+    powerUP = powerUPToUse;
 }
 
-bool MapLevel::getPowerUP() {
-	return powerUP;
+bool MapLevel::getSpawnStar()
+{
+    return spawnStar;
 }
 
-void MapLevel::setPowerUP(bool powerUPToUse) {
-	powerUP = powerUPToUse;
-}
-
-bool MapLevel::getSpawnStar() {
-	return spawnStar;
-}
-
-void MapLevel::setSpawnStar(bool spawnStarToUse) {
-	spawnStar = spawnStarToUse;
+void MapLevel::setSpawnStar(bool spawnStarToUse)
+{
+    spawnStar = spawnStarToUse;
 }

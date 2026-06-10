@@ -1,24 +1,23 @@
 #pragma once
 
-
 #include "header.h"
 #include <vector>
 
 class Console
 {
 public:
-	Console();
-	~Console();
+    Console();
+    ~Console();
 
-	void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer* rR);
 
-	void print(int);
-	void print(std::string sPrint);
+    void print(int);
+    void print(std::string sPrint);
+
 private:
-	SDL_Rect rRect;
+    SDL_Rect rRect;
 
-	std::vector<std::string> vPrint;
+    std::vector<std::string> vPrint;
 
-	unsigned int iMax;
+    unsigned int iMax;
 };
-

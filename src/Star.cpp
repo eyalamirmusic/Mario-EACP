@@ -3,98 +3,138 @@
 
 /* ******************************************** */
 
-Star::Star(int iXPos, int iYPos, int iXToUse, int iYToUse) {
-	fXPos = (float)iXPos + 2;
-	fYPos = (float)iYPos;
+Star::Star(int iXPos, int iYPos, int iXToUse, int iYToUse)
+{
+    fXPos = (float) iXPos + 2;
+    fYPos = (float) iYPos;
 
-	collisionOnlyWithPlayer = true;
+    collisionOnlyWithPlayer = true;
 
-	moveDirection = false;
-	moveSpeed = 3;
+    moveDirection = false;
+    moveSpeed = 3;
 
-	inSpawnState = true;
-	minionSpawned = true;
-	inSpawnY = 30;
-	startJumpSpeed = 4;
+    inSpawnState = true;
+    minionSpawned = true;
+    inSpawnY = 30;
+    startJumpSpeed = 4;
 
-	iX = iXToUse;
-	iY = iYToUse;
+    iX = iXToUse;
+    iY = iYToUse;
 
-	iBlockID = 24;
+    iBlockID = 24;
 
-	iHitBoxX = 28;
-	iHitBoxY = 32;
+    iHitBoxX = 28;
+    iHitBoxY = 32;
 }
 
-Star::~Star() {
+Star::~Star() {}
 
+/* ******************************************** */
+
+void Star::Update()
+{
+    if (inSpawnState)
+    {
+        if (inSpawnY <= 0)
+        {
+            inSpawnState = false;
+        }
+        else
+        {
+            if (fYPos > -5)
+            {
+                inSpawnY -= 2;
+                fYPos -= 2;
+            }
+            else
+            {
+                inSpawnY -= 1;
+                fYPos -= 1;
+            }
+        }
+    }
+    else
+    {
+        if (jumpState == 0)
+        {
+            startJump(1);
+            jumpDistance = 32;
+        }
+        updateXPos();
+    }
+}
+
+bool Star::updateMinion()
+{
+    if (!inSpawnState)
+    {
+        minionPhysics();
+    }
+
+    return minionSpawned;
+}
+
+void Star::minionPhysics()
+{
+    if (jumpState == 1)
+    {
+        if (minionState == 0)
+        {
+            updateYPos(-4 + (currentJumpDistance > 64 ? 2 : 0));
+            currentJumpDistance += 2;
+
+            if (jumpDistance <= currentJumpDistance)
+            {
+                jumpState = 2;
+            }
+        }
+    }
+    else
+    {
+        if (!CCore::getMap()->checkCollisionLB(
+                (int) fXPos + 2, (int) fYPos + 2, iHitBoxY, true)
+            && !CCore::getMap()->checkCollisionRB(
+                (int) fXPos - 2, (int) fYPos + 2, iHitBoxX, iHitBoxY, true))
+        {
+            Minion::physicsState2();
+        }
+        else
+        {
+            jumpState = 0;
+        }
+    }
+}
+
+void Star::Draw(SDL_Renderer* rR, CIMG* iIMG)
+{
+    iIMG->Draw(
+        rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos + 2, false);
+    if (inSpawnState)
+    {
+        CCore::getMap()
+            ->getBlock(CCore::getMap()->getLevelType() == 0
+                               || CCore::getMap()->getLevelType() == 4
+                           ? 9
+                           : 56)
+            ->getSprite()
+            ->getTexture()
+            ->Draw(rR,
+                   (int) fXPos + (int) CCore::getMap()->getXPos() - 2,
+                   (int) fYPos + (32 - inSpawnY)
+                       - CCore::getMap()->getMapBlock(iX, iY)->getYPos(),
+                   false);
+    }
 }
 
 /* ******************************************** */
 
-void Star::Update() {
-	if (inSpawnState) {
-		if (inSpawnY <= 0) {
-			inSpawnState = false;
-		} else {
-			if (fYPos > -5) {
-				inSpawnY -= 2;
-				fYPos -= 2;
-			} else {
-				inSpawnY -= 1;
-				fYPos -= 1;
-			}
-		}
-	} else {
-		if(jumpState == 0) {
-			startJump(1);
-			jumpDistance = 32;
-		}
-		updateXPos();
-	}
+void Star::collisionWithPlayer(bool TOP)
+{
+    if (!inSpawnState)
+    {
+        CCore::getMap()->getPlayer()->setStarEffect(true);
+        minionState = -1;
+    }
 }
 
-bool Star::updateMinion() {
-	if (!inSpawnState) {
-		minionPhysics();
-	}
-
-	return minionSpawned;
-}
-
-void Star::minionPhysics() {
-	if (jumpState == 1) {
-		if(minionState == 0) {
-			updateYPos(-4 + (currentJumpDistance > 64 ? 2 : 0));
-			currentJumpDistance += 2;
-
-			if (jumpDistance <= currentJumpDistance) {
-				jumpState = 2;
-			}
-		}
-	} else {
-		if (!CCore::getMap()->checkCollisionLB((int)fXPos + 2, (int)fYPos + 2, iHitBoxY, true) && !CCore::getMap()->checkCollisionRB((int)fXPos - 2, (int)fYPos + 2, iHitBoxX, iHitBoxY, true)) {
-			Minion::physicsState2();
-		} else {
-			jumpState = 0;
-		}
-	}
-}
-
-void Star::Draw(SDL_Renderer* rR, CIMG* iIMG) {
-	iIMG->Draw(rR, (int)fXPos + (int)CCore::getMap()->getXPos(), (int)fYPos + 2, false);
-	if (inSpawnState) {
-		CCore::getMap()->getBlock(CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4 ? 9 : 56)->getSprite()->getTexture()->Draw(rR, (int)fXPos + (int)CCore::getMap()->getXPos() - 2, (int)fYPos + (32 - inSpawnY) - CCore::getMap()->getMapBlock(iX, iY)->getYPos(), false);
-	}
-}
-
-/* ******************************************** */
-
-void Star::collisionWithPlayer(bool TOP) {
-	if(!inSpawnState) {
-		CCore::getMap()->getPlayer()->setStarEffect(true);
-		minionState = -1;
-	}
-}
-
-void Star::setMinionState(int minionState) { }
+void Star::setMinionState(int minionState) {}

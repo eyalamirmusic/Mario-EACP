@@ -1,60 +1,61 @@
 #pragma once
 
-
 #include "Map.h"
 
 class CCore
 {
 private:
-	// ----- Methods
+    // ----- Methods
 
-	void Input();
-	void MouseInput();
-	void InputPlayer();
-	void InputMenu();
+    void Input();
+    void MouseInput();
+    void InputPlayer();
+    void InputMenu();
+
 public:
-	CCore();
-	~CCore();
+    CCore();
+    ~CCore();
 
-	void mainLoop();
+    void mainLoop();
 
-	void Update();
-	void Draw();
+    void Update();
+    void Draw();
 
-	void resetMove();
-	static void resetKeys();
-	
-	/* ----- get & set ----- */
-	static Map* getMap();
+    void resetMove();
+    static void resetKeys();
+
+    /* ----- get & set ----- */
+    static Map* getMap();
+
 private:
-	SDL_Window* window;
-	SDL_Renderer* rR;
-	SDL_Event* mainEvent;
+    SDL_Window* window;
+    SDL_Renderer* rR;
+    SDL_Event* mainEvent;
 
-	// ----- FPS -----
+    // ----- FPS -----
 
-	long frameTime;
-	static const int MIN_FRAME_TIME = 16;
+    long frameTime;
+    static const int MIN_FRAME_TIME = 16;
 
-	unsigned long lFPSTime;
-	int iNumOfFPS, iFPS;
+    unsigned long lFPSTime;
+    int iNumOfFPS, iFPS;
 
-	// ----- FPS -----
+    // ----- FPS -----
 
-	// ----- INPUT
-	static bool movePressed, keyMenuPressed, keyS, keyW, keyA, keyD, keyShift;
+    // ----- INPUT
+    static bool movePressed, keyMenuPressed, keyS, keyW, keyA, keyD, keyShift;
 
-	static bool keyAPressed, keyDPressed;
-	// ----- true = RIGHT, false = LEFT
-	bool firstDir;
+    static bool keyAPressed, keyDPressed;
+    // ----- true = RIGHT, false = LEFT
+    bool firstDir;
 
-	// ----- INPUT
+    // ----- INPUT
 
-	static Map* oMap;
+    static Map* oMap;
+
 public:
-	static bool quitGame;
+    static bool quitGame;
 
-	static bool mouseLeftPressed, mouseRightPressed;
-	static int mouseX, mouseY;
+    static bool mouseLeftPressed, mouseRightPressed;
+    static int mouseX, mouseY;
 };
-

@@ -1,27 +1,26 @@
 #pragma once
 
-
 #include "header.h"
 
 class LevelEditor
 {
 public:
-	LevelEditor();
-	~LevelEditor();
+    LevelEditor();
+    ~LevelEditor();
 
-	void Update();
-	void Draw(SDL_Renderer* rR);
+    void Update();
+    void Draw(SDL_Renderer* rR);
 
-	void mouseWheel(int Y);
+    void mouseWheel(int Y);
 
-	void editMap();
+    void editMap();
 
-	void drawStruct(SDL_Renderer* rR);
+    void drawStruct(SDL_Renderer* rR);
+
 private:
-	SDL_Rect rBlock;
+    SDL_Rect rBlock;
 
-	SDL_Rect rDrag;
+    SDL_Rect rDrag;
 
-	int currentBlockID;
+    int currentBlockID;
 };
-

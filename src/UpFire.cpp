@@ -5,88 +5,117 @@
 
 /* ******************************************** */
 
-UpFire::UpFire(int iXPos, int iYJumpToUse) {
-	fXPos = (float)iXPos;
-	fYPos = (float)CCFG::GAME_HEIGHT + 16;
+UpFire::UpFire(int iXPos, int iYJumpToUse)
+{
+    fXPos = (float) iXPos;
+    fYPos = (float) CCFG::GAME_HEIGHT + 16;
 
-	moveDirection = true;
+    moveDirection = true;
 
-	nextJumpFrameID = 0;
-	collisionOnlyWithPlayer = true;
+    nextJumpFrameID = 0;
+    collisionOnlyWithPlayer = true;
 
-	iYJump = iYJumpToUse + 16;
-	jumpDistance = (float)iYJumpToUse + 16;
+    iYJump = iYJumpToUse + 16;
+    jumpDistance = (float) iYJumpToUse + 16;
 
-	iBlockID = 32;
+    iBlockID = 32;
 
-	srand((unsigned)time(NULL));
+    srand((unsigned) time(NULL));
 }
 
-UpFire::~UpFire() {
-
-}
+UpFire::~UpFire() {}
 
 /* ******************************************** */
 
-void UpFire::Update() {
-	if(nextJumpFrameID <= 0) {
-		if(moveDirection) {
-			if(jumpDistance < 32) {
-				fYPos -= 2;
-				jumpDistance -= 2;
-			} else if(jumpDistance < 2*32) {
-				fYPos -= 4;
-				jumpDistance -= 4;
-			} else if(jumpDistance < 4*32) {
-				fYPos -= 5;
-				jumpDistance -= 5;
-			} else {
-				fYPos -= 6;
-				jumpDistance -= 6;
-			}
+void UpFire::Update()
+{
+    if (nextJumpFrameID <= 0)
+    {
+        if (moveDirection)
+        {
+            if (jumpDistance < 32)
+            {
+                fYPos -= 2;
+                jumpDistance -= 2;
+            }
+            else if (jumpDistance < 2 * 32)
+            {
+                fYPos -= 4;
+                jumpDistance -= 4;
+            }
+            else if (jumpDistance < 4 * 32)
+            {
+                fYPos -= 5;
+                jumpDistance -= 5;
+            }
+            else
+            {
+                fYPos -= 6;
+                jumpDistance -= 6;
+            }
 
-			if(jumpDistance <= 0) {
-				moveDirection = !moveDirection;
-				jumpDistance = (float)iYJump;
-			}
-		} else {
-			if(jumpDistance > iYJump - 32) {
-				fYPos += 2;
-				jumpDistance -= 2;
-			} else if(jumpDistance > iYJump - 2*32) {
-				fYPos += 4;
-				jumpDistance -= 4;
-			} else if(jumpDistance > iYJump - 4*32) {
-				fYPos += 5;
-				jumpDistance -= 5;
-			}  else {
-				fYPos += 6;
-				jumpDistance -= 6;
-			}
+            if (jumpDistance <= 0)
+            {
+                moveDirection = !moveDirection;
+                jumpDistance = (float) iYJump;
+            }
+        }
+        else
+        {
+            if (jumpDistance > iYJump - 32)
+            {
+                fYPos += 2;
+                jumpDistance -= 2;
+            }
+            else if (jumpDistance > iYJump - 2 * 32)
+            {
+                fYPos += 4;
+                jumpDistance -= 4;
+            }
+            else if (jumpDistance > iYJump - 4 * 32)
+            {
+                fYPos += 5;
+                jumpDistance -= 5;
+            }
+            else
+            {
+                fYPos += 6;
+                jumpDistance -= 6;
+            }
 
-			if(jumpDistance <= 0) {
-				moveDirection = !moveDirection;
-				jumpDistance = (float)iYJump;
-				nextJumpFrameID = 25 + rand()%355;
-			}
-		}
-	} else {
-		--nextJumpFrameID;
-	}
+            if (jumpDistance <= 0)
+            {
+                moveDirection = !moveDirection;
+                jumpDistance = (float) iYJump;
+                nextJumpFrameID = 25 + rand() % 355;
+            }
+        }
+    }
+    else
+    {
+        --nextJumpFrameID;
+    }
 }
 
-void UpFire::Draw(SDL_Renderer* rR, CIMG* iIMG) {
-	if(moveDirection) {
-		iIMG->Draw(rR, (int)fXPos + (int)CCore::getMap()->getXPos(), (int)fYPos, false);
-	} else {
-		iIMG->DrawVert(rR, (int)fXPos + (int)CCore::getMap()->getXPos(), (int)fYPos);
-	}
+void UpFire::Draw(SDL_Renderer* rR, CIMG* iIMG)
+{
+    if (moveDirection)
+    {
+        iIMG->Draw(
+            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos, false);
+    }
+    else
+    {
+        iIMG->DrawVert(
+            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos);
+    }
 }
 
-void UpFire::minionPhysics() { }
+void UpFire::minionPhysics() {}
 
 /* ******************************************** */
 
-void UpFire::collisionWithPlayer(bool TOP) {
-	CCore::getMap()->playerDeath(true, false);
+void UpFire::collisionWithPlayer(bool TOP)
+{
+    CCore::getMap()->playerDeath(true, false);
 }
