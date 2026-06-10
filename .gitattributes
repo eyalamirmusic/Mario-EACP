@@ -1,0 +1,9 @@
+# Normalize all text files to LF, on every platform
+* text=auto eol=lf
+
+# Binary assets
+*.bmp binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.ico binary
