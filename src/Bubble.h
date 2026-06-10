@@ -9,7 +9,7 @@ public:
     Bubble(int xPosToUse, int yPosToUse);
 
     void update();
-    void draw(SDL_Renderer& renderer, CIMG* img);
+    void draw(Renderer& renderer, CIMG* img);
 
     int getBlockID();
     bool getDestroy();

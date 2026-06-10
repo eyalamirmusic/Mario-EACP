@@ -51,7 +51,7 @@ void BulletBill::update()
     }
 }
 
-void BulletBill::draw(SDL_Renderer& renderer, CIMG* img)
+void BulletBill::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {

@@ -2,10 +2,10 @@
 #include "Core.h"
 
 void Minion::update() {}
-void Minion::draw(SDL_Renderer&, CIMG*) {}
+void Minion::draw(Renderer&, CIMG*) {}
 
 void Minion::drawAliveOrDead(
-    SDL_Renderer& renderer, CIMG* img, int xOffset, int yOffset, bool flip)
+    Renderer& renderer, CIMG* img, int xOffset, int yOffset, bool flip)
 {
     if (minionState != -2)
     {

@@ -22,7 +22,7 @@ void PowerUp::updateSpawnAnimation()
     }
 }
 
-void PowerUp::drawSpawnBlock(SDL_Renderer& renderer, int xOffset, int yOffset)
+void PowerUp::drawSpawnBlock(Renderer& renderer, int xOffset, int yOffset)
 {
     CCore::getMap()
         .getBlock(CCore::getMap().getThemedBlockID(9, 56))

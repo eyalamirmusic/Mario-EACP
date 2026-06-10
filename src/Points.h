@@ -10,7 +10,7 @@ public:
         int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse);
 
     void update();
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     bool getDelete();
 

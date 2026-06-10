@@ -8,7 +8,7 @@ public:
     Fire(float xPosToUse, float yPosToUse, int toYPosToUse);
 
     void update() override;
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
 
     void collisionWithPlayer(bool TOP) override;
 

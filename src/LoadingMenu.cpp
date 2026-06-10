@@ -29,7 +29,7 @@ void LoadingMenu::update()
     CCore::getMap().updateBlocks();
 }
 
-void LoadingMenu::draw(SDL_Renderer& renderer)
+void LoadingMenu::draw(Renderer& renderer)
 {
     if (loadingType)
     {

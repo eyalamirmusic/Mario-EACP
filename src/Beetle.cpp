@@ -24,7 +24,7 @@ void Beetle::update()
     }
 }
 
-void Beetle::draw(SDL_Renderer& renderer, CIMG* img)
+void Beetle::draw(Renderer& renderer, CIMG* img)
 {
     drawAliveOrDead(renderer, img, 0, 0, !moveDirection);
 }

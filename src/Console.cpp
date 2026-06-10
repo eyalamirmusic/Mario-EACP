@@ -2,13 +2,12 @@
 #include "CFG.h"
 #include "Renderer.h"
 
-void Console::draw(SDL_Renderer& renderer)
+void Console::draw(Renderer& renderer)
 {
     if (lines.size() > 0)
     {
-        auto r = Renderer {renderer};
-        r.fillRect(rect, {4, 4, 4, 128});
-        r.drawRect(rect, {255, 255, 255, 128});
+        renderer.fillRect(rect, {4, 4, 4, 128});
+        renderer.drawRect(rect, {255, 255, 255, 128});
 
         for (int i = lines.size() - 1, j = 0; i >= 0; i--, j++)
         {

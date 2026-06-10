@@ -26,7 +26,7 @@ void Flag::updateCastleFlag()
         castleFlagY += 2;
 }
 
-void Flag::draw(SDL_Renderer& renderer, CIMG* img)
+void Flag::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 
@@ -41,7 +41,7 @@ void Flag::draw(SDL_Renderer& renderer, CIMG* img)
     }
 }
 
-void Flag::drawCastleFlag(SDL_Renderer& renderer, CIMG* img)
+void Flag::drawCastleFlag(Renderer& renderer, CIMG* img)
 {
     img->draw(
         renderer,

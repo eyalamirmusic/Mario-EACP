@@ -211,7 +211,7 @@ void Cheep::update()
     }
 }
 
-void Cheep::draw(SDL_Renderer& renderer, CIMG* img)
+void Cheep::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState == -2)
     {

@@ -75,7 +75,7 @@ void Spring::update()
     }
 }
 
-void Spring::draw(SDL_Renderer& renderer, CIMG* img)
+void Spring::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(
         renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos, false);

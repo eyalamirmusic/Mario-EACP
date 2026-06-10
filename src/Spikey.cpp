@@ -28,7 +28,7 @@ void Spikey::update()
     }
 }
 
-void Spikey::draw(SDL_Renderer& renderer, CIMG* img)
+void Spikey::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {

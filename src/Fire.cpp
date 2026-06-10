@@ -37,7 +37,7 @@ void Fire::update()
     }
 }
 
-void Fire::draw(SDL_Renderer& renderer, CIMG* img)
+void Fire::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos - 4);
 }

@@ -42,7 +42,7 @@ void Coin::update()
     }
 }
 
-void Coin::draw(SDL_Renderer& renderer)
+void Coin::draw(Renderer& renderer)
 {
     CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->draw(
         renderer, xPos + (int) CCore::getMap().getXPos(), yPos);

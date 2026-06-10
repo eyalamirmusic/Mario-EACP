@@ -10,7 +10,7 @@ public:
     BlockDebris(int xPos, int yPos);
 
     void update();
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     int getDebrisState();
 

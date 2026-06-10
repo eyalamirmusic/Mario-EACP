@@ -2,12 +2,12 @@
 #include "CFG.h"
 
 void Text::draw(
-    SDL_Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse)
+    Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse)
 {
     draw(renderer, text, X, Y, fontSizeToUse, 255, 255, 255);
 }
 
-void Text::draw(SDL_Renderer& renderer,
+void Text::draw(Renderer& renderer,
                 std::string text,
                 int X,
                 int Y,
@@ -34,7 +34,7 @@ void Text::draw(SDL_Renderer& renderer,
     }
 }
 
-void Text::drawCenterX(SDL_Renderer& renderer,
+void Text::drawCenterX(Renderer& renderer,
                        std::string text,
                        int Y,
                        int fontSize,
@@ -48,7 +48,7 @@ void Text::drawCenterX(SDL_Renderer& renderer,
 }
 
 void Text::draw(
-    SDL_Renderer& renderer, std::string text, int X, int Y, int width, int height)
+    Renderer& renderer, std::string text, int X, int Y, int width, int height)
 {
     for (int i = 0; i < (int) text.size(); i++)
     {
@@ -62,7 +62,7 @@ void Text::draw(
     }
 }
 
-void Text::drawWS(SDL_Renderer& renderer,
+void Text::drawWS(Renderer& renderer,
                   std::string text,
                   int X,
                   int Y,
@@ -136,7 +136,7 @@ void Text::checkExtra(int character)
     }
 }
 
-void Text::setFont(SDL_Renderer& renderer, std::string fileName)
+void Text::setFont(Renderer& renderer, std::string fileName)
 {
     FONT = new CIMG(fileName, renderer);
 }

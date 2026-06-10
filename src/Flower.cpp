@@ -31,7 +31,7 @@ bool Flower::updateMinion()
     return minionSpawned;
 }
 
-void Flower::draw(SDL_Renderer& renderer, CIMG* img)
+void Flower::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {

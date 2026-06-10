@@ -8,7 +8,7 @@ public:
     PlayerFireBall(int X, int Y, bool moveDirectionToUse);
 
     void update() override;
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
 
     void updateXPos() override;
 

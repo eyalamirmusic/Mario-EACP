@@ -147,7 +147,7 @@ void Koppa::update()
     }
 }
 
-void Koppa::draw(SDL_Renderer& renderer, CIMG* img)
+void Koppa::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {

@@ -7,18 +7,18 @@ class CIMG
 {
 public:
     CIMG();
-    CIMG(std::string fileName, SDL_Renderer& renderer);
+    CIMG(std::string fileName, Renderer& renderer);
     ~CIMG();
 
-    void draw(SDL_Renderer& renderer, int xOffset, int yOffset,
+    void draw(Renderer& renderer, int xOffset, int yOffset,
               const Color& tint = {});
-    void draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool roate);
-    void drawVert(SDL_Renderer& renderer, int xOffset, int yOffset);
-    void draw(SDL_Renderer& renderer, Rect crop, Rect rect,
+    void draw(Renderer& renderer, int xOffset, int yOffset, bool roate);
+    void drawVert(Renderer& renderer, int xOffset, int yOffset);
+    void draw(Renderer& renderer, Rect crop, Rect rect,
               const Color& tint = {});
 
     /* ----- get & set ----- */
-    void setIMG(std::string fileName, SDL_Renderer& renderer);
+    void setIMG(std::string fileName, Renderer& renderer);
 
 private:
     void applyTint(const Color& tint);

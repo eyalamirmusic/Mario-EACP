@@ -126,7 +126,7 @@ void Bowser::update()
     }
 }
 
-void Bowser::draw(SDL_Renderer& renderer, CIMG* img)
+void Bowser::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
               (int) (xPos + CCore::getMap().getXPos()),

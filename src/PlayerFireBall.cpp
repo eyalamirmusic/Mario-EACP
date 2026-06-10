@@ -91,7 +91,7 @@ void PlayerFireBall::update()
     }
 }
 
-void PlayerFireBall::draw(SDL_Renderer& renderer, CIMG* img)
+void PlayerFireBall::draw(Renderer& renderer, CIMG* img)
 {
     if (!destroy)
     {

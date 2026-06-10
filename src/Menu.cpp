@@ -4,7 +4,7 @@
 
 void Menu::update() {}
 
-void Menu::draw(SDL_Renderer& renderer)
+void Menu::draw(Renderer& renderer)
 {
     for (int i = 0; i < mo.size(); i++)
     {
@@ -23,18 +23,17 @@ void Menu::addOption(std::string text, int x, int y)
     numOfMenuOptions = mo.size();
 }
 
-void Menu::drawFramedRect(SDL_Renderer& renderer, Rect rect, Color fillColor)
+void Menu::drawFramedRect(Renderer& renderer, Rect rect, Color fillColor)
 {
-    auto r = Renderer {renderer};
-    r.fillRect(rect, fillColor);
+    renderer.fillRect(rect, fillColor);
     rect.x += 1;
     rect.y += 1;
     rect.h -= 2;
     rect.w -= 2;
-    r.drawRect(rect, {255, 255, 255, 255});
+    renderer.drawRect(rect, {255, 255, 255, 255});
 }
 
-void Menu::drawHighlightedOptions(SDL_Renderer& renderer, bool centerX)
+void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
 {
     for (int i = 0; i < mo.size(); i++)
     {

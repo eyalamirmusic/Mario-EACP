@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Map.h"
+#include "Renderer.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
 
 class CCore
@@ -33,6 +34,7 @@ public:
 private:
     SDL_Window* window;
     SDL_Renderer* renderer;
+    EA::OwningPointer<Renderer> drawRenderer;
     EA::OwningPointer<SDL_Event> mainEvent;
 
     // ----- FPS -----

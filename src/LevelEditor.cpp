@@ -24,24 +24,22 @@ void LevelEditor::update()
     editMap();
 }
 
-void LevelEditor::draw(SDL_Renderer& renderer)
+void LevelEditor::draw(Renderer& renderer)
 {
     CIMG* texture =
         CCore::getMap().getBlock(currentBlockID)->getSprite()->getTexture();
-
-    auto r = Renderer {renderer};
 
     if (CCore::mouseRightPressed)
     {
         drawStruct(renderer);
 
-        r.fillRect(drag, {242, 242, 242, 78});
-        r.drawRect(drag, {255, 255, 255, 235});
+        renderer.fillRect(drag, {242, 242, 242, 78});
+        renderer.drawRect(drag, {255, 255, 255, 235});
     }
     else
     {
         texture->draw(renderer, block.x, block.y, {255, 255, 255, 225});
-        r.drawRect(block, {255, 255, 255, 128});
+        renderer.drawRect(block, {255, 255, 255, 128});
     }
 }
 
@@ -77,7 +75,7 @@ void LevelEditor::editMap()
     }
 }
 
-void LevelEditor::drawStruct(SDL_Renderer& renderer)
+void LevelEditor::drawStruct(Renderer& renderer)
 {
     int W = CCore::mouseX - CCore::mouseX % 32 - drag.x + drag.x % 32;
     int H = CCore::mouseY - (CCore::mouseY - 16) % 32 - drag.y + drag.y % 32;

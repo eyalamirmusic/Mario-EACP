@@ -2,7 +2,7 @@
 
 Sprite::Sprite() {}
 
-Sprite::Sprite(SDL_Renderer& renderer,
+Sprite::Sprite(Renderer& renderer,
                EA::Vector<std::string> spriteNames,
                EA::Vector<unsigned int> delayToUse,
                bool rotateToUse)

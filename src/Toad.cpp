@@ -19,7 +19,7 @@ Toad::Toad(int xPos, int yPos, bool peach)
 void Toad::update() {}
 void Toad::minionPhysics() {}
 
-void Toad::draw(SDL_Renderer& renderer, CIMG* img)
+void Toad::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
               (int) (xPos + CCore::getMap().getXPos()),

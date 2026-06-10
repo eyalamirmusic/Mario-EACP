@@ -64,7 +64,7 @@ void FireBall::update()
     }
 }
 
-void FireBall::draw(SDL_Renderer& renderer, CIMG* img)
+void FireBall::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
 }

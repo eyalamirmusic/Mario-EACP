@@ -3,7 +3,7 @@
 #include "stdlib.h"
 #include "time.h"
 
-Player::Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse)
+Player::Player(Renderer& renderer, float xPosToUse, float yPosToUse)
 {
     xPos = xPosToUse;
     yPos = yPosToUse;
@@ -1383,7 +1383,7 @@ Vector2 Player::getBlockRT(float nX, float nY)
     return CCore::getMap().getBlockID((int) nX + getHitBoxX() - 1, (int) nY);
 }
 
-void Player::draw(SDL_Renderer& renderer)
+void Player::draw(Renderer& renderer)
 {
     if (!inLevelDownAnimation || CCore::getMap().getInEvent())
     {

@@ -40,7 +40,7 @@ void MenuManager::update()
     }
 }
 
-void MenuManager::draw(SDL_Renderer& renderer)
+void MenuManager::draw(Renderer& renderer)
 {
     switch (currentGameState)
     {
@@ -202,7 +202,7 @@ CIMG* MenuManager::getActiveOption()
     return activeOption;
 }
 
-void MenuManager::setActiveOption(SDL_Renderer& renderer)
+void MenuManager::setActiveOption(Renderer& renderer)
 {
     activeOption = new CIMG("active_option", renderer);
 }

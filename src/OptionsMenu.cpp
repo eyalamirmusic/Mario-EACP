@@ -24,26 +24,24 @@ void OptionsMenu::update()
     }
 }
 
-void OptionsMenu::draw(SDL_Renderer& renderer)
+void OptionsMenu::draw(Renderer& renderer)
 {
     drawFramedRect(renderer, rect, {4, 4, 4, 235});
 
     drawHighlightedOptions(renderer, false);
 
-    auto r = Renderer {renderer};
-
-    r.fillRect(volumeBG, {4, 4, 4, 245});
+    renderer.fillRect(volumeBG, {4, 4, 4, 245});
 
     const int volumeShade = activeMenuOption == 0 ? 150 : 90;
-    r.fillRect(volume, {volumeShade, volumeShade, volumeShade, 255});
+    renderer.fillRect(volume, {volumeShade, volumeShade, volumeShade, 255});
 
     if (activeMenuOption == 0)
     {
-        r.drawRect(volumeBG, {255, 255, 255, 255});
+        renderer.drawRect(volumeBG, {255, 255, 255, 255});
     }
     else
     {
-        r.drawRect(volumeBG, {160, 160, 160, 55});
+        renderer.drawRect(volumeBG, {160, 160, 160, 55});
     }
 
     CCFG::getText().draw(renderer,

@@ -17,7 +17,7 @@ Block::Block(int blockIDToUse,
     visible = visibleToUse;
 }
 
-void Block::draw(SDL_Renderer& renderer, int offsetX, int offsetY)
+void Block::draw(Renderer& renderer, int offsetX, int offsetY)
 {
     sprite->getTexture()->draw(renderer, offsetX, offsetY);
 }

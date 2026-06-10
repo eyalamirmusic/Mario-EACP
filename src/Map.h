@@ -56,7 +56,7 @@ private:
     int getEndBlock();
 
     // ----- Load -----
-    void loadGameData(SDL_Renderer& renderer);
+    void loadGameData(Renderer& renderer);
 
     void createMap();
 
@@ -167,7 +167,7 @@ private:
 
 public:
     Map() = default;
-    Map(SDL_Renderer& renderer);
+    Map(Renderer& renderer);
 
     void update();
 
@@ -177,11 +177,11 @@ public:
     void updateBlocks();
     void updateMinionBlocks();
 
-    void draw(SDL_Renderer& renderer);
-    void drawMap(SDL_Renderer& renderer);
-    void drawMinions(SDL_Renderer& renderer);
-    void drawGameLayout(SDL_Renderer& renderer);
-    void drawLines(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
+    void drawMap(Renderer& renderer);
+    void drawMinions(Renderer& renderer);
+    void drawGameLayout(Renderer& renderer);
+    void drawLines(Renderer& renderer);
 
     void moveMap(int x, int y);
     void setSpawnPoint();

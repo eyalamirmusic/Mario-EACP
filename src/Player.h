@@ -26,9 +26,9 @@ private:
     Vector2 getBlockRT(float nX, float nY);
 
 public:
-    Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse);
+    Player(Renderer& renderer, float xPosToUse, float yPosToUse);
 
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
     void update();
 
     void playerPhysics();

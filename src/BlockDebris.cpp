@@ -53,7 +53,7 @@ void BlockDebris::update()
     }
 }
 
-void BlockDebris::draw(SDL_Renderer& renderer)
+void BlockDebris::draw(Renderer& renderer)
 {
     CIMG* texture = CCore::getMap()
                         .getBlock(CCore::getMap().getThemedBlockID(64, 65, 66))

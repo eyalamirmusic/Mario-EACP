@@ -98,7 +98,7 @@ void AboutMenu::update()
                             + 4 * (moveDirection ? -1 : 1));
 }
 
-void AboutMenu::draw(SDL_Renderer& renderer)
+void AboutMenu::draw(Renderer& renderer)
 {
     CCFG::getText().drawWS(
         renderer, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);

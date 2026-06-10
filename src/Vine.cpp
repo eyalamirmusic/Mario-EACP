@@ -45,7 +45,7 @@ void Vine::update()
     }
 }
 
-void Vine::draw(SDL_Renderer& renderer, CIMG* img)
+void Vine::draw(Renderer& renderer, CIMG* img)
 {
     if (jumpDistance < 32)
     {

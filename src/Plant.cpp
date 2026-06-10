@@ -71,7 +71,7 @@ void Plant::update()
     }
 }
 
-void Plant::draw(SDL_Renderer& renderer, CIMG* img)
+void Plant::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
               (int) (xPos + CCore::getMap().getXPos()) - 2,

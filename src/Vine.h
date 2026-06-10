@@ -8,7 +8,7 @@ public:
     Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse);
 
     void update() override;
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
 
     void minionPhysics() override;
 

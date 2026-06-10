@@ -17,7 +17,7 @@ public:
              int seesawPlatformIDToUse = 0);
 
     void update();
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     void moveY();
     void moveYReverse();

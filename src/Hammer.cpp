@@ -47,7 +47,7 @@ void Hammer::update()
     }
 }
 
-void Hammer::draw(SDL_Renderer& renderer, CIMG* img)
+void Hammer::draw(Renderer& renderer, CIMG* img)
 {
     drawAliveOrDead(renderer, img, -4, -4, false);
 }

@@ -8,7 +8,7 @@ public:
     Spring(int xPos, int yPos);
 
     void update() override;
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
 
     void minionPhysics() override;
 

@@ -42,7 +42,7 @@ bool Mushroom::updateMinion()
     return minionSpawned;
 }
 
-void Mushroom::draw(SDL_Renderer& renderer, CIMG* img)
+void Mushroom::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {

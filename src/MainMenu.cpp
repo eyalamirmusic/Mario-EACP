@@ -16,7 +16,7 @@ void MainMenu::update()
     Menu::update();
 }
 
-void MainMenu::draw(SDL_Renderer& renderer)
+void MainMenu::draw(Renderer& renderer)
 {
     CCFG::getSMBLOGO().draw(renderer, 80, 48);
     Menu::draw(renderer);

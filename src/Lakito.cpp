@@ -129,7 +129,7 @@ void Lakito::update()
     }
 }
 
-void Lakito::draw(SDL_Renderer& renderer, CIMG* img)
+void Lakito::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {

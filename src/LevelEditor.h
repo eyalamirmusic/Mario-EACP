@@ -7,13 +7,13 @@ class LevelEditor
 {
 public:
     void update();
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     void mouseWheel(int Y);
 
     void editMap();
 
-    void drawStruct(SDL_Renderer& renderer);
+    void drawStruct(Renderer& renderer);
 
 private:
     Rect block {0, 0, 32, 32};

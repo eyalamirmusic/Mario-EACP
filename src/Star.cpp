@@ -81,7 +81,7 @@ void Star::minionPhysics()
     }
 }
 
-void Star::draw(SDL_Renderer& renderer, CIMG* img)
+void Star::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
               (int) xPos + (int) CCore::getMap().getXPos(),

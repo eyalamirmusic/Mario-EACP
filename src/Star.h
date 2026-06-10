@@ -12,7 +12,7 @@ public:
 
     void minionPhysics() override;
 
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
 
     void collisionWithPlayer(bool TOP) override;
 

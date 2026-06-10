@@ -8,7 +8,7 @@ public:
     FireBall(
         int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse);
 
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
     void update() override;
 
     void updateXPos() override;

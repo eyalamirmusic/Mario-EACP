@@ -1,7 +1,7 @@
 #include "Event.h"
 #include "Core.h"
 
-void Event::draw(SDL_Renderer& renderer)
+void Event::draw(Renderer& renderer)
 {
     for (int i = 0; i < reDrawX.size(); i++)
     {

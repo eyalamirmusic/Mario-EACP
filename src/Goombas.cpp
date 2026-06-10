@@ -26,7 +26,7 @@ void Goombas::update()
     }
 }
 
-void Goombas::draw(SDL_Renderer& renderer, CIMG* img)
+void Goombas::draw(Renderer& renderer, CIMG* img)
 {
     drawAliveOrDead(renderer, img, 0, 2, false);
 }

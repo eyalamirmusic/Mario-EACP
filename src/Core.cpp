@@ -44,6 +44,7 @@ CCore::CCore()
     }
 
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    drawRenderer = new Renderer(*renderer);
 
     // ----- ICO
     auto res = ResEmbed::get("ico.png", "Images");
@@ -60,9 +61,9 @@ CCore::CCore()
 
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
-    map = new Map(*renderer);
-    CCFG::getMM().setActiveOption(*renderer);
-    CCFG::getSMBLOGO().setIMG("super_mario_bros", *renderer);
+    map = new Map(*drawRenderer);
+    CCFG::getMM().setActiveOption(*drawRenderer);
+    CCFG::getSMBLOGO().setIMG("super_mario_bros", *drawRenderer);
 
     CCFG::getMusic().playMusic();
 
@@ -93,9 +94,8 @@ void CCore::mainLoop()
         SDL_PollEvent(mainEvent);
         SDL_RenderClear(renderer);
 
-        auto r = Renderer {*renderer};
-        r.fillRect({0, 0, CCFG::GAME_WIDTH, CCFG::GAME_HEIGHT},
-                   CCFG::getMM().getBackgroundColor());
+        drawRenderer->fillRect({0, 0, CCFG::GAME_WIDTH, CCFG::GAME_HEIGHT},
+                               CCFG::getMM().getBackgroundColor());
 
         input();
         mouseInput();
@@ -443,7 +443,7 @@ void CCore::update()
 
 void CCore::draw()
 {
-    CCFG::getMM().draw(*renderer);
+    CCFG::getMM().draw(*drawRenderer);
 }
 
 void CCore::resetMove()

@@ -8,7 +8,7 @@ public:
     Coin(int xPosToUse, int yPosToUse);
 
     void update();
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     int getXPos();
     int getYPos();

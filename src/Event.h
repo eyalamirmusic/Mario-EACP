@@ -54,7 +54,7 @@ public:
 
     // ----- Methods
 
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     void animation();
     void newLevel();

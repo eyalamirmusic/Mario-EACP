@@ -5,7 +5,7 @@
 #include "stdlib.h"
 #include "time.h"
 
-Map::Map(SDL_Renderer& renderer)
+Map::Map(Renderer& renderer)
 {
     player = new Player(renderer, 84, 368);
 
@@ -554,7 +554,7 @@ void Map::updateMinionBlocks()
     minionBlocks[62]->getSprite()->update();
 }
 
-void Map::draw(SDL_Renderer& renderer)
+void Map::draw(Renderer& renderer)
 {
     drawMap(renderer);
 
@@ -601,7 +601,7 @@ void Map::draw(SDL_Renderer& renderer)
     drawGameLayout(renderer);
 }
 
-void Map::drawMap(SDL_Renderer& renderer)
+void Map::drawMap(Renderer& renderer)
 {
     if (flag != NULL)
     {
@@ -628,7 +628,7 @@ void Map::drawMap(SDL_Renderer& renderer)
     }
 }
 
-void Map::drawMinions(SDL_Renderer& renderer)
+void Map::drawMinions(Renderer& renderer)
 {
     for (int i = 0; i < minionListSize; i++)
     {
@@ -642,7 +642,7 @@ void Map::drawMinions(SDL_Renderer& renderer)
     }
 }
 
-void Map::drawGameLayout(SDL_Renderer& renderer)
+void Map::drawGameLayout(Renderer& renderer)
 {
     CCFG::getText().draw(renderer, "MARIO", 54, 16);
 
@@ -707,19 +707,20 @@ void Map::drawGameLayout(SDL_Renderer& renderer)
     }
 }
 
-void Map::drawLines(SDL_Renderer& renderer)
+void Map::drawLines(Renderer& renderer)
 {
-    auto r = Renderer {renderer};
     const auto lineColor = Color {255, 255, 255, 128};
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
     {
-        r.drawLineV(32 * i - (-(int) xPos) % 32, 0, CCFG::GAME_HEIGHT, lineColor);
+        renderer.drawLineV(32 * i - (-(int) xPos) % 32, 0, CCFG::GAME_HEIGHT,
+                           lineColor);
     }
 
     for (int i = 0; i < CCFG::GAME_HEIGHT / 32 + 1; i++)
     {
-        r.drawLineH(0, 32 * i - 16 + (int) yPos, CCFG::GAME_WIDTH, lineColor);
+        renderer.drawLineH(0, 32 * i - 16 + (int) yPos, CCFG::GAME_WIDTH,
+                           lineColor);
     }
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
@@ -747,7 +748,6 @@ void Map::drawLines(SDL_Renderer& renderer)
         }
     }
 
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE); // APLHA OFF !
 }
 
 void Map::moveMap(int nX, int)
@@ -1082,7 +1082,7 @@ int Map::getNumOfMinions()
 
 /* ---------- LOAD GAME DATA ---------- */
 
-void Map::loadGameData(SDL_Renderer& renderer)
+void Map::loadGameData(Renderer& renderer)
 {
     EA::Vector<std::string> sprite;
     EA::Vector<unsigned int> delay;

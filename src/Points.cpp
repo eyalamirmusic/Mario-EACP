@@ -39,7 +39,7 @@ void Points::update()
     }
 }
 
-void Points::draw(SDL_Renderer& renderer)
+void Points::draw(Renderer& renderer)
 {
     CCFG::getText().draw(
         renderer, text, xPos + (int) CCore::getMap().getXPos(), yPos, w, h);

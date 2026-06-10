@@ -11,8 +11,8 @@ public:
 
     void update();
     void updateCastleFlag();
-    void draw(SDL_Renderer& renderer, CIMG* img);
-    void drawCastleFlag(SDL_Renderer& renderer, CIMG* img);
+    void draw(Renderer& renderer, CIMG* img);
+    void drawCastleFlag(Renderer& renderer, CIMG* img);
 
     int xPos, yPos;
     int blockID;

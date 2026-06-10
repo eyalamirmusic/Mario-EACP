@@ -8,7 +8,7 @@ public:
     OptionsMenu();
 
     void update() override;
-    void draw(SDL_Renderer& renderer) override;
+    void draw(Renderer& renderer) override;
 
     void enter();
     void escape();

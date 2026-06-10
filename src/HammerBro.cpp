@@ -148,7 +148,7 @@ void HammerBro::update()
     }
 }
 
-void HammerBro::draw(SDL_Renderer& renderer, CIMG* img)
+void HammerBro::draw(Renderer& renderer, CIMG* img)
 {
     drawAliveOrDead(renderer, img, 0, -18, moveDirection);
 }

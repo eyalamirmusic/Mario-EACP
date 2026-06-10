@@ -9,7 +9,7 @@ class Sprite
 {
 public:
     Sprite();
-    Sprite(SDL_Renderer& renderer,
+    Sprite(Renderer& renderer,
            EA::Vector<std::string> spriteNames,
            EA::Vector<unsigned int> delayToUse,
            bool rotateToUse);

@@ -74,7 +74,7 @@ void Squid::update()
     }
 }
 
-void Squid::draw(SDL_Renderer& renderer, CIMG* img)
+void Squid::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
 }

@@ -139,7 +139,7 @@ void Platform::update()
     }
 }
 
-void Platform::draw(SDL_Renderer& renderer)
+void Platform::draw(Renderer& renderer)
 {
     if (type == 6 || type == 7)
     { // -- xStart = YPos 2

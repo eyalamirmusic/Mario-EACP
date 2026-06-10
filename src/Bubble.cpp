@@ -20,7 +20,7 @@ void Bubble::update()
     }
 }
 
-void Bubble::draw(SDL_Renderer& renderer, CIMG* img)
+void Bubble::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 }

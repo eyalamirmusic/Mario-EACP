@@ -27,7 +27,7 @@ public:
     };
 
     void update();
-    void draw(SDL_Renderer& renderer);
+    void draw(Renderer& renderer);
 
     Color getBackgroundColor();
 
@@ -42,7 +42,7 @@ public:
     void setViewID(gameState viewID);
 
     CIMG* getActiveOption();
-    void setActiveOption(SDL_Renderer& renderer);
+    void setActiveOption(Renderer& renderer);
 
     LoadingMenu* getLoadingMenu();
     AboutMenu* getAboutMenu();

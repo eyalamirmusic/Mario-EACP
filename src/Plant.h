@@ -8,7 +8,7 @@ public:
     Plant(int xPosToUse, int yPosToUse, int blockIDToUse);
 
     void update() override;
-    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void draw(Renderer& renderer, CIMG* img) override;
 
     void minionPhysics() override;
 

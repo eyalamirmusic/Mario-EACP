@@ -90,7 +90,7 @@ void UpFire::update()
     }
 }
 
-void UpFire::draw(SDL_Renderer& renderer, CIMG* img)
+void UpFire::draw(Renderer& renderer, CIMG* img)
 {
     if (moveDirection)
     {
