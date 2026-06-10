@@ -6,6 +6,8 @@
 
 Music::Music()
 {
+    // SDL_MAIN_HANDLED build: tell SDL main() is not SDL's before any init
+    SDL_SetMainReady();
     SDL_InitSubSystem(SDL_INIT_AUDIO);
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 

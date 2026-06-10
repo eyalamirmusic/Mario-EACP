@@ -9,8 +9,9 @@ include(CPM)
 find_package(eacp REQUIRED)
 find_package(EADataStructures REQUIRED)
 
+# SDL remains for audio only (SDL_mixer); EACP drives window, input and
+# rendering.
 find_package(SDL2 CONFIG REQUIRED)
-find_package(SDL2_image CONFIG REQUIRED)
 find_package(SDL2_mixer CONFIG REQUIRED)
 
 file(GLOB uMario_SOURCES CONFIGURE_DEPENDS
@@ -35,12 +36,10 @@ target_link_libraries(uMario PRIVATE
     ea_data_structures
     eacp-gpu
     SDL2::SDL2
-    SDL2_image::SDL2_image
     SDL2_mixer::SDL2_mixer)
 
-if(TARGET SDL2::SDL2main)
-    target_link_libraries(uMario PRIVATE SDL2::SDL2main)
-endif()
+# eacp::Apps::run owns main(); SDL2main must not hijack it on Windows
+target_compile_definitions(uMario PRIVATE SDL_MAIN_HANDLED)
 
 if(MSVC)
     target_compile_options(uMario PRIVATE /W4)
