@@ -1,4 +1,5 @@
 #include "Goombas.h"
+#include "GameTime.h"
 #include "Core.h"
 
 Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
@@ -20,7 +21,7 @@ void Goombas::update()
     {
         Minion::minionDeathAnimation();
     }
-    else if (SDL_GetTicks() - 500 >= (unsigned) deadTime)
+    else if (GameTime::ticks() - 500 >= (unsigned) deadTime)
     {
         minionState = -1;
     }
@@ -43,7 +44,7 @@ void Goombas::collisionWithPlayer(bool TOP)
         {
             minionState = 1;
             blockID = CCore::getMap().getThemedBlockID(1, 9, 11);
-            deadTime = SDL_GetTicks();
+            deadTime = GameTime::ticks();
             CCore::getMap().getPlayer().resetJump();
             CCore::getMap().getPlayer().startJump(1);
             points(100);
@@ -62,7 +63,7 @@ void Goombas::setMinionState(int minionStateToUse)
 
     if (minionState == 1)
     {
-        deadTime = SDL_GetTicks();
+        deadTime = GameTime::ticks();
     }
 
     Minion::setMinionState(minionStateToUse);

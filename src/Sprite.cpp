@@ -1,4 +1,5 @@
 #include "Sprite.h"
+#include "GameTime.h"
 
 Sprite::Sprite() {}
 
@@ -20,9 +21,9 @@ Sprite::Sprite(Renderer& renderer,
 
 void Sprite::update()
 {
-    if (SDL_GetTicks() - delay[currentFrame] > timePassed)
+    if (GameTime::ticks() - delay[currentFrame] > timePassed)
     {
-        timePassed = SDL_GetTicks();
+        timePassed = GameTime::ticks();
 
         if (currentFrame == endFrame)
         {

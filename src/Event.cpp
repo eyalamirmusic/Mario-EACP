@@ -1,4 +1,5 @@
 #include "Event.h"
+#include "GameTime.h"
 #include "Core.h"
 
 void Event::draw(Renderer& renderer)
@@ -296,14 +297,14 @@ void Event::normal()
             else
             {
                 ++stepID;
-                time = SDL_GetTicks();
+                time = GameTime::ticks();
             }
         }
         else
         {
             if (!endGame)
             {
-                if (SDL_GetTicks() >= time + delay)
+                if (GameTime::ticks() >= time + delay)
                 {
                     state = false;
                     stepID = 0;

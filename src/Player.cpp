@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "GameTime.h"
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
@@ -8,7 +9,7 @@ Player::Player(Renderer& renderer, float xPosToUse, float yPosToUse)
     xPos = xPosToUse;
     yPos = yPosToUse;
 
-    timePassed = SDL_GetTicks();
+    timePassed = GameTime::ticks();
 
     // ----- LOAD SPRITE
     EA::Vector<std::string> tempS;
@@ -477,13 +478,13 @@ void Player::playerPhysics()
     }
     else
     {
-        if (nextBubbleTime + 685 < SDL_GetTicks())
+        if (nextBubbleTime + 685 < GameTime::ticks())
         {
             CCore::getMap().addBubble(
                 (int) (xPos - CCore::getMap().getXPos()
                        + (moveDirection ? getHitBoxX() - rand() % 8 : rand() % 8)),
                 (int) yPos + 4);
-            nextBubbleTime = SDL_GetTicks() + rand() % 715;
+            nextBubbleTime = GameTime::ticks() + rand() % 715;
         }
 
         if (jumpState == 1)
@@ -560,11 +561,11 @@ void Player::movePlayer()
         {
             --moveSpeed;
         }
-        else if (SDL_GetTicks() - (100 + 35 * moveSpeed) >= timePassed
+        else if (GameTime::ticks() - (100 + 35 * moveSpeed) >= timePassed
                  && moveSpeed < currentMaxMove)
         {
             ++moveSpeed;
-            timePassed = SDL_GetTicks();
+            timePassed = GameTime::ticks();
         }
         else if (moveSpeed == 0)
         {
@@ -573,7 +574,7 @@ void Player::movePlayer()
     }
     else
     {
-        if (SDL_GetTicks()
+        if (GameTime::ticks()
                     - (50
                        + 15 * (currentMaxMove - moveSpeed)
                              * (squat && powerLVL > 0 ? 6 : 1))
@@ -581,7 +582,7 @@ void Player::movePlayer()
             && moveSpeed != 0)
         {
             --moveSpeed;
-            timePassed = SDL_GetTicks();
+            timePassed = GameTime::ticks();
             if (jumpState == 0 && !CCore::getMap().getUnderWater())
                 setMarioSpriteID(6);
         }
@@ -745,9 +746,9 @@ void Player::powerUPAnimation()
 
 void Player::moveAnimation()
 {
-    if (SDL_GetTicks() - 65 + moveSpeed * 4 > moveAnimationTime)
+    if (GameTime::ticks() - 65 + moveSpeed * 4 > moveAnimationTime)
     {
-        moveAnimationTime = SDL_GetTicks();
+        moveAnimationTime = GameTime::ticks();
         if (spriteID >= 4 + 11 * powerLVL)
         {
             setMarioSpriteID(2);
@@ -761,9 +762,9 @@ void Player::moveAnimation()
 
 void Player::swimingAnimation()
 {
-    if (SDL_GetTicks() - 105 > moveAnimationTime)
+    if (GameTime::ticks() - 105 > moveAnimationTime)
     {
-        moveAnimationTime = SDL_GetTicks();
+        moveAnimationTime = GameTime::ticks();
         if (spriteID % 11 == 8)
         {
             setMarioSpriteID(9);
@@ -777,8 +778,8 @@ void Player::swimingAnimation()
 
 void Player::startMove()
 {
-    moveAnimationTime = SDL_GetTicks();
-    timePassed = SDL_GetTicks();
+    moveAnimationTime = GameTime::ticks();
+    timePassed = GameTime::ticks();
     moveSpeed = 1;
     move = true;
     if (CCore::getMap().getUnderWater())
@@ -858,7 +859,7 @@ void Player::startJump(int h)
     {
         if (jumpState == 0)
         {
-            moveAnimationTime = SDL_GetTicks();
+            moveAnimationTime = GameTime::ticks();
             setMarioSpriteID(8);
             swimingAnimation();
         }

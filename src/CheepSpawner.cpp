@@ -1,4 +1,5 @@
 #include "CheepSpawner.h"
+#include "GameTime.h"
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
@@ -23,7 +24,7 @@ CheepSpawner::CheepSpawner(int xPos, int xEndToUse)
 
 void CheepSpawner::update()
 {
-    if (spawnTime < SDL_GetTicks())
+    if (spawnTime < GameTime::ticks())
     {
         spawnCheep();
         nextCheep();
@@ -52,5 +53,5 @@ void CheepSpawner::spawnCheep()
 
 void CheepSpawner::nextCheep()
 {
-    spawnTime = SDL_GetTicks() + 675 + rand() % 1025;
+    spawnTime = GameTime::ticks() + 675 + rand() % 1025;
 }

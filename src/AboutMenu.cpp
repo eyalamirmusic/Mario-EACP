@@ -1,4 +1,5 @@
 #include "AboutMenu.h"
+#include "GameTime.h"
 #include "CFG.h"
 #include "Core.h"
 #include "stdlib.h"
@@ -13,7 +14,7 @@ AboutMenu::AboutMenu()
 
 void AboutMenu::update()
 {
-    if (SDL_GetTicks() >= time + 35)
+    if (GameTime::ticks() >= time + 35)
     {
         cR = getColorStep(cR, nR);
         cG = getColorStep(cG, nG);
@@ -80,7 +81,7 @@ void AboutMenu::update()
                                         rand() % 2 == 0);
         }
 
-        time = SDL_GetTicks();
+        time = GameTime::ticks();
     }
 
     if (moveDirection
@@ -253,5 +254,5 @@ Color AboutMenu::getBackgroundColor()
 
 void AboutMenu::updateTime()
 {
-    time = SDL_GetTicks();
+    time = GameTime::ticks();
 }

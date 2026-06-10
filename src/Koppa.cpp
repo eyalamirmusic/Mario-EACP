@@ -1,4 +1,5 @@
 #include "Koppa.h"
+#include "GameTime.h"
 #include "Core.h"
 
 Koppa::Koppa(
@@ -141,7 +142,7 @@ void Koppa::update()
     {
         Minion::minionDeathAnimation();
     }
-    else if (minionState != 3 && SDL_GetTicks() - 500 >= (unsigned) deadTime)
+    else if (minionState != 3 && GameTime::ticks() - 500 >= (unsigned) deadTime)
     {
         minionState = -1;
     }
@@ -338,7 +339,7 @@ void Koppa::setMinionState(int minionStateToUse)
 
     if (minionState == 3)
     {
-        deadTime = SDL_GetTicks();
+        deadTime = GameTime::ticks();
     }
 
     Minion::setMinionState(minionStateToUse);

@@ -1,4 +1,5 @@
 #include "Plant.h"
+#include "GameTime.h"
 #include "Core.h"
 
 Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
@@ -11,7 +12,7 @@ Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
 
     blockID = blockIDToUse;
 
-    time = SDL_GetTicks();
+    time = GameTime::ticks();
 
     // -- true = TOP, false = BOT
     moveDirection = true;
@@ -30,13 +31,13 @@ void Plant::update()
     if (wait)
     {
         if ((!lockPlant || !moveDirection)
-            && time + (moveDirection ? 1000 : 985) <= SDL_GetTicks())
+            && time + (moveDirection ? 1000 : 985) <= GameTime::ticks())
         {
             wait = false;
         }
         else if (lockPlant && moveDirection)
         {
-            time = SDL_GetTicks();
+            time = GameTime::ticks();
         }
     }
     else if (moveDirection)
@@ -51,7 +52,7 @@ void Plant::update()
             moveDirection = false;
             length = 50;
             wait = true;
-            time = SDL_GetTicks();
+            time = GameTime::ticks();
         }
     }
     else
@@ -66,7 +67,7 @@ void Plant::update()
             moveDirection = true;
             length = 50;
             wait = true;
-            time = SDL_GetTicks();
+            time = GameTime::ticks();
         }
     }
 }
@@ -122,7 +123,7 @@ void Plant::lockMinion()
     length = 50;
     lockPlant = true;
     wait = true;
-    time = SDL_GetTicks();
+    time = GameTime::ticks();
 }
 
 void Plant::setMinionState(int minionStateToUse)

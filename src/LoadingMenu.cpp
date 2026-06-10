@@ -1,10 +1,11 @@
 #include "LoadingMenu.h"
+#include "GameTime.h"
 #include "CFG.h"
 #include "Core.h"
 
 void LoadingMenu::update()
 {
-    if (SDL_GetTicks() >= time + 2500 + (loadingType ? 0 : 2750))
+    if (GameTime::ticks() >= time + 2500 + (loadingType ? 0 : 2750))
     {
         if (loadingType)
         {
@@ -67,5 +68,5 @@ void LoadingMenu::draw(Renderer& renderer)
 
 void LoadingMenu::updateTime()
 {
-    time = SDL_GetTicks();
+    time = GameTime::ticks();
 }
