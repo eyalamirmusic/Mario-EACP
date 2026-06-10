@@ -5,11 +5,10 @@
 class HammerBro : public Minion
 {
 public:
-    HammerBro(int iXPos, int iYPos);
-    ~HammerBro();
+    HammerBro(int xPos, int yPos);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 
@@ -18,12 +17,12 @@ public:
     void collisionEffect();
 
 private:
-    bool moveDIR;
-    float moveDistance;
+    bool moveDIR = true;
+    float moveDistance = 16.0f;
 
     int nextJumpFrameID;
-    bool newY; // true = UP, false = DOWN
+    bool newY = true; // true = UP, false = DOWN
 
-    int hammerID;
-    int nextHammerFrameID;
+    int hammerID = 0;
+    int nextHammerFrameID = 65;
 };

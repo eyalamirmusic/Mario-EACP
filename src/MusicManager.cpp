@@ -1,5 +1,5 @@
 /************************
- * @author £ukasz Jakowski
+ * @author ï¿½ukasz Jakowski
  * @since  02.05.2014 16:13
  * 
  ************************/
@@ -8,19 +8,13 @@
 
 /* ******************************************** */
 
-MusicManager::MusicManager() {}
-
-MusicManager::~MusicManager() {}
-
-/* ******************************************** */
-
 void MusicManager::PlayMusic()
 {
-    vMusic.push_back(Mix_LoadMUS("files/sounds/overworld.wav"));
-    vMusic.push_back(Mix_LoadMUS("files/sounds/overworld.wav"));
+    music.push_back(Mix_LoadMUS("files/sounds/overworld.wav"));
+    music.push_back(Mix_LoadMUS("files/sounds/overworld.wav"));
     Mix_VolumeMusic(100);
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
-    Mix_PlayMusic(vMusic[0], -1);
+    Mix_PlayMusic(music[0], -1);
 }
 
 /* ******************************************** */

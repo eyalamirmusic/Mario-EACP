@@ -5,11 +5,10 @@
 class Fire : public Minion
 {
 public:
-    Fire(float fXPosToUse, float fYPosToUse, int toYPosToUse);
-    ~Fire();
+    Fire(float xPosToUse, float yPosToUse, int toYPosToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void collisionWithPlayer(bool TOP);
 

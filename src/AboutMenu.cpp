@@ -8,33 +8,18 @@
 
 AboutMenu::AboutMenu()
 {
-    lMO.push_back(new MenuOption("MAIN MENU", 150, 340));
+    mo.createNew("MAIN MENU", 150, 340);
 
-    numOfMenuOptions = lMO.size();
+    numOfMenuOptions = mo.size();
 
-    cR = 93;
-    cG = 148;
-    cB = 252;
-    nR = 0;
-    nG = 0;
-    nB = 0;
-    colorStepID = 1;
-    iColorID = 0;
-
-    moveDirection = true;
-
-    iNumOfUnits = 0;
-
-    srand((unsigned) time(NULL));
+    srand((unsigned) ::time(NULL));
 }
-
-AboutMenu::~AboutMenu() {}
 
 /* ******************************************** */
 
 void AboutMenu::Update()
 {
-    if (SDL_GetTicks() >= iTime + 35)
+    if (SDL_GetTicks() >= time + 35)
     {
         cR = getColorStep(cR, nR);
         cG = getColorStep(cG, nG);
@@ -50,110 +35,112 @@ void AboutMenu::Update()
             ++colorStepID;
         }
 
-        CCore::getMap()->setLevelType(rand() % 4);
+        CCore::getMap().setLevelType(rand() % 4);
 
         if (rand() % 10 < 6)
         {
-            CCore::getMap()->addGoombas(-(int) CCore::getMap()->getXPos()
-                                            + rand() % (CCFG::GAME_WIDTH + 128),
-                                        -32,
-                                        rand() % 2 == 0);
-            CCore::getMap()->addGoombas(-(int) CCore::getMap()->getXPos()
-                                            + rand() % (CCFG::GAME_WIDTH + 128),
-                                        -32,
-                                        rand() % 2 == 0);
+            CCore::getMap().addGoombas(-(int) CCore::getMap().getXPos()
+                                           + rand() % (CCFG::GAME_WIDTH + 128),
+                                       -32,
+                                       rand() % 2 == 0);
+            CCore::getMap().addGoombas(-(int) CCore::getMap().getXPos()
+                                           + rand() % (CCFG::GAME_WIDTH + 128),
+                                       -32,
+                                       rand() % 2 == 0);
         }
         else if (rand() % 10 < 8)
         {
-            CCore::getMap()->addKoppa(-(int) CCore::getMap()->getXPos()
-                                          + rand() % (CCFG::GAME_WIDTH + 128),
-                                      -32,
-                                      0,
-                                      rand() % 2 == 0);
-            CCore::getMap()->addKoppa(-(int) CCore::getMap()->getXPos()
-                                          + rand() % (CCFG::GAME_WIDTH + 128),
-                                      -32,
-                                      0,
-                                      rand() % 2 == 0);
+            CCore::getMap().addKoppa(-(int) CCore::getMap().getXPos()
+                                         + rand() % (CCFG::GAME_WIDTH + 128),
+                                     -32,
+                                     0,
+                                     rand() % 2 == 0);
+            CCore::getMap().addKoppa(-(int) CCore::getMap().getXPos()
+                                         + rand() % (CCFG::GAME_WIDTH + 128),
+                                     -32,
+                                     0,
+                                     rand() % 2 == 0);
         }
         else if (rand() % 6 < 4)
         {
-            CCore::getMap()->addFire(-CCore::getMap()->getXPos() + CCFG::GAME_WIDTH
-                                         + 128,
-                                     CCFG::GAME_HEIGHT - 16.0f - rand() % 16 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32);
+            CCore::getMap().addFire(-CCore::getMap().getXPos() + CCFG::GAME_WIDTH
+                                        + 128,
+                                    CCFG::GAME_HEIGHT - 16.0f - rand() % 16 * 32,
+                                    CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32);
         }
         else if (rand() % 6 < 4)
         {
-            CCore::getMap()->addBulletBill(
-                (int) (-CCore::getMap()->getXPos() + CCFG::GAME_WIDTH + 128),
+            CCore::getMap().addBulletBill(
+                (int) (-CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 128),
                 CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32,
                 true,
                 1);
         }
         else
         {
-            CCore::getMap()->addFireBall(-(int) CCore::getMap()->getXPos()
-                                             + rand() % (CCFG::GAME_WIDTH + 128) + 8,
-                                         CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32,
-                                         rand() % 8 + 4 + 8,
-                                         rand() % 360,
-                                         rand() % 2 == 0);
+            CCore::getMap().addFireBall(-(int) CCore::getMap().getXPos()
+                                            + rand() % (CCFG::GAME_WIDTH + 128) + 8,
+                                        CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32,
+                                        rand() % 8 + 4 + 8,
+                                        rand() % 360,
+                                        rand() % 2 == 0);
         }
 
-        //iNumOfUnits += 2;
+        //numOfUnits += 2;
 
-        iTime = SDL_GetTicks();
+        time = SDL_GetTicks();
     }
 
     if (moveDirection
-        && CCFG::GAME_WIDTH - CCore::getMap()->getXPos()
-               >= (CCore::getMap()->getMapWidth() - 20) * 32)
+        && CCFG::GAME_WIDTH - CCore::getMap().getXPos()
+               >= (CCore::getMap().getMapWidth() - 20) * 32)
     {
         moveDirection = !moveDirection;
     }
-    else if (!moveDirection && -CCore::getMap()->getXPos() <= 0)
+    else if (!moveDirection && -CCore::getMap().getXPos() <= 0)
     {
         moveDirection = !moveDirection;
     }
 
-    CCore::getMap()->setXPos(CCore::getMap()->getXPos()
-                             + 4 * (moveDirection ? -1 : 1));
-    //CCore::getMap()->getPlayer()->setXPos((float)CCore::getMap()->getPlayer()->getXPos() + 4 * (moveDirection ? -1 : 1));
+    CCore::getMap().setXPos(CCore::getMap().getXPos()
+                            + 4 * (moveDirection ? -1 : 1));
+    //CCore::getMap().getPlayer().setXPos((float)CCore::getMap().getPlayer().getXPos() + 4 * (moveDirection ? -1 : 1));
 }
 
-void AboutMenu::Draw(SDL_Renderer* rR)
+void AboutMenu::Draw(SDL_Renderer& renderer)
 {
-    CCFG::getText()->DrawWS(rR, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);
-    CCFG::getText()->DrawWS(rR, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
+    CCFG::getText().DrawWS(
+        renderer, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);
+    CCFG::getText().DrawWS(renderer, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
 
-    CCFG::getText()->DrawWS(rR, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);
-    CCFG::getText()->DrawWS(
-        rR, "UNIWERSYTET SLASKI W KATOWICACH", 150, 206, 0, 0, 0);
-    CCFG::getText()->DrawWS(rR, "MAJ 2014", 150, 224, 0, 0, 0);
+    CCFG::getText().DrawWS(renderer, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);
+    CCFG::getText().DrawWS(
+        renderer, "UNIWERSYTET SLASKI W KATOWICACH", 150, 206, 0, 0, 0);
+    CCFG::getText().DrawWS(renderer, "MAJ 2014", 150, 224, 0, 0, 0);
 
-    CCFG::getText()->DrawWS(rR, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
+    CCFG::getText().DrawWS(renderer, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
 
-    //CCFG::getText()->DrawWS(rR, std::to_string(iNumOfUnits), 5, CCFG::GAME_HEIGHT - 21, 0, 0, 0);
+    //CCFG::getText().DrawWS(renderer, std::to_string(numOfUnits), 5, CCFG::GAME_HEIGHT - 21, 0, 0, 0);
 
-    for (unsigned int i = 0; i < lMO.size(); i++)
+    for (int i = 0; i < mo.size(); i++)
     {
-        CCFG::getText()->DrawWS(
-            rR, lMO[i]->getText(), lMO[i]->getXPos(), lMO[i]->getYPos(), 0, 0, 0);
+        CCFG::getText().DrawWS(
+            renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos(), 0, 0, 0);
     }
 
-    CCFG::getMM()->getActiveOption()->Draw(
-        rR, lMO[activeMenuOption]->getXPos() - 32, lMO[activeMenuOption]->getYPos());
+    CCFG::getMM().getActiveOption()->Draw(renderer,
+                                          mo[activeMenuOption]->getXPos() - 32,
+                                          mo[activeMenuOption]->getYPos());
 }
 
 /* ******************************************** */
 
 void AboutMenu::enter()
 {
-    CCFG::getMM()->resetActiveOptionID(CCFG::getMM()->eMainMenu);
-    CCFG::getMM()->setViewID(CCFG::getMM()->eMainMenu);
+    CCFG::getMM().resetActiveOptionID(CCFG::getMM().eMainMenu);
+    CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
     reset();
-    CCFG::getMusic()->StopMusic();
+    CCFG::getMusic().StopMusic();
 }
 
 /* ******************************************** */
@@ -167,24 +154,24 @@ void AboutMenu::launch()
 
 void AboutMenu::reset()
 {
-    CCore::getMap()->setXPos(0);
-    CCore::getMap()->loadLVL();
+    CCore::getMap().setXPos(0);
+    CCore::getMap().loadLVL();
 }
 
 /* ******************************************** */
 
 void AboutMenu::nextColor()
 {
-    int iN = iColorID;
+    int n = colorID;
 
-    while (iN == iColorID)
+    while (n == colorID)
     {
-        iColorID = rand() % 16;
+        colorID = rand() % 16;
     }
 
-    ++iColorID;
+    ++colorID;
 
-    switch (iColorID)
+    switch (colorID)
     {
         case 0:
             nR = 73;
@@ -269,21 +256,21 @@ void AboutMenu::nextColor()
     }
 }
 
-int AboutMenu::getColorStep(int iOld, int iNew)
+int AboutMenu::getColorStep(int oldValue, int newValue)
 {
-    return iOld
-           + (iOld > iNew ? (iNew - iOld) * colorStepID / 30
-                          : (iNew - iOld) * colorStepID / 30);
+    return oldValue
+           + (oldValue > newValue ? (newValue - oldValue) * colorStepID / 30
+                                  : (newValue - oldValue) * colorStepID / 30);
 }
 
 /* ******************************************** */
 
-void AboutMenu::setBackgroundColor(SDL_Renderer* rR)
+void AboutMenu::setBackgroundColor(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawColor(rR, cR, cG, cB, 255);
+    SDL_SetRenderDrawColor(&renderer, cR, cG, cB, 255);
 }
 
 void AboutMenu::updateTime()
 {
-    iTime = SDL_GetTicks();
+    time = SDL_GetTicks();
 }

@@ -2,68 +2,53 @@
 
 /* ******************************************** */
 
-MapLevel::MapLevel() {}
-
-MapLevel::MapLevel(int iBlockIDToUse)
+MapLevel::MapLevel(int blockIDToUse)
 {
-    iBlockID = iBlockIDToUse;
-
-    iNumOfUse = 0;
-
-    blockAnimation = false;
-    iYPos = 0;
-    bYDirection = true;
-
-    spawnMushroom = false;
-    spawnStar = false;
-
-    powerUP = true;
+    blockID = blockIDToUse;
 }
-
-MapLevel::~MapLevel() {}
 
 /* ******************************************** */
 
 void MapLevel::startBlockAnimation()
 {
     blockAnimation = true;
-    iYPos = 0;
-    bYDirection = true;
+    yPos = 0;
+    yDirection = true;
 }
 
 int MapLevel::updateYPos()
 {
     if (blockAnimation)
     {
-        if (bYDirection)
+        if (yDirection)
         {
-            if (iYPos < 10)
+            if (yPos < 10)
             {
-                if (iYPos < 5)
+                if (yPos < 5)
                 {
-                    iYPos += 2;
+                    yPos += 2;
                 }
                 else
                 {
-                    iYPos += 1;
+                    yPos += 1;
                 }
             }
             else
             {
-                bYDirection = false;
+                yDirection = false;
             }
         }
         else
         {
-            if (iYPos > 0)
+            if (yPos > 0)
             {
-                if (iYPos > 5)
+                if (yPos > 5)
                 {
-                    iYPos -= 2;
+                    yPos -= 2;
                 }
                 else
                 {
-                    iYPos -= 1;
+                    yPos -= 1;
                 }
             }
             else
@@ -73,34 +58,34 @@ int MapLevel::updateYPos()
         }
     }
 
-    return iYPos;
+    return yPos;
 }
 
 /* ******************************************** */
 
 int MapLevel::getBlockID()
 {
-    return iBlockID;
+    return blockID;
 }
 
-void MapLevel::setBlockID(int iBlockIDToUse)
+void MapLevel::setBlockID(int blockIDToUse)
 {
-    iBlockID = iBlockIDToUse;
+    blockID = blockIDToUse;
 }
 
 int MapLevel::getYPos()
 {
-    return iYPos;
+    return yPos;
 }
 
 int MapLevel::getNumOfUse()
 {
-    return iNumOfUse;
+    return numOfUse;
 }
 
-void MapLevel::setNumOfUse(int iNumOfUseToUse)
+void MapLevel::setNumOfUse(int numOfUseToUse)
 {
-    iNumOfUse = iNumOfUseToUse;
+    numOfUse = numOfUseToUse;
 }
 
 bool MapLevel::getSpawnMushroom()

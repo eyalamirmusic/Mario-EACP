@@ -1,5 +1,5 @@
 /************************
- * @author £ukasz Jakowski
+ * @author ï¿½ukasz Jakowski
  * @since  20.04.2014 14:32
  * 
  ************************/
@@ -9,71 +9,62 @@
 
 /* ******************************************** */
 
-Coin::Coin(int iXPosToUse, int iYPosToUse)
+Coin::Coin(int xPosToUse, int yPosToUse)
 {
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
-
-    iSpriteID = 0;
-    iStepID = 0;
-
-    iLEFT = 80;
-    bTOP = true;
-    bDelete = false;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
 }
-
-Coin::~Coin() {}
 
 /* ******************************************** */
 
 void Coin::Update()
 {
-    if (iLEFT > 0)
+    if (left > 0)
     {
-        iLEFT -= 5;
-        iYPos = iYPos + (bTOP ? -5 : 5);
+        left -= 5;
+        yPos = yPos + (top ? -5 : 5);
 
-        ++iStepID;
-        if (iStepID > 2)
+        ++stepID;
+        if (stepID > 2)
         {
-            iStepID = 0;
-            ++iSpriteID;
-            if (iSpriteID > 3)
+            stepID = 0;
+            ++spriteID;
+            if (spriteID > 3)
             {
-                iSpriteID = 0;
+                spriteID = 0;
             }
         }
     }
-    else if (bTOP)
+    else if (top)
     {
-        bTOP = false;
-        iLEFT = 80;
+        top = false;
+        left = 80;
     }
     else
     {
-        bDelete = true;
+        shouldDelete = true;
     }
 }
 
-void Coin::Draw(SDL_Renderer* rR)
+void Coin::Draw(SDL_Renderer& renderer)
 {
-    CCore::getMap()->getBlock(50)->getSprite()->getTexture(iSpriteID)->Draw(
-        rR, iXPos + (int) CCore::getMap()->getXPos(), iYPos);
+    CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->Draw(
+        renderer, xPos + (int) CCore::getMap().getXPos(), yPos);
 }
 
 /* ******************************************** */
 
 int Coin::getXPos()
 {
-    return iXPos;
+    return xPos;
 }
 
 int Coin::getYPos()
 {
-    return iYPos;
+    return yPos;
 }
 
 bool Coin::getDelete()
 {
-    return bDelete;
+    return shouldDelete;
 }

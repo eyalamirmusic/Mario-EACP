@@ -3,22 +3,20 @@
 
 /* ******************************************** */
 
-Spikey::Spikey(int iXPos, int iYPos)
+Spikey::Spikey(int xPos, int yPos)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos + 6;
+    xPos = (float) xPos;
+    yPos = (float) yPos + 6;
 
-    iHitBoxX = 32;
-    iHitBoxY = 26;
+    hitBoxX = 32;
+    hitBoxY = 26;
 
-    iBlockID = 52;
+    blockID = 52;
 
     startJump(1);
 
     moveSpeed = 0;
 }
-
-Spikey::~Spikey() {}
 
 /* ******************************************** */
 
@@ -34,19 +32,19 @@ void Spikey::Update()
     }
 }
 
-void Spikey::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Spikey::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos - 4,
-                   !moveDirection);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos - 4,
+                  !moveDirection);
     }
     else
     {
-        iIMG->DrawVert(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos + 2);
+        img->DrawVert(
+            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
 }
 
@@ -58,10 +56,10 @@ void Spikey::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap()->checkCollisionLB(
-                (int) fXPos + 2, (int) fYPos + 2, iHitBoxY, true)
-            && !CCore::getMap()->checkCollisionRB(
-                (int) fXPos - 2, (int) fYPos + 2, iHitBoxX, iHitBoxY, true)
+        if (!CCore::getMap().checkCollisionLB(
+                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
+            && !CCore::getMap().checkCollisionRB(
+                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true)
             && !onAnotherMinion)
         {
             physicsState2();
@@ -71,14 +69,13 @@ void Spikey::minionPhysics()
             jumpState = 0;
             onAnotherMinion = false;
 
-            if (iBlockID == 52)
+            if (blockID == 52)
             {
-                iBlockID = 51;
-                moveDirection =
-                    fXPos + iHitBoxX / 2
-                    > CCore::getMap()->getPlayer()->getXPos()
-                          - CCore::getMap()->getXPos()
-                          + CCore::getMap()->getPlayer()->getHitBoxX() / 2;
+                blockID = 51;
+                moveDirection = xPos + hitBoxX / 2
+                                > CCore::getMap().getPlayer().getXPos()
+                                      - CCore::getMap().getXPos()
+                                      + CCore::getMap().getPlayer().getHitBoxX() / 2;
                 moveSpeed = 1;
             }
         }
@@ -89,12 +86,12 @@ void Spikey::minionPhysics()
 
 void Spikey::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap()->getPlayer()->getStarEffect())
+    if (CCore::getMap().getPlayer().getStarEffect())
     {
         setMinionState(-2);
     }
     else
     {
-        CCore::getMap()->playerDeath(true, false);
+        CCore::getMap().playerDeath(true, false);
     }
 }

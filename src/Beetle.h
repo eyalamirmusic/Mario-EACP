@@ -6,11 +6,10 @@ class Beetle : public Minion
 {
 private:
 public:
-    Beetle(int iXPos, int iYPos, bool moveDirectionToUse);
-    ~Beetle();
+    Beetle(int xPos, int yPos, bool moveDirectionToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void collisionWithPlayer(bool TOP);
 

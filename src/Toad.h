@@ -6,11 +6,10 @@ class Toad : public Minion
 {
 private:
 public:
-    Toad(int iXPos, int iYPos, bool peach);
-    ~Toad();
+    Toad(int xPos, int yPos, bool peach);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
     void collisionWithPlayer(bool TOP);

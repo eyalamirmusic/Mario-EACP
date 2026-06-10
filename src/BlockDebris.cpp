@@ -4,123 +4,109 @@
 
 /* ******************************************** */
 
-BlockDebris::BlockDebris(int iXPos, int iYPos)
+BlockDebris::BlockDebris(int xPos, int yPos)
 {
-    debrisState = 0;
-    bRotate = false;
-
-    vPositionL = new Vector2(iXPos, iYPos);
-    vPositionR = new Vector2(iXPos + 16, iYPos);
-    vPositionL2 = new Vector2(iXPos, iYPos + 16);
-    vPositionR2 = new Vector2(iXPos + 16, iYPos + 16);
-
-    fSpeedX = 2.15f;
-    fSpeedY = 1;
-}
-
-BlockDebris::~BlockDebris()
-{
-    delete vPositionL;
-    delete vPositionR;
-    delete vPositionL2;
-    delete vPositionR2;
+    positionL = new Vector2(xPos, yPos);
+    positionR = new Vector2(xPos + 16, yPos);
+    positionL2 = new Vector2(xPos, yPos + 16);
+    positionR2 = new Vector2(xPos + 16, yPos + 16);
 }
 
 /* ******************************************** */
 
 void BlockDebris::Update()
 {
-    ++iFrameID;
+    ++frameID;
 
-    if (iFrameID > 4)
+    if (frameID > 4)
     {
-        bRotate = !bRotate;
-        iFrameID = 0;
+        rotate = !rotate;
+        frameID = 0;
     }
 
-    vPositionL->setX((int) (vPositionL->getX() - fSpeedX));
-    vPositionL->setY((int) (vPositionL->getY() + (fSpeedY - 3.0f)
-                            + (fSpeedY < 3      ? fSpeedY < 2.5f ? -3 : -1.5f
-                               : fSpeedY < 3.5f ? 1.5f
-                                                : 3)));
+    positionL->setX((int) (positionL->getX() - speedX));
+    positionL->setY((int) (positionL->getY() + (speedY - 3.0f)
+                           + (speedY < 3      ? speedY < 2.5f ? -3 : -1.5f
+                              : speedY < 3.5f ? 1.5f
+                                              : 3)));
 
-    vPositionR->setX((int) (vPositionR->getX() + fSpeedX));
-    vPositionR->setY((int) (vPositionR->getY() + (fSpeedY - 3.0f)
-                            + (fSpeedY < 3      ? fSpeedY < 2.5f ? -3 : -1.5f
-                               : fSpeedY < 3.5f ? 1.5f
-                                                : 3)));
+    positionR->setX((int) (positionR->getX() + speedX));
+    positionR->setY((int) (positionR->getY() + (speedY - 3.0f)
+                           + (speedY < 3      ? speedY < 2.5f ? -3 : -1.5f
+                              : speedY < 3.5f ? 1.5f
+                                              : 3)));
 
-    vPositionL2->setX((int) (vPositionL2->getX() - (fSpeedX - 1.1f)));
-    vPositionL2->setY((int) (vPositionL2->getY() + (fSpeedY - 1.5f)
-                             + (fSpeedY < 1.5    ? fSpeedY < 1.3f ? -3 : -1
-                                : fSpeedY < 1.8f ? 1
-                                                 : 3)));
+    positionL2->setX((int) (positionL2->getX() - (speedX - 1.1f)));
+    positionL2->setY((int) (positionL2->getY() + (speedY - 1.5f)
+                            + (speedY < 1.5    ? speedY < 1.3f ? -3 : -1
+                               : speedY < 1.8f ? 1
+                                               : 3)));
 
-    vPositionR2->setX((int) (vPositionR2->getX() + (fSpeedX - 1.1f)));
-    vPositionR2->setY((int) (vPositionR2->getY() + (fSpeedY - 1.5f)
-                             + (fSpeedY < 1.5    ? fSpeedY < 1.3f ? -3 : -1
-                                : fSpeedY < 1.8f ? 1
-                                                 : 3)));
+    positionR2->setX((int) (positionR2->getX() + (speedX - 1.1f)));
+    positionR2->setY((int) (positionR2->getY() + (speedY - 1.5f)
+                            + (speedY < 1.5    ? speedY < 1.3f ? -3 : -1
+                               : speedY < 1.8f ? 1
+                                               : 3)));
 
-    fSpeedY *= 1.09f;
-    fSpeedX *= 1.005f;
+    speedY *= 1.09f;
+    speedX *= 1.005f;
 
-    if (vPositionL->getY() >= CCFG::GAME_HEIGHT)
+    if (positionL->getY() >= CCFG::GAME_HEIGHT)
     {
         debrisState = -1;
     }
 }
 
-void BlockDebris::Draw(SDL_Renderer* rR)
+void BlockDebris::Draw(SDL_Renderer& renderer)
 {
     CCore::getMap()
-        ->getBlock(CCore::getMap()->getLevelType() == 0
-                           || CCore::getMap()->getLevelType() == 4
-                       ? 64
-                   : CCore::getMap()->getLevelType() == 1 ? 65
-                                                          : 66)
+        .getBlock(CCore::getMap().getLevelType() == 0
+                          || CCore::getMap().getLevelType() == 4
+                      ? 64
+                  : CCore::getMap().getLevelType() == 1 ? 65
+                                                        : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(rR,
-               vPositionL->getX() + (int) CCore::getMap()->getXPos(),
-               vPositionL->getY(),
-               bRotate);
+        ->Draw(renderer,
+               positionL->getX() + (int) CCore::getMap().getXPos(),
+               positionL->getY(),
+               rotate);
     CCore::getMap()
-        ->getBlock(CCore::getMap()->getLevelType() == 0
-                           || CCore::getMap()->getLevelType() == 4
-                       ? 64
-                   : CCore::getMap()->getLevelType() == 1 ? 65
-                                                          : 66)
+        .getBlock(CCore::getMap().getLevelType() == 0
+                          || CCore::getMap().getLevelType() == 4
+                      ? 64
+                  : CCore::getMap().getLevelType() == 1 ? 65
+                                                        : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(rR,
-               vPositionR->getX() + (int) CCore::getMap()->getXPos(),
-               vPositionR->getY(),
-               bRotate);
+        ->Draw(renderer,
+               positionR->getX() + (int) CCore::getMap().getXPos(),
+               positionR->getY(),
+               rotate);
     CCore::getMap()
-        ->getBlock(CCore::getMap()->getLevelType() == 0
-                           || CCore::getMap()->getLevelType() == 4
-                       ? 64
-                   : CCore::getMap()->getLevelType() == 1 ? 65
-                                                          : 66)
+        .getBlock(CCore::getMap().getLevelType() == 0
+                          || CCore::getMap().getLevelType() == 4
+                      ? 64
+                  : CCore::getMap().getLevelType() == 1 ? 65
+                                                        : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(rR,
-               vPositionL2->getX() + (int) CCore::getMap()->getXPos(),
-               vPositionL2->getY(),
-               bRotate);
+        ->Draw(renderer,
+               positionL2->getX() + (int) CCore::getMap().getXPos(),
+               positionL2->getY(),
+               rotate);
     CCore::getMap()
-        ->getBlock(CCore::getMap()->getLevelType() == 0
-                           || CCore::getMap()->getLevelType() == 4
-                       ? 64
-                   : CCore::getMap()->getLevelType() == 1 ? 65
-                                                          : 66)
+        .getBlock(CCore::getMap().getLevelType() == 0
+                          || CCore::getMap().getLevelType() == 4
+                      ? 64
+                  : CCore::getMap().getLevelType() == 1 ? 65
+                                                        : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(rR,
-               vPositionR2->getX() + (int) CCore::getMap()->getXPos(),
-               vPositionR2->getY(),
-               bRotate);
+        ->Draw(renderer,
+               positionR2->getX() + (int) CCore::getMap().getXPos(),
+               positionR2->getY(),
+               rotate);
 }
 
 /* ******************************************** */

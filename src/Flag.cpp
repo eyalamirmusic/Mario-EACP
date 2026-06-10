@@ -3,30 +3,25 @@
 
 /* ******************************************** */
 
-Flag::Flag(int iXPosToUse, int iYPosToUse)
+Flag::Flag(int xPosToUse, int yPosToUse)
 {
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
 
-    iYTextPos = CCFG::GAME_HEIGHT - 3 * 32;
-    iPoints = -1;
+    yTextPos = CCFG::GAME_HEIGHT - 3 * 32;
 
-    iBlockID =
-        CCore::getMap()->getLevelType() == 4 || CCore::getMap()->getLevelType() == 3
+    blockID =
+        CCore::getMap().getLevelType() == 4 || CCore::getMap().getLevelType() == 3
             ? 168
             : 42;
-
-    castleFlagExtraXPos = castleFlagY = 0;
 }
-
-Flag::~Flag() {}
 
 /* ******************************************** */
 
 void Flag::Update()
 {
-    iYPos += 4;
-    iYTextPos -= 4;
+    yPos += 4;
+    yTextPos -= 4;
 }
 
 void Flag::UpdateCastleFlag()
@@ -35,27 +30,27 @@ void Flag::UpdateCastleFlag()
         castleFlagY += 2;
 }
 
-void Flag::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Flag::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(rR, (int) (iXPos + CCore::getMap()->getXPos()), iYPos);
+    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 
-    if (iPoints > 0)
+    if (points > 0)
     {
-        CCFG::getText()->Draw(rR,
-                              std::to_string(iPoints),
-                              (int) (iXPos + CCore::getMap()->getXPos() + 42),
-                              iYTextPos - 22,
-                              8,
-                              16);
+        CCFG::getText().Draw(renderer,
+                             std::to_string(points),
+                             (int) (xPos + CCore::getMap().getXPos() + 42),
+                             yTextPos - 22,
+                             8,
+                             16);
     }
 }
 
-void Flag::DrawCastleFlag(SDL_Renderer* rR, CIMG* iIMG)
+void Flag::DrawCastleFlag(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(rR,
-               (int) (iXPos + CCore::getMap()->getXPos() + castleFlagExtraXPos
-                      + 7 * 32 - 14),
-               CCFG::GAME_HEIGHT + 14 - 6 * 32 - castleFlagY);
+    img->Draw(
+        renderer,
+        (int) (xPos + CCore::getMap().getXPos() + castleFlagExtraXPos + 7 * 32 - 14),
+        CCFG::GAME_HEIGHT + 14 - 6 * 32 - castleFlagY);
 }
 
 /* ******************************************** */

@@ -5,13 +5,13 @@
 /* ******************************************** */
 
 FireBall::FireBall(
-    int iXPos, int iYPos, int radiusToUse, int nSliceID, bool moveDirectionToUse)
+    int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse)
 {
-    iCenterX = iXPos;
-    iCenterY = iYPos;
+    centerX = xPos;
+    centerY = yPos;
 
-    iHitBoxX = 16;
-    iHitBoxY = 16;
+    hitBoxX = 16;
+    hitBoxY = 16;
 
     radius = radiusToUse;
 
@@ -24,13 +24,11 @@ FireBall::FireBall(
     sliceID = nSliceID;
     angle = slice * sliceID;
 
-    fXPos = (float) (iXPos + radiusToUse * cos(angle));
-    fYPos = (float) (iYPos + radiusToUse * sin(angle));
+    xPos = (float) (xPos + radiusToUse * cos(angle));
+    yPos = (float) (yPos + radiusToUse * sin(angle));
 
-    iBlockID = 23;
+    blockID = 23;
 }
-
-FireBall::~FireBall() {}
 
 /* ******************************************** */
 
@@ -40,8 +38,8 @@ void FireBall::Update()
     {
         angle = slice * sliceID;
 
-        fXPos = (float) (iCenterX + radius * cos(angle));
-        fYPos = (float) (iCenterY + radius * sin(angle));
+        xPos = (float) (centerX + radius * cos(angle));
+        yPos = (float) (centerY + radius * sin(angle));
 
         if (sliceID <= 0)
         {
@@ -56,8 +54,8 @@ void FireBall::Update()
     {
         angle = slice * sliceID;
 
-        fXPos = (float) (iCenterX + radius * cos(angle));
-        fYPos = (float) (iCenterY + radius * sin(angle));
+        xPos = (float) (centerX + radius * cos(angle));
+        yPos = (float) (centerY + radius * sin(angle));
 
         if (sliceID > 359)
         {
@@ -70,9 +68,9 @@ void FireBall::Update()
     }
 }
 
-void FireBall::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void FireBall::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(rR, (int) (fXPos + CCore::getMap()->getXPos()), (int) fYPos);
+    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
 }
 
 void FireBall::minionPhysics() {}
@@ -83,5 +81,5 @@ void FireBall::updateXPos() {}
 
 void FireBall::collisionWithPlayer(bool TOP)
 {
-    CCore::getMap()->playerDeath(true, false);
+    CCore::getMap().playerDeath(true, false);
 }

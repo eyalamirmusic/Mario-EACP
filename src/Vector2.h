@@ -3,9 +3,8 @@
 class Vector2
 {
 public:
-    Vector2();
+    Vector2() = default;
     Vector2(int XToUse, int YToUse);
-    ~Vector2();
 
     int getX();
     void setX(int XToUse);

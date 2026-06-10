@@ -5,25 +5,21 @@
 class Points
 {
 public:
-    Points(int iXPosToUse, int iYPosToUse, std::string sTextToUse);
-    Points(int iXPosToUse,
-           int iYPosToUse,
-           std::string sTextToUse,
-           int iWToUse,
-           int iHToUse);
-    ~Points();
+    Points(int xPosToUse, int yPosToUse, std::string textToUse);
+    Points(
+        int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     bool getDelete();
 
 private:
-    int iXPos, iYPos, iYLEFT;
+    int xPos, yPos, yleft = 96;
 
-    std::string sText;
+    std::string text;
 
-    int iW, iH;
+    int w = 8, h = 16;
 
-    bool bDelete;
+    bool shouldDelete = false;
 };

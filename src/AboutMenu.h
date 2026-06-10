@@ -6,10 +6,9 @@ class AboutMenu : public Menu
 {
 public:
     AboutMenu();
-    ~AboutMenu();
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     void enter();
 
@@ -17,19 +16,19 @@ public:
     void reset();
 
     void nextColor();
-    int getColorStep(int iOld, int iNew);
+    int getColorStep(int oldValue, int newValue);
 
-    void setBackgroundColor(SDL_Renderer* rR);
+    void setBackgroundColor(SDL_Renderer& renderer);
     void updateTime();
 
 private:
-    unsigned int iTime;
+    unsigned int time;
 
-    int cR, cG, cB, nR, nG, nB;
-    int colorStepID, iColorID;
+    int cR = 93, cG = 148, cB = 252, nR = 0, nG = 0, nB = 0;
+    int colorStepID = 1, colorID = 0;
 
     // ----- true = RIGHT, false = LEFT
-    bool moveDirection;
+    bool moveDirection = true;
 
-    int iNumOfUnits;
+    int numOfUnits = 0;
 };

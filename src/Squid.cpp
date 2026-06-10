@@ -5,40 +5,35 @@
 
 /* ******************************************** */
 
-Squid::Squid(int iXPos, int iYPos)
+Squid::Squid(int xPos, int yPos)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos;
+    xPos = (float) xPos;
+    yPos = (float) yPos;
 
-    iHitBoxX = 32;
-    iBlockID = 29;
+    hitBoxX = 32;
+    blockID = 29;
 
     minionState = 0;
 
     moveDirection = false;
     moveSpeed = 2;
 
-    moveXDistance = 96;
-    moveYDistance = 32;
-
     collisionOnlyWithPlayer = true;
 
     srand((unsigned) time(NULL));
 }
 
-Squid::~Squid() {}
-
 /* ******************************************** */
 
 void Squid::Update()
 {
-    if (CCore::getMap()->getUnderWater())
+    if (CCore::getMap().getUnderWater())
     {
         if (moveXDistance <= 0)
         {
             if (moveYDistance > 0)
             {
-                fYPos += 1;
+                yPos += 1;
                 moveYDistance -= 1;
                 if (moveYDistance == 0)
                 {
@@ -47,19 +42,19 @@ void Squid::Update()
             }
             else
             {
-                if (fYPos + 52 > CCore::getMap()->getPlayer()->getYPos())
+                if (yPos + 52 > CCore::getMap().getPlayer().getYPos())
                 {
                     moveDirection =
-                        CCore::getMap()->getPlayer()->getXPos()
-                            - CCore::getMap()->getXPos()
-                            + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                        > fXPos;
+                        CCore::getMap().getPlayer().getXPos()
+                            - CCore::getMap().getXPos()
+                            + CCore::getMap().getPlayer().getHitBoxX() / 2
+                        > xPos;
                     moveXDistance = 96 + rand() % 32;
                     changeBlockID();
                 }
                 else
                 {
-                    fYPos += 1;
+                    yPos += 1;
                 }
             }
         }
@@ -67,11 +62,11 @@ void Squid::Update()
         {
             if (moveXDistance == 64)
                 changeBlockID();
-            fXPos += moveDirection ? 2 : -2;
+            xPos += moveDirection ? 2 : -2;
 
-            if (fYPos > CCFG::GAME_HEIGHT - 12 * 32 - 4)
+            if (yPos > CCFG::GAME_HEIGHT - 12 * 32 - 4)
             {
-                fYPos -= 2;
+                yPos -= 2;
             }
             moveXDistance -= 2;
             if (moveXDistance <= 0)
@@ -83,9 +78,9 @@ void Squid::Update()
     }
 }
 
-void Squid::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Squid::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(rR, (int) (fXPos + CCore::getMap()->getXPos()), (int) fYPos);
+    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
 }
 
 void Squid::minionPhysics() {}
@@ -94,20 +89,20 @@ void Squid::minionPhysics() {}
 
 void Squid::collisionWithPlayer(bool TOP)
 {
-    CCore::getMap()->playerDeath(true, false);
+    CCore::getMap().playerDeath(true, false);
 }
 
 void Squid::changeBlockID()
 {
-    switch (iBlockID)
+    switch (blockID)
     {
         case 28:
-            iBlockID = 29;
-            iHitBoxY = 28;
+            blockID = 29;
+            hitBoxY = 28;
             break;
         default:
-            iBlockID = 28;
-            iHitBoxY = 28;
+            blockID = 28;
+            hitBoxY = 28;
             break;
     }
 }

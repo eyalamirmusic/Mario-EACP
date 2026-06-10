@@ -5,15 +5,14 @@
 class Koppa : public Minion
 {
 public:
-    Koppa(int iX,
-          int iY,
+    Koppa(int x,
+          int y,
           int minionStateToUse,
           bool moveDirectionToUse,
-          int iBlockIDToUse);
-    ~Koppa();
+          int blockIDToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
     void updateXPos();
@@ -28,6 +27,6 @@ public:
 private:
     // ----- MinionState, 0 & 3 = Alive with wings, 1 = Alive, 2 = Dead, 4 = Dead animation, -1 = Destroy
 
-    int iDistance;
+    int distance = 7 * 32;
     bool flyDirection; // -- minionState 3
 };

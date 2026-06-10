@@ -5,44 +5,40 @@
 
 /* ******************************************** */
 
-Cheep::Cheep(int iXPos,
-             int iYPos,
-             int minionType,
-             int moveSpeedToUse,
-             bool moveDirectionToUse)
+Cheep::Cheep(
+    int xPos, int yPos, int minionType, int moveSpeedToUse, bool moveDirectionToUse)
 {
     srand((unsigned) time(NULL));
 
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos + rand() % 16;
+    xPos = (float) xPos;
+    yPos = (float) yPos + rand() % 16;
 
-    moveY = false;
     moveDirection = false;
 
-    iHitBoxX = 30;
-    iHitBoxY = 28;
+    hitBoxX = 30;
+    hitBoxY = 28;
 
     if (minionType == 1)
     {
         minionState = 1;
         moveSpeed = 2;
-        iBlockID = 31;
+        blockID = 31;
     }
     else if (minionType == 0)
     {
         minionState = 0;
         moveSpeed = 1;
-        iBlockID = 30;
+        blockID = 30;
     }
     else
     {
         minionState = minionType;
         moveSpeed = moveSpeedToUse;
-        iBlockID = 31;
+        blockID = 31;
 
         moveDirection = moveDirectionToUse;
 
-        iHitBoxY = 20;
+        hitBoxY = 20;
 
         jumpDistance = 11 * 32.0f + rand() % 80;
         moveYDIR = true;
@@ -51,21 +47,19 @@ Cheep::Cheep(int iXPos,
     collisionOnlyWithPlayer = true;
 }
 
-Cheep::~Cheep() {}
-
 /* ******************************************** */
 
 void Cheep::Update()
 {
     if (minionState == 0 || minionState == 1)
     {
-        if (fXPos + iHitBoxX < 0)
+        if (xPos + hitBoxX < 0)
         {
             minionState = -1;
         }
         else
         {
-            fXPos -= moveSpeed / 2.0f;
+            xPos -= moveSpeed / 2.0f;
         }
 
         if (moveY)
@@ -74,9 +68,9 @@ void Cheep::Update()
             {
                 if (jumpDistance > 0)
                 {
-                    if (fYPos > CCFG::GAME_HEIGHT - 12 * 32 + 8)
+                    if (yPos > CCFG::GAME_HEIGHT - 12 * 32 + 8)
                     {
-                        fYPos -= 0.25f;
+                        yPos -= 0.25f;
                     }
                     --jumpDistance;
                 }
@@ -90,7 +84,7 @@ void Cheep::Update()
             {
                 if (jumpDistance > 0)
                 {
-                    fYPos += 0.25f;
+                    yPos += 0.25f;
                     --jumpDistance;
                 }
                 else
@@ -113,55 +107,55 @@ void Cheep::Update()
     }
     else
     { // -- CHEEP SPAWNED
-        if (fXPos + iHitBoxX < 0)
+        if (xPos + hitBoxX < 0)
         {
             minionState = -1;
         }
         else
         {
-            fXPos += moveDirection ? moveSpeed / 4.0f : -moveSpeed / 4.0f;
+            xPos += moveDirection ? moveSpeed / 4.0f : -moveSpeed / 4.0f;
         }
 
         if (moveYDIR)
         {
             if (jumpDistance > 10 * 32)
             {
-                fYPos -= 8;
+                yPos -= 8;
                 jumpDistance -= 8;
             }
             else if (jumpDistance > 9 * 32)
             {
-                fYPos -= 7.5f;
+                yPos -= 7.5f;
                 jumpDistance -= 7.5f;
             }
             else if (jumpDistance > 8 * 32)
             {
-                fYPos -= 7;
+                yPos -= 7;
                 jumpDistance -= 7;
             }
             else if (jumpDistance > 6 * 32)
             {
-                fYPos -= 6.5f;
+                yPos -= 6.5f;
                 jumpDistance -= 6.5f;
             }
             else if (jumpDistance > 5 * 32)
             {
-                fYPos -= 5.5f;
+                yPos -= 5.5f;
                 jumpDistance -= 5.5f;
             }
             else if (jumpDistance > 4 * 32)
             {
-                fYPos -= 4.5f;
+                yPos -= 4.5f;
                 jumpDistance -= 4.5f;
             }
             else if (jumpDistance > 2 * 32)
             {
-                fYPos -= 3.5f;
+                yPos -= 3.5f;
                 jumpDistance -= 3.5f;
             }
             else if (jumpDistance > 0)
             {
-                fYPos -= 2.5f;
+                yPos -= 2.5f;
                 jumpDistance -= 2.5f;
             }
             else
@@ -174,46 +168,46 @@ void Cheep::Update()
         {
             if (jumpDistance > 11 * 32)
             {
-                fYPos += 2.5f;
+                yPos += 2.5f;
                 jumpDistance -= 2.5f;
             }
             else if (jumpDistance > 9 * 32)
             {
-                fYPos += 3.5f;
+                yPos += 3.5f;
                 jumpDistance -= 3.5f;
             }
             else if (jumpDistance > 8 * 32)
             {
-                fYPos += 4.5f;
+                yPos += 4.5f;
                 jumpDistance -= 4.5f;
             }
             else if (jumpDistance > 7 * 32)
             {
-                fYPos += 5.5f;
+                yPos += 5.5f;
                 jumpDistance -= 5.5f;
             }
             else if (jumpDistance > 6 * 32)
             {
-                fYPos += 6.5f;
+                yPos += 6.5f;
                 jumpDistance -= 6.5f;
             }
             else if (jumpDistance > 4 * 32)
             {
-                fYPos += 7;
+                yPos += 7;
                 jumpDistance -= 7;
             }
             else if (jumpDistance > 3 * 32)
             {
-                fYPos += 7.5f;
+                yPos += 7.5f;
                 jumpDistance -= 7.5f;
             }
             else
             {
-                fYPos += 8;
+                yPos += 8;
                 jumpDistance -= 8;
             }
 
-            if (fYPos > CCFG::GAME_HEIGHT)
+            if (yPos > CCFG::GAME_HEIGHT)
             {
                 minionState = -1;
             }
@@ -221,19 +215,19 @@ void Cheep::Update()
     }
 }
 
-void Cheep::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Cheep::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState == -2)
     {
-        iIMG->DrawVert(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos + 2);
+        img->DrawVert(
+            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
     else
     {
-        iIMG->Draw(rR,
-                   (int) (fXPos + CCore::getMap()->getXPos()),
-                   (int) fYPos,
-                   moveDirection);
+        img->Draw(renderer,
+                  (int) (xPos + CCore::getMap().getXPos()),
+                  (int) yPos,
+                  moveDirection);
     }
 }
 
@@ -248,10 +242,10 @@ void Cheep::collisionWithPlayer(bool TOP)
         setMinionState(-2);
         minionState = -2;
         moveYDIR = false;
-        jumpDistance = CCFG::GAME_HEIGHT - fYPos;
+        jumpDistance = CCFG::GAME_HEIGHT - yPos;
     }
     else
     {
-        CCore::getMap()->playerDeath(true, false);
+        CCore::getMap().playerDeath(true, false);
     }
 }

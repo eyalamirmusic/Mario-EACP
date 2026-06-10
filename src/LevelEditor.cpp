@@ -4,43 +4,33 @@
 
 /* ******************************************** */
 
-LevelEditor::LevelEditor()
-{
-    rBlock.h = rBlock.w = 32;
-    currentBlockID = 0;
-}
-
-LevelEditor::~LevelEditor() {}
-
-/* ******************************************** */
-
 void LevelEditor::Update()
 {
     if (CCore::mouseRightPressed)
     {
-        rDrag.w = CCore::mouseX - rDrag.x;
-        rDrag.h = CCore::mouseY - rDrag.y;
+        drag.w = CCore::mouseX - drag.x;
+        drag.h = CCore::mouseY - drag.y;
     }
     else
     {
-        rBlock.x =
-            CCore::mouseX - (-(int) CCore::getMap()->getXPos() + CCore::mouseX) % 32;
-        rBlock.y = CCore::mouseY - (CCore::mouseY - 16) % 32;
-        rBlock.w = rBlock.h = 32;
+        block.x =
+            CCore::mouseX - (-(int) CCore::getMap().getXPos() + CCore::mouseX) % 32;
+        block.y = CCore::mouseY - (CCore::mouseY - 16) % 32;
+        block.w = block.h = 32;
 
-        rDrag.x = CCore::mouseX;
-        rDrag.y = CCore::mouseY;
+        drag.x = CCore::mouseX;
+        drag.y = CCore::mouseY;
     }
 
     editMap();
 }
 
-void LevelEditor::Draw(SDL_Renderer* rR)
+void LevelEditor::Draw(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(rR, 255, 255, 255, 128);
+    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
     SDL_SetTextureAlphaMod(CCore::getMap()
-                               ->getBlock(currentBlockID)
+                               .getBlock(currentBlockID)
                                ->getSprite()
                                ->getTexture()
                                ->getIMG(),
@@ -48,31 +38,31 @@ void LevelEditor::Draw(SDL_Renderer* rR)
 
     if (CCore::mouseRightPressed)
     {
-        drawStruct(rR);
+        drawStruct(renderer);
 
-        SDL_SetRenderDrawColor(rR, 242, 242, 242, 78);
-        SDL_RenderFillRect(rR, &rDrag);
-        SDL_SetRenderDrawColor(rR, 255, 255, 255, 235);
-        SDL_RenderDrawRect(rR, &rDrag);
+        SDL_SetRenderDrawColor(&renderer, 242, 242, 242, 78);
+        SDL_RenderFillRect(&renderer, &drag);
+        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 235);
+        SDL_RenderDrawRect(&renderer, &drag);
     }
     else
     {
         CCore::getMap()
-            ->getBlock(currentBlockID)
+            .getBlock(currentBlockID)
             ->getSprite()
             ->getTexture()
-            ->Draw(rR, rBlock.x, rBlock.y);
-        SDL_RenderDrawRect(rR, &rBlock);
+            ->Draw(renderer, block.x, block.y);
+        SDL_RenderDrawRect(&renderer, &block);
     }
 
     SDL_SetTextureAlphaMod(CCore::getMap()
-                               ->getBlock(currentBlockID)
+                               .getBlock(currentBlockID)
                                ->getSprite()
                                ->getTexture()
                                ->getIMG(),
                            255);
-    SDL_SetRenderDrawColor(rR, 255, 255, 255, 255);
-    SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_NONE);
+    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
+    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
 }
 
 /* ******************************************** */
@@ -100,9 +90,9 @@ void LevelEditor::editMap()
     if (CCore::mouseLeftPressed)
     {
         CCore::getMap()
-            ->getMapBlock(
-                (int) (((-CCore::getMap()->getXPos() + CCore::mouseX)
-                        - (int) ((-CCore::getMap()->getXPos() + CCore::mouseX)) % 32)
+            .getMapBlock(
+                (int) (((-CCore::getMap().getXPos() + CCore::mouseX)
+                        - (int) ((-CCore::getMap().getXPos() + CCore::mouseX)) % 32)
                        / 32),
                 (CCFG::GAME_HEIGHT - CCore::mouseY + 16) / 32)
             ->setBlockID(currentBlockID);
@@ -111,10 +101,10 @@ void LevelEditor::editMap()
 
 /* ******************************************** */
 
-void LevelEditor::drawStruct(SDL_Renderer* rR)
+void LevelEditor::drawStruct(SDL_Renderer& renderer)
 {
-    int W = CCore::mouseX - CCore::mouseX % 32 - rDrag.x + rDrag.x % 32;
-    int H = CCore::mouseY - (CCore::mouseY - 16) % 32 - rDrag.y + rDrag.y % 32;
+    int W = CCore::mouseX - CCore::mouseX % 32 - drag.x + drag.x % 32;
+    int H = CCore::mouseY - (CCore::mouseY - 16) % 32 - drag.y + drag.y % 32;
     W += W > 0 ? 32 : 0;
     H += H > 0 ? 32 : -32;
 
@@ -123,10 +113,10 @@ void LevelEditor::drawStruct(SDL_Renderer* rR)
         for (int j = 0, m = 0; m < (H > 0 ? H : -H); m += 32, j += H > 0 ? 32 : -32)
         {
             CCore::getMap()
-                ->getBlock(currentBlockID)
+                .getBlock(currentBlockID)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(rR, rBlock.x + i, rBlock.y + j);
+                ->Draw(renderer, block.x + i, block.y + j);
         }
     }
 }

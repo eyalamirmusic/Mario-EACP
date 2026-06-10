@@ -9,7 +9,7 @@
 
 /* ******************************************** */
 
-Map* CCore::oMap = new Map();
+EA::OwningPointer<Map> CCore::map = new Map();
 bool CCore::mouseLeftPressed = false;
 bool CCore::mouseRightPressed = false;
 int CCore::mouseX = 0;
@@ -29,9 +29,6 @@ bool CCore::keyDPressed = false;
 CCore::CCore()
 {
     quitGame = false;
-    iFPS = 0;
-    iNumOfFPS = 0;
-    lFPSTime = 0;
 
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_AUDIO);
 
@@ -47,7 +44,7 @@ CCore::CCore()
         quitGame = true;
     }
 
-    rR = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     // ----- ICO
     auto res = ResEmbed::get("ico.png", "Images");
@@ -64,15 +61,15 @@ CCore::CCore()
 
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
-    oMap = new Map(rR);
-    CCFG::getMM()->setActiveOption(rR);
-    CCFG::getSMBLOGO()->setIMG("super_mario_bros", rR);
+    map = new Map(*renderer);
+    CCFG::getMM().setActiveOption(*renderer);
+    CCFG::getSMBLOGO().setIMG("super_mario_bros", *renderer);
 
-    CCFG::getMusic()->PlayMusic();
+    CCFG::getMusic().PlayMusic();
 
     keyMenuPressed = movePressed = keyS = keyW = keyA = keyD = keyShift = false;
 
-    keyAPressed = keyDPressed = firstDir = false;
+    keyAPressed = keyDPressed = false;
 
     mouseX = mouseY = 0;
 
@@ -85,9 +82,7 @@ CCore::CCore()
 
 CCore::~CCore()
 {
-    delete oMap;
-    delete mainEvent;
-    SDL_DestroyRenderer(rR);
+    SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
 }
 
@@ -95,33 +90,33 @@ CCore::~CCore()
 
 void CCore::mainLoop()
 {
-    lFPSTime = SDL_GetTicks();
+    fpsTime = SDL_GetTicks();
 
     while (!quitGame && mainEvent->type != SDL_QUIT)
     {
         frameTime = SDL_GetTicks();
         SDL_PollEvent(mainEvent);
-        SDL_RenderClear(rR);
+        SDL_RenderClear(renderer);
 
-        CCFG::getMM()->setBackgroundColor(rR);
-        SDL_RenderFillRect(rR, NULL);
+        CCFG::getMM().setBackgroundColor(*renderer);
+        SDL_RenderFillRect(renderer, NULL);
 
         Input();
         MouseInput();
         Update();
         Draw();
 
-        /*CCFG::getText()->Draw(rR, "FPS:" + std::to_string(iNumOfFPS), CCFG::GAME_WIDTH - CCFG::getText()->getTextWidth("FPS:" + std::to_string(iNumOfFPS), 8) - 8, 5, 8);
+        /*CCFG::getText().Draw(renderer, "FPS:" + std::to_string(numOfFPS), CCFG::GAME_WIDTH - CCFG::getText().getTextWidth("FPS:" + std::to_string(numOfFPS), 8) - 8, 5, 8);
 
-		if(SDL_GetTicks() - 1000 >= lFPSTime) {
-			lFPSTime = SDL_GetTicks();
-			iNumOfFPS = iFPS;
-			iFPS = 0;
+		if(SDL_GetTicks() - 1000 >= fpsTime) {
+			fpsTime = SDL_GetTicks();
+			numOfFPS = fps;
+			fps = 0;
 		}
 
-		++iFPS;*/
+		++fps;*/
 
-        SDL_RenderPresent(rR);
+        SDL_RenderPresent(renderer);
 
         if (SDL_GetTicks() - frameTime < MIN_FRAME_TIME)
         {
@@ -132,11 +127,11 @@ void CCore::mainLoop()
 
 void CCore::Input()
 {
-    switch (CCFG::getMM()->getViewID())
+    switch (CCFG::getMM().getViewID())
     {
         case 2:
         case 7:
-            if (!oMap->getInEvent())
+            if (!map->getInEvent())
             {
                 InputPlayer();
             }
@@ -155,7 +150,7 @@ void CCore::InputMenu()
 {
     if (mainEvent->type == SDL_KEYDOWN)
     {
-        CCFG::getMM()->setKey(mainEvent->key.keysym.sym);
+        CCFG::getMM().setKey(mainEvent->key.keysym.sym);
 
         switch (mainEvent->key.keysym.sym)
         {
@@ -163,7 +158,7 @@ void CCore::InputMenu()
             case SDLK_DOWN:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->keyPressed(2);
+                    CCFG::getMM().keyPressed(2);
                     keyMenuPressed = true;
                 }
                 break;
@@ -171,7 +166,7 @@ void CCore::InputMenu()
             case SDLK_UP:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->keyPressed(0);
+                    CCFG::getMM().keyPressed(0);
                     keyMenuPressed = true;
                 }
                 break;
@@ -179,14 +174,14 @@ void CCore::InputMenu()
             case SDLK_RETURN:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->enter();
+                    CCFG::getMM().enter();
                     keyMenuPressed = true;
                 }
                 break;
             case SDLK_ESCAPE:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->escape();
+                    CCFG::getMM().escape();
                     keyMenuPressed = true;
                 }
                 break;
@@ -194,7 +189,7 @@ void CCore::InputMenu()
             case SDLK_d:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->keyPressed(3);
+                    CCFG::getMM().keyPressed(3);
                     keyMenuPressed = true;
                 }
                 break;
@@ -202,7 +197,7 @@ void CCore::InputMenu()
             case SDLK_a:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->keyPressed(1);
+                    CCFG::getMM().keyPressed(1);
                     keyMenuPressed = true;
                 }
                 break;
@@ -239,10 +234,10 @@ void CCore::InputPlayer()
         switch (mainEvent->window.event)
         {
             case SDL_WINDOWEVENT_FOCUS_LOST:
-                CCFG::getMM()->resetActiveOptionID(CCFG::getMM()->ePasue);
-                CCFG::getMM()->setViewID(CCFG::getMM()->ePasue);
-                CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cPASUE);
-                CCFG::getMusic()->PauseMusic();
+                CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
+                CCFG::getMM().setViewID(CCFG::getMM().ePasue);
+                CCFG::getMusic().PlayChunk(CCFG::getMusic().cPASUE);
+                CCFG::getMusic().PauseMusic();
                 break;
         }
     }
@@ -261,7 +256,7 @@ void CCore::InputPlayer()
 
         if (mainEvent->key.keysym.sym == CCFG::keyIDS)
         {
-            oMap->getPlayer()->setSquat(false);
+            map->getPlayer().setSquat(false);
             keyS = false;
         }
 
@@ -284,7 +279,7 @@ void CCore::InputPlayer()
         {
             if (keyShift)
             {
-                oMap->getPlayer()->resetRun();
+                map->getPlayer().resetRun();
                 keyShift = false;
             }
         }
@@ -314,9 +309,8 @@ void CCore::InputPlayer()
             if (!keyS)
             {
                 keyS = true;
-                if (!oMap->getUnderWater()
-                    && !oMap->getPlayer()->getInLevelAnimation())
-                    oMap->getPlayer()->setSquat(true);
+                if (!map->getUnderWater() && !map->getPlayer().getInLevelAnimation())
+                    map->getPlayer().setSquat(true);
             }
         }
 
@@ -333,7 +327,7 @@ void CCore::InputPlayer()
         {
             if (!CCFG::keySpace)
             {
-                oMap->getPlayer()->jump();
+                map->getPlayer().jump();
                 CCFG::keySpace = true;
             }
         }
@@ -342,7 +336,7 @@ void CCore::InputPlayer()
         {
             if (!keyShift)
             {
-                oMap->getPlayer()->startRun();
+                map->getPlayer().startRun();
                 keyShift = true;
             }
         }
@@ -353,17 +347,17 @@ void CCore::InputPlayer()
             case SDLK_RETURN:
                 if (!keyMenuPressed)
                 {
-                    CCFG::getMM()->enter();
+                    CCFG::getMM().enter();
                     keyMenuPressed = true;
                 }
             case SDLK_ESCAPE:
                 if (!keyMenuPressed
-                    && CCFG::getMM()->getViewID() == CCFG::getMM()->eGame)
+                    && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
                 {
-                    CCFG::getMM()->resetActiveOptionID(CCFG::getMM()->ePasue);
-                    CCFG::getMM()->setViewID(CCFG::getMM()->ePasue);
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cPASUE);
-                    CCFG::getMusic()->PauseMusic();
+                    CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
+                    CCFG::getMM().setViewID(CCFG::getMM().ePasue);
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cPASUE);
+                    CCFG::getMusic().PauseMusic();
                     keyMenuPressed = true;
                 }
                 break;
@@ -372,39 +366,39 @@ void CCore::InputPlayer()
 
     if (keyAPressed)
     {
-        if (!oMap->getPlayer()->getMove() && firstDir == false
-            && !oMap->getPlayer()->getChangeMoveDirection()
-            && !oMap->getPlayer()->getSquat())
+        if (!map->getPlayer().getMove() && firstDir == false
+            && !map->getPlayer().getChangeMoveDirection()
+            && !map->getPlayer().getSquat())
         {
-            oMap->getPlayer()->startMove();
-            oMap->getPlayer()->setMoveDirection(false);
+            map->getPlayer().startMove();
+            map->getPlayer().setMoveDirection(false);
         }
-        else if (!keyDPressed && oMap->getPlayer()->getMoveSpeed() > 0
-                 && firstDir != oMap->getPlayer()->getMoveDirection())
+        else if (!keyDPressed && map->getPlayer().getMoveSpeed() > 0
+                 && firstDir != map->getPlayer().getMoveDirection())
         {
-            oMap->getPlayer()->setChangeMoveDirection();
+            map->getPlayer().setChangeMoveDirection();
         }
     }
 
     if (keyDPressed)
     {
-        if (!oMap->getPlayer()->getMove() && firstDir == true
-            && !oMap->getPlayer()->getChangeMoveDirection()
-            && !oMap->getPlayer()->getSquat())
+        if (!map->getPlayer().getMove() && firstDir == true
+            && !map->getPlayer().getChangeMoveDirection()
+            && !map->getPlayer().getSquat())
         {
-            oMap->getPlayer()->startMove();
-            oMap->getPlayer()->setMoveDirection(true);
+            map->getPlayer().startMove();
+            map->getPlayer().setMoveDirection(true);
         }
-        else if (!keyAPressed && oMap->getPlayer()->getMoveSpeed() > 0
-                 && firstDir != oMap->getPlayer()->getMoveDirection())
+        else if (!keyAPressed && map->getPlayer().getMoveSpeed() > 0
+                 && firstDir != map->getPlayer().getMoveDirection())
         {
-            oMap->getPlayer()->setChangeMoveDirection();
+            map->getPlayer().setChangeMoveDirection();
         }
     }
 
-    if (oMap->getPlayer()->getMove() && !keyAPressed && !keyDPressed)
+    if (map->getPlayer().getMove() && !keyAPressed && !keyDPressed)
     {
-        oMap->getPlayer()->resetMove();
+        map->getPlayer().resetMove();
     }
 }
 
@@ -428,8 +422,8 @@ void CCore::MouseInput()
         case SDL_MOUSEMOTION:
         {
             SDL_GetMouseState(&mouseX, &mouseY);
-            //CCFG::getMM()->getConsole()->print("x:" + std::to_string(mouseX));
-            //CCFG::getMM()->getConsole()->print("y:" + std::to_string(mouseY));
+            //CCFG::getMM().getConsole()->print("x:" + std::to_string(mouseX));
+            //CCFG::getMM().getConsole()->print("y:" + std::to_string(mouseY));
             break;
         }
         case SDL_MOUSEBUTTONUP:
@@ -448,7 +442,7 @@ void CCore::MouseInput()
         case SDL_MOUSEWHEEL:
             if (mainEvent->wheel.timestamp > SDL_GetTicks() - 2)
             {
-                //CCFG::getMM()->getLE()->mouseWheel(mainEvent->wheel.y);
+                //CCFG::getMM().getLE()->mouseWheel(mainEvent->wheel.y);
             }
             break;
     }
@@ -462,12 +456,12 @@ void CCore::resetKeys()
 
 void CCore::Update()
 {
-    CCFG::getMM()->Update();
+    CCFG::getMM().Update();
 }
 
 void CCore::Draw()
 {
-    CCFG::getMM()->Draw(rR);
+    CCFG::getMM().Draw(*renderer);
 }
 
 /* ******************************************** */
@@ -477,7 +471,7 @@ void CCore::resetMove()
     keyAPressed = keyDPressed = false;
 }
 
-Map* CCore::getMap()
+Map& CCore::getMap()
 {
-    return oMap;
+    return *map;
 }

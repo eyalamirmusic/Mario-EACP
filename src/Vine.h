@@ -5,11 +5,10 @@
 class Vine : public Minion
 {
 public:
-    Vine(int iXPos, int iYPos, int minionStateToUse, int iBlockIDToUse);
-    ~Vine();
+    Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 
@@ -18,5 +17,5 @@ public:
 private:
     // -- minionState = 0 VINE START, minionState = 1 VINE END
 
-    int iX, iY;
+    int x, y;
 };

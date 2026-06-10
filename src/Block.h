@@ -2,6 +2,7 @@
 
 #include "IMG.h"
 #include "Sprite.h"
+#include <ea_data_structures/Pointers/OwningPointer.h>
 
 /* ******************************************** */
 
@@ -9,19 +10,18 @@ class Block
 {
 public:
     Block();
-    Block(int iBlockIDToUse,
-          Sprite* sSpriteToUse,
-          bool bCollisionToUse,
-          bool bDeathToUse,
-          bool bUseToUse,
-          bool bVisibleToUse);
-    ~Block();
+    Block(int blockIDToUse,
+          Sprite* spriteToUse,
+          bool collisionToUse,
+          bool deathToUse,
+          bool useToUse,
+          bool visibleToUse);
 
-    void Draw(SDL_Renderer* rR, int iOffsetX, int iOffsetY);
+    void Draw(SDL_Renderer& renderer, int offsetX, int offsetY);
 
     /* ----- get & set ----- */
     int getBlockID();
-    void setBlockID(int iID);
+    void setBlockID(int id);
 
     Sprite* getSprite();
     bool getCollision();
@@ -30,12 +30,12 @@ public:
     bool getVisible();
 
 private:
-    Sprite* sSprite;
+    EA::OwningPointer<Sprite> sprite;
 
-    int iBlockID;
+    int blockID;
 
-    bool bCollision;
-    bool bDeath;
-    bool bUse;
-    bool bVisible;
+    bool collision;
+    bool death;
+    bool use;
+    bool visible;
 };

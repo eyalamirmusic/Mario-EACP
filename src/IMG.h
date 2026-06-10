@@ -6,20 +6,20 @@ class CIMG
 {
 public:
     CIMG();
-    CIMG(std::string fileName, SDL_Renderer* rR);
+    CIMG(std::string fileName, SDL_Renderer& renderer);
     ~CIMG();
 
-    void Draw(SDL_Renderer* rR, int iXOffset, int iYOffset);
-    void Draw(SDL_Renderer* rR, int iXOffset, int iYOffset, bool bRoate);
-    void DrawVert(SDL_Renderer* rR, int iXOffset, int iYOffset);
-    void Draw(SDL_Renderer* rR, SDL_Rect rCrop, SDL_Rect rRect);
+    void Draw(SDL_Renderer& renderer, int xOffset, int yOffset);
+    void Draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool roate);
+    void DrawVert(SDL_Renderer& renderer, int xOffset, int yOffset);
+    void Draw(SDL_Renderer& renderer, SDL_Rect crop, SDL_Rect rect);
 
     /* ----- get & set ----- */
     SDL_Texture* getIMG();
-    void setIMG(std::string fileName, SDL_Renderer* rR);
+    void setIMG(std::string fileName, SDL_Renderer& renderer);
     SDL_Rect getRect();
 
 private:
-    SDL_Texture* tIMG;
-    SDL_Rect rRect;
+    SDL_Texture* img;
+    SDL_Rect rect;
 };

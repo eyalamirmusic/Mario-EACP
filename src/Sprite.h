@@ -3,32 +3,32 @@
 #include "IMG.h"
 #include <string>
 #include <vector>
+#include <ea_data_structures/Structures/OwnedVector.h>
 
 class Sprite
 {
 public:
     Sprite();
-    Sprite(SDL_Renderer* rR,
-           std::vector<std::string> tSprite,
-           std::vector<unsigned int> iDelayToUse,
-           bool bRotateToUse);
-    ~Sprite();
+    Sprite(SDL_Renderer& renderer,
+           std::vector<std::string> spriteNames,
+           std::vector<unsigned int> delayToUse,
+           bool rotateToUse);
 
     void Update();
 
     /* ----- get & set ----- */
     CIMG* getTexture();
-    CIMG* getTexture(int iID);
+    CIMG* getTexture(int id);
 
 private:
-    std::vector<CIMG*> tSprite;
-    std::vector<unsigned int> iDelay;
+    EA::OwnedVector<CIMG> sprite;
+    std::vector<unsigned int> delay;
 
-    bool bRotate;
+    bool rotate;
 
-    int iCurrentFrame;
-    int iStartFrame;
-    int iEndFrame;
+    int currentFrame = 0;
+    int startFrame = 0;
+    int endFrame;
 
-    unsigned long lTimePassed;
+    unsigned long timePassed = 0;
 };

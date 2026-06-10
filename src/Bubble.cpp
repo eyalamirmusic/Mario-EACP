@@ -4,45 +4,39 @@
 
 /* ******************************************** */
 
-Bubble::Bubble(int iXPosToUse, int iYPosToUse)
+Bubble::Bubble(int xPosToUse, int yPosToUse)
 {
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
-
-    bDestoy = false;
-
-    iBlockID = 96;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
 }
-
-Bubble::~Bubble() {}
 
 /* ******************************************** */
 
 void Bubble::Update()
 {
-    if (iYPos < CCFG::GAME_HEIGHT - 12 * 32 - 8)
+    if (yPos < CCFG::GAME_HEIGHT - 12 * 32 - 8)
     {
-        bDestoy = true;
+        destoy = true;
     }
     else
     {
-        iYPos -= 1;
+        yPos -= 1;
     }
 }
 
-void Bubble::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Bubble::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(rR, (int) (iXPos + CCore::getMap()->getXPos()), iYPos);
+    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 }
 
 /* ******************************************** */
 
 int Bubble::getBlockID()
 {
-    return iBlockID;
+    return blockID;
 }
 
 bool Bubble::getDestroy()
 {
-    return bDestoy;
+    return destoy;
 }

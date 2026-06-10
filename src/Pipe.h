@@ -3,32 +3,31 @@
 class Pipe
 {
 public:
-    Pipe(int iTypeToUse,
-         int iLXToUse,
-         int iLYToUse,
-         int iRXToUse,
-         int iRYToUse,
+    Pipe(int typeToUse,
+         int lxToUse,
+         int lyToUse,
+         int rxToUse,
+         int ryToUse,
          int newPlayerPosXToUse,
          int newPlayerPosYToUse,
          int newCurrentLevelToUse,
          int newLevelTypeToUse,
          bool newMoveMapToUse,
-         int iDelayToUse,
-         int iSpeedToUse,
+         int delayToUse,
+         int speedToUse,
          bool newUnderWaterToUse);
-    ~Pipe();
 
     void checkUse();
     void setEvent();
 
 private:
     // ----- 0 = VERTICAL, 1 = HORIZONTAL -> VERTICAL, 2 = VERTICAL -> VERTICAL
-    int iType;
+    int type;
 
     // ----- X, Y LEFT Block Position
-    int iLX, iLY;
+    int lx, ly;
     // ----- X, Y RIGHT Block Position
-    int iRX, iRY;
+    int rx, ry;
 
     int newPlayerPosX, newPlayerPosY;
 
@@ -38,7 +37,7 @@ private:
     bool newMoveMap;
     bool newUnderWater;
 
-    int iDelay;
+    int delay;
 
-    int iSpeed;
+    int speed;
 };

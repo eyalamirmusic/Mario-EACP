@@ -6,11 +6,10 @@ class BulletBill : public Minion
 {
 private:
 public:
-    BulletBill(int iXPos, int iYPos, bool moveDirectionToUse, int minionStateToUse);
-    ~BulletBill();
+    BulletBill(int xPos, int yPos, bool moveDirectionToUse, int minionStateToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 

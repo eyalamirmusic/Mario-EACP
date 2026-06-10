@@ -6,18 +6,15 @@
 class Console
 {
 public:
-    Console();
-    ~Console();
-
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     void print(int);
-    void print(std::string sPrint);
+    void print(std::string text);
 
 private:
-    SDL_Rect rRect;
+    SDL_Rect rect {5, 5, 175, 105};
 
-    std::vector<std::string> vPrint;
+    std::vector<std::string> lines;
 
-    unsigned int iMax;
+    unsigned int max = (rect.h - rect.y) / 12;
 };

@@ -5,172 +5,168 @@
 
 /* ******************************************** */
 
-Platform::Platform(int iSizeToUse,
-                   int iTypeToUse,
-                   int iXStartToUse,
-                   int iXEndToUse,
-                   int iYStartToUse,
-                   int iYEndToUse,
-                   float fXPosToUse,
-                   float fYPosToUse,
+Platform::Platform(int sizeToUse,
+                   int typeToUse,
+                   int xStartToUse,
+                   int xEndToUse,
+                   int yStartToUse,
+                   int yEndToUse,
+                   float xPosToUse,
+                   float yPosToUse,
                    bool directionToUse,
                    int seesawPlatformIDToUse)
 {
-    iSize = iSizeToUse;
-    iType = iTypeToUse;
-    iXStart = iXStartToUse;
-    iXEnd = iXEndToUse;
-    iYStart = iYStartToUse;
-    iYEnd = iYEndToUse;
-    fXPos = fXPosToUse;
-    fYPos = fYPosToUse;
+    size = sizeToUse;
+    type = typeToUse;
+    xStart = xStartToUse;
+    xEnd = xEndToUse;
+    yStart = yStartToUse;
+    yEnd = yEndToUse;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
 
     direction = directionToUse;
     seesawPlatformID = seesawPlatformIDToUse;
 
-    if (iTypeToUse == 6)
+    if (typeToUse == 6)
     {
-        iXStart = (int) fYPosToUse;
+        xStart = (int) yPosToUse;
     }
-
-    ON = false;
 }
-
-Platform::~Platform() {}
 
 /* ******************************************** */
 
 void Platform::Update()
 {
-    switch (iType)
+    switch (type)
     {
         case 0:
-            if (fYPos > iYEnd)
+            if (yPos > yEnd)
             {
-                fYPos = (float) iYStart;
+                yPos = (float) yStart;
             }
             else
             {
-                fYPos += 2;
+                yPos += 2;
             }
             break;
         case 1:
-            if (fYPos < iYStart)
+            if (yPos < yStart)
             {
-                fYPos = (float) iYEnd;
+                yPos = (float) yEnd;
             }
             else
             {
-                fYPos -= 2;
+                yPos -= 2;
             }
             break;
         case 2: // -- TOP & BOT
             if (direction)
             {
-                if (fYPos < iYStart)
+                if (yPos < yStart)
                 {
                     direction = false;
                 }
-                else if (fYPos < iYStart + 32)
+                else if (yPos < yStart + 32)
                 {
-                    fYPos -= 1;
+                    yPos -= 1;
                 }
                 else
                 {
-                    fYPos -= 2;
+                    yPos -= 2;
                 }
             }
             else
             {
-                if (fYPos > iYEnd)
+                if (yPos > yEnd)
                 {
                     direction = true;
                 }
-                else if (fYPos > iYEnd - 32)
+                else if (yPos > yEnd - 32)
                 {
-                    fYPos += 1;
+                    yPos += 1;
                 }
                 else
                 {
-                    fYPos += 2;
+                    yPos += 2;
                 }
             }
             break;
         case 3: // -- LEFT & RIGHT
             if (direction)
             {
-                if (fXPos > iXEnd)
+                if (xPos > xEnd)
                 {
                     direction = false;
                 }
-                else if (fXPos < iXStart + 16 || fXPos + 16 > iXEnd)
+                else if (xPos < xStart + 16 || xPos + 16 > xEnd)
                 {
-                    fXPos += 0.5f;
+                    xPos += 0.5f;
                 }
                 else
                 {
-                    fXPos += 1;
+                    xPos += 1;
                 }
             }
             else
             {
-                if (fXPos < iXStart)
+                if (xPos < xStart)
                 {
                     direction = true;
                 }
-                else if (fXPos - 16 < iXStart || fXPos + 16 > iXEnd)
+                else if (xPos - 16 < xStart || xPos + 16 > xEnd)
                 {
-                    fXPos -= 0.5f;
+                    xPos -= 0.5f;
                 }
                 else
                 {
-                    fXPos -= 1;
+                    xPos -= 1;
                 }
             }
             break;
         case 4:
-            if (fXPos > iXEnd)
+            if (xPos > xEnd)
             {
-                iSize = 0;
+                size = 0;
             }
             else if (ON)
             {
-                fXPos += 3;
+                xPos += 3;
             }
             break;
         case 7:
-            if (fYPos < CCFG::GAME_HEIGHT + 32)
+            if (yPos < CCFG::GAME_HEIGHT + 32)
             {
-                fYPos += 4;
+                yPos += 4;
             }
             break;
     }
 }
 
-void Platform::Draw(SDL_Renderer* rR)
+void Platform::Draw(SDL_Renderer& renderer)
 {
-    if (iType == 6 || iType == 7)
-    { // -- iXStart = YPos 2
-        for (int i = 1; i < (iXStart - iYEnd) / 16 + 2; i++)
+    if (type == 6 || type == 7)
+    { // -- xStart = YPos 2
+        for (int i = 1; i < (xStart - yEnd) / 16 + 2; i++)
         {
             CCore::getMap()
-                ->getBlock(CCore::getMap()->getCurrentLevelID() == 22 ? 165 : 135)
+                .getBlock(CCore::getMap().getCurrentLevelID() == 22 ? 165 : 135)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(rR,
-                       (int) (iXEnd + (int) CCore::getMap()->getXPos()
-                              + (iSize * 8) / 2 + 16 - (iSize / 2 % 2 == 0 ? 8 : 0)),
-                       (int) (iXStart - 16 * i));
+                ->Draw(renderer,
+                       (int) (xEnd + (int) CCore::getMap().getXPos() + (size * 8) / 2
+                              + 16 - (size / 2 % 2 == 0 ? 8 : 0)),
+                       (int) (xStart - 16 * i));
         }
     }
 
-    for (int i = 0; i < iSize; i++)
+    for (int i = 0; i < size; i++)
     {
         CCore::getMap()
-            ->getBlock(iType != 4 ? 74 : 126)
-            ->Draw(rR,
-                   (int) fXPos + i * 16 + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos);
+            .getBlock(type != 4 ? 74 : 126)
+            ->Draw(renderer,
+                   (int) xPos + i * 16 + (int) CCore::getMap().getXPos(),
+                   (int) yPos);
     }
 }
 
@@ -178,12 +174,12 @@ void Platform::Draw(SDL_Renderer* rR)
 
 float Platform::getMoveX()
 {
-    switch (iType)
+    switch (type)
     {
         case 3:
             if (direction)
             {
-                if (fXPos < iXStart + 16 || fXPos + 16 > iXEnd)
+                if (xPos < xStart + 16 || xPos + 16 > xEnd)
                 {
                     return 0.5f;
                 }
@@ -194,7 +190,7 @@ float Platform::getMoveX()
             }
             else
             {
-                if (fXPos - 16 < iXStart || fXPos + 16 > iXEnd)
+                if (xPos - 16 < xStart || xPos + 16 > xEnd)
                 {
                     return -0.5f;
                 }
@@ -213,7 +209,7 @@ float Platform::getMoveX()
 
 int Platform::getMoveY()
 {
-    switch (iType)
+    switch (type)
     {
         case 0:
             return 2;
@@ -222,7 +218,7 @@ int Platform::getMoveY()
         case 2:
             if (direction)
             {
-                if (fYPos < iYStart + 32)
+                if (yPos < yStart + 32)
                 {
                     return -1;
                 }
@@ -233,7 +229,7 @@ int Platform::getMoveY()
             }
             else
             {
-                if (fYPos > iYEnd - 32)
+                if (yPos > yEnd - 32)
                 {
                     return 1;
                 }
@@ -255,19 +251,19 @@ int Platform::getMoveY()
 
 void Platform::moveY()
 {
-    switch (iType)
+    switch (type)
     {
         case 5:
-            fYPos += 2;
+            yPos += 2;
             break;
         case 6:
-            fYPos += 2;
-            iXStart = (int) fYPos;
-            CCore::getMap()->getPlatform(seesawPlatformID)->moveYReverse();
-            if (fYPos < iYEnd)
+            yPos += 2;
+            xStart = (int) yPos;
+            CCore::getMap().getPlatform(seesawPlatformID)->moveYReverse();
+            if (yPos < yEnd)
             {
-                iType = 7;
-                CCore::getMap()->getPlatform(seesawPlatformID)->setTypeID(7);
+                type = 7;
+                CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(7);
             }
             break;
     }
@@ -275,15 +271,15 @@ void Platform::moveY()
 
 void Platform::moveYReverse()
 {
-    switch (iType)
+    switch (type)
     {
         case 6:
-            fYPos -= 2;
-            iXStart = (int) fYPos;
-            if (fYPos < iYEnd)
+            yPos -= 2;
+            xStart = (int) yPos;
+            if (yPos < yEnd)
             {
-                iType = 7;
-                CCore::getMap()->getPlatform(seesawPlatformID)->setTypeID(7);
+                type = 7;
+                CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(7);
             }
             break;
     }
@@ -293,27 +289,27 @@ void Platform::moveYReverse()
 
 int Platform::getXPos()
 {
-    return (int) fXPos;
+    return (int) xPos;
 }
 
 int Platform::getYPos()
 {
-    return (int) fYPos;
+    return (int) yPos;
 }
 
 int Platform::getSize()
 {
-    return iSize;
+    return size;
 }
 
-void Platform::setTypeID(int iTypeToUse)
+void Platform::setTypeID(int typeToUse)
 {
-    iType = iTypeToUse;
+    type = typeToUse;
 }
 
 int Platform::getTypeID()
 {
-    return iType;
+    return type;
 }
 
 void Platform::turnON()

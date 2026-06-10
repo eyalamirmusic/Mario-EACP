@@ -4,66 +4,61 @@
 
 Block::Block() {}
 
-Block::Block(int iBlockIDToUse,
-             Sprite* sSpriteToUse,
-             bool bCollisionToUse,
-             bool bDeathToUse,
-             bool bUseToUse,
-             bool bVisibleToUse)
+Block::Block(int blockIDToUse,
+             Sprite* spriteToUse,
+             bool collisionToUse,
+             bool deathToUse,
+             bool useToUse,
+             bool visibleToUse)
 {
-    iBlockID = iBlockIDToUse;
-    sSprite = sSpriteToUse;
-    bCollision = bCollisionToUse;
-    bDeath = bDeathToUse;
-    bUse = bUseToUse;
-    bVisible = bVisibleToUse;
-}
-
-Block::~Block()
-{
-    delete sSprite;
+    blockID = blockIDToUse;
+    sprite = spriteToUse;
+    collision = collisionToUse;
+    death = deathToUse;
+    use = useToUse;
+    visible = visibleToUse;
 }
 
 /* ******************************************** */
 
-void Block::Draw(SDL_Renderer* rR, int iOffsetX, int iOffsetY)
+void Block::Draw(SDL_Renderer& renderer, int offsetX, int offsetY)
 {
-    sSprite->getTexture()->Draw(rR, iOffsetX, iOffsetY);
+    sprite->getTexture()->Draw(renderer, offsetX, offsetY);
 }
 
 /* ******************************************** */
 
 int Block::getBlockID()
 {
-    return iBlockID;
+    return blockID;
 }
 
-void Block::setBlockID(int iBlockIDToUse)
+void Block::setBlockID(int blockIDToUse)
 {
-    iBlockID = iBlockIDToUse;
+    blockID = blockIDToUse;
 }
 
 Sprite* Block::getSprite()
 {
-    return sSprite;
+    return sprite;
 }
 
 bool Block::getCollision()
 {
-    return bCollision;
+    return collision;
 }
 
 bool Block::getDeath()
 {
-    return bDeath;
+    return death;
 }
 
 bool Block::getUse()
 {
-    return bUse;
+    return use;
 }
 
 bool Block::getVisible()
 {
-    return bVisible;
+    return visible;
 }

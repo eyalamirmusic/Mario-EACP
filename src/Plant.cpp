@@ -3,99 +3,93 @@
 
 /* ******************************************** */
 
-Plant::Plant(int fXPosToUse, int fYPosToUse, int iBlockIDToUse)
+Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
 {
-    fXPos = (float) fXPosToUse + 2;
-    fYPos = (float) fYPosToUse + 6;
+    xPos = (float) xPosToUse + 2;
+    yPos = (float) yPosToUse + 6;
 
-    iHitBoxX = 28;
-    iHitBoxY = 38;
+    hitBoxX = 28;
+    hitBoxY = 38;
 
-    iBlockID = iBlockIDToUse;
+    blockID = blockIDToUse;
 
-    bWait = true;
-    iTime = SDL_GetTicks();
-
-    lockPlant = false;
+    time = SDL_GetTicks();
 
     // -- true = TOP, false = BOT
     moveDirection = true;
 
-    iLength = 50;
-
-    X = CCore::getMap()->getBlockIDX((int) fXPosToUse);
-    Y = CCore::getMap()->getBlockIDY((int) fYPosToUse);
+    X = CCore::getMap().getBlockIDX((int) xPosToUse);
+    Y = CCore::getMap().getBlockIDY((int) yPosToUse);
 }
-
-Plant::~Plant() {}
 
 /* ******************************************** */
 
 void Plant::Update()
 {
-    lockPlant =
-        CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos()
-            >= fXPos - 48
-        && CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos()
-               <= fXPos + iHitBoxX + 48;
+    lockPlant = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+                    >= xPos - 48
+                && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+                       <= xPos + hitBoxX + 48;
 
-    if (bWait)
+    if (wait)
     {
         if ((!lockPlant || !moveDirection)
-            && iTime + (moveDirection ? 1000 : 985) <= SDL_GetTicks())
+            && time + (moveDirection ? 1000 : 985) <= SDL_GetTicks())
         {
-            bWait = false;
+            wait = false;
         }
         else if (lockPlant && moveDirection)
         {
-            iTime = SDL_GetTicks();
+            time = SDL_GetTicks();
         }
     }
     else if (moveDirection)
     {
-        if (iLength > 0)
+        if (length > 0)
         {
-            fYPos -= 1;
-            iLength -= 1;
+            yPos -= 1;
+            length -= 1;
         }
         else
         {
             moveDirection = false;
-            iLength = 50;
-            bWait = true;
-            iTime = SDL_GetTicks();
+            length = 50;
+            wait = true;
+            time = SDL_GetTicks();
         }
     }
     else
     {
-        if (iLength > 0)
+        if (length > 0)
         {
-            fYPos += 1;
-            iLength -= 1;
+            yPos += 1;
+            length -= 1;
         }
         else if (!lockPlant)
         {
             moveDirection = true;
-            iLength = 50;
-            bWait = true;
-            iTime = SDL_GetTicks();
+            length = 50;
+            wait = true;
+            time = SDL_GetTicks();
         }
     }
 }
 
-void Plant::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Plant::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(
-        rR, (int) (fXPos + CCore::getMap()->getXPos()) - 2, (int) fYPos - 6, false);
+    img->Draw(renderer,
+              (int) (xPos + CCore::getMap().getXPos()) - 2,
+              (int) yPos - 6,
+              false);
 
     for (int i = 0; i < 3; i++)
     {
         for (int j = 0; j < 2; j++)
         {
             CCore::getMap()
-                ->getBlock(CCore::getMap()->getMapBlock(X + j, Y - i)->getBlockID())
-                ->Draw(rR,
-                       (int) ((X + j) * 32 + CCore::getMap()->getXPos()),
+                .getBlock(CCore::getMap().getMapBlock(X + j, Y - i)->getBlockID())
+                ->Draw(renderer,
+                       (int) ((X + j) * 32 + CCore::getMap().getXPos()),
                        CCFG::GAME_HEIGHT - 32 * (Y - i) - 16);
         }
     }
@@ -107,14 +101,14 @@ void Plant::minionPhysics() {}
 
 void Plant::collisionWithPlayer(bool onTOP)
 {
-    if (CCore::getMap()->getPlayer()->getStarEffect())
+    if (CCore::getMap().getPlayer().getStarEffect())
     {
         minionState = -1;
         points(200);
     }
     else
     {
-        CCore::getMap()->playerDeath(true, false);
+        CCore::getMap().playerDeath(true, false);
     }
 }
 
@@ -124,17 +118,17 @@ void Plant::lockMinion()
 {
     if (moveDirection)
     {
-        fYPos += 50 - iLength;
+        yPos += 50 - length;
     }
     else
     {
-        fYPos += iLength;
+        yPos += length;
     }
     moveDirection = true;
-    iLength = 50;
+    length = 50;
     lockPlant = true;
-    bWait = true;
-    iTime = SDL_GetTicks();
+    wait = true;
+    time = SDL_GetTicks();
 }
 
 void Plant::setMinionState(int minionStateToUse)

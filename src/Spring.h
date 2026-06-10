@@ -5,11 +5,10 @@
 class Spring : public Minion
 {
 public:
-    Spring(int iXPos, int iYPos);
-    ~Spring();
+    Spring(int xPos, int yPos);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 
@@ -18,8 +17,8 @@ public:
     void setMinionState(int minionState);
 
 private:
-    bool inAnimation;
-    int nextFrameID;
+    bool inAnimation = false;
+    int nextFrameID = 4;
 
     bool extraJump;
 };

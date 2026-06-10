@@ -4,76 +4,66 @@
 
 /* ******************************************** */
 
-LoadingMenu::LoadingMenu()
-{
-    iTime = 0;
-    loadingType = true;
-}
-
-LoadingMenu::~LoadingMenu() {}
-
-/* ******************************************** */
-
 void LoadingMenu::Update()
 {
-    if (SDL_GetTicks() >= iTime + 2500 + (loadingType ? 0 : 2750))
+    if (SDL_GetTicks() >= time + 2500 + (loadingType ? 0 : 2750))
     {
         if (loadingType)
         {
-            if (!CCore::getMap()->getInEvent())
+            if (!CCore::getMap().getInEvent())
             {
-                CCore::getMap()->setSpawnPoint();
-                CCore::getMap()->loadLVL();
+                CCore::getMap().setSpawnPoint();
+                CCore::getMap().loadLVL();
             }
-            CCFG::getMM()->setViewID(CCFG::getMM()->eGame);
-            CCFG::getMusic()->changeMusic(true, true);
+            CCFG::getMM().setViewID(CCFG::getMM().eGame);
+            CCFG::getMusic().changeMusic(true, true);
         }
         else
         {
-            CCore::getMap()->resetGameData();
-            CCFG::getMM()->setViewID(CCFG::getMM()->eMainMenu);
+            CCore::getMap().resetGameData();
+            CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
         }
     }
     else
     {
-        CCFG::getMusic()->StopMusic();
+        CCFG::getMusic().StopMusic();
     }
-    CCore::getMap()->UpdateBlocks();
+    CCore::getMap().UpdateBlocks();
 }
 
-void LoadingMenu::Draw(SDL_Renderer* rR)
+void LoadingMenu::Draw(SDL_Renderer& renderer)
 {
     if (loadingType)
     {
-        CCore::getMap()->DrawGameLayout(rR);
-        CCFG::getText()->Draw(rR, "WORLD", 320, 144);
-        CCFG::getText()->Draw(rR, CCore::getMap()->getLevelName(), 416, 144);
+        CCore::getMap().DrawGameLayout(renderer);
+        CCFG::getText().Draw(renderer, "WORLD", 320, 144);
+        CCFG::getText().Draw(renderer, CCore::getMap().getLevelName(), 416, 144);
 
-        CCore::getMap()->getPlayer()->getMarioSprite()->getTexture()->Draw(
-            rR, 342, 210 - CCore::getMap()->getPlayer()->getHitBoxY() / 2);
+        CCore::getMap().getPlayer().getMarioSprite()->getTexture()->Draw(
+            renderer, 342, 210 - CCore::getMap().getPlayer().getHitBoxY() / 2);
 
-        CCFG::getText()->Draw(rR, "y", 384, 208);
+        CCFG::getText().Draw(renderer, "y", 384, 208);
 
-        if (CCore::getMap()->getPlayer()->getNumOfLives() > 9)
+        if (CCore::getMap().getPlayer().getNumOfLives() > 9)
         {
-            CCore::getMap()->getBlock(180)->getSprite()->getTexture()->Draw(
-                rR, 410, 210);
+            CCore::getMap().getBlock(180)->getSprite()->getTexture()->Draw(
+                renderer, 410, 210);
         }
-        CCFG::getText()->Draw(
-            rR,
-            std::to_string(CCore::getMap()->getPlayer()->getNumOfLives()),
+        CCFG::getText().Draw(
+            renderer,
+            std::to_string(CCore::getMap().getPlayer().getNumOfLives()),
             432,
             208);
-        CCFG::getText()->DrawCenterX(rR,
-                                     "REMEMBER THAT YOU CAN RUN WITH "
-                                         + CCFG::getKeyString(CCFG::keyIDShift),
-                                     400,
-                                     16);
+        CCFG::getText().DrawCenterX(renderer,
+                                    "REMEMBER THAT YOU CAN RUN WITH "
+                                        + CCFG::getKeyString(CCFG::keyIDShift),
+                                    400,
+                                    16);
     }
     else
     {
-        CCore::getMap()->DrawGameLayout(rR);
-        CCFG::getText()->DrawCenterX(rR, "GAME OVER", 240, 16);
+        CCore::getMap().DrawGameLayout(renderer);
+        CCFG::getText().DrawCenterX(renderer, "GAME OVER", 240, 16);
     }
 }
 
@@ -81,5 +71,5 @@ void LoadingMenu::Draw(SDL_Renderer* rR)
 
 void LoadingMenu::updateTime()
 {
-    iTime = SDL_GetTicks();
+    time = SDL_GetTicks();
 }

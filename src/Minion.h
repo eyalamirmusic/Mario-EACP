@@ -7,14 +7,13 @@
 class Minion
 {
 public:
-    Minion();
-    ~Minion();
+    virtual ~Minion() = default;
 
     // ---------- Methods
     virtual void Update();
-    virtual void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    virtual void Draw(SDL_Renderer& renderer, CIMG* img);
 
-    virtual void updateYPos(int iN);
+    virtual void updateYPos(int n);
     virtual void updateXPos();
 
     virtual bool updateMinion();
@@ -28,13 +27,13 @@ public:
     void physicsState2();
 
     void Spawn();
-    void startJump(int iH);
+    void startJump(int h);
     void resetJump();
 
     // ----- COLLISON
 
     virtual void collisionWithPlayer(bool TOP);
-    virtual void points(int iPoints);
+    virtual void points(int points);
 
     virtual void collisionWithAnotherUnit(); // -- PLAYERFIREBALL
 
@@ -42,7 +41,7 @@ public:
 
     // ----- get & set -----
     int getBloockID();
-    void setBlockID(int iBlockIDToUse);
+    void setBlockID(int blockIDToUse);
     int getMinionState();
 
     virtual void setMinionState(int minionStateToUse);
@@ -50,31 +49,31 @@ public:
 
     int getXPos();
     int getYPos();
-    void setYPos(int iYPos);
+    void setYPos(int yPosToUse);
 
-    int minionState;
+    int minionState = 0;
 
-    bool killOtherUnits;
+    bool killOtherUnits = false;
 
-    int iBlockID;
-    float fXPos, fYPos;
-    int iHitBoxX, iHitBoxY;
-    bool minionSpawned;
-    bool collisionOnlyWithPlayer;
+    int blockID;
+    float xPos, yPos;
+    int hitBoxX = 32, hitBoxY = 32;
+    bool minionSpawned = false;
+    bool collisionOnlyWithPlayer = false;
 
-    int deadTime;
+    int deadTime = -1;
 
-    bool onAnotherMinion;
+    bool onAnotherMinion = false;
 
     // ----- true = LEFT, false = RIGHT
-    bool moveDirection;
-    int moveSpeed;
+    bool moveDirection = true;
+    int moveSpeed = 1;
 
-    int jumpState;
+    int jumpState = 0;
 
-    float startJumpSpeed;
-    float currentJumpSpeed;
-    float jumpDistance;
-    float currentJumpDistance;
-    float currentFallingSpeed;
+    float startJumpSpeed = 6.65f;
+    float currentJumpSpeed = 0;
+    float jumpDistance = 0;
+    float currentJumpDistance = 0;
+    float currentFallingSpeed = 2.2f;
 };

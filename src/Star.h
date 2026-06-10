@@ -5,22 +5,21 @@
 class Star : public Minion
 {
 public:
-    Star(int iXPos, int iYPos, int iXToUse, int iYToUse);
-    ~Star();
+    Star(int xPos, int yPos, int xToUse, int yToUse);
 
     void Update();
     bool updateMinion();
 
     void minionPhysics();
 
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void collisionWithPlayer(bool TOP);
 
     void setMinionState(int minionState);
 
 private:
-    bool inSpawnState;
-    int inSpawnY;
-    int iX, iY; // inSpawnState draw Block
+    bool inSpawnState = true;
+    int inSpawnY = 30;
+    int x, y; // inSpawnState draw Block
 };

@@ -3,9 +3,7 @@
 class MapLevel
 {
 public:
-    MapLevel();
-    MapLevel(int iBlockIDToUse);
-    ~MapLevel();
+    MapLevel(int blockIDToUse);
 
     void startBlockAnimation();
 
@@ -14,12 +12,12 @@ public:
     /* ----- get & set ----- */
 
     int getBlockID();
-    void setBlockID(int iBlockIDToUse);
+    void setBlockID(int blockIDToUse);
 
     int getYPos();
 
     int getNumOfUse();
-    void setNumOfUse(int iNumOfUseToUse);
+    void setNumOfUse(int numOfUseToUse);
 
     bool getSpawnMushroom();
     void setSpawnMushroom(bool spawnMushroomToUse);
@@ -29,18 +27,18 @@ public:
     void setSpawnStar(bool spawnStarToUse);
 
 private:
-    int iBlockID;
+    int blockID;
 
-    bool spawnMushroom;
-    bool powerUP; // -- true = powerUP, false = 1UP
-    bool spawnStar;
-    int iNumOfUse;
+    bool spawnMushroom = false;
+    bool powerUP = true; // -- true = powerUP, false = 1UP
+    bool spawnStar = false;
+    int numOfUse = 0;
 
     // ----- Animation -----
 
-    bool blockAnimation;
-    int iYPos;
-    bool bYDirection; // ----- true TOP, false BOTTOM
+    bool blockAnimation = false;
+    int yPos = 0;
+    bool yDirection = true; // ----- true TOP, false BOTTOM
 
     // ----- Animation -----
 };

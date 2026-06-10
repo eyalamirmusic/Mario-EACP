@@ -3,16 +3,14 @@
 
 /* ******************************************** */
 
-Goombas::Goombas(int iX, int iY, int iBlockIDToUse, bool moveDirectionToUse)
+Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
 {
-    fXPos = (float) iX;
-    fYPos = (float) iY;
-    iBlockID = iBlockIDToUse;
+    xPos = (float) x;
+    yPos = (float) y;
+    blockID = blockIDToUse;
     moveDirection = moveDirectionToUse;
     moveSpeed = 1;
 }
-
-Goombas::~Goombas() {}
 
 /* ******************************************** */
 
@@ -32,19 +30,19 @@ void Goombas::Update()
     }
 }
 
-void Goombas::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Goombas::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos + 2,
-                   false);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos + 2,
+                  false);
     }
     else
     {
-        iIMG->DrawVert(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos + 2);
+        img->DrawVert(
+            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
 }
 
@@ -52,7 +50,7 @@ void Goombas::Draw(SDL_Renderer* rR, CIMG* iIMG)
 
 void Goombas::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap()->getPlayer()->getStarEffect())
+    if (CCore::getMap().getPlayer().getStarEffect())
     {
         setMinionState(-2);
     }
@@ -61,21 +59,21 @@ void Goombas::collisionWithPlayer(bool TOP)
         if (minionState == 0)
         {
             minionState = 1;
-            iBlockID = CCore::getMap()->getLevelType() == 0
-                               || CCore::getMap()->getLevelType() == 4
-                           ? 1
-                       : CCore::getMap()->getLevelType() == 1 ? 9
-                                                              : 11;
+            blockID = CCore::getMap().getLevelType() == 0
+                              || CCore::getMap().getLevelType() == 4
+                          ? 1
+                      : CCore::getMap().getLevelType() == 1 ? 9
+                                                            : 11;
             deadTime = SDL_GetTicks();
-            CCore::getMap()->getPlayer()->resetJump();
-            CCore::getMap()->getPlayer()->startJump(1);
+            CCore::getMap().getPlayer().resetJump();
+            CCore::getMap().getPlayer().startJump(1);
             points(100);
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cSTOMP);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSTOMP);
         }
     }
     else
     {
-        CCore::getMap()->playerDeath(true, false);
+        CCore::getMap().playerDeath(true, false);
     }
 }
 

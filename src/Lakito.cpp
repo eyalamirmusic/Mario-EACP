@@ -5,31 +5,25 @@
 
 /* ******************************************** */
 
-Lakito::Lakito(int iXPos, int iYPos, int iMaxXPosToUse)
+Lakito::Lakito(int xPos, int yPos, int maxXPosToUse)
 {
-    fXPos = (float) iXPos + 16;
-    fYPos = (float) iYPos;
+    xPos = (float) xPos + 16;
+    yPos = (float) yPos;
 
-    iMaxXPos = iMaxXPosToUse;
-    followPlayer = false;
-    end = false;
+    maxXPos = maxXPosToUse;
 
-    iBlockID = 50;
+    blockID = 50;
 
     collisionOnlyWithPlayer = true;
-    iHitBoxX = 32;
-    iHitBoxY = 26;
+    hitBoxX = 32;
+    hitBoxY = 26;
 
     moveDirection = true;
-
-    nextSpikeyFrameID = 128;
 
     minionSpawned = true;
 
     srand((unsigned) time(NULL));
 }
-
-Lakito::~Lakito() {}
 
 /* ******************************************** */
 
@@ -41,16 +35,16 @@ void Lakito::Update()
     }
     else
     {
-        if (fXPos > iMaxXPos)
+        if (xPos > maxXPos)
         {
             end = true;
         }
 
         if (end)
         {
-            fXPos -= 1;
+            xPos -= 1;
 
-            if (fXPos < -iHitBoxX)
+            if (xPos < -hitBoxX)
             {
                 minionState = -1;
             }
@@ -58,25 +52,24 @@ void Lakito::Update()
             return;
         }
 
-        if (fXPos < -CCore::getMap()->getXPos() - 64)
+        if (xPos < -CCore::getMap().getXPos() - 64)
         {
-            fXPos = -CCore::getMap()->getXPos() - 32;
+            xPos = -CCore::getMap().getXPos() - 32;
         }
 
-        if (fXPos <= CCore::getMap()->getPlayer()->getXPos()
-                         - CCore::getMap()->getXPos()
-                         + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                         + 32 * CCore::getMap()->getPlayer()->getMoveSpeed()
-            && CCore::getMap()->getPlayer()->getMove()
-            && CCore::getMap()->getPlayer()->getMoveDirection())
+        if (xPos <= CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+                        + CCore::getMap().getPlayer().getHitBoxX() / 2
+                        + 32 * CCore::getMap().getPlayer().getMoveSpeed()
+            && CCore::getMap().getPlayer().getMove()
+            && CCore::getMap().getPlayer().getMoveDirection())
         {
             moveSpeed =
-                CCore::getMap()->getPlayer()->getMoveSpeed()
-                + (fXPos < CCore::getMap()->getPlayer()->getXPos()
-                               - CCore::getMap()->getXPos()
-                               + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                               + 32 * CCore::getMap()->getPlayer()->getMoveSpeed());
-            fXPos += moveSpeed;
+                CCore::getMap().getPlayer().getMoveSpeed()
+                + (xPos < CCore::getMap().getPlayer().getXPos()
+                              - CCore::getMap().getXPos()
+                              + CCore::getMap().getPlayer().getHitBoxX() / 2
+                              + 32 * CCore::getMap().getPlayer().getMoveSpeed());
+            xPos += moveSpeed;
             followPlayer = true;
             moveDirection = true;
         }
@@ -86,7 +79,7 @@ void Lakito::Update()
             {
                 if (moveSpeed > 0)
                 {
-                    fXPos += moveSpeed;
+                    xPos += moveSpeed;
                     --moveSpeed;
                 }
                 else
@@ -98,23 +91,23 @@ void Lakito::Update()
             {
                 if (!moveDirection)
                 {
-                    fXPos -= 1;
+                    xPos -= 1;
 
-                    if (fXPos < CCore::getMap()->getPlayer()->getXPos()
-                                    - CCore::getMap()->getXPos()
-                                    + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                                    - 128)
+                    if (xPos < CCore::getMap().getPlayer().getXPos()
+                                   - CCore::getMap().getXPos()
+                                   + CCore::getMap().getPlayer().getHitBoxX() / 2
+                                   - 128)
                     {
                         moveDirection = true;
                     }
                 }
                 else
                 {
-                    fXPos += 1;
-                    if (fXPos > CCore::getMap()->getPlayer()->getXPos()
-                                    - CCore::getMap()->getXPos()
-                                    + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                                    + 128)
+                    xPos += 1;
+                    if (xPos > CCore::getMap().getPlayer().getXPos()
+                                   - CCore::getMap().getXPos()
+                                   + CCore::getMap().getPlayer().getHitBoxX() / 2
+                                   + 128)
                     {
                         moveDirection = false;
                     }
@@ -124,14 +117,14 @@ void Lakito::Update()
 
         if (nextSpikeyFrameID < rand() % 85)
         {
-            iBlockID = 49;
+            blockID = 49;
         }
 
         if (nextSpikeyFrameID <= 0)
         {
-            CCore::getMap()->addSpikey((int) fXPos, (int) (fYPos - 32));
+            CCore::getMap().addSpikey((int) xPos, (int) (yPos - 32));
             nextSpikeyFrameID = 135 + rand() % 175;
-            iBlockID = 50;
+            blockID = 50;
         }
         else
         {
@@ -140,19 +133,19 @@ void Lakito::Update()
     }
 }
 
-void Lakito::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Lakito::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos - 16,
-                   !moveDirection);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos - 16,
+                  !moveDirection);
     }
     else
     {
-        iIMG->DrawVert(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos - 16);
+        img->DrawVert(
+            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos - 16);
     }
 }
 
@@ -162,12 +155,12 @@ void Lakito::minionPhysics() {}
 
 void Lakito::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap()->getPlayer()->getStarEffect() || TOP)
+    if (CCore::getMap().getPlayer().getStarEffect() || TOP)
     {
         setMinionState(-2);
     }
     else if (!end)
     {
-        CCore::getMap()->playerDeath(true, false);
+        CCore::getMap().playerDeath(true, false);
     }
 }

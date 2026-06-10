@@ -3,71 +3,57 @@
 
 /* ******************************************** */
 
-Console::Console()
+void Console::Draw(SDL_Renderer& renderer)
 {
-    rRect.x = 5;
-    rRect.y = 5;
-    rRect.w = 175;
-    rRect.h = 105;
-
-    iMax = (rRect.h - rRect.y) / 12;
-}
-
-Console::~Console() {}
-
-/* ******************************************** */
-
-void Console::Draw(SDL_Renderer* rR)
-{
-    if (vPrint.size() > 0)
+    if (lines.size() > 0)
     {
-        SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(rR, 4, 4, 4, 128);
-        SDL_RenderFillRect(rR, &rRect);
-        SDL_SetRenderDrawColor(rR, 255, 255, 255, 128);
-        SDL_RenderDrawRect(rR, &rRect);
-        SDL_SetRenderDrawColor(rR, 255, 255, 255, 255);
+        SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 128);
+        SDL_RenderFillRect(&renderer, &rect);
+        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
+        SDL_RenderDrawRect(&renderer, &rect);
+        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
 
-        for (int i = vPrint.size() - 1, j = 0; i >= 0; i--, j++)
+        for (int i = lines.size() - 1, j = 0; i >= 0; i--, j++)
         {
-            CCFG::getText()->Draw(rR,
-                                  vPrint[i],
-                                  rRect.x + rRect.w - 5
-                                      - CCFG::getText()->getTextWidth(vPrint[i], 8),
-                                  rRect.y + rRect.h - 5 - 8 * (j + 1) - 4 * j,
-                                  8);
+            CCFG::getText().Draw(renderer,
+                                 lines[i],
+                                 rect.x + rect.w - 5
+                                     - CCFG::getText().getTextWidth(lines[i], 8),
+                                 rect.y + rect.h - 5 - 8 * (j + 1) - 4 * j,
+                                 8);
         }
 
-        SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_NONE);
+        SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
     }
 }
 
 /* ******************************************** */
 
-void Console::print(int iPrint)
+void Console::print(int value)
 {
-    print(std::to_string(iPrint));
+    print(std::to_string(value));
 }
 
-void Console::print(std::string sPrint)
+void Console::print(std::string text)
 {
     std::string nPrint;
-    for (unsigned int i = 0; i < sPrint.size(); i++)
+    for (unsigned int i = 0; i < text.size(); i++)
     {
-        if (sPrint[i] >= 97 && sPrint[i] < 123)
+        if (text[i] >= 97 && text[i] < 123)
         {
-            nPrint += sPrint[i] - 32;
+            nPrint += text[i] - 32;
         }
         else
         {
-            nPrint += sPrint[i];
+            nPrint += text[i];
         }
     }
 
-    if (vPrint.size() >= iMax)
+    if (lines.size() >= max)
     {
-        vPrint.erase(vPrint.begin());
+        lines.erase(lines.begin());
     }
 
-    vPrint.push_back(nPrint);
+    lines.push_back(nPrint);
 }

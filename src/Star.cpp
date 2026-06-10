@@ -3,31 +3,27 @@
 
 /* ******************************************** */
 
-Star::Star(int iXPos, int iYPos, int iXToUse, int iYToUse)
+Star::Star(int xPos, int yPos, int xToUse, int yToUse)
 {
-    fXPos = (float) iXPos + 2;
-    fYPos = (float) iYPos;
+    xPos = (float) xPos + 2;
+    yPos = (float) yPos;
 
     collisionOnlyWithPlayer = true;
 
     moveDirection = false;
     moveSpeed = 3;
 
-    inSpawnState = true;
     minionSpawned = true;
-    inSpawnY = 30;
     startJumpSpeed = 4;
 
-    iX = iXToUse;
-    iY = iYToUse;
+    x = xToUse;
+    y = yToUse;
 
-    iBlockID = 24;
+    blockID = 24;
 
-    iHitBoxX = 28;
-    iHitBoxY = 32;
+    hitBoxX = 28;
+    hitBoxY = 32;
 }
-
-Star::~Star() {}
 
 /* ******************************************** */
 
@@ -41,15 +37,15 @@ void Star::Update()
         }
         else
         {
-            if (fYPos > -5)
+            if (yPos > -5)
             {
                 inSpawnY -= 2;
-                fYPos -= 2;
+                yPos -= 2;
             }
             else
             {
                 inSpawnY -= 1;
-                fYPos -= 1;
+                yPos -= 1;
             }
         }
     }
@@ -91,10 +87,10 @@ void Star::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap()->checkCollisionLB(
-                (int) fXPos + 2, (int) fYPos + 2, iHitBoxY, true)
-            && !CCore::getMap()->checkCollisionRB(
-                (int) fXPos - 2, (int) fYPos + 2, iHitBoxX, iHitBoxY, true))
+        if (!CCore::getMap().checkCollisionLB(
+                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
+            && !CCore::getMap().checkCollisionRB(
+                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true))
         {
             Minion::physicsState2();
         }
@@ -105,23 +101,25 @@ void Star::minionPhysics()
     }
 }
 
-void Star::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Star::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(
-        rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos + 2, false);
+    img->Draw(renderer,
+              (int) xPos + (int) CCore::getMap().getXPos(),
+              (int) yPos + 2,
+              false);
     if (inSpawnState)
     {
         CCore::getMap()
-            ->getBlock(CCore::getMap()->getLevelType() == 0
-                               || CCore::getMap()->getLevelType() == 4
-                           ? 9
-                           : 56)
+            .getBlock(CCore::getMap().getLevelType() == 0
+                              || CCore::getMap().getLevelType() == 4
+                          ? 9
+                          : 56)
             ->getSprite()
             ->getTexture()
-            ->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos() - 2,
-                   (int) fYPos + (32 - inSpawnY)
-                       - CCore::getMap()->getMapBlock(iX, iY)->getYPos(),
+            ->Draw(renderer,
+                   (int) xPos + (int) CCore::getMap().getXPos() - 2,
+                   (int) yPos + (32 - inSpawnY)
+                       - CCore::getMap().getMapBlock(x, y)->getYPos(),
                    false);
     }
 }
@@ -132,7 +130,7 @@ void Star::collisionWithPlayer(bool TOP)
 {
     if (!inSpawnState)
     {
-        CCore::getMap()->getPlayer()->setStarEffect(true);
+        CCore::getMap().getPlayer().setStarEffect(true);
         minionState = -1;
     }
 }

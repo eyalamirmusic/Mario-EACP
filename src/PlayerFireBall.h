@@ -6,10 +6,9 @@ class PlayerFireBall : public Minion
 {
 public:
     PlayerFireBall(int X, int Y, bool moveDirectionToUse);
-    ~PlayerFireBall();
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void updateXPos();
 
@@ -24,6 +23,6 @@ public:
     void setMinionState(int minionState);
 
 private:
-    bool bDestroy;
-    int destroyFrameID;
+    bool destroy = false;
+    int destroyFrameID = 15;
 };

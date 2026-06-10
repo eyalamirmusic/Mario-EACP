@@ -6,11 +6,10 @@ class Hammer : public Minion
 {
 private:
 public:
-    Hammer(int iXPos, int iYPos, bool moveDirectionToUse);
-    ~Hammer();
+    Hammer(int xPos, int yPos, bool moveDirectionToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 

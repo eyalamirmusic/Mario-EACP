@@ -3,37 +3,8 @@
 
 /* ******************************************** */
 
-Minion::Minion()
-{
-    minionState = 0;
-    iHitBoxX = iHitBoxY = 32;
-
-    killOtherUnits = false;
-    minionSpawned = false;
-    collisionOnlyWithPlayer = false;
-
-    moveDirection = true;
-    moveSpeed = 1;
-
-    jumpState = 0;
-    startJumpSpeed = 6.65f;
-    currentFallingSpeed = 2.2f;
-
-    currentJumpSpeed = 0;
-    jumpDistance = 0;
-    currentJumpDistance = 0;
-
-    deadTime = -1;
-
-    onAnotherMinion = false;
-}
-
-Minion::~Minion() {}
-
-/* ******************************************** */
-
 void Minion::Update() {}
-void Minion::Draw(SDL_Renderer* rR, CIMG* iIMG) {}
+void Minion::Draw(SDL_Renderer& renderer, CIMG* img) {}
 
 bool Minion::updateMinion()
 {
@@ -57,10 +28,10 @@ void Minion::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap()->checkCollisionLB(
-                (int) fXPos + 2, (int) fYPos + 2, iHitBoxY, true)
-            && !CCore::getMap()->checkCollisionRB(
-                (int) fXPos - 2, (int) fYPos + 2, iHitBoxX, iHitBoxY, true)
+        if (!CCore::getMap().checkCollisionLB(
+                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
+            && !CCore::getMap().checkCollisionRB(
+                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true)
             && !onAnotherMinion)
         {
             physicsState2();
@@ -105,7 +76,7 @@ void Minion::physicsState2()
 
     jumpState = 2;
 
-    if (fYPos >= CCFG::GAME_HEIGHT)
+    if (yPos >= CCFG::GAME_HEIGHT)
     {
         minionState = -1;
     }
@@ -116,58 +87,58 @@ void Minion::updateXPos()
     // ----- LEFT
     if (moveDirection)
     {
-        if (CCore::getMap()->checkCollisionLB(
-                (int) fXPos - moveSpeed, (int) fYPos - 2, iHitBoxY, true)
-            || CCore::getMap()->checkCollisionLT(
-                (int) fXPos - moveSpeed, (int) fYPos + 2, true))
+        if (CCore::getMap().checkCollisionLB(
+                (int) xPos - moveSpeed, (int) yPos - 2, hitBoxY, true)
+            || CCore::getMap().checkCollisionLT(
+                (int) xPos - moveSpeed, (int) yPos + 2, true))
         {
             moveDirection = !moveDirection;
-            if (killOtherUnits && fXPos > -CCore::getMap()->getXPos() - 64
-                && fXPos < -CCore::getMap()->getXPos() + CCFG::GAME_WIDTH + 64
-                               + iHitBoxX)
-                CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBLOCKHIT);
+            if (killOtherUnits && xPos > -CCore::getMap().getXPos() - 64
+                && xPos < -CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 64
+                              + hitBoxX)
+                CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
-            fXPos -= (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
+            xPos -= (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
         }
     }
     // ----- RIGHT
     else
     {
-        if (CCore::getMap()->checkCollisionRB(
-                (int) fXPos + moveSpeed, (int) fYPos - 2, iHitBoxX, iHitBoxY, true)
-            || CCore::getMap()->checkCollisionRT(
-                (int) fXPos + moveSpeed, (int) fYPos + 2, iHitBoxX, true))
+        if (CCore::getMap().checkCollisionRB(
+                (int) xPos + moveSpeed, (int) yPos - 2, hitBoxX, hitBoxY, true)
+            || CCore::getMap().checkCollisionRT(
+                (int) xPos + moveSpeed, (int) yPos + 2, hitBoxX, true))
         {
             moveDirection = !moveDirection;
-            if (killOtherUnits && fXPos > -CCore::getMap()->getXPos() - 64
-                && fXPos < -CCore::getMap()->getXPos() + CCFG::GAME_WIDTH + 64
-                               + iHitBoxX)
-                CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBLOCKHIT);
+            if (killOtherUnits && xPos > -CCore::getMap().getXPos() - 64
+                && xPos < -CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 64
+                              + hitBoxX)
+                CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
-            fXPos += (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
+            xPos += (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
         }
     }
 
-    if (fXPos < -iHitBoxX)
+    if (xPos < -hitBoxX)
     {
         minionState = -1;
     }
 }
 
-void Minion::updateYPos(int iN)
+void Minion::updateYPos(int n)
 {
-    if (iN > 0)
+    if (n > 0)
     {
-        if (!CCore::getMap()->checkCollisionLB(
-                (int) fXPos + 2, (int) fYPos + iN, iHitBoxY, true)
-            && !CCore::getMap()->checkCollisionRB(
-                (int) fXPos - 2, (int) fYPos + iN, iHitBoxX, iHitBoxY, true))
+        if (!CCore::getMap().checkCollisionLB(
+                (int) xPos + 2, (int) yPos + n, hitBoxY, true)
+            && !CCore::getMap().checkCollisionRB(
+                (int) xPos - 2, (int) yPos + n, hitBoxX, hitBoxY, true))
         {
-            fYPos += iN;
+            yPos += n;
         }
         else
         {
@@ -175,17 +146,16 @@ void Minion::updateYPos(int iN)
             {
                 jumpState = 2;
             }
-            updateYPos(iN - 1);
+            updateYPos(n - 1);
         }
     }
-    else if (iN < 0)
+    else if (n < 0)
     {
-        if (!CCore::getMap()->checkCollisionLT(
-                (int) fXPos + 2, (int) fYPos + iN, true)
-            && !CCore::getMap()->checkCollisionRT(
-                (int) fXPos - 2, (int) fYPos + iN, iHitBoxX, true))
+        if (!CCore::getMap().checkCollisionLT((int) xPos + 2, (int) yPos + n, true)
+            && !CCore::getMap().checkCollisionRT(
+                (int) xPos - 2, (int) yPos + n, hitBoxX, true))
         {
-            fYPos += iN;
+            yPos += n;
         }
         else
         {
@@ -193,13 +163,13 @@ void Minion::updateYPos(int iN)
             {
                 jumpState = 2;
             }
-            updateYPos(iN + 1);
+            updateYPos(n + 1);
         }
     }
 
-    if ((int) fYPos % 2 == 1)
+    if ((int) yPos % 2 == 1)
     {
-        fYPos += 1;
+        yPos += 1;
     }
 }
 
@@ -219,20 +189,20 @@ void Minion::lockMinion() {}
 
 void Minion::Spawn()
 {
-    if ((fXPos >= -CCore::getMap()->getXPos()
-         && fXPos <= -CCore::getMap()->getXPos() + CCFG::GAME_WIDTH)
-        || (fXPos + iHitBoxX >= -CCore::getMap()->getXPos()
-            && fXPos + iHitBoxX <= -CCore::getMap()->getXPos() + CCFG::GAME_WIDTH))
+    if ((xPos >= -CCore::getMap().getXPos()
+         && xPos <= -CCore::getMap().getXPos() + CCFG::GAME_WIDTH)
+        || (xPos + hitBoxX >= -CCore::getMap().getXPos()
+            && xPos + hitBoxX <= -CCore::getMap().getXPos() + CCFG::GAME_WIDTH))
     {
         minionSpawned = true;
     }
 }
 
-void Minion::startJump(int iH)
+void Minion::startJump(int h)
 {
     jumpState = 1;
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = 32 * iH + 16.0f;
+    jumpDistance = 32 * h + 16.0f;
     currentJumpDistance = 0;
 }
 
@@ -242,31 +212,31 @@ void Minion::resetJump()
     currentFallingSpeed = 2.7f;
 }
 
-void Minion::points(int iPoints)
+void Minion::points(int points)
 {
-    CCore::getMap()->addPoints(
-        (int) fXPos + 7,
-        (int) fYPos,
-        std::to_string(iPoints * CCore::getMap()->getPlayer()->getComboPoints()),
+    CCore::getMap().addPoints(
+        (int) xPos + 7,
+        (int) yPos,
+        std::to_string(points * CCore::getMap().getPlayer().getComboPoints()),
         8,
         16);
-    CCore::getMap()->getPlayer()->setScore(
-        CCore::getMap()->getPlayer()->getScore()
-        + iPoints * CCore::getMap()->getPlayer()->getComboPoints());
-    CCore::getMap()->getPlayer()->addComboPoints();
+    CCore::getMap().getPlayer().setScore(
+        CCore::getMap().getPlayer().getScore()
+        + points * CCore::getMap().getPlayer().getComboPoints());
+    CCore::getMap().getPlayer().addComboPoints();
 }
 
 void Minion::minionDeathAnimation()
 {
-    fXPos += (moveDirection ? -1.5f : 1.5f);
-    fYPos += 2 * (deadTime > 8 ? -1 : deadTime > 2 ? 1 : 4.25f);
+    xPos += (moveDirection ? -1.5f : 1.5f);
+    yPos += 2 * (deadTime > 8 ? -1 : deadTime > 2 ? 1 : 4.25f);
 
     if (deadTime > 0)
     {
         --deadTime;
     }
 
-    if (fYPos > CCFG::GAME_HEIGHT)
+    if (yPos > CCFG::GAME_HEIGHT)
     {
         minionState = -1;
     }
@@ -276,27 +246,27 @@ void Minion::minionDeathAnimation()
 
 int Minion::getBloockID()
 {
-    return iBlockID;
+    return blockID;
 }
 
-void Minion::setBlockID(int iBlockIDToUse)
+void Minion::setBlockID(int blockIDToUse)
 {
-    iBlockID = iBlockIDToUse;
+    blockID = blockIDToUse;
 }
 
 int Minion::getXPos()
 {
-    return (int) fXPos;
+    return (int) xPos;
 }
 
 int Minion::getYPos()
 {
-    return (int) fYPos;
+    return (int) yPos;
 }
 
-void Minion::setYPos(int iYPos)
+void Minion::setYPos(int yPosToUse)
 {
-    fYPos = (float) iYPos;
+    yPos = (float) yPosToUse;
 }
 
 int Minion::getMinionState()
@@ -310,10 +280,10 @@ void Minion::setMinionState(int minionStateToUse)
     if (minionStateToUse == -2)
     {
         deadTime = 16;
-        fYPos -= iHitBoxY / 4;
+        yPos -= hitBoxY / 4;
         points(200);
         collisionOnlyWithPlayer = true;
-        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cSHOT);
+        CCFG::getMusic().PlayChunk(CCFG::getMusic().cSHOT);
     }
 }
 

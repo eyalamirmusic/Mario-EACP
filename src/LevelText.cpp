@@ -2,33 +2,31 @@
 
 /* ******************************************** */
 
-LevelText::LevelText(int iXPosToUse, int iYPosToUse, std::string sTextToUse)
+LevelText::LevelText(int xPosToUse, int yPosToUse, std::string textToUse)
 {
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
-    sText = sTextToUse;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
+    text = textToUse;
 }
-
-LevelText::~LevelText() {}
 
 /* ******************************************** */
 
 int LevelText::getXPos()
 {
-    return iXPos;
+    return xPos;
 }
 
 int LevelText::getYPos()
 {
-    return iYPos;
+    return yPos;
 }
 
-void LevelText::setText(std::string sTextToUse)
+void LevelText::setText(std::string textToUse)
 {
-    sText = sTextToUse;
+    text = textToUse;
 }
 
 std::string LevelText::getText()
 {
-    return sText;
+    return text;
 }

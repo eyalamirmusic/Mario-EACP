@@ -7,7 +7,7 @@ using namespace std;
 
 Texture::Texture(string fileName)
 {
-    //IMG_LoadTexture(renderer, fileName.c_str());
+    //IMG_LoadTexture(&renderer, fileName.c_str());
 }
 
 Texture::~Texture()

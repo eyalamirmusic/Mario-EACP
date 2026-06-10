@@ -5,14 +5,10 @@
 class FireBall : public Minion
 {
 public:
-    FireBall(int iXPos,
-             int iYPos,
-             int radiusToUse,
-             int nSliceID,
-             bool moveDirectionToUse);
-    ~FireBall();
+    FireBall(
+        int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse);
 
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
     void Update();
 
     void updateXPos();
@@ -25,7 +21,7 @@ private:
     int radius; // -- r
     double angle;
 
-    int iCenterX, iCenterY;
+    int centerX, centerY;
 
     double slice;
 

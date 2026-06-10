@@ -2,30 +2,30 @@
 
 #include "header.h"
 #include "Vector2.h"
+#include <ea_data_structures/Pointers/OwningPointer.h>
 
 class BlockDebris
 {
 public:
-    BlockDebris(int iXPos, int iYPos);
-    ~BlockDebris();
+    BlockDebris(int xPos, int yPos);
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     int getDebrisState();
 
 private:
     // ----- 0 = Animation, -1 = Delete
-    int debrisState;
+    int debrisState = 0;
 
-    Vector2* vPositionL;
-    Vector2* vPositionR;
-    Vector2* vPositionL2;
-    Vector2* vPositionR2;
+    EA::OwningPointer<Vector2> positionL;
+    EA::OwningPointer<Vector2> positionR;
+    EA::OwningPointer<Vector2> positionL2;
+    EA::OwningPointer<Vector2> positionR2;
 
-    int iFrameID;
+    int frameID;
 
-    float fSpeedX, fSpeedY;
+    float speedX = 2.15f, speedY = 1;
 
-    bool bRotate;
+    bool rotate = false;
 };

@@ -5,24 +5,23 @@
 class Coin
 {
 public:
-    Coin(int iXPosToUse, int iYPosToUse);
-    ~Coin();
+    Coin(int xPosToUse, int yPosToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     int getXPos();
     int getYPos();
     bool getDelete();
 
 private:
-    int iXPos, iYPos;
-    int iLEFT;
+    int xPos, yPos;
+    int left = 80;
 
-    int iSpriteID;
-    int iStepID;
+    int spriteID = 0;
+    int stepID = 0;
 
-    bool bTOP;
+    bool top = true;
 
-    bool bDelete;
+    bool shouldDelete = false;
 };

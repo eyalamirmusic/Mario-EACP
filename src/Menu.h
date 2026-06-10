@@ -4,23 +4,22 @@
 
 #include "header.h"
 #include "MenuOption.h"
-#include <vector>
+#include <ea_data_structures/Structures/OwnedVector.h>
 
 class Menu
 {
 public:
-    Menu();
-    ~Menu();
+    virtual ~Menu() = default;
 
     virtual void Update();
-    virtual void Draw(SDL_Renderer* rR);
+    virtual void Draw(SDL_Renderer& renderer);
 
     // ----- 0 = TOP, 1 = RIGHT, 2 = BOTTOM, 3 = LEFT
-    virtual void updateActiveButton(int iDir);
+    virtual void updateActiveButton(int dir);
 
-    std::vector<MenuOption*> lMO;
+    EA::OwnedVector<MenuOption> mo;
 
     // ----- ID aktywnego buttona
-    int activeMenuOption;
+    int activeMenuOption = 0;
     int numOfMenuOptions;
 };

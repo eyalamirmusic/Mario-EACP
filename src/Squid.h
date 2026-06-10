@@ -5,11 +5,10 @@
 class Squid : public Minion
 {
 public:
-    Squid(int iXPos, int iYPos);
-    ~Squid();
+    Squid(int xPos, int yPos);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
     void collisionWithPlayer(bool TOP);
@@ -17,5 +16,5 @@ public:
     void changeBlockID();
 
 private:
-    int moveXDistance, moveYDistance;
+    int moveXDistance = 96, moveYDistance = 32;
 };

@@ -4,27 +4,23 @@
 /* ******************************************** */
 
 Mushroom::Mushroom(
-    int iXPos, int fYPosToUse, bool powerUPToUse, int iXToUse, int iYToUse)
+    int xPos, int yPosToUse, bool powerUPToUse, int xToUse, int yToUse)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) fYPosToUse - 2;
+    xPos = (float) xPos;
+    yPos = (float) yPosToUse - 2;
 
-    iBlockID = powerUPToUse ? 2 : CCore::getMap()->getLevelType() == 1 ? 25 : 3;
+    blockID = powerUPToUse ? 2 : CCore::getMap().getLevelType() == 1 ? 25 : 3;
     moveSpeed = 2;
-    inSpawnState = true;
     minionSpawned = true;
-    inSpawnY = 30;
     moveDirection = false;
     powerUP = powerUPToUse;
     collisionOnlyWithPlayer = true;
 
     minionState = 0;
 
-    iX = iXToUse;
-    iY = iYToUse;
+    x = xToUse;
+    y = yToUse;
 }
-
-Mushroom::~Mushroom() {}
 
 /* ******************************************** */
 
@@ -38,15 +34,15 @@ void Mushroom::Update()
         }
         else
         {
-            if (fYPos > -5)
+            if (yPos > -5)
             {
                 inSpawnY -= 2;
-                fYPos -= 2;
+                yPos -= 2;
             }
             else
             {
                 inSpawnY -= 1;
-                fYPos -= 1;
+                yPos -= 1;
             }
         }
     }
@@ -66,27 +62,27 @@ bool Mushroom::updateMinion()
     return minionSpawned;
 }
 
-void Mushroom::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Mushroom::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos + 2,
-                   false);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos + 2,
+                  false);
         if (inSpawnState)
         {
             CCore::getMap()
-                ->getBlock(CCore::getMap()->getLevelType() == 0
-                                   || CCore::getMap()->getLevelType() == 4
-                               ? 9
-                               : 56)
+                .getBlock(CCore::getMap().getLevelType() == 0
+                                  || CCore::getMap().getLevelType() == 4
+                              ? 9
+                              : 56)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(rR,
-                       (int) fXPos + (int) CCore::getMap()->getXPos(),
-                       (int) fYPos + (32 - inSpawnY)
-                           - CCore::getMap()->getMapBlock(iX, iY)->getYPos() + 2,
+                ->Draw(renderer,
+                       (int) xPos + (int) CCore::getMap().getXPos(),
+                       (int) yPos + (32 - inSpawnY)
+                           - CCore::getMap().getMapBlock(x, y)->getYPos() + 2,
                        false);
         }
     }
@@ -100,15 +96,15 @@ void Mushroom::collisionWithPlayer(bool TOP)
     {
         if (powerUP)
         {
-            CCore::getMap()->getPlayer()->setPowerLVL(
-                CCore::getMap()->getPlayer()->getPowerLVL() + 1);
+            CCore::getMap().getPlayer().setPowerLVL(
+                CCore::getMap().getPlayer().getPowerLVL() + 1);
         }
         else
         {
-            CCore::getMap()->getPlayer()->setNumOfLives(
-                CCore::getMap()->getPlayer()->getNumOfLives() + 1);
-            CCore::getMap()->addPoints((int) fXPos, (int) fYPos, "1UP", 10, 14);
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cONEUP);
+            CCore::getMap().getPlayer().setNumOfLives(
+                CCore::getMap().getPlayer().getNumOfLives() + 1);
+            CCore::getMap().addPoints((int) xPos, (int) yPos, "1UP", 10, 14);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cONEUP);
         }
         minionState = -1;
     }

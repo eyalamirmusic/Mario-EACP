@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Map.h"
+#include <ea_data_structures/Pointers/OwningPointer.h>
 
 class CCore
 {
@@ -25,20 +26,20 @@ public:
     static void resetKeys();
 
     /* ----- get & set ----- */
-    static Map* getMap();
+    static Map& getMap();
 
 private:
     SDL_Window* window;
-    SDL_Renderer* rR;
-    SDL_Event* mainEvent;
+    SDL_Renderer* renderer;
+    EA::OwningPointer<SDL_Event> mainEvent;
 
     // ----- FPS -----
 
     long frameTime;
     static const int MIN_FRAME_TIME = 16;
 
-    unsigned long lFPSTime;
-    int iNumOfFPS, iFPS;
+    unsigned long fpsTime = 0;
+    int numOfFPS = 0, fps = 0;
 
     // ----- FPS -----
 
@@ -47,11 +48,11 @@ private:
 
     static bool keyAPressed, keyDPressed;
     // ----- true = RIGHT, false = LEFT
-    bool firstDir;
+    bool firstDir = false;
 
     // ----- INPUT
 
-    static Map* oMap;
+    static EA::OwningPointer<Map> map;
 
 public:
     static bool quitGame;

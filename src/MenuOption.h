@@ -5,16 +5,15 @@
 class MenuOption
 {
 public:
-    MenuOption(std::string sTextToUse, int iXPosToUse, int iYPosToUse);
-    ~MenuOption();
+    MenuOption(std::string textToUse, int xPosToUse, int yPosToUse);
 
     std::string getText();
-    void setText(std::string sTextToUse);
+    void setText(std::string textToUse);
 
     int getXPos();
     int getYPos();
 
 private:
-    std::string sText;
-    int iXPos, iYPos;
+    std::string text;
+    int xPos, yPos;
 };

@@ -5,11 +5,10 @@
 class Plant : public Minion
 {
 public:
-    Plant(int fXPosToUse, int fYPosToUse, int iBlockIDToUse);
-    ~Plant();
+    Plant(int xPosToUse, int yPosToUse, int blockIDToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 
@@ -22,12 +21,12 @@ public:
     void setMinionState(int minionStateToUse);
 
 private:
-    bool bWait;
-    unsigned int iTime;
+    bool wait = true;
+    unsigned int time;
 
-    bool lockPlant;
+    bool lockPlant = false;
 
-    int iLength;
+    int length = 50;
 
     int X, Y;
 };

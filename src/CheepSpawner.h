@@ -5,8 +5,7 @@
 class CheepSpawner : public Minion
 {
 public:
-    CheepSpawner(int iXPos, int iXEndToUse);
-    ~CheepSpawner();
+    CheepSpawner(int xPos, int xEndToUse);
 
     void Update();
     void minionPhysics();
@@ -15,7 +14,7 @@ public:
     void nextCheep();
 
 private:
-    int iXEnd;
+    int xEnd;
 
-    unsigned int iSpawnTime;
+    unsigned int spawnTime;
 };

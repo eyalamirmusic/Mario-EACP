@@ -9,68 +9,67 @@ Music::Music()
 {
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
-    vMusic.push_back(loadMusic("overworld"));
-    vMusic.push_back(loadMusic("overworld-fast"));
-    vMusic.push_back(loadMusic("underground"));
-    vMusic.push_back(loadMusic("underground-fast"));
-    vMusic.push_back(loadMusic("underwater"));
-    vMusic.push_back(loadMusic("underwater-fast"));
-    vMusic.push_back(loadMusic("castle"));
-    vMusic.push_back(loadMusic("castle-fast"));
-    vMusic.push_back(loadMusic("lowtime"));
-    vMusic.push_back(loadMusic("starmusic"));
-    vMusic.push_back(loadMusic("starmusic-fast"));
-    vMusic.push_back(loadMusic("scorering"));
+    music.push_back(loadMusic("overworld"));
+    music.push_back(loadMusic("overworld-fast"));
+    music.push_back(loadMusic("underground"));
+    music.push_back(loadMusic("underground-fast"));
+    music.push_back(loadMusic("underwater"));
+    music.push_back(loadMusic("underwater-fast"));
+    music.push_back(loadMusic("castle"));
+    music.push_back(loadMusic("castle-fast"));
+    music.push_back(loadMusic("lowtime"));
+    music.push_back(loadMusic("starmusic"));
+    music.push_back(loadMusic("starmusic-fast"));
+    music.push_back(loadMusic("scorering"));
 
-    vChunk.push_back(loadChunk("coin"));
-    vChunk.push_back(loadChunk("blockbreak"));
-    vChunk.push_back(loadChunk("blockhit"));
-    vChunk.push_back(loadChunk("boom"));
-    vChunk.push_back(loadChunk("bowserfall"));
-    vChunk.push_back(loadChunk("bridgebreak"));
-    vChunk.push_back(loadChunk("bulletbill"));
-    vChunk.push_back(loadChunk("death"));
-    vChunk.push_back(loadChunk("fire"));
-    vChunk.push_back(loadChunk("fireball"));
-    vChunk.push_back(loadChunk("gameover"));
-    vChunk.push_back(loadChunk("intermission"));
-    vChunk.push_back(loadChunk("jump"));
-    vChunk.push_back(loadChunk("jumpbig"));
-    vChunk.push_back(loadChunk("levelend"));
-    vChunk.push_back(loadChunk("lowtime"));
-    vChunk.push_back(loadChunk("mushroomappear"));
-    vChunk.push_back(loadChunk("mushroomeat"));
-    vChunk.push_back(loadChunk("oneup"));
-    vChunk.push_back(loadChunk("pause"));
-    vChunk.push_back(loadChunk("shrink"));
-    vChunk.push_back(loadChunk("rainboom"));
-    vChunk.push_back(loadChunk("shot"));
-    vChunk.push_back(loadChunk("shrink"));
-    vChunk.push_back(loadChunk("stomp"));
-    vChunk.push_back(loadChunk("swim"));
-    vChunk.push_back(loadChunk("vine"));
-    vChunk.push_back(loadChunk("castleend"));
-    vChunk.push_back(loadChunk("princessmusic"));
+    chunk.push_back(loadChunk("coin"));
+    chunk.push_back(loadChunk("blockbreak"));
+    chunk.push_back(loadChunk("blockhit"));
+    chunk.push_back(loadChunk("boom"));
+    chunk.push_back(loadChunk("bowserfall"));
+    chunk.push_back(loadChunk("bridgebreak"));
+    chunk.push_back(loadChunk("bulletbill"));
+    chunk.push_back(loadChunk("death"));
+    chunk.push_back(loadChunk("fire"));
+    chunk.push_back(loadChunk("fireball"));
+    chunk.push_back(loadChunk("gameover"));
+    chunk.push_back(loadChunk("intermission"));
+    chunk.push_back(loadChunk("jump"));
+    chunk.push_back(loadChunk("jumpbig"));
+    chunk.push_back(loadChunk("levelend"));
+    chunk.push_back(loadChunk("lowtime"));
+    chunk.push_back(loadChunk("mushroomappear"));
+    chunk.push_back(loadChunk("mushroomeat"));
+    chunk.push_back(loadChunk("oneup"));
+    chunk.push_back(loadChunk("pause"));
+    chunk.push_back(loadChunk("shrink"));
+    chunk.push_back(loadChunk("rainboom"));
+    chunk.push_back(loadChunk("shot"));
+    chunk.push_back(loadChunk("shrink"));
+    chunk.push_back(loadChunk("stomp"));
+    chunk.push_back(loadChunk("swim"));
+    chunk.push_back(loadChunk("vine"));
+    chunk.push_back(loadChunk("castleend"));
+    chunk.push_back(loadChunk("princessmusic"));
 
     setVolume(100);
-    currentMusic = mNOTHING;
 }
 
 Music::~Music()
 {
-    for (unsigned int i = 0; i < vMusic.size(); i++)
+    for (unsigned int i = 0; i < music.size(); i++)
     {
-        Mix_FreeMusic(vMusic[i]);
+        Mix_FreeMusic(music[i]);
     }
 
-    vMusic.clear();
+    music.clear();
 
-    for (unsigned int i = 0; i < vChunk.size(); i++)
+    for (unsigned int i = 0; i < chunk.size(); i++)
     {
-        Mix_FreeChunk(vChunk[i]);
+        Mix_FreeChunk(chunk[i]);
     }
 
-    vChunk.clear();
+    chunk.clear();
 }
 
 /* ******************************************** */
@@ -81,36 +80,35 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
 
     if (musicByLevel)
     {
-        if (CCore::getMap()->getInEvent() && CCore::getMap()->getEvent()->inEvent)
+        if (CCore::getMap().getInEvent() && CCore::getMap().getEvent().inEvent)
         {
             eNew = mNOTHING;
             PlayChunk(cINTERMISSION);
         }
         else
         {
-            switch (CCore::getMap()->getLevelType())
+            switch (CCore::getMap().getLevelType())
             {
                 case 0:
                 case 4:
-                    eNew = CCore::getMap()->getMapTime() > 90 ? mOVERWORLD
-                                                              : mOVERWORLDFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? mOVERWORLD
+                                                             : mOVERWORLDFAST;
                     break;
                 case 1:
-                    eNew = CCore::getMap()->getMapTime() > 90 ? mUNDERWORLD
-                                                              : mUNDERWORLDFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? mUNDERWORLD
+                                                             : mUNDERWORLDFAST;
                     break;
                 case 2:
-                    eNew = CCore::getMap()->getMapTime() > 90 ? mUNDERWATER
-                                                              : mUNDERWATERFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? mUNDERWATER
+                                                             : mUNDERWATERFAST;
                     break;
                 case 3:
-                    eNew =
-                        CCore::getMap()->getMapTime() > 90 ? mCASTLE : mCASTLEFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? mCASTLE : mCASTLEFAST;
                     break;
                 case 100:
                     eNew = mNOTHING;
                     PlayChunk(cINTERMISSION);
-                    CCore::getMap()->setLevelType(0);
+                    CCore::getMap().setLevelType(0);
                     break;
                 default:
                     eNew = mNOTHING;
@@ -131,7 +129,7 @@ void Music::PlayMusic()
 {
     if (currentMusic != mNOTHING)
     {
-        Mix_PlayMusic(vMusic[currentMusic - 1], -1);
+        Mix_PlayMusic(music[currentMusic - 1], -1);
         musicStopped = false;
     }
     else
@@ -144,7 +142,7 @@ void Music::PlayMusic(eMusic musicID)
 {
     if (musicID != mNOTHING)
     {
-        Mix_PlayMusic(vMusic[musicID - 1], -1);
+        Mix_PlayMusic(music[musicID - 1], -1);
         musicStopped = false;
         currentMusic = musicID;
     }
@@ -182,8 +180,8 @@ void Music::PauseMusic()
 
 void Music::PlayChunk(eChunk chunkID)
 {
-    Mix_VolumeChunk(vChunk[chunkID], iVolume);
-    Mix_PlayChannel(-1, vChunk[chunkID], 0);
+    Mix_VolumeChunk(chunk[chunkID], volume);
+    Mix_PlayChannel(-1, chunk[chunkID], 0);
 }
 
 /* ******************************************** */
@@ -202,11 +200,11 @@ Mix_Chunk* Music::loadChunk(std::string fileName)
 
 int Music::getVolume()
 {
-    return iVolume;
+    return volume;
 }
 
-void Music::setVolume(int iVolumeToUse)
+void Music::setVolume(int volumeToUse)
 {
-    iVolume = iVolumeToUse;
-    Mix_VolumeMusic(iVolumeToUse);
+    volume = volumeToUse;
+    Mix_VolumeMusic(volumeToUse);
 }

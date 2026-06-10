@@ -2,33 +2,31 @@
 
 /* ******************************************** */
 
-MenuOption::MenuOption(std::string sTextToUse, int iXPosToUse, int iYPosToUse)
+MenuOption::MenuOption(std::string textToUse, int xPosToUse, int yPosToUse)
 {
-    sText = sTextToUse;
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
+    text = textToUse;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
 }
-
-MenuOption::~MenuOption() {}
 
 /* ******************************************** */
 
 std::string MenuOption::getText()
 {
-    return sText;
+    return text;
 }
 
-void MenuOption::setText(std::string sTextToUse)
+void MenuOption::setText(std::string textToUse)
 {
-    sText = sTextToUse;
+    text = textToUse;
 }
 
 int MenuOption::getXPos()
 {
-    return iXPos;
+    return xPos;
 }
 
 int MenuOption::getYPos()
 {
-    return iYPos;
+    return yPos;
 }

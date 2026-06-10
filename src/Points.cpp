@@ -1,5 +1,5 @@
 /************************
- * @author £ukasz Jakowski
+ * @author ï¿½ukasz Jakowski
  * @since  20.04.2014 14:32
  * 
  ************************/
@@ -10,59 +10,48 @@
 
 /* ******************************************** */
 
-Points::Points(int iXPosToUse, int iYPosToUse, std::string sTextToUse)
+Points::Points(int xPosToUse, int yPosToUse, std::string textToUse)
 {
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
-    sText = sTextToUse;
-    iYLEFT = 96;
-
-    iW = 8;
-    iH = 16;
-
-    bDelete = false;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
+    text = textToUse;
 }
 
 Points::Points(
-    int iXPosToUse, int iYPosToUse, std::string sTextToUse, int iWToUse, int iHToUse)
+    int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse)
 {
-    iXPos = iXPosToUse;
-    iYPos = iYPosToUse;
-    sText = sTextToUse;
-    iYLEFT = 96;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
+    text = textToUse;
 
-    iW = iWToUse;
-    iH = iHToUse;
-
-    bDelete = false;
+    w = wToUse;
+    h = hToUse;
 }
-
-Points::~Points() {}
 
 /* ******************************************** */
 
 void Points::Update()
 {
-    if (iYLEFT > 0)
+    if (yleft > 0)
     {
-        iYPos -= 2;
-        iYLEFT -= 2;
+        yPos -= 2;
+        yleft -= 2;
     }
     else
     {
-        bDelete = true;
+        shouldDelete = true;
     }
 }
 
-void Points::Draw(SDL_Renderer* rR)
+void Points::Draw(SDL_Renderer& renderer)
 {
-    CCFG::getText()->Draw(
-        rR, sText, iXPos + (int) CCore::getMap()->getXPos(), iYPos, iW, iH);
+    CCFG::getText().Draw(
+        renderer, text, xPos + (int) CCore::getMap().getXPos(), yPos, w, h);
 }
 
 /* ******************************************** */
 
 bool Points::getDelete()
 {
-    return bDelete;
+    return shouldDelete;
 }

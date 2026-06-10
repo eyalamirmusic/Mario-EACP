@@ -6,58 +6,51 @@
 
 PauseMenu::PauseMenu()
 {
-    rPause.x = 220;
-    rPause.y = 140;
-    rPause.w = 360;
-    rPause.h = 142;
+    mo.createNew("RESUME", 0, 156);
+    mo.createNew("OPTIONS", 0, 180);
 
-    lMO.push_back(new MenuOption("RESUME", 0, 156));
-    lMO.push_back(new MenuOption("OPTIONS", 0, 180));
+    mo.createNew("QUIT TO MENU", 0, 228);
+    mo.createNew("QUIT TO DESKTOP", 0, 252);
 
-    lMO.push_back(new MenuOption("QUIT TO MENU", 0, 228));
-    lMO.push_back(new MenuOption("QUIT TO DESKTOP", 0, 252));
-
-    numOfMenuOptions = lMO.size();
+    numOfMenuOptions = mo.size();
 }
-
-PauseMenu::~PauseMenu() {}
 
 /* ******************************************** */
 
 void PauseMenu::Update() {}
 
-void PauseMenu::Draw(SDL_Renderer* rR)
+void PauseMenu::Draw(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(rR, 4, 4, 4, 235);
-    SDL_RenderFillRect(rR, &rPause);
-    SDL_SetRenderDrawColor(rR, 255, 255, 255, 255);
-    rPause.x += 1;
-    rPause.y += 1;
-    rPause.h -= 2;
-    rPause.w -= 2;
-    SDL_RenderDrawRect(rR, &rPause);
-    rPause.x -= 1;
-    rPause.y -= 1;
-    rPause.h += 2;
-    rPause.w += 2;
+    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 235);
+    SDL_RenderFillRect(&renderer, &pause);
+    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
+    pause.x += 1;
+    pause.y += 1;
+    pause.h -= 2;
+    pause.w -= 2;
+    SDL_RenderDrawRect(&renderer, &pause);
+    pause.x -= 1;
+    pause.y -= 1;
+    pause.h += 2;
+    pause.w += 2;
 
-    for (unsigned int i = 0; i < lMO.size(); i++)
+    for (int i = 0; i < mo.size(); i++)
     {
         if (i == activeMenuOption)
         {
-            CCFG::getText()->DrawCenterX(
-                rR, lMO[i]->getText(), lMO[i]->getYPos(), 16, 255, 255, 255);
+            CCFG::getText().DrawCenterX(
+                renderer, mo[i]->getText(), mo[i]->getYPos(), 16, 255, 255, 255);
         }
         else
         {
-            CCFG::getText()->DrawCenterX(
-                rR, lMO[i]->getText(), lMO[i]->getYPos(), 16, 90, 90, 90);
+            CCFG::getText().DrawCenterX(
+                renderer, mo[i]->getText(), mo[i]->getYPos(), 16, 90, 90, 90);
         }
     }
 
-    SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_NONE);
-    CCore::getMap()->setBackgroundColor(rR);
+    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
+    CCore::getMap().setBackgroundColor(renderer);
 }
 
 /* ******************************************** */
@@ -67,18 +60,18 @@ void PauseMenu::enter()
     switch (activeMenuOption)
     {
         case 0:
-            CCFG::getMM()->setViewID(CCFG::getMM()->eGame);
-            CCFG::getMusic()->PlayMusic();
+            CCFG::getMM().setViewID(CCFG::getMM().eGame);
+            CCFG::getMusic().PlayMusic();
             break;
         case 1:
-            CCFG::getMM()->getOptions()->setEscapeToMainMenu(false);
-            CCFG::getMM()->resetActiveOptionID(CCFG::getMM()->eOptions);
-            CCFG::getMM()->getOptions()->updateVolumeRect();
-            CCFG::getMM()->setViewID(CCFG::getMM()->eOptions);
+            CCFG::getMM().getOptions()->setEscapeToMainMenu(false);
+            CCFG::getMM().resetActiveOptionID(CCFG::getMM().eOptions);
+            CCFG::getMM().getOptions()->updateVolumeRect();
+            CCFG::getMM().setViewID(CCFG::getMM().eOptions);
             break;
         case 2:
-            CCore::getMap()->resetGameData();
-            CCFG::getMM()->setViewID(CCFG::getMM()->eMainMenu);
+            CCore::getMap().resetGameData();
+            CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
             break;
         case 3:
             CCore::quitGame = true;
@@ -88,11 +81,11 @@ void PauseMenu::enter()
 
 void PauseMenu::escape()
 {
-    CCFG::getMM()->setViewID(CCFG::getMM()->eGame);
-    CCFG::getMusic()->PauseMusic();
+    CCFG::getMM().setViewID(CCFG::getMM().eGame);
+    CCFG::getMusic().PauseMusic();
 }
 
-void PauseMenu::updateActiveButton(int iDir)
+void PauseMenu::updateActiveButton(int dir)
 {
-    Menu::updateActiveButton(iDir);
+    Menu::updateActiveButton(dir);
 }

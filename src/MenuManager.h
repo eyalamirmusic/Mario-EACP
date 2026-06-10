@@ -8,12 +8,12 @@
 #include "LevelEditor.h"
 #include "OptionsMenu.h"
 #include "PauseMenu.h"
+#include <ea_data_structures/Pointers/OwningPointer.h>
 
 class MenuManager
 {
 public:
     MenuManager();
-    ~MenuManager();
 
     enum gameState
     {
@@ -27,14 +27,14 @@ public:
     };
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
-    void setBackgroundColor(SDL_Renderer* rR);
+    void setBackgroundColor(SDL_Renderer& renderer);
 
     void enter();
     void escape();
     void setKey(int keyID);
-    void keyPressed(int iDir);
+    void keyPressed(int dir);
 
     void resetActiveOptionID(gameState ID);
 
@@ -42,7 +42,7 @@ public:
     void setViewID(gameState viewID);
 
     CIMG* getActiveOption();
-    void setActiveOption(SDL_Renderer* rR);
+    void setActiveOption(SDL_Renderer& renderer);
 
     LoadingMenu* getLoadingMenu();
     AboutMenu* getAboutMenu();
@@ -52,16 +52,16 @@ public:
     OptionsMenu* getOptions();
 
 private:
-    CIMG* activeOption;
+    EA::OwningPointer<CIMG> activeOption;
 
-    MainMenu* oMainMenu;
-    LoadingMenu* oLoadingMenu;
-    AboutMenu* oAboutMenu;
-    OptionsMenu* oOptionsMenu;
-    PauseMenu* oPauseMenu;
-    //Console* oConsole;
-    //LevelEditor* oLE;
+    EA::OwningPointer<MainMenu> mainMenu;
+    EA::OwningPointer<LoadingMenu> loadingMenu;
+    EA::OwningPointer<AboutMenu> aboutMenu;
+    EA::OwningPointer<OptionsMenu> optionsMenu;
+    EA::OwningPointer<PauseMenu> pauseMenu;
+    //EA::OwningPointer<Console> console;
+    //EA::OwningPointer<LevelEditor> le;
 
 public:
-    gameState currentGameState;
+    gameState currentGameState = eMainMenu;
 };

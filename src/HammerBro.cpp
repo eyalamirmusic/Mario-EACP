@@ -5,39 +5,29 @@
 
 /* ******************************************** */
 
-HammerBro::HammerBro(int iXPos, int iYPos)
+HammerBro::HammerBro(int xPos, int yPos)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos + 18;
+    xPos = (float) xPos;
+    yPos = (float) yPos + 18;
 
-    moveDIR = true;
     moveDirection = true;
     moveSpeed = 1;
     minionState = 0;
 
-    iHitBoxX = 32;
-    iHitBoxY = 48;
+    hitBoxX = 32;
+    hitBoxY = 48;
 
-    iBlockID =
-        CCore::getMap()->getLevelType() == 0 || CCore::getMap()->getLevelType() == 4
+    blockID =
+        CCore::getMap().getLevelType() == 0 || CCore::getMap().getLevelType() == 4
             ? 43
             : 45;
-
-    moveDistance = 16.0f;
-
-    newY = true;
 
     srand((unsigned) time(NULL));
 
     nextJumpFrameID = rand() % 175 + 125;
     currentJumpDistance = 0;
     jumpDistance = 0;
-
-    hammerID = 0;
-    nextHammerFrameID = 65;
 }
-
-HammerBro::~HammerBro() {}
 
 /* ******************************************** */
 
@@ -46,9 +36,9 @@ void HammerBro::Update()
     if (minionState != -2)
     {
         moveDirection =
-            !(CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos()
-                  + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-              > fXPos + iHitBoxX / 2);
+            !(CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+                  + CCore::getMap().getPlayer().getHitBoxX() / 2
+              > xPos + hitBoxX / 2);
 
         if (moveDistance > 0)
         {
@@ -56,29 +46,29 @@ void HammerBro::Update()
 
             if (jumpState == 1)
             {
-                fXPos += moveDIR ? -0.5f : 0.5f;
+                xPos += moveDIR ? -0.5f : 0.5f;
             }
             if (moveDIR)
             {
-                if (!CCore::getMap()->checkCollisionLB(
-                        (int) fXPos - moveSpeed, (int) fYPos - 2, iHitBoxY, true)
-                    && !CCore::getMap()->checkCollisionLT(
-                        (int) fXPos - moveSpeed, (int) fYPos + 2, true))
+                if (!CCore::getMap().checkCollisionLB(
+                        (int) xPos - moveSpeed, (int) yPos - 2, hitBoxY, true)
+                    && !CCore::getMap().checkCollisionLT(
+                        (int) xPos - moveSpeed, (int) yPos + 2, true))
                 {
-                    fXPos += -0.5f;
+                    xPos += -0.5f;
                 }
             }
             else
             {
-                if (!CCore::getMap()->checkCollisionRB((int) fXPos + moveSpeed,
-                                                       (int) fYPos - 2,
-                                                       iHitBoxX,
-                                                       iHitBoxY,
-                                                       true)
-                    && !CCore::getMap()->checkCollisionRT(
-                        (int) fXPos + moveSpeed, (int) fYPos + 2, iHitBoxX, true))
+                if (!CCore::getMap().checkCollisionRB((int) xPos + moveSpeed,
+                                                      (int) yPos - 2,
+                                                      hitBoxX,
+                                                      hitBoxY,
+                                                      true)
+                    && !CCore::getMap().checkCollisionRT(
+                        (int) xPos + moveSpeed, (int) yPos + 2, hitBoxX, true))
                 {
-                    fXPos += 0.5f;
+                    xPos += 0.5f;
                 }
             }
         }
@@ -92,19 +82,19 @@ void HammerBro::Update()
         {
             if (newY)
             {
-                fYPos -= 4;
+                yPos -= 4;
                 currentJumpDistance -= 4;
             }
             else
             {
                 if (jumpDistance > 0)
                 {
-                    fYPos -= 4;
+                    yPos -= 4;
                     jumpDistance -= 4;
                 }
                 else
                 {
-                    fYPos += 4;
+                    yPos += 4;
                     currentJumpDistance -= 4;
                 }
             }
@@ -115,7 +105,7 @@ void HammerBro::Update()
             jumpDistance = 16;
             nextJumpFrameID = rand() % 295 + 215;
             jumpState = 1;
-            if (fYPos + iHitBoxY < CCFG::GAME_HEIGHT - 16 - 4 * 32)
+            if (yPos + hitBoxY < CCFG::GAME_HEIGHT - 16 - 4 * 32)
             {
                 newY = rand() % 3 == 0;
             }
@@ -132,24 +122,24 @@ void HammerBro::Update()
 
         if (nextHammerFrameID < 15)
         {
-            iBlockID = CCore::getMap()->getLevelType() == 0
-                               || CCore::getMap()->getLevelType() == 4
-                           ? 44
-                           : 46;
+            blockID = CCore::getMap().getLevelType() == 0
+                              || CCore::getMap().getLevelType() == 4
+                          ? 44
+                          : 46;
         }
         else
         {
-            iBlockID = CCore::getMap()->getLevelType() == 0
-                               || CCore::getMap()->getLevelType() == 4
-                           ? 43
-                           : 45;
+            blockID = CCore::getMap().getLevelType() == 0
+                              || CCore::getMap().getLevelType() == 4
+                          ? 43
+                          : 45;
         }
 
         if (nextHammerFrameID < 0)
         {
             nextHammerFrameID = rand() % 95 + 95;
-            CCore::getMap()->addHammer(
-                (int) (fXPos + iHitBoxX / 2), (int) (fYPos - 18), !moveDirection);
+            CCore::getMap().addHammer(
+                (int) (xPos + hitBoxX / 2), (int) (yPos - 18), !moveDirection);
             if (hammerID < 2 - rand() % 2)
             {
                 ++hammerID;
@@ -171,19 +161,19 @@ void HammerBro::Update()
     }
 }
 
-void HammerBro::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void HammerBro::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos - 18,
-                   moveDirection);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos - 18,
+                  moveDirection);
     }
     else
     {
-        iIMG->DrawVert(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos - 18);
+        img->DrawVert(
+            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos - 18);
     }
 }
 
@@ -194,10 +184,10 @@ void HammerBro::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap()->checkCollisionLB(
-                (int) fXPos + 2, (int) fYPos + 2, iHitBoxY, true)
-            && !CCore::getMap()->checkCollisionRB(
-                (int) fXPos - 2, (int) fYPos + 2, iHitBoxX, iHitBoxY, true))
+        if (!CCore::getMap().checkCollisionLB(
+                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
+            && !CCore::getMap().checkCollisionRB(
+                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true))
         {
             Minion::physicsState2();
         }
@@ -212,13 +202,13 @@ void HammerBro::minionPhysics()
 
 void HammerBro::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap()->getPlayer()->getStarEffect() || TOP)
+    if (CCore::getMap().getPlayer().getStarEffect() || TOP)
     {
         setMinionState(-2);
     }
     else
     {
-        CCore::getMap()->playerDeath(true, false);
+        CCore::getMap().playerDeath(true, false);
     }
 }
 

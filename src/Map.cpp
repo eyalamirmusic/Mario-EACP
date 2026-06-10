@@ -6,57 +6,18 @@
 
 /* ******************************************** */
 
-Map::Map() {}
-
-Map::Map(SDL_Renderer* rR)
+Map::Map(SDL_Renderer& renderer)
 {
-    oPlayer = new Player(rR, 84, 368);
+    player = new Player(renderer, 84, 368);
 
-    currentLevelID = 0;
+    CCFG::getText().setFont(renderer, "font");
 
-    iMapWidth = 0;
-    iMapHeight = 0;
-    iLevelType = 0;
-
-    drawLines = false;
-    fXPos = 0;
-    fYPos = 0;
-
-    inEvent = false;
-
-    iSpawnPointID = 0;
-
-    bMoveMap = true;
-
-    iFrameID = 0;
-
-    bTP = false;
-
-    CCFG::getText()->setFont(rR, "font");
-
-    oEvent = new Event();
-    oFlag = NULL;
+    event = new Event();
 
     srand((unsigned) time(NULL));
 
-    loadGameData(rR);
+    loadGameData(renderer);
     loadLVL();
-}
-
-Map::~Map()
-{
-    for (std::vector<Block*>::iterator i = vBlock.begin(); i != vBlock.end(); i++)
-    {
-        delete (*i);
-    }
-
-    for (std::vector<Block*>::iterator i = vMinion.begin(); i != vMinion.end(); i++)
-    {
-        delete (*i);
-    }
-
-    delete oEvent;
-    delete oFlag;
 }
 
 /* ******************************************** */
@@ -65,7 +26,7 @@ void Map::Update()
 {
     UpdateBlocks();
 
-    if (!oPlayer->getInLevelAnimation())
+    if (!player->getInLevelAnimation())
     {
         UpdateMinionBlokcs();
 
@@ -75,24 +36,24 @@ void Map::Update()
         {
             UpdatePlayer();
 
-            ++iFrameID;
-            if (iFrameID > 32)
+            ++frameID;
+            if (frameID > 32)
             {
-                iFrameID = 0;
-                if (iMapTime > 0)
+                frameID = 0;
+                if (mapTime > 0)
                 {
-                    --iMapTime;
-                    if (iMapTime == 90)
+                    --mapTime;
+                    if (mapTime == 90)
                     {
-                        CCFG::getMusic()->StopMusic();
-                        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cLOWTIME);
+                        CCFG::getMusic().StopMusic();
+                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cLOWTIME);
                     }
-                    else if (iMapTime == 86)
+                    else if (mapTime == 86)
                     {
-                        CCFG::getMusic()->changeMusic(true, true);
+                        CCFG::getMusic().changeMusic(true, true);
                     }
 
-                    if (iMapTime <= 0)
+                    if (mapTime <= 0)
                     {
                         playerDeath(true, true);
                     }
@@ -101,114 +62,108 @@ void Map::Update()
         }
         else
         {
-            oEvent->Animation();
+            event->Animation();
         }
 
-        for (unsigned int i = 0; i < vPlatform.size(); i++)
+        for (int i = 0; i < platform.size(); i++)
         {
-            vPlatform[i]->Update();
+            platform[i]->Update();
         }
     }
     else
     {
-        oPlayer->powerUPAnimation();
+        player->powerUPAnimation();
     }
 
-    for (unsigned int i = 0; i < lBlockDebris.size(); i++)
+    for (int i = 0; i < blockDebris.size(); i++)
     {
-        if (lBlockDebris[i]->getDebrisState() != -1)
+        if (blockDebris[i]->getDebrisState() != -1)
         {
-            lBlockDebris[i]->Update();
+            blockDebris[i]->Update();
         }
         else
         {
-            delete lBlockDebris[i];
-            lBlockDebris.erase(lBlockDebris.begin() + i);
+            blockDebris.removeAt(i);
         }
     }
 
-    for (unsigned int i = 0; i < lPoints.size(); i++)
+    for (int i = 0; i < points.size(); i++)
     {
-        if (!lPoints[i]->getDelete())
+        if (!points[i]->getDelete())
         {
-            lPoints[i]->Update();
+            points[i]->Update();
         }
         else
         {
-            delete lPoints[i];
-            lPoints.erase(lPoints.begin() + i);
+            points.removeAt(i);
         }
     }
 
-    for (unsigned int i = 0; i < lCoin.size(); i++)
+    for (int i = 0; i < coin.size(); i++)
     {
-        if (!lCoin[i]->getDelete())
+        if (!coin[i]->getDelete())
         {
-            lCoin[i]->Update();
+            coin[i]->Update();
         }
         else
         {
-            lPoints.push_back(
-                new Points(lCoin[i]->getXPos(), lCoin[i]->getYPos(), "200"));
-            delete lCoin[i];
-            lCoin.erase(lCoin.begin() + i);
+            points.add(new Points(coin[i]->getXPos(), coin[i]->getYPos(), "200"));
+            coin.removeAt(i);
         }
     }
 }
 
 void Map::UpdatePlayer()
 {
-    oPlayer->Update();
+    player->Update();
     checkSpawnPoint();
 }
 
 void Map::UpdateMinions()
 {
-    for (int i = 0; i < iMinionListSize; i++)
+    for (int i = 0; i < minionListSize; i++)
     {
-        for (int j = 0, jSize = lMinion[i].size(); j < jSize; j++)
+        for (int j = 0, jSize = minion[i].size(); j < jSize; j++)
         {
-            if (lMinion[i][j]->updateMinion())
+            if (minion[i][j]->updateMinion())
             {
-                lMinion[i][j]->Update();
+                minion[i][j]->Update();
             }
         }
     }
 
     // ----- UPDATE MINION LIST ID
-    for (int i = 0; i < iMinionListSize; i++)
+    for (int i = 0; i < minionListSize; i++)
     {
-        for (int j = 0, jSize = lMinion[i].size(); j < jSize; j++)
+        for (int j = 0, jSize = minion[i].size(); j < jSize; j++)
         {
-            if (lMinion[i][j]->minionSpawned)
+            if (minion[i][j]->minionSpawned)
             {
-                if (lMinion[i][j]->minionState == -1)
+                if (minion[i][j]->minionState == -1)
                 {
-                    delete lMinion[i][j];
-                    lMinion[i].erase(lMinion[i].begin() + j);
-                    jSize = lMinion[i].size();
+                    minion[i].removeAt(j);
+                    jSize = minion[i].size();
                     continue;
                 }
 
-                if (floor(lMinion[i][j]->fXPos / 160) != i)
+                if (floor(minion[i][j]->xPos / 160) != i)
                 {
-                    lMinion[(int) floor((int) lMinion[i][j]->fXPos / 160)].push_back(
-                        lMinion[i][j]);
-                    lMinion[i].erase(lMinion[i].begin() + j);
-                    jSize = lMinion[i].size();
+                    minion[(int) floor((int) minion[i][j]->xPos / 160)].add(
+                        std::move(minion[i][j]));
+                    minion[i].removeAt(j);
+                    jSize = minion[i].size();
                 }
             }
         }
     }
 
-    for (unsigned int i = 0; i < lBubble.size(); i++)
+    for (int i = 0; i < bubble.size(); i++)
     {
-        lBubble[i]->Update();
+        bubble[i]->Update();
 
-        if (lBubble[i]->getDestroy())
+        if (bubble[i]->getDestroy())
         {
-            delete lBubble[i];
-            lBubble.erase(lBubble.begin() + i);
+            bubble.removeAt(i);
         }
     }
 }
@@ -216,144 +171,144 @@ void Map::UpdateMinions()
 void Map::UpdateMinionsCollisions()
 {
     // ----- COLLISIONS
-    for (int i = 0; i < iMinionListSize; i++)
+    for (int i = 0; i < minionListSize; i++)
     {
-        for (unsigned int j = 0; j < lMinion[i].size(); j++)
+        for (int j = 0; j < minion[i].size(); j++)
         {
-            if (!lMinion[i][j]
-                     ->collisionOnlyWithPlayer /*&& lMinion[i][j]->minionSpawned*/
-                && lMinion[i][j]->deadTime < 0)
+            if (!minion[i][j]
+                     ->collisionOnlyWithPlayer /*&& minion[i][j]->minionSpawned*/
+                && minion[i][j]->deadTime < 0)
             {
                 // ----- WITH MINIONS IN SAME LIST
-                for (unsigned int k = j + 1; k < lMinion[i].size(); k++)
+                for (int k = j + 1; k < minion[i].size(); k++)
                 {
-                    if (!lMinion[i][k]
-                             ->collisionOnlyWithPlayer /*&& lMinion[i][k]->minionSpawned*/
-                        && lMinion[i][k]->deadTime < 0)
+                    if (!minion[i][k]
+                             ->collisionOnlyWithPlayer /*&& minion[i][k]->minionSpawned*/
+                        && minion[i][k]->deadTime < 0)
                     {
-                        if (lMinion[i][j]->getXPos() < lMinion[i][k]->getXPos())
+                        if (minion[i][j]->getXPos() < minion[i][k]->getXPos())
                         {
-                            if (lMinion[i][j]->getXPos() + lMinion[i][j]->iHitBoxX
-                                    >= lMinion[i][k]->getXPos()
-                                && lMinion[i][j]->getXPos() + lMinion[i][j]->iHitBoxX
-                                       <= lMinion[i][k]->getXPos()
-                                              + lMinion[i][k]->iHitBoxX
-                                && ((lMinion[i][j]->getYPos()
-                                         <= lMinion[i][k]->getYPos()
-                                                + lMinion[i][k]->iHitBoxY
-                                     && lMinion[i][j]->getYPos()
-                                                + lMinion[i][j]->iHitBoxY
-                                            >= lMinion[i][k]->getYPos()
-                                                   + lMinion[i][k]->iHitBoxY)
-                                    || (lMinion[i][k]->getYPos()
-                                            <= lMinion[i][j]->getYPos()
-                                                   + lMinion[i][j]->iHitBoxY
-                                        && lMinion[i][k]->getYPos()
-                                                   + lMinion[i][k]->iHitBoxY
-                                               >= lMinion[i][j]->getYPos()
-                                                      + lMinion[i][j]->iHitBoxY)))
+                            if (minion[i][j]->getXPos() + minion[i][j]->hitBoxX
+                                    >= minion[i][k]->getXPos()
+                                && minion[i][j]->getXPos() + minion[i][j]->hitBoxX
+                                       <= minion[i][k]->getXPos()
+                                              + minion[i][k]->hitBoxX
+                                && ((minion[i][j]->getYPos()
+                                         <= minion[i][k]->getYPos()
+                                                + minion[i][k]->hitBoxY
+                                     && minion[i][j]->getYPos()
+                                                + minion[i][j]->hitBoxY
+                                            >= minion[i][k]->getYPos()
+                                                   + minion[i][k]->hitBoxY)
+                                    || (minion[i][k]->getYPos()
+                                            <= minion[i][j]->getYPos()
+                                                   + minion[i][j]->hitBoxY
+                                        && minion[i][k]->getYPos()
+                                                   + minion[i][k]->hitBoxY
+                                               >= minion[i][j]->getYPos()
+                                                      + minion[i][j]->hitBoxY)))
                             {
-                                if (lMinion[i][j]->killOtherUnits
-                                    && lMinion[i][j]->moveSpeed > 0
-                                    && lMinion[i][k]->minionSpawned)
+                                if (minion[i][j]->killOtherUnits
+                                    && minion[i][j]->moveSpeed > 0
+                                    && minion[i][k]->minionSpawned)
                                 {
-                                    lMinion[i][k]->setMinionState(-2);
-                                    lMinion[i][j]->collisionWithAnotherUnit();
+                                    minion[i][k]->setMinionState(-2);
+                                    minion[i][j]->collisionWithAnotherUnit();
                                 }
 
-                                if (lMinion[i][k]->killOtherUnits
-                                    && lMinion[i][k]->moveSpeed > 0
-                                    && lMinion[i][j]->minionSpawned)
+                                if (minion[i][k]->killOtherUnits
+                                    && minion[i][k]->moveSpeed > 0
+                                    && minion[i][j]->minionSpawned)
                                 {
-                                    lMinion[i][j]->setMinionState(-2);
-                                    lMinion[i][k]->collisionWithAnotherUnit();
+                                    minion[i][j]->setMinionState(-2);
+                                    minion[i][k]->collisionWithAnotherUnit();
                                 }
 
-                                if (lMinion[i][j]->getYPos() - 4
-                                        <= lMinion[i][k]->getYPos()
-                                               + lMinion[i][k]->iHitBoxY
-                                    && lMinion[i][j]->getYPos() + 4
-                                           >= lMinion[i][k]->getYPos()
-                                                  + lMinion[i][k]->iHitBoxY)
+                                if (minion[i][j]->getYPos() - 4
+                                        <= minion[i][k]->getYPos()
+                                               + minion[i][k]->hitBoxY
+                                    && minion[i][j]->getYPos() + 4
+                                           >= minion[i][k]->getYPos()
+                                                  + minion[i][k]->hitBoxY)
                                 {
-                                    lMinion[i][k]->onAnotherMinion = true;
+                                    minion[i][k]->onAnotherMinion = true;
                                 }
-                                else if (lMinion[i][k]->getYPos() - 4
-                                             <= lMinion[i][j]->getYPos()
-                                                    + lMinion[i][j]->iHitBoxY
-                                         && lMinion[i][k]->getYPos() + 4
-                                                >= lMinion[i][j]->getYPos()
-                                                       + lMinion[i][j]->iHitBoxY)
+                                else if (minion[i][k]->getYPos() - 4
+                                             <= minion[i][j]->getYPos()
+                                                    + minion[i][j]->hitBoxY
+                                         && minion[i][k]->getYPos() + 4
+                                                >= minion[i][j]->getYPos()
+                                                       + minion[i][j]->hitBoxY)
                                 {
-                                    lMinion[i][j]->onAnotherMinion = true;
+                                    minion[i][j]->onAnotherMinion = true;
                                 }
                                 else
                                 {
-                                    lMinion[i][j]->collisionEffect();
-                                    lMinion[i][k]->collisionEffect();
+                                    minion[i][j]->collisionEffect();
+                                    minion[i][k]->collisionEffect();
                                 }
                             }
                         }
                         else
                         {
-                            if (lMinion[i][k]->getXPos() + lMinion[i][k]->iHitBoxX
-                                    >= lMinion[i][j]->getXPos()
-                                && lMinion[i][k]->getXPos() + lMinion[i][k]->iHitBoxX
-                                       <= lMinion[i][j]->getXPos()
-                                              + lMinion[i][j]->iHitBoxX
-                                && ((lMinion[i][j]->getYPos()
-                                         <= lMinion[i][k]->getYPos()
-                                                + lMinion[i][k]->iHitBoxY
-                                     && lMinion[i][j]->getYPos()
-                                                + lMinion[i][j]->iHitBoxY
-                                            >= lMinion[i][k]->getYPos()
-                                                   + lMinion[i][k]->iHitBoxY)
-                                    || (lMinion[i][k]->getYPos()
-                                            <= lMinion[i][j]->getYPos()
-                                                   + lMinion[i][j]->iHitBoxY
-                                        && lMinion[i][k]->getYPos()
-                                                   + lMinion[i][k]->iHitBoxY
-                                               >= lMinion[i][j]->getYPos()
-                                                      + lMinion[i][j]->iHitBoxY)))
+                            if (minion[i][k]->getXPos() + minion[i][k]->hitBoxX
+                                    >= minion[i][j]->getXPos()
+                                && minion[i][k]->getXPos() + minion[i][k]->hitBoxX
+                                       <= minion[i][j]->getXPos()
+                                              + minion[i][j]->hitBoxX
+                                && ((minion[i][j]->getYPos()
+                                         <= minion[i][k]->getYPos()
+                                                + minion[i][k]->hitBoxY
+                                     && minion[i][j]->getYPos()
+                                                + minion[i][j]->hitBoxY
+                                            >= minion[i][k]->getYPos()
+                                                   + minion[i][k]->hitBoxY)
+                                    || (minion[i][k]->getYPos()
+                                            <= minion[i][j]->getYPos()
+                                                   + minion[i][j]->hitBoxY
+                                        && minion[i][k]->getYPos()
+                                                   + minion[i][k]->hitBoxY
+                                               >= minion[i][j]->getYPos()
+                                                      + minion[i][j]->hitBoxY)))
                             {
-                                if (lMinion[i][j]->killOtherUnits
-                                    && lMinion[i][j]->moveSpeed > 0
-                                    && lMinion[i][k]->minionSpawned)
+                                if (minion[i][j]->killOtherUnits
+                                    && minion[i][j]->moveSpeed > 0
+                                    && minion[i][k]->minionSpawned)
                                 {
-                                    lMinion[i][k]->setMinionState(-2);
-                                    lMinion[i][j]->collisionWithAnotherUnit();
+                                    minion[i][k]->setMinionState(-2);
+                                    minion[i][j]->collisionWithAnotherUnit();
                                 }
 
-                                if (lMinion[i][k]->killOtherUnits
-                                    && lMinion[i][k]->moveSpeed > 0
-                                    && lMinion[i][j]->minionSpawned)
+                                if (minion[i][k]->killOtherUnits
+                                    && minion[i][k]->moveSpeed > 0
+                                    && minion[i][j]->minionSpawned)
                                 {
-                                    lMinion[i][j]->setMinionState(-2);
-                                    lMinion[i][k]->collisionWithAnotherUnit();
+                                    minion[i][j]->setMinionState(-2);
+                                    minion[i][k]->collisionWithAnotherUnit();
                                 }
 
-                                if (lMinion[i][j]->getYPos() - 4
-                                        <= lMinion[i][k]->getYPos()
-                                               + lMinion[i][k]->iHitBoxY
-                                    && lMinion[i][j]->getYPos() + 4
-                                           >= lMinion[i][k]->getYPos()
-                                                  + lMinion[i][k]->iHitBoxY)
+                                if (minion[i][j]->getYPos() - 4
+                                        <= minion[i][k]->getYPos()
+                                               + minion[i][k]->hitBoxY
+                                    && minion[i][j]->getYPos() + 4
+                                           >= minion[i][k]->getYPos()
+                                                  + minion[i][k]->hitBoxY)
                                 {
-                                    lMinion[i][k]->onAnotherMinion = true;
+                                    minion[i][k]->onAnotherMinion = true;
                                 }
-                                else if (lMinion[i][k]->getYPos() - 4
-                                             <= lMinion[i][j]->getYPos()
-                                                    + lMinion[i][j]->iHitBoxY
-                                         && lMinion[i][k]->getYPos() + 4
-                                                >= lMinion[i][j]->getYPos()
-                                                       + lMinion[i][j]->iHitBoxY)
+                                else if (minion[i][k]->getYPos() - 4
+                                             <= minion[i][j]->getYPos()
+                                                    + minion[i][j]->hitBoxY
+                                         && minion[i][k]->getYPos() + 4
+                                                >= minion[i][j]->getYPos()
+                                                       + minion[i][j]->hitBoxY)
                                 {
-                                    lMinion[i][j]->onAnotherMinion = true;
+                                    minion[i][j]->onAnotherMinion = true;
                                 }
                                 else
                                 {
-                                    lMinion[i][j]->collisionEffect();
-                                    lMinion[i][k]->collisionEffect();
+                                    minion[i][j]->collisionEffect();
+                                    minion[i][k]->collisionEffect();
                                 }
                             }
                         }
@@ -361,154 +316,149 @@ void Map::UpdateMinionsCollisions()
                 }
 
                 // ----- WITH MINIONS IN OTHER LIST
-                if (i + 1 < iMinionListSize)
+                if (i + 1 < minionListSize)
                 {
-                    for (unsigned int k = 0; k < lMinion[i + 1].size(); k++)
+                    for (int k = 0; k < minion[i + 1].size(); k++)
                     {
-                        if (!lMinion[i + 1][k]
-                                 ->collisionOnlyWithPlayer /*&& lMinion[i + 1][k]->minionSpawned*/
-                            && lMinion[i + 1][k]->deadTime < 0)
+                        if (!minion[i + 1][k]
+                                 ->collisionOnlyWithPlayer /*&& minion[i + 1][k]->minionSpawned*/
+                            && minion[i + 1][k]->deadTime < 0)
                         {
-                            if (lMinion[i][j]->getXPos()
-                                < lMinion[i + 1][k]->getXPos())
+                            if (minion[i][j]->getXPos()
+                                < minion[i + 1][k]->getXPos())
                             {
-                                if (lMinion[i][j]->getXPos()
-                                            + lMinion[i][j]->iHitBoxX
-                                        >= lMinion[i + 1][k]->getXPos()
-                                    && lMinion[i][j]->getXPos()
-                                               + lMinion[i][j]->iHitBoxX
-                                           <= lMinion[i + 1][k]->getXPos()
-                                                  + lMinion[i + 1][k]->iHitBoxX
-                                    && ((lMinion[i][j]->getYPos()
-                                             <= lMinion[i + 1][k]->getYPos()
-                                                    + lMinion[i + 1][k]->iHitBoxY
-                                         && lMinion[i][j]->getYPos()
-                                                    + lMinion[i][j]->iHitBoxY
-                                                >= lMinion[i + 1][k]->getYPos()
-                                                       + lMinion[i + 1][k]->iHitBoxY)
-                                        || (lMinion[i + 1][k]->getYPos()
-                                                <= lMinion[i][j]->getYPos()
-                                                       + lMinion[i][j]->iHitBoxY
-                                            && lMinion[i + 1][k]->getYPos()
-                                                       + lMinion[i + 1][k]->iHitBoxY
-                                                   >= lMinion[i][j]->getYPos()
-                                                          + lMinion[i][j]
-                                                                ->iHitBoxY)))
+                                if (minion[i][j]->getXPos() + minion[i][j]->hitBoxX
+                                        >= minion[i + 1][k]->getXPos()
+                                    && minion[i][j]->getXPos()
+                                               + minion[i][j]->hitBoxX
+                                           <= minion[i + 1][k]->getXPos()
+                                                  + minion[i + 1][k]->hitBoxX
+                                    && ((minion[i][j]->getYPos()
+                                             <= minion[i + 1][k]->getYPos()
+                                                    + minion[i + 1][k]->hitBoxY
+                                         && minion[i][j]->getYPos()
+                                                    + minion[i][j]->hitBoxY
+                                                >= minion[i + 1][k]->getYPos()
+                                                       + minion[i + 1][k]->hitBoxY)
+                                        || (minion[i + 1][k]->getYPos()
+                                                <= minion[i][j]->getYPos()
+                                                       + minion[i][j]->hitBoxY
+                                            && minion[i + 1][k]->getYPos()
+                                                       + minion[i + 1][k]->hitBoxY
+                                                   >= minion[i][j]->getYPos()
+                                                          + minion[i][j]->hitBoxY)))
                                 {
-                                    if (lMinion[i][j]->killOtherUnits
-                                        && lMinion[i][j]->moveSpeed > 0
-                                        && lMinion[i + 1][k]->minionSpawned)
+                                    if (minion[i][j]->killOtherUnits
+                                        && minion[i][j]->moveSpeed > 0
+                                        && minion[i + 1][k]->minionSpawned)
                                     {
-                                        lMinion[i + 1][k]->setMinionState(-2);
-                                        lMinion[i][j]->collisionWithAnotherUnit();
+                                        minion[i + 1][k]->setMinionState(-2);
+                                        minion[i][j]->collisionWithAnotherUnit();
                                     }
 
-                                    if (lMinion[i + 1][k]->killOtherUnits
-                                        && lMinion[i + 1][k]->moveSpeed > 0
-                                        && lMinion[i][j]->minionSpawned)
+                                    if (minion[i + 1][k]->killOtherUnits
+                                        && minion[i + 1][k]->moveSpeed > 0
+                                        && minion[i][j]->minionSpawned)
                                     {
-                                        lMinion[i][j]->setMinionState(-2);
-                                        lMinion[i + 1][k]
-                                            ->collisionWithAnotherUnit();
+                                        minion[i][j]->setMinionState(-2);
+                                        minion[i + 1][k]->collisionWithAnotherUnit();
                                     }
 
-                                    if (lMinion[i][j]->getYPos() - 4
-                                            <= lMinion[i + 1][k]->getYPos()
-                                                   + lMinion[i + 1][k]->iHitBoxY
-                                        && lMinion[i][j]->getYPos() + 4
-                                               >= lMinion[i + 1][k]->getYPos()
-                                                      + lMinion[i + 1][k]->iHitBoxY)
+                                    if (minion[i][j]->getYPos() - 4
+                                            <= minion[i + 1][k]->getYPos()
+                                                   + minion[i + 1][k]->hitBoxY
+                                        && minion[i][j]->getYPos() + 4
+                                               >= minion[i + 1][k]->getYPos()
+                                                      + minion[i + 1][k]->hitBoxY)
                                     {
-                                        lMinion[i + 1][k]->onAnotherMinion = true;
+                                        minion[i + 1][k]->onAnotherMinion = true;
                                     }
-                                    else if (lMinion[i + 1][k]->getYPos() - 4
-                                                 <= lMinion[i][j]->getYPos()
-                                                        + lMinion[i][j]->iHitBoxY
-                                             && lMinion[i + 1][k]->getYPos() + 4
-                                                    >= lMinion[i][j]->getYPos()
-                                                           + lMinion[i][j]->iHitBoxY)
+                                    else if (minion[i + 1][k]->getYPos() - 4
+                                                 <= minion[i][j]->getYPos()
+                                                        + minion[i][j]->hitBoxY
+                                             && minion[i + 1][k]->getYPos() + 4
+                                                    >= minion[i][j]->getYPos()
+                                                           + minion[i][j]->hitBoxY)
                                     {
-                                        lMinion[i][j]->onAnotherMinion = true;
+                                        minion[i][j]->onAnotherMinion = true;
                                     }
                                     else
                                     {
-                                        lMinion[i][j]->collisionEffect();
-                                        lMinion[i + 1][k]->collisionEffect();
+                                        minion[i][j]->collisionEffect();
+                                        minion[i + 1][k]->collisionEffect();
                                     }
                                 }
                             }
                             else
                             {
-                                if (lMinion[i + 1][k]->getXPos()
-                                            + lMinion[i + 1][k]->iHitBoxX
-                                        >= lMinion[i][j]->getXPos()
-                                    && lMinion[i + 1][k]->getXPos()
-                                               + lMinion[i + 1][k]->iHitBoxX
-                                           < lMinion[i][j]->getXPos()
-                                                 + lMinion[i][j]->iHitBoxX
-                                    && ((lMinion[i][j]->getYPos()
-                                             <= lMinion[i + 1][k]->getYPos()
-                                                    + lMinion[i + 1][k]->iHitBoxY
-                                         && lMinion[i][j]->getYPos()
-                                                    + lMinion[i][j]->iHitBoxY
-                                                >= lMinion[i + 1][k]->getYPos()
-                                                       + lMinion[i + 1][k]->iHitBoxY)
-                                        || (lMinion[i + 1][k]->getYPos()
-                                                <= lMinion[i][j]->getYPos()
-                                                       + lMinion[i][j]->iHitBoxY
-                                            && lMinion[i + 1][k]->getYPos()
-                                                       + lMinion[i + 1][k]->iHitBoxY
-                                                   >= lMinion[i][j]->getYPos()
-                                                          + lMinion[i][j]
-                                                                ->iHitBoxY)))
+                                if (minion[i + 1][k]->getXPos()
+                                            + minion[i + 1][k]->hitBoxX
+                                        >= minion[i][j]->getXPos()
+                                    && minion[i + 1][k]->getXPos()
+                                               + minion[i + 1][k]->hitBoxX
+                                           < minion[i][j]->getXPos()
+                                                 + minion[i][j]->hitBoxX
+                                    && ((minion[i][j]->getYPos()
+                                             <= minion[i + 1][k]->getYPos()
+                                                    + minion[i + 1][k]->hitBoxY
+                                         && minion[i][j]->getYPos()
+                                                    + minion[i][j]->hitBoxY
+                                                >= minion[i + 1][k]->getYPos()
+                                                       + minion[i + 1][k]->hitBoxY)
+                                        || (minion[i + 1][k]->getYPos()
+                                                <= minion[i][j]->getYPos()
+                                                       + minion[i][j]->hitBoxY
+                                            && minion[i + 1][k]->getYPos()
+                                                       + minion[i + 1][k]->hitBoxY
+                                                   >= minion[i][j]->getYPos()
+                                                          + minion[i][j]->hitBoxY)))
                                 {
-                                    if (lMinion[i][j]->killOtherUnits
-                                        && lMinion[i][j]->moveSpeed > 0
-                                        && lMinion[i + 1][k]->minionSpawned)
+                                    if (minion[i][j]->killOtherUnits
+                                        && minion[i][j]->moveSpeed > 0
+                                        && minion[i + 1][k]->minionSpawned)
                                     {
-                                        lMinion[i + 1][k]->setMinionState(-2);
-                                        lMinion[i][j]->collisionWithAnotherUnit();
+                                        minion[i + 1][k]->setMinionState(-2);
+                                        minion[i][j]->collisionWithAnotherUnit();
                                     }
 
-                                    if (lMinion[i + 1][k]->killOtherUnits
-                                        && lMinion[i + 1][k]->moveSpeed > 0
-                                        && lMinion[i][j]->minionSpawned)
+                                    if (minion[i + 1][k]->killOtherUnits
+                                        && minion[i + 1][k]->moveSpeed > 0
+                                        && minion[i][j]->minionSpawned)
                                     {
-                                        lMinion[i][j]->setMinionState(-2);
-                                        lMinion[i + 1][k]
-                                            ->collisionWithAnotherUnit();
+                                        minion[i][j]->setMinionState(-2);
+                                        minion[i + 1][k]->collisionWithAnotherUnit();
                                     }
                                     /*
-									if(lMinion[i][j]->getYPos() + lMinion[i][j]->iHitBoxY < lMinion[i + 1][k]->getYPos() + lMinion[i + 1][k]->iHitBoxY) {
-										lMinion[i][j]->onAnotherMinion = true;
+									if(minion[i][j]->getYPos() + minion[i][j]->hitBoxY < minion[i + 1][k]->getYPos() + minion[i + 1][k]->hitBoxY) {
+										minion[i][j]->onAnotherMinion = true;
 										continue;
 									} else {
-										lMinion[i + 1][k]->onAnotherMinion = true;
+										minion[i + 1][k]->onAnotherMinion = true;
 										continue;
 									}*/
 
-                                    if (lMinion[i][j]->getYPos() - 4
-                                            <= lMinion[i + 1][k]->getYPos()
-                                                   + lMinion[i + 1][k]->iHitBoxY
-                                        && lMinion[i][j]->getYPos() + 4
-                                               >= lMinion[i + 1][k]->getYPos()
-                                                      + lMinion[i + 1][k]->iHitBoxY)
+                                    if (minion[i][j]->getYPos() - 4
+                                            <= minion[i + 1][k]->getYPos()
+                                                   + minion[i + 1][k]->hitBoxY
+                                        && minion[i][j]->getYPos() + 4
+                                               >= minion[i + 1][k]->getYPos()
+                                                      + minion[i + 1][k]->hitBoxY)
                                     {
-                                        lMinion[i + 1][k]->onAnotherMinion = true;
+                                        minion[i + 1][k]->onAnotherMinion = true;
                                     }
-                                    else if (lMinion[i + 1][k]->getYPos() - 4
-                                                 <= lMinion[i][j]->getYPos()
-                                                        + lMinion[i][j]->iHitBoxY
-                                             && lMinion[i + 1][k]->getYPos() + 4
-                                                    >= lMinion[i][j]->getYPos()
-                                                           + lMinion[i][j]->iHitBoxY)
+                                    else if (minion[i + 1][k]->getYPos() - 4
+                                                 <= minion[i][j]->getYPos()
+                                                        + minion[i][j]->hitBoxY
+                                             && minion[i + 1][k]->getYPos() + 4
+                                                    >= minion[i][j]->getYPos()
+                                                           + minion[i][j]->hitBoxY)
                                     {
-                                        lMinion[i][j]->onAnotherMinion = true;
+                                        minion[i][j]->onAnotherMinion = true;
                                     }
                                     else
                                     {
-                                        lMinion[i][j]->collisionEffect();
-                                        lMinion[i + 1][k]->collisionEffect();
+                                        minion[i][j]->collisionEffect();
+                                        minion[i + 1][k]->collisionEffect();
                                     }
                                 }
                             }
@@ -519,48 +469,45 @@ void Map::UpdateMinionsCollisions()
         }
     }
 
-    if (!inEvent && !oPlayer->getInLevelAnimation())
+    if (!inEvent && !player->getInLevelAnimation())
     {
         // ----- COLLISION WITH PLAYER
-        for (int i = getListID(-(int) fXPos + oPlayer->getXPos())
-                     - (getListID(-(int) fXPos + oPlayer->getXPos()) > 0 ? 1 : 0),
-                 iSize = i + 2;
-             i < iSize;
+        for (int i = getListID(-(int) xPos + player->getXPos())
+                     - (getListID(-(int) xPos + player->getXPos()) > 0 ? 1 : 0),
+                 size = i + 2;
+             i < size;
              i++)
         {
-            for (unsigned int j = 0, jSize = lMinion[i].size(); j < jSize; j++)
+            for (int j = 0, jSize = minion[i].size(); j < jSize; j++)
             {
-                if (lMinion[i][j]->deadTime < 0)
+                if (minion[i][j]->deadTime < 0)
                 {
-                    if ((oPlayer->getXPos() - fXPos >= lMinion[i][j]->getXPos()
-                         && oPlayer->getXPos() - fXPos
-                                <= lMinion[i][j]->getXPos()
-                                       + lMinion[i][j]->iHitBoxX)
-                        || (oPlayer->getXPos() - fXPos + oPlayer->getHitBoxX()
-                                >= lMinion[i][j]->getXPos()
-                            && oPlayer->getXPos() - fXPos + oPlayer->getHitBoxX()
-                                   <= lMinion[i][j]->getXPos()
-                                          + lMinion[i][j]->iHitBoxX))
+                    if ((player->getXPos() - xPos >= minion[i][j]->getXPos()
+                         && player->getXPos() - xPos
+                                <= minion[i][j]->getXPos() + minion[i][j]->hitBoxX)
+                        || (player->getXPos() - xPos + player->getHitBoxX()
+                                >= minion[i][j]->getXPos()
+                            && player->getXPos() - xPos + player->getHitBoxX()
+                                   <= minion[i][j]->getXPos()
+                                          + minion[i][j]->hitBoxX))
                     {
-                        if (lMinion[i][j]->getYPos() - 2
-                                <= oPlayer->getYPos() + oPlayer->getHitBoxY()
-                            && lMinion[i][j]->getYPos() + 16
-                                   >= oPlayer->getYPos() + oPlayer->getHitBoxY())
+                        if (minion[i][j]->getYPos() - 2
+                                <= player->getYPos() + player->getHitBoxY()
+                            && minion[i][j]->getYPos() + 16
+                                   >= player->getYPos() + player->getHitBoxY())
                         {
-                            lMinion[i][j]->collisionWithPlayer(true);
+                            minion[i][j]->collisionWithPlayer(true);
                         }
-                        else if ((lMinion[i][j]->getYPos()
-                                      <= oPlayer->getYPos() + oPlayer->getHitBoxY()
-                                  && lMinion[i][j]->getYPos()
-                                             + lMinion[i][j]->iHitBoxY
-                                         >= oPlayer->getYPos()
-                                                + oPlayer->getHitBoxY())
-                                 || (lMinion[i][j]->getYPos() <= oPlayer->getYPos()
-                                     && lMinion[i][j]->getYPos()
-                                                + lMinion[i][j]->iHitBoxY
-                                            >= oPlayer->getYPos()))
+                        else if ((minion[i][j]->getYPos()
+                                      <= player->getYPos() + player->getHitBoxY()
+                                  && minion[i][j]->getYPos() + minion[i][j]->hitBoxY
+                                         >= player->getYPos() + player->getHitBoxY())
+                                 || (minion[i][j]->getYPos() <= player->getYPos()
+                                     && minion[i][j]->getYPos()
+                                                + minion[i][j]->hitBoxY
+                                            >= player->getYPos()))
                         {
-                            lMinion[i][j]->collisionWithPlayer(false);
+                            minion[i][j]->collisionWithPlayer(false);
                         }
                     }
                 }
@@ -571,290 +518,291 @@ void Map::UpdateMinionsCollisions()
 
 void Map::UpdateBlocks()
 {
-    vBlock[2]->getSprite()->Update();
-    vBlock[8]->getSprite()->Update();
-    vBlock[29]->getSprite()->Update();
-    vBlock[55]->getSprite()->Update();
-    vBlock[57]->getSprite()->Update();
-    vBlock[70]->getSprite()->Update();
-    vBlock[71]->getSprite()->Update();
-    vBlock[72]->getSprite()->Update();
-    vBlock[73]->getSprite()->Update();
-    vBlock[82]->getSprite()->Update();
+    block[2]->getSprite()->Update();
+    block[8]->getSprite()->Update();
+    block[29]->getSprite()->Update();
+    block[55]->getSprite()->Update();
+    block[57]->getSprite()->Update();
+    block[70]->getSprite()->Update();
+    block[71]->getSprite()->Update();
+    block[72]->getSprite()->Update();
+    block[73]->getSprite()->Update();
+    block[82]->getSprite()->Update();
 }
 
 void Map::UpdateMinionBlokcs()
 {
-    vMinion[0]->getSprite()->Update();
-    vMinion[4]->getSprite()->Update();
-    vMinion[6]->getSprite()->Update();
-    vMinion[7]->getSprite()->Update();
-    vMinion[8]->getSprite()->Update();
-    vMinion[10]->getSprite()->Update();
-    vMinion[12]->getSprite()->Update();
-    vMinion[14]->getSprite()->Update();
-    vMinion[15]->getSprite()->Update();
-    vMinion[17]->getSprite()->Update();
-    vMinion[18]->getSprite()->Update();
-    vMinion[19]->getSprite()->Update();
-    vMinion[20]->getSprite()->Update();
-    vMinion[21]->getSprite()->Update();
-    vMinion[22]->getSprite()->Update();
-    vMinion[23]->getSprite()->Update();
-    vMinion[24]->getSprite()->Update();
-    vMinion[30]->getSprite()->Update();
-    vMinion[31]->getSprite()->Update();
-    vMinion[43]->getSprite()->Update();
-    vMinion[44]->getSprite()->Update();
-    vMinion[45]->getSprite()->Update();
-    vMinion[46]->getSprite()->Update();
-    vMinion[47]->getSprite()->Update();
-    vMinion[48]->getSprite()->Update();
-    vMinion[51]->getSprite()->Update();
-    vMinion[52]->getSprite()->Update();
-    vMinion[53]->getSprite()->Update();
-    vMinion[55]->getSprite()->Update();
-    vMinion[57]->getSprite()->Update();
-    vMinion[62]->getSprite()->Update();
+    minionBlocks[0]->getSprite()->Update();
+    minionBlocks[4]->getSprite()->Update();
+    minionBlocks[6]->getSprite()->Update();
+    minionBlocks[7]->getSprite()->Update();
+    minionBlocks[8]->getSprite()->Update();
+    minionBlocks[10]->getSprite()->Update();
+    minionBlocks[12]->getSprite()->Update();
+    minionBlocks[14]->getSprite()->Update();
+    minionBlocks[15]->getSprite()->Update();
+    minionBlocks[17]->getSprite()->Update();
+    minionBlocks[18]->getSprite()->Update();
+    minionBlocks[19]->getSprite()->Update();
+    minionBlocks[20]->getSprite()->Update();
+    minionBlocks[21]->getSprite()->Update();
+    minionBlocks[22]->getSprite()->Update();
+    minionBlocks[23]->getSprite()->Update();
+    minionBlocks[24]->getSprite()->Update();
+    minionBlocks[30]->getSprite()->Update();
+    minionBlocks[31]->getSprite()->Update();
+    minionBlocks[43]->getSprite()->Update();
+    minionBlocks[44]->getSprite()->Update();
+    minionBlocks[45]->getSprite()->Update();
+    minionBlocks[46]->getSprite()->Update();
+    minionBlocks[47]->getSprite()->Update();
+    minionBlocks[48]->getSprite()->Update();
+    minionBlocks[51]->getSprite()->Update();
+    minionBlocks[52]->getSprite()->Update();
+    minionBlocks[53]->getSprite()->Update();
+    minionBlocks[55]->getSprite()->Update();
+    minionBlocks[57]->getSprite()->Update();
+    minionBlocks[62]->getSprite()->Update();
 }
 
 /* ******************************************** */
 
-void Map::Draw(SDL_Renderer* rR)
+void Map::Draw(SDL_Renderer& renderer)
 {
-    DrawMap(rR);
+    DrawMap(renderer);
 
-    for (unsigned int i = 0; i < vPlatform.size(); i++)
+    for (int i = 0; i < platform.size(); i++)
     {
-        vPlatform[i]->Draw(rR);
+        platform[i]->Draw(renderer);
     }
 
-    DrawMinions(rR);
+    DrawMinions(renderer);
 
-    for (unsigned int i = 0; i < lPoints.size(); i++)
+    for (int i = 0; i < points.size(); i++)
     {
-        lPoints[i]->Draw(rR);
+        points[i]->Draw(renderer);
     }
 
-    for (unsigned int i = 0; i < lCoin.size(); i++)
+    for (int i = 0; i < coin.size(); i++)
     {
-        lCoin[i]->Draw(rR);
+        coin[i]->Draw(renderer);
     }
 
-    for (unsigned int i = 0; i < lBlockDebris.size(); i++)
+    for (int i = 0; i < blockDebris.size(); i++)
     {
-        lBlockDebris[i]->Draw(rR);
+        blockDebris[i]->Draw(renderer);
     }
 
-    for (unsigned int i = 0; i < vLevelText.size(); i++)
+    for (int i = 0; i < levelText.size(); i++)
     {
-        CCFG::getText()->Draw(rR,
-                              vLevelText[i]->getText(),
-                              vLevelText[i]->getXPos() + (int) fXPos,
-                              vLevelText[i]->getYPos());
+        CCFG::getText().Draw(renderer,
+                             levelText[i]->getText(),
+                             levelText[i]->getXPos() + (int) xPos,
+                             levelText[i]->getYPos());
     }
     /*
 	if(drawLines) {
-		aa->Draw(rR, (int)fXPos, -16);
-		DrawLines(rR);
+		aa->Draw(renderer, (int)xPos, -16);
+		DrawLines(renderer);
 	}*/
 
-    for (unsigned int i = 0; i < lBubble.size(); i++)
+    for (int i = 0; i < bubble.size(); i++)
     {
-        lBubble[i]->Draw(
-            rR, vBlock[lBubble[i]->getBlockID()]->getSprite()->getTexture());
+        bubble[i]->Draw(renderer,
+                        block[bubble[i]->getBlockID()]->getSprite()->getTexture());
     }
 
-    oPlayer->Draw(rR);
+    player->Draw(renderer);
 
     if (inEvent)
     {
-        oEvent->Draw(rR);
+        event->Draw(renderer);
     }
 
-    DrawGameLayout(rR);
+    DrawGameLayout(renderer);
 }
 
-void Map::DrawMap(SDL_Renderer* rR)
+void Map::DrawMap(SDL_Renderer& renderer)
 {
-    if (oFlag != NULL)
+    if (flag != NULL)
     {
-        oFlag->DrawCastleFlag(rR, vBlock[51]->getSprite()->getTexture());
+        flag->DrawCastleFlag(renderer, block[51]->getSprite()->getTexture());
     }
 
-    for (int i = getStartBlock(), iEnd = getEndBlock(); i < iEnd && i < iMapWidth;
-         i++)
+    for (int i = getStartBlock(), end = getEndBlock(); i < end && i < mapWidth; i++)
     {
-        for (int j = iMapHeight - 1; j >= 0; j--)
+        for (int j = mapHeight - 1; j >= 0; j--)
         {
-            if (lMap[i][j]->getBlockID() != 0)
+            if (map[i][j]->getBlockID() != 0)
             {
-                vBlock[lMap[i][j]->getBlockID()]->Draw(
-                    rR,
-                    32 * i + (int) fXPos,
-                    CCFG::GAME_HEIGHT - 32 * j - 16 - lMap[i][j]->updateYPos());
+                block[map[i][j]->getBlockID()]->Draw(renderer,
+                                                     32 * i + (int) xPos,
+                                                     CCFG::GAME_HEIGHT - 32 * j - 16
+                                                         - map[i][j]->updateYPos());
             }
         }
     }
 
-    if (oFlag != NULL)
+    if (flag != NULL)
     {
-        oFlag->Draw(rR, vBlock[oFlag->iBlockID]->getSprite()->getTexture());
+        flag->Draw(renderer, block[flag->blockID]->getSprite()->getTexture());
     }
 }
 
-void Map::DrawMinions(SDL_Renderer* rR)
+void Map::DrawMinions(SDL_Renderer& renderer)
 {
-    for (int i = 0; i < iMinionListSize; i++)
+    for (int i = 0; i < minionListSize; i++)
     {
-        for (int j = 0, jSize = lMinion[i].size(); j < jSize; j++)
+        for (int j = 0, jSize = minion[i].size(); j < jSize; j++)
         {
-            lMinion[i][j]->Draw(
-                rR,
-                vMinion[lMinion[i][j]->getBloockID()]->getSprite()->getTexture());
-            //CCFG::getText()->DrawWS(rR, std::to_string(i), lMinion[i][j]->getXPos() + (int)fXPos, lMinion[i][j]->getYPos(), 0, 0, 0, 8);
+            minion[i][j]->Draw(renderer,
+                               minionBlocks[minion[i][j]->getBloockID()]
+                                   ->getSprite()
+                                   ->getTexture());
+            //CCFG::getText().DrawWS(renderer, std::to_string(i), minion[i][j]->getXPos() + (int)xPos, minion[i][j]->getYPos(), 0, 0, 0, 8);
         }
     }
 }
 
-void Map::DrawGameLayout(SDL_Renderer* rR)
+void Map::DrawGameLayout(SDL_Renderer& renderer)
 {
-    CCFG::getText()->Draw(rR, "MARIO", 54, 16);
+    CCFG::getText().Draw(renderer, "MARIO", 54, 16);
 
-    if (oPlayer->getScore() < 100)
+    if (player->getScore() < 100)
     {
-        CCFG::getText()->Draw(
-            rR, "00000" + std::to_string(oPlayer->getScore()), 54, 32);
+        CCFG::getText().Draw(
+            renderer, "00000" + std::to_string(player->getScore()), 54, 32);
     }
-    else if (oPlayer->getScore() < 1000)
+    else if (player->getScore() < 1000)
     {
-        CCFG::getText()->Draw(
-            rR, "000" + std::to_string(oPlayer->getScore()), 54, 32);
+        CCFG::getText().Draw(
+            renderer, "000" + std::to_string(player->getScore()), 54, 32);
     }
-    else if (oPlayer->getScore() < 10000)
+    else if (player->getScore() < 10000)
     {
-        CCFG::getText()->Draw(
-            rR, "00" + std::to_string(oPlayer->getScore()), 54, 32);
+        CCFG::getText().Draw(
+            renderer, "00" + std::to_string(player->getScore()), 54, 32);
     }
-    else if (oPlayer->getScore() < 100000)
+    else if (player->getScore() < 100000)
     {
-        CCFG::getText()->Draw(rR, "0" + std::to_string(oPlayer->getScore()), 54, 32);
+        CCFG::getText().Draw(
+            renderer, "0" + std::to_string(player->getScore()), 54, 32);
     }
     else
     {
-        CCFG::getText()->Draw(rR, std::to_string(oPlayer->getScore()), 54, 32);
+        CCFG::getText().Draw(renderer, std::to_string(player->getScore()), 54, 32);
     }
 
-    CCFG::getText()->Draw(rR, "WORLD", 462, 16);
-    CCFG::getText()->Draw(rR, getLevelName(), 480, 32);
+    CCFG::getText().Draw(renderer, "WORLD", 462, 16);
+    CCFG::getText().Draw(renderer, getLevelName(), 480, 32);
 
-    if (iLevelType != 1)
+    if (levelType != 1)
     {
-        vBlock[2]->Draw(rR, 268, 32);
+        block[2]->Draw(renderer, 268, 32);
     }
     else
     {
-        vBlock[57]->Draw(rR, 268, 32);
+        block[57]->Draw(renderer, 268, 32);
     }
-    CCFG::getText()->Draw(rR, "y", 286, 32);
-    CCFG::getText()->Draw(rR,
-                          (oPlayer->getCoins() < 10 ? "0" : "")
-                              + std::to_string(oPlayer->getCoins()),
-                          302,
-                          32);
+    CCFG::getText().Draw(renderer, "y", 286, 32);
+    CCFG::getText().Draw(renderer,
+                         (player->getCoins() < 10 ? "0" : "")
+                             + std::to_string(player->getCoins()),
+                         302,
+                         32);
 
-    CCFG::getText()->Draw(rR, "TIME", 672, 16);
-    if (CCFG::getMM()->getViewID() == CCFG::getMM()->eGame)
+    CCFG::getText().Draw(renderer, "TIME", 672, 16);
+    if (CCFG::getMM().getViewID() == CCFG::getMM().eGame)
     {
-        if (iMapTime > 100)
+        if (mapTime > 100)
         {
-            CCFG::getText()->Draw(rR, std::to_string(iMapTime), 680, 32);
+            CCFG::getText().Draw(renderer, std::to_string(mapTime), 680, 32);
         }
-        else if (iMapTime > 10)
+        else if (mapTime > 10)
         {
-            CCFG::getText()->Draw(rR, "0" + std::to_string(iMapTime), 680, 32);
+            CCFG::getText().Draw(renderer, "0" + std::to_string(mapTime), 680, 32);
         }
         else
         {
-            CCFG::getText()->Draw(rR, "00" + std::to_string(iMapTime), 680, 32);
+            CCFG::getText().Draw(renderer, "00" + std::to_string(mapTime), 680, 32);
         }
     }
 }
 
-void Map::DrawLines(SDL_Renderer* rR)
+void Map::DrawLines(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_BLEND); // APLHA ON !
-    SDL_SetRenderDrawColor(rR, 255, 255, 255, 128);
+    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND); // APLHA ON !
+    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
     {
-        SDL_RenderDrawLine(rR,
-                           32 * i - (-(int) fXPos) % 32,
+        SDL_RenderDrawLine(&renderer,
+                           32 * i - (-(int) xPos) % 32,
                            0,
-                           32 * i - (-(int) fXPos) % 32,
+                           32 * i - (-(int) xPos) % 32,
                            CCFG::GAME_HEIGHT);
     }
 
     for (int i = 0; i < CCFG::GAME_HEIGHT / 32 + 1; i++)
     {
-        SDL_RenderDrawLine(rR,
+        SDL_RenderDrawLine(&renderer,
                            0,
-                           32 * i - 16 + (int) fYPos,
+                           32 * i - 16 + (int) yPos,
                            CCFG::GAME_WIDTH,
-                           32 * i - 16 + (int) fYPos);
+                           32 * i - 16 + (int) yPos);
     }
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
     {
         for (int j = 0; j < CCFG::GAME_HEIGHT / 32; j++)
         {
-            CCFG::getText()->Draw(
-                rR,
-                std::to_string(i + (-((int) fXPos + (-(int) fXPos) % 32)) / 32),
-                32 * i + 16 - (-(int) fXPos) % 32
-                    - CCFG::getText()->getTextWidth(
+            CCFG::getText().Draw(
+                renderer,
+                std::to_string(i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
+                32 * i + 16 - (-(int) xPos) % 32
+                    - CCFG::getText().getTextWidth(
                           std::to_string(
-                              i + (-((int) fXPos + (-(int) fXPos) % 32)) / 32),
+                              i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
                           8)
                           / 2,
                 CCFG::GAME_HEIGHT - 9 - 32 * j,
                 8);
-            CCFG::getText()->Draw(
-                rR,
+            CCFG::getText().Draw(
+                renderer,
                 std::to_string(j),
-                32 * i + 16 - (-(int) fXPos) % 32
-                    - CCFG::getText()->getTextWidth(std::to_string(j), 8) / 2 + 1,
+                32 * i + 16 - (-(int) xPos) % 32
+                    - CCFG::getText().getTextWidth(std::to_string(j), 8) / 2 + 1,
                 CCFG::GAME_HEIGHT - 32 * j,
                 8);
         }
     }
 
-    SDL_SetRenderDrawBlendMode(rR, SDL_BLENDMODE_NONE); // APLHA OFF !
+    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE); // APLHA OFF !
 }
 
 /* ******************************************** */
 
 void Map::moveMap(int nX, int nY)
 {
-    if (fXPos + nX > 0)
+    if (xPos + nX > 0)
     {
-        oPlayer->updateXPos((int) (nX - fXPos));
-        fXPos = 0;
+        player->updateXPos((int) (nX - xPos));
+        xPos = 0;
     }
     else
     {
-        fXPos += nX;
+        xPos += nX;
     }
 }
 
 int Map::getStartBlock()
 {
-    return (int) (-fXPos - (-(int) fXPos) % 32) / 32;
+    return (int) (-xPos - (-(int) xPos) % 32) / 32;
 }
 
 int Map::getEndBlock()
 {
-    return (int) (-fXPos - (-(int) fXPos) % 32 + CCFG::GAME_WIDTH) / 32 + 2;
+    return (int) (-xPos - (-(int) xPos) % 32 + CCFG::GAME_WIDTH) / 32 + 2;
 }
 
 /* ******************************************** */
@@ -862,12 +810,12 @@ int Map::getEndBlock()
 /* ******************************************** */
 /* ---------------- COLLISION ---------------- */
 
-Vector2* Map::getBlockID(int nX, int nY)
+Vector2 Map::getBlockID(int nX, int nY)
 {
-    return new Vector2((int) (nX < 0 ? 0 : nX) / 32,
-                       (int) (nY > CCFG::GAME_HEIGHT - 16
-                                  ? 0
-                                  : (CCFG::GAME_HEIGHT - 16 - nY + 32) / 32));
+    return Vector2((int) (nX < 0 ? 0 : nX) / 32,
+                   (int) (nY > CCFG::GAME_HEIGHT - 16
+                              ? 0
+                              : (CCFG::GAME_HEIGHT - 16 - nY + 32) / 32));
 }
 
 int Map::getBlockIDX(int nX)
@@ -914,15 +862,15 @@ bool Map::checkCollisionRT(int nX, int nY, int nHitBoxX, bool checkVisible)
     return checkCollision(getBlockID(nX + nHitBoxX, nY), checkVisible);
 }
 
-int Map::checkCollisionWithPlatform(int nX, int nY, int iHitBoxX, int iHitBoxY)
+int Map::checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY)
 {
-    for (unsigned int i = 0; i < vPlatform.size(); i++)
+    for (int i = 0; i < platform.size(); i++)
     {
-        if (-fXPos + nX + iHitBoxX >= vPlatform[i]->getXPos()
-            && -fXPos + nX <= vPlatform[i]->getXPos() + vPlatform[i]->getSize() * 16)
+        if (-xPos + nX + hitBoxX >= platform[i]->getXPos()
+            && -xPos + nX <= platform[i]->getXPos() + platform[i]->getSize() * 16)
         {
-            if (nY + iHitBoxY >= vPlatform[i]->getYPos()
-                && nY + iHitBoxY <= vPlatform[i]->getYPos() + 16)
+            if (nY + hitBoxY >= platform[i]->getYPos()
+                && nY + hitBoxY <= platform[i]->getYPos() + 16)
             {
                 return i;
             }
@@ -932,53 +880,51 @@ int Map::checkCollisionWithPlatform(int nX, int nY, int iHitBoxX, int iHitBoxY)
     return -1;
 }
 
-bool Map::checkCollision(Vector2* nV, bool checkVisible)
+bool Map::checkCollision(Vector2 nV, bool checkVisible)
 {
     bool output =
-        vBlock[lMap[nV->getX()][nV->getY()]->getBlockID()]->getCollision()
+        block[map[nV.getX()][nV.getY()]->getBlockID()]->getCollision()
         && (checkVisible
-                ? vBlock[lMap[nV->getX()][nV->getY()]->getBlockID()]->getVisible()
+                ? block[map[nV.getX()][nV.getY()]->getBlockID()]->getVisible()
                 : true);
-    delete nV;
     return output;
 }
 
 void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
 {
-    switch (lMap[nX][nY + 1]->getBlockID())
+    switch (map[nX][nY + 1]->getBlockID())
     {
         case 29:
         case 71:
         case 72:
         case 73: // COIN
-            lMap[nX][nY + 1]->setBlockID(0);
-            lCoin.push_back(new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cCOIN);
-            oPlayer->setCoins(oPlayer->getCoins() + 1);
+            map[nX][nY + 1]->setBlockID(0);
+            coin.add(new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+            player->setCoins(player->getCoins() + 1);
             return;
             break;
     }
 
-    for (int i = (nX - nX % 5) / 5, iEnd = i + 3; i < iEnd && i < iMinionListSize;
-         i++)
+    for (int i = (nX - nX % 5) / 5, end = i + 3; i < end && i < minionListSize; i++)
     {
-        for (unsigned int j = 0; j < lMinion[i].size(); j++)
+        for (int j = 0; j < minion[i].size(); j++)
         {
-            if (!lMinion[i][j]->collisionOnlyWithPlayer
-                && lMinion[i][j]->getMinionState() >= 0
-                && ((lMinion[i][j]->getXPos() >= nX * 32
-                     && lMinion[i][j]->getXPos() <= nX * 32 + 32)
-                    || (lMinion[i][j]->getXPos() + lMinion[i][j]->iHitBoxX >= nX * 32
-                        && lMinion[i][j]->getXPos() + lMinion[i][j]->iHitBoxX
+            if (!minion[i][j]->collisionOnlyWithPlayer
+                && minion[i][j]->getMinionState() >= 0
+                && ((minion[i][j]->getXPos() >= nX * 32
+                     && minion[i][j]->getXPos() <= nX * 32 + 32)
+                    || (minion[i][j]->getXPos() + minion[i][j]->hitBoxX >= nX * 32
+                        && minion[i][j]->getXPos() + minion[i][j]->hitBoxX
                                <= nX * 32 + 32)))
             {
-                if (lMinion[i][j]->getYPos() + lMinion[i][j]->iHitBoxY
+                if (minion[i][j]->getYPos() + minion[i][j]->hitBoxY
                         >= CCFG::GAME_HEIGHT - 24 - nY * 32
-                    && lMinion[i][j]->getYPos() + lMinion[i][j]->iHitBoxY
+                    && minion[i][j]->getYPos() + minion[i][j]->hitBoxY
                            <= CCFG::GAME_HEIGHT - nY * 32 + 16)
                 {
-                    lMinion[i][j]->moveDirection = !lMinion[i][j]->moveDirection;
-                    lMinion[i][j]->setMinionState(-2);
+                    minion[i][j]->moveDirection = !minion[i][j]->moveDirection;
+                    minion[i][j]->setMinionState(-2);
                 }
             }
         }
@@ -994,23 +940,22 @@ int Map::getListID(int nX)
     return (int) (nX / 160);
 }
 
-void Map::addPoints(int X, int Y, std::string sText, int iW, int iH)
+void Map::addPoints(int X, int Y, std::string text, int w, int h)
 {
-    lPoints.push_back(new Points(X, Y, sText, iW, iH));
+    points.add(new Points(X, Y, text, w, h));
 }
 
-void Map::addGoombas(int iX, int iY, bool moveDirection)
+void Map::addGoombas(int x, int y, bool moveDirection)
 {
-    lMinion[getListID(iX)].push_back(new Goombas(iX,
-                                                 iY,
-                                                 iLevelType == 0 || iLevelType == 4
-                                                     ? 0
-                                                 : iLevelType == 1 ? 8
-                                                                   : 10,
-                                                 moveDirection));
+    minion[getListID(x)].add(new Goombas(x,
+                                         y,
+                                         levelType == 0 || levelType == 4 ? 0
+                                         : levelType == 1                 ? 8
+                                                                          : 10,
+                                         moveDirection));
 }
 
-void Map::addKoppa(int iX, int iY, int minionState, bool moveDirection)
+void Map::addKoppa(int x, int y, int minionState, bool moveDirection)
 {
     int tempBlock;
 
@@ -1018,164 +963,161 @@ void Map::addKoppa(int iX, int iY, int minionState, bool moveDirection)
     {
         case 0:
         case 3:
-            tempBlock = iLevelType == 0 || iLevelType == 4 ? 7
-                        : iLevelType == 1                  ? 14
-                                                           : 17;
+            tempBlock = levelType == 0 || levelType == 4 ? 7
+                        : levelType == 1                 ? 14
+                                                         : 17;
             break;
         case 1:
-            tempBlock = iLevelType == 0 || iLevelType == 4 ? 4
-                        : iLevelType == 1                  ? 12
-                                                           : 15;
+            tempBlock = levelType == 0 || levelType == 4 ? 4
+                        : levelType == 1                 ? 12
+                                                         : 15;
             break;
         case 2:
-            tempBlock = iLevelType == 0 || iLevelType == 4 ? 5
-                        : iLevelType == 1                  ? 13
-                                                           : 16;
+            tempBlock = levelType == 0 || levelType == 4 ? 5
+                        : levelType == 1                 ? 13
+                                                         : 16;
             break;
     }
 
-    lMinion[getListID(iX)].push_back(
-        new Koppa(iX, iY, minionState, moveDirection, tempBlock));
+    minion[getListID(x)].add(new Koppa(x, y, minionState, moveDirection, tempBlock));
 }
 
 void Map::addBeetle(int X, int Y, bool moveDirection)
 {
-    lMinion[getListID(X)].push_back(new Beetle(X, Y, moveDirection));
+    minion[getListID(X)].add(new Beetle(X, Y, moveDirection));
 }
 
-void Map::addPlant(int iX, int iY)
+void Map::addPlant(int x, int y)
 {
-    lMinion[getListID(iX)].push_back(
-        new Plant(iX, iY, iLevelType == 0 || iLevelType == 4 ? 18 : 19));
+    minion[getListID(x)].add(
+        new Plant(x, y, levelType == 0 || levelType == 4 ? 18 : 19));
 }
 
 void Map::addToad(int X, int Y, bool peach)
 {
-    lMinion[getListID(X)].push_back(new Toad(X, Y, peach));
+    minion[getListID(X)].add(new Toad(X, Y, peach));
 }
 
 void Map::addSquid(int X, int Y)
 {
-    lMinion[getListID(X)].push_back(new Squid(X, Y));
+    minion[getListID(X)].add(new Squid(X, Y));
 }
 
 void Map::addHammer(int X, int Y, bool moveDirection)
 {
-    lMinion[getListID(X)].push_back(new Hammer(X, Y, moveDirection));
+    minion[getListID(X)].add(new Hammer(X, Y, moveDirection));
 }
 
 void Map::addHammerBro(int X, int Y)
 {
-    lMinion[getListID(X)].push_back(new HammerBro(X, Y));
+    minion[getListID(X)].add(new HammerBro(X, Y));
 }
 
-void Map::addFireBall(int X, int Y, int iWidth, int iSliceID, bool DIR)
+void Map::addFireBall(int X, int Y, int width, int sliceID, bool DIR)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMinion[getListID((int) X)].push_back(
-            new FireBall(X + 8, Y + 8, 14 * i, iSliceID, DIR));
+        minion[getListID((int) X)].add(
+            new FireBall(X + 8, Y + 8, 14 * i, sliceID, DIR));
     }
 }
 
 void Map::addSpikey(int X, int Y)
 {
-    lMinion[getListID(X)].push_back(new Spikey(X, Y));
+    minion[getListID(X)].add(new Spikey(X, Y));
 }
 
 void Map::addPlayerFireBall(int X, int Y, bool moveDirection)
 {
-    lMinion[getListID(X)].push_back(new PlayerFireBall(X, Y, moveDirection));
+    minion[getListID(X)].add(new PlayerFireBall(X, Y, moveDirection));
 }
 
 void Map::addBowser(int X, int Y, bool spawnHammer)
 {
-    lMinion[getListID(X)].push_back(new Bowser((float) X, (float) Y, spawnHammer));
+    minion[getListID(X)].add(new Bowser((float) X, (float) Y, spawnHammer));
 }
 
-void Map::addUpFire(int X, int iYEnd)
+void Map::addUpFire(int X, int yEnd)
 {
-    lMinion[getListID(X)].push_back(new UpFire(X, iYEnd));
+    minion[getListID(X)].add(new UpFire(X, yEnd));
 }
 
-void Map::addFire(float fX, float fY, int toYPos)
+void Map::addFire(float x, float y, int toYPos)
 {
-    lMinion[getListID((int) fX)].push_back(new Fire(fX, fY, toYPos));
+    minion[getListID((int) x)].add(new Fire(x, y, toYPos));
 }
 
 void Map::addCheep(int X, int Y, int minionType, int moveSpeed, bool moveDirection)
 {
-    lMinion[getListID(X)].push_back(
-        new Cheep(X, Y, minionType, moveSpeed, moveDirection));
+    minion[getListID(X)].add(new Cheep(X, Y, minionType, moveSpeed, moveDirection));
 }
 
 void Map::addCheepSpawner(int X, int XEnd)
 {
-    lMinion[getListID(X)].push_back(new CheepSpawner(X, XEnd));
+    minion[getListID(X)].add(new CheepSpawner(X, XEnd));
 }
 
 void Map::addBubble(int X, int Y)
 {
-    lBubble.push_back(new Bubble(X, Y));
+    bubble.add(new Bubble(X, Y));
 }
 
-void Map::addLakito(int X, int Y, int iMaxXPos)
+void Map::addLakito(int X, int Y, int maxXPos)
 {
-    lMinion[getListID(X)].push_back(new Lakito(X, Y, iMaxXPos));
+    minion[getListID(X)].add(new Lakito(X, Y, maxXPos));
 }
 
-void Map::addVine(int X, int Y, int minionState, int iBlockID)
+void Map::addVine(int X, int Y, int minionState, int blockID)
 {
-    lMinion[getListID(X)].push_back(new Vine(X, Y, minionState, iBlockID));
+    minion[getListID(X)].add(new Vine(X, Y, minionState, blockID));
     if (minionState == 0)
     {
-        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cVINE);
+        CCFG::getMusic().PlayChunk(CCFG::getMusic().cVINE);
     }
 }
 
 void Map::addSpring(int X, int Y)
 {
-    lMinion[getListID(X)].push_back(new Spring(X, Y));
-    //lMap[X/32][(CCFG::GAME_HEIGHT - 16 - Y)/32 - 1]->setBlockID(83);
+    minion[getListID(X)].add(new Spring(X, Y));
+    //map[X/32][(CCFG::GAME_HEIGHT - 16 - Y)/32 - 1]->setBlockID(83);
 }
 
 void Map::addBulletBillSpawner(int X, int Y, int minionState)
 {
-    lMinion[getListID(X * 32)].push_back(
+    minion[getListID(X * 32)].add(
         new BulletBillSpawner(X * 32, CCFG::GAME_HEIGHT - Y * 32, minionState));
 }
 
 void Map::addBulletBill(int X, int Y, bool moveDirection, int minionState)
 {
-    lMinion[getListID(X)].push_back(
-        new BulletBill(X, Y, moveDirection, minionState));
+    minion[getListID(X)].add(new BulletBill(X, Y, moveDirection, minionState));
 }
 
 void Map::lockMinions()
 {
-    for (unsigned int i = 0; i < lMinion.size(); i++)
+    for (int i = 0; i < minion.size(); i++)
     {
-        for (unsigned int j = 0; j < lMinion[i].size(); j++)
+        for (int j = 0; j < minion[i].size(); j++)
         {
-            lMinion[i][j]->lockMinion();
+            minion[i][j]->lockMinion();
         }
     }
 }
-void Map::addText(int X, int Y, std::string sText)
+void Map::addText(int X, int Y, std::string text)
 {
-    vLevelText.push_back(new LevelText(X, Y, sText));
+    levelText.add(new LevelText(X, Y, text));
 }
 
 int Map::getNumOfMinions()
 {
-    int iOutput = 0;
+    int output = 0;
 
-    for (int i = 0, size = lMinion.size(); i < size; i++)
+    for (int i = 0, size = minion.size(); i < size; i++)
     {
-        iOutput += lMinion[i].size();
+        output += minion[i].size();
     }
 
-    return iOutput;
+    return output;
 }
 
 /* ----------------- MINIONS ----------------- */
@@ -1183,1943 +1125,1926 @@ int Map::getNumOfMinions()
 
 /* ---------- LOAD GAME DATA ---------- */
 
-void Map::loadGameData(SDL_Renderer* rR)
+void Map::loadGameData(SDL_Renderer& renderer)
 {
-    std::vector<std::string> tSprite;
-    std::vector<unsigned int> iDelay;
+    std::vector<std::string> sprite;
+    std::vector<unsigned int> delay;
 
     // ----- 0 Transparent -----
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        0, new Sprite(rR, tSprite, iDelay, false), false, true, false, false));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        0, new Sprite(renderer, sprite, delay, false), false, true, false, false));
+    sprite.clear();
+    delay.clear();
     // ----- 1 -----
-    tSprite.push_back("gnd_red_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        1, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd_red_1");
+    delay.push_back(0);
+    block.add(new Block(
+        1, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 2 -----
-    tSprite.push_back("coin_0");
-    iDelay.push_back(300);
-    tSprite.push_back("coin_2");
-    iDelay.push_back(30);
-    tSprite.push_back("coin_1");
-    iDelay.push_back(130);
-    tSprite.push_back("coin_2");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        2, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin_0");
+    delay.push_back(300);
+    sprite.push_back("coin_2");
+    delay.push_back(30);
+    sprite.push_back("coin_1");
+    delay.push_back(130);
+    sprite.push_back("coin_2");
+    delay.push_back(140);
+    block.add(new Block(
+        2, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 3 -----
-    tSprite.push_back("bush_center_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        3, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bush_center_0");
+    delay.push_back(0);
+    block.add(new Block(
+        3, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 4 -----
-    tSprite.push_back("bush_center_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        4, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bush_center_1");
+    delay.push_back(0);
+    block.add(new Block(
+        4, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 5 -----
-    tSprite.push_back("bush_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        5, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bush_left");
+    delay.push_back(0);
+    block.add(new Block(
+        5, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 6 -----
-    tSprite.push_back("bush_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        6, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bush_right");
+    delay.push_back(0);
+    block.add(new Block(
+        6, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 7 -----
-    tSprite.push_back("bush_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        7, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bush_top");
+    delay.push_back(0);
+    block.add(new Block(
+        7, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 8 -----
-    tSprite.push_back("blockq_0");
-    iDelay.push_back(300);
-    tSprite.push_back("blockq_2");
-    iDelay.push_back(30);
-    tSprite.push_back("blockq_1");
-    iDelay.push_back(130);
-    tSprite.push_back("blockq_2");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        8, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("blockq_0");
+    delay.push_back(300);
+    sprite.push_back("blockq_2");
+    delay.push_back(30);
+    sprite.push_back("blockq_1");
+    delay.push_back(130);
+    sprite.push_back("blockq_2");
+    delay.push_back(140);
+    block.add(new Block(
+        8, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 9 -----
-    tSprite.push_back("blockq_used");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        9, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("blockq_used");
+    delay.push_back(0);
+    block.add(new Block(
+        9, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 10 -----
-    tSprite.push_back("grass_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        10, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("grass_left");
+    delay.push_back(0);
+    block.add(new Block(
+        10, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 11 -----
-    tSprite.push_back("grass_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        11, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("grass_center");
+    delay.push_back(0);
+    block.add(new Block(
+        11, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 12 -----
-    tSprite.push_back("grass_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        12, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("grass_right");
+    delay.push_back(0);
+    block.add(new Block(
+        12, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 13 -----
-    tSprite.push_back("brickred");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        13, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("brickred");
+    delay.push_back(0);
+    block.add(new Block(
+        13, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 14 -----
-    tSprite.push_back("cloud_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        14, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        14, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 15 -----
-    tSprite.push_back("cloud_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        15, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        15, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 16 -----
-    tSprite.push_back("cloud_center_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        16, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_center_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        16, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 17 -----
-    tSprite.push_back("cloud_center_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        17, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_center_top");
+    delay.push_back(0);
+    block.add(new Block(
+        17, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 18 -----
-    tSprite.push_back("cloud_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        18, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        18, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 19 -----
-    tSprite.push_back("cloud_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        19, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        19, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 20 -----
-    tSprite.push_back("pipe_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        20, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        20, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 21 -----
-    tSprite.push_back("pipe_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        21, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        21, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 22 -----
-    tSprite.push_back("pipe_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        22, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        22, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 23 -----
-    tSprite.push_back("pipe_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        23, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        23, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 24 BlockQ2 -----
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        24, new Sprite(rR, tSprite, iDelay, false), true, false, true, false));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        24, new Sprite(renderer, sprite, delay, false), true, false, true, false));
+    sprite.clear();
+    delay.clear();
     // ----- 25 -----
-    tSprite.push_back("gnd_red2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        25, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd_red2");
+    delay.push_back(0);
+    block.add(new Block(
+        25, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 26 -----
-    tSprite.push_back("gnd1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        26, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd1");
+    delay.push_back(0);
+    block.add(new Block(
+        26, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 27 -----
-    tSprite.push_back("gnd1_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        27, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd1_2");
+    delay.push_back(0);
+    block.add(new Block(
+        27, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 28 -----
-    tSprite.push_back("brick1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        28, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("brick1");
+    delay.push_back(0);
+    block.add(new Block(
+        28, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 29 -----
-    tSprite.push_back("coin_use0");
-    iDelay.push_back(300);
-    tSprite.push_back("coin_use2");
-    iDelay.push_back(30);
-    tSprite.push_back("coin_use1");
-    iDelay.push_back(130);
-    tSprite.push_back("coin_use2");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        29, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin_use0");
+    delay.push_back(300);
+    sprite.push_back("coin_use2");
+    delay.push_back(30);
+    sprite.push_back("coin_use1");
+    delay.push_back(130);
+    sprite.push_back("coin_use2");
+    delay.push_back(140);
+    block.add(new Block(
+        29, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 30 -----
-    tSprite.push_back("pipe1_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        30, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        30, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 31 -----
-    tSprite.push_back("pipe1_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        31, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        31, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 32 -----
-    tSprite.push_back("pipe1_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        32, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        32, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 33 -----
-    tSprite.push_back("pipe1_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        33, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        33, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 34 -----
-    tSprite.push_back("pipe1_hor_bot_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        34, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_hor_bot_right");
+    delay.push_back(0);
+    block.add(new Block(
+        34, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 35 -----
-    tSprite.push_back("pipe1_hor_top_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        35, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_hor_top_center");
+    delay.push_back(0);
+    block.add(new Block(
+        35, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 36 -----
-    tSprite.push_back("pipe1_hor_top_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        36, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_hor_top_left");
+    delay.push_back(0);
+    block.add(new Block(
+        36, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 37 -----
-    tSprite.push_back("pipe1_hor_bot_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        37, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_hor_bot_center");
+    delay.push_back(0);
+    block.add(new Block(
+        37, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 38 -----
-    tSprite.push_back("pipe1_hor_bot_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        38, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_hor_bot_left");
+    delay.push_back(0);
+    block.add(new Block(
+        38, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 39 -----
-    tSprite.push_back("pipe1_hor_top_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        39, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe1_hor_top_right");
+    delay.push_back(0);
+    block.add(new Block(
+        39, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 40 -----
-    tSprite.push_back("end0_l");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        40, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("end0_l");
+    delay.push_back(0);
+    block.add(new Block(
+        40, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 41 -----
-    tSprite.push_back("end0_dot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        41, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("end0_dot");
+    delay.push_back(0);
+    block.add(new Block(
+        41, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 42 -----
-    tSprite.push_back("end0_flag");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        42, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("end0_flag");
+    delay.push_back(0);
+    block.add(new Block(
+        42, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 43 -----
-    tSprite.push_back("castle0_brick");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        43, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_brick");
+    delay.push_back(0);
+    block.add(new Block(
+        43, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 44 -----
-    tSprite.push_back("castle0_top0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        44, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_top0");
+    delay.push_back(0);
+    block.add(new Block(
+        44, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 45 -----
-    tSprite.push_back("castle0_top1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        45, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_top1");
+    delay.push_back(0);
+    block.add(new Block(
+        45, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 46 -----
-    tSprite.push_back("castle0_center_center_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        46, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_center_center_top");
+    delay.push_back(0);
+    block.add(new Block(
+        46, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 47 -----
-    tSprite.push_back("castle0_center_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        47, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_center_center");
+    delay.push_back(0);
+    block.add(new Block(
+        47, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 48 -----
-    tSprite.push_back("castle0_center_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        48, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_center_left");
+    delay.push_back(0);
+    block.add(new Block(
+        48, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 49 -----
-    tSprite.push_back("castle0_center_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        49, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle0_center_right");
+    delay.push_back(0);
+    block.add(new Block(
+        49, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 50 -----
-    tSprite.push_back("coin_an0");
-    iDelay.push_back(0);
-    tSprite.push_back("coin_an1");
-    iDelay.push_back(0);
-    tSprite.push_back("coin_an2");
-    iDelay.push_back(0);
-    tSprite.push_back("coin_an3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        50, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin_an0");
+    delay.push_back(0);
+    sprite.push_back("coin_an1");
+    delay.push_back(0);
+    sprite.push_back("coin_an2");
+    delay.push_back(0);
+    sprite.push_back("coin_an3");
+    delay.push_back(0);
+    block.add(new Block(
+        50, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 51 -----
-    tSprite.push_back("castle_flag");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        51, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle_flag");
+    delay.push_back(0);
+    block.add(new Block(
+        51, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 52 -----
-    tSprite.push_back("firework0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        52, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("firework0");
+    delay.push_back(0);
+    block.add(new Block(
+        52, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 53 -----
-    tSprite.push_back("firework1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        53, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("firework1");
+    delay.push_back(0);
+    block.add(new Block(
+        53, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 54 -----
-    tSprite.push_back("firework2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        54, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("firework2");
+    delay.push_back(0);
+    block.add(new Block(
+        54, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 55 -----
-    tSprite.push_back("blockq1_0");
-    iDelay.push_back(300);
-    tSprite.push_back("blockq1_2");
-    iDelay.push_back(30);
-    tSprite.push_back("blockq1_1");
-    iDelay.push_back(130);
-    tSprite.push_back("blockq1_2");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        55, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("blockq1_0");
+    delay.push_back(300);
+    sprite.push_back("blockq1_2");
+    delay.push_back(30);
+    sprite.push_back("blockq1_1");
+    delay.push_back(130);
+    sprite.push_back("blockq1_2");
+    delay.push_back(140);
+    block.add(new Block(
+        55, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 56 -----
-    tSprite.push_back("blockq1_used");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        56, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("blockq1_used");
+    delay.push_back(0);
+    block.add(new Block(
+        56, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 57 -----
-    tSprite.push_back("coin1_0");
-    iDelay.push_back(300);
-    tSprite.push_back("coin1_2");
-    iDelay.push_back(30);
-    tSprite.push_back("coin1_1");
-    iDelay.push_back(130);
-    tSprite.push_back("coin1_2");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        57, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin1_0");
+    delay.push_back(300);
+    sprite.push_back("coin1_2");
+    delay.push_back(30);
+    sprite.push_back("coin1_1");
+    delay.push_back(130);
+    sprite.push_back("coin1_2");
+    delay.push_back(140);
+    block.add(new Block(
+        57, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 58 -----
-    tSprite.push_back("pipe_hor_bot_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        58, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_hor_bot_right");
+    delay.push_back(0);
+    block.add(new Block(
+        58, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 59 -----
-    tSprite.push_back("pipe_hor_top_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        59, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_hor_top_center");
+    delay.push_back(0);
+    block.add(new Block(
+        59, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 60 -----
-    tSprite.push_back("pipe_hor_top_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        60, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_hor_top_left");
+    delay.push_back(0);
+    block.add(new Block(
+        60, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 61 -----
-    tSprite.push_back("pipe_hor_bot_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        61, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_hor_bot_center");
+    delay.push_back(0);
+    block.add(new Block(
+        61, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 62 -----
-    tSprite.push_back("pipe_hor_bot_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        62, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_hor_bot_left");
+    delay.push_back(0);
+    block.add(new Block(
+        62, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 63 -----
-    tSprite.push_back("pipe_hor_top_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        63, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe_hor_top_right");
+    delay.push_back(0);
+    block.add(new Block(
+        63, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 64 -----
-    tSprite.push_back("block_debris0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        64, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("block_debris0");
+    delay.push_back(0);
+    block.add(new Block(
+        64, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 65 -----
-    tSprite.push_back("block_debris1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        65, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("block_debris1");
+    delay.push_back(0);
+    block.add(new Block(
+        65, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 66 -----
-    tSprite.push_back("block_debris2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        66, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("block_debris2");
+    delay.push_back(0);
+    block.add(new Block(
+        66, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 67 -----
-    tSprite.push_back("t_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        67, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_left");
+    delay.push_back(0);
+    block.add(new Block(
+        67, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 68 -----
-    tSprite.push_back("t_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        68, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_center");
+    delay.push_back(0);
+    block.add(new Block(
+        68, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 69 -----
-    tSprite.push_back("t_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        69, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_right");
+    delay.push_back(0);
+    block.add(new Block(
+        69, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 70 -----
-    tSprite.push_back("t_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        70, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        70, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 71 -----
-    tSprite.push_back("coin_use00");
-    iDelay.push_back(300);
-    tSprite.push_back("coin_use02");
-    iDelay.push_back(30);
-    tSprite.push_back("coin_use01");
-    iDelay.push_back(130);
-    tSprite.push_back("coin_use02");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        71, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin_use00");
+    delay.push_back(300);
+    sprite.push_back("coin_use02");
+    delay.push_back(30);
+    sprite.push_back("coin_use01");
+    delay.push_back(130);
+    sprite.push_back("coin_use02");
+    delay.push_back(140);
+    block.add(new Block(
+        71, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 72 -----
-    tSprite.push_back("coin_use20");
-    iDelay.push_back(300);
-    tSprite.push_back("coin_use22");
-    iDelay.push_back(30);
-    tSprite.push_back("coin_use21");
-    iDelay.push_back(130);
-    tSprite.push_back("coin_use22");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        72, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin_use20");
+    delay.push_back(300);
+    sprite.push_back("coin_use22");
+    delay.push_back(30);
+    sprite.push_back("coin_use21");
+    delay.push_back(130);
+    sprite.push_back("coin_use22");
+    delay.push_back(140);
+    block.add(new Block(
+        72, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 73 -----
-    tSprite.push_back("coin_use30");
-    iDelay.push_back(300);
-    tSprite.push_back("coin_use32");
-    iDelay.push_back(30);
-    tSprite.push_back("coin_use31");
-    iDelay.push_back(130);
-    tSprite.push_back("coin_use32");
-    iDelay.push_back(140);
-    vBlock.push_back(new Block(
-        73, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("coin_use30");
+    delay.push_back(300);
+    sprite.push_back("coin_use32");
+    delay.push_back(30);
+    sprite.push_back("coin_use31");
+    delay.push_back(130);
+    sprite.push_back("coin_use32");
+    delay.push_back(140);
+    block.add(new Block(
+        73, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 74 -----
-    tSprite.push_back("platform");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        74, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("platform");
+    delay.push_back(0);
+    block.add(new Block(
+        74, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 75 -----
-    tSprite.push_back("gnd_4");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        75, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd_4");
+    delay.push_back(0);
+    block.add(new Block(
+        75, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 76 -----
-    tSprite.push_back("bridge_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        76, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bridge_0");
+    delay.push_back(0);
+    block.add(new Block(
+        76, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 77 -----
-    tSprite.push_back("lava_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        77, new Sprite(rR, tSprite, iDelay, false), false, true, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("lava_0");
+    delay.push_back(0);
+    block.add(new Block(
+        77, new Sprite(renderer, sprite, delay, false), false, true, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 78 -----
-    tSprite.push_back("lava_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        78, new Sprite(rR, tSprite, iDelay, false), false, true, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("lava_1");
+    delay.push_back(0);
+    block.add(new Block(
+        78, new Sprite(renderer, sprite, delay, false), false, true, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 79 -----
-    tSprite.push_back("bridge_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        78, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bridge_1");
+    delay.push_back(0);
+    block.add(new Block(
+        78, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 80 -----
-    tSprite.push_back("blockq2_used");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        80, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("blockq2_used");
+    delay.push_back(0);
+    block.add(new Block(
+        80, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 81 -----
-    tSprite.push_back("brick2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        81, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("brick2");
+    delay.push_back(0);
+    block.add(new Block(
+        81, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 82 -----
-    tSprite.push_back("axe_0");
-    iDelay.push_back(225);
-    tSprite.push_back("axe_1");
-    iDelay.push_back(225);
-    tSprite.push_back("axe_2");
-    iDelay.push_back(200);
-    vBlock.push_back(new Block(
-        82, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("axe_0");
+    delay.push_back(225);
+    sprite.push_back("axe_1");
+    delay.push_back(225);
+    sprite.push_back("axe_2");
+    delay.push_back(200);
+    block.add(new Block(
+        82, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 83 ----- END BRIDGE
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        83, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        83, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 84 -----
-    tSprite.push_back("tree_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        84, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree_1");
+    delay.push_back(0);
+    block.add(new Block(
+        84, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 85 -----
-    tSprite.push_back("tree_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        85, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree_2");
+    delay.push_back(0);
+    block.add(new Block(
+        85, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 86 -----
-    tSprite.push_back("tree_3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        86, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree_3");
+    delay.push_back(0);
+    block.add(new Block(
+        86, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 87 -----
-    tSprite.push_back("tree1_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        87, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree1_1");
+    delay.push_back(0);
+    block.add(new Block(
+        87, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 88 -----
-    tSprite.push_back("tree1_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        88, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree1_2");
+    delay.push_back(0);
+    block.add(new Block(
+        88, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 89 -----
-    tSprite.push_back("tree1_3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        89, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree1_3");
+    delay.push_back(0);
+    block.add(new Block(
+        89, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 90 -----
-    tSprite.push_back("fence");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        90, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("fence");
+    delay.push_back(0);
+    block.add(new Block(
+        90, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 91 -----
-    tSprite.push_back("tree_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        91, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("tree_0");
+    delay.push_back(0);
+    block.add(new Block(
+        91, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 92 -----
-    tSprite.push_back("uw_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        92, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("uw_0");
+    delay.push_back(0);
+    block.add(new Block(
+        92, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 93 -----
-    tSprite.push_back("uw_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        93, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("uw_1");
+    delay.push_back(0);
+    block.add(new Block(
+        93, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 94 -----
-    tSprite.push_back("water_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        94, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("water_0");
+    delay.push_back(0);
+    block.add(new Block(
+        94, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 95 -----
-    tSprite.push_back("water_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        95, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("water_1");
+    delay.push_back(0);
+    block.add(new Block(
+        95, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 96 -----
-    tSprite.push_back("bubble");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        96, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bubble");
+    delay.push_back(0);
+    block.add(new Block(
+        96, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 97 -----
-    tSprite.push_back("pipe2_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        97, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        97, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 98 -----
-    tSprite.push_back("pipe2_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        98, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        98, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 99 -----
-    tSprite.push_back("pipe2_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        99, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        99, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 100 -----
-    tSprite.push_back("pipe2_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        100, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        100, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 101 -----
-    tSprite.push_back("pipe2_hor_bot_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        101, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_hor_bot_right");
+    delay.push_back(0);
+    block.add(new Block(
+        101, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 102 -----
-    tSprite.push_back("pipe2_hor_top_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        102, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_hor_top_center");
+    delay.push_back(0);
+    block.add(new Block(
+        102, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 103 -----
-    tSprite.push_back("pipe2_hor_top_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        103, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_hor_top_left");
+    delay.push_back(0);
+    block.add(new Block(
+        103, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 104 -----
-    tSprite.push_back("pipe2_hor_bot_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        104, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_hor_bot_center");
+    delay.push_back(0);
+    block.add(new Block(
+        104, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 105 -----
-    tSprite.push_back("pipe2_hor_bot_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        105, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_hor_bot_left");
+    delay.push_back(0);
+    block.add(new Block(
+        105, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 106 -----
-    tSprite.push_back("pipe2_hor_top_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        106, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe2_hor_top_right");
+    delay.push_back(0);
+    block.add(new Block(
+        106, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 107 -----
-    tSprite.push_back("bridge2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        107, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bridge2");
+    delay.push_back(0);
+    block.add(new Block(
+        107, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 108 -----
-    tSprite.push_back("bridge3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        108, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bridge3");
+    delay.push_back(0);
+    block.add(new Block(
+        108, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 109 -----
-    tSprite.push_back("platform1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        109, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("platform1");
+    delay.push_back(0);
+    block.add(new Block(
+        109, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 110 -----
-    tSprite.push_back("water_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        110, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("water_2");
+    delay.push_back(0);
+    block.add(new Block(
+        110, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 111 -----
-    tSprite.push_back("water_3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        111, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("water_3");
+    delay.push_back(0);
+    block.add(new Block(
+        111, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 112 -----
-    tSprite.push_back("pipe3_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        112, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        112, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 113 -----
-    tSprite.push_back("pipe3_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        113, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        113, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 114 -----
-    tSprite.push_back("pipe3_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        114, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        114, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 115 -----
-    tSprite.push_back("pipe3_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        115, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        115, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 116 -----
-    tSprite.push_back("pipe3_hor_bot_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        116, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_hor_bot_right");
+    delay.push_back(0);
+    block.add(new Block(
+        116, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 117 -----
-    tSprite.push_back("pipe3_hor_top_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        117, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_hor_top_center");
+    delay.push_back(0);
+    block.add(new Block(
+        117, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 118 -----
-    tSprite.push_back("pipe3_hor_top_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        118, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_hor_top_left");
+    delay.push_back(0);
+    block.add(new Block(
+        118, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 119 -----
-    tSprite.push_back("pipe3_hor_bot_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        119, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_hor_bot_center");
+    delay.push_back(0);
+    block.add(new Block(
+        119, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 120 -----
-    tSprite.push_back("pipe3_hor_bot_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        120, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_hor_bot_left");
+    delay.push_back(0);
+    block.add(new Block(
+        120, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 121 -----
-    tSprite.push_back("pipe3_hor_top_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        121, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe3_hor_top_right");
+    delay.push_back(0);
+    block.add(new Block(
+        121, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 122 -----
-    tSprite.push_back("bridge4");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        122, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bridge4");
+    delay.push_back(0);
+    block.add(new Block(
+        122, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 123 -----
-    tSprite.push_back("end1_l");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        123, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("end1_l");
+    delay.push_back(0);
+    block.add(new Block(
+        123, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 124 -----
-    tSprite.push_back("end1_dot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        124, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("end1_dot");
+    delay.push_back(0);
+    block.add(new Block(
+        124, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 125 -----
-    tSprite.push_back("bonus");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        125, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bonus");
+    delay.push_back(0);
+    block.add(new Block(
+        125, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 126 -----
-    tSprite.push_back("platformbonus");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        126, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("platformbonus");
+    delay.push_back(0);
+    block.add(new Block(
+        126, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 127 ----- // -- BONUS END
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        127, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        127, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 128 ----- // -- SPAWN VINE
-    tSprite.push_back("brickred");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        128, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("brickred");
+    delay.push_back(0);
+    block.add(new Block(
+        128, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 129 ----- // -- SPAWN VINE
-    tSprite.push_back("brick1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        129, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("brick1");
+    delay.push_back(0);
+    block.add(new Block(
+        129, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 130 -----
-    tSprite.push_back("vine");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        130, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("vine");
+    delay.push_back(0);
+    block.add(new Block(
+        130, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 131 -----
-    tSprite.push_back("vine1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        131, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("vine1");
+    delay.push_back(0);
+    block.add(new Block(
+        131, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 132 -----
-    tSprite.push_back("seesaw_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        132, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw_0");
+    delay.push_back(0);
+    block.add(new Block(
+        132, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 133 -----
-    tSprite.push_back("seesaw_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        133, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw_1");
+    delay.push_back(0);
+    block.add(new Block(
+        133, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 134 -----
-    tSprite.push_back("seesaw_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        134, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw_2");
+    delay.push_back(0);
+    block.add(new Block(
+        134, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 135 -----
-    tSprite.push_back("seesaw_3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        135, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw_3");
+    delay.push_back(0);
+    block.add(new Block(
+        135, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 136 -----
-    tSprite.push_back("pipe4_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        136, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe4_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        136, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 137 -----
-    tSprite.push_back("pipe4_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        137, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe4_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        137, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 138 -----
-    tSprite.push_back("pipe4_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        138, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe4_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        138, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 139 -----
-    tSprite.push_back("pipe4_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        139, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe4_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        139, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 140 -----
-    tSprite.push_back("t_left1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        140, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_left1");
+    delay.push_back(0);
+    block.add(new Block(
+        140, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 141 -----
-    tSprite.push_back("t_center1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        141, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_center1");
+    delay.push_back(0);
+    block.add(new Block(
+        141, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 142 -----
-    tSprite.push_back("t_right1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        142, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_right1");
+    delay.push_back(0);
+    block.add(new Block(
+        142, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 143 -----
-    tSprite.push_back("t_bot0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        143, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_bot0");
+    delay.push_back(0);
+    block.add(new Block(
+        143, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 144 -----
-    tSprite.push_back("t_bot1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        144, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_bot1");
+    delay.push_back(0);
+    block.add(new Block(
+        144, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 145 -----
-    tSprite.push_back("b_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        145, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("b_top");
+    delay.push_back(0);
+    block.add(new Block(
+        145, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 146 -----
-    tSprite.push_back("b_top1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        146, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("b_top1");
+    delay.push_back(0);
+    block.add(new Block(
+        146, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 147 -----
-    tSprite.push_back("b_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        147, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("b_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        147, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 148 -----
-    tSprite.push_back("cloud_left_bot1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        148, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_left_bot1");
+    delay.push_back(0);
+    block.add(new Block(
+        148, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 149 -----
-    tSprite.push_back("cloud_center_bot1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        149, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_center_bot1");
+    delay.push_back(0);
+    block.add(new Block(
+        149, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 150 -----
-    tSprite.push_back("cloud_center_top1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        150, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cloud_center_top1");
+    delay.push_back(0);
+    block.add(new Block(
+        150, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 151 -----
-    tSprite.push_back("t_left2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        151, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_left2");
+    delay.push_back(0);
+    block.add(new Block(
+        151, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 152 -----
-    tSprite.push_back("t_center2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        152, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_center2");
+    delay.push_back(0);
+    block.add(new Block(
+        152, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 153 -----
-    tSprite.push_back("t_right2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        153, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_right2");
+    delay.push_back(0);
+    block.add(new Block(
+        153, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 154 -----
-    tSprite.push_back("t_bot2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        154, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("t_bot2");
+    delay.push_back(0);
+    block.add(new Block(
+        154, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 155 -----
-    tSprite.push_back("castle1_brick");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        155, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_brick");
+    delay.push_back(0);
+    block.add(new Block(
+        155, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 156 -----
-    tSprite.push_back("castle1_top0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        156, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_top0");
+    delay.push_back(0);
+    block.add(new Block(
+        156, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 157 -----
-    tSprite.push_back("castle1_top1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        157, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_top1");
+    delay.push_back(0);
+    block.add(new Block(
+        157, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 158 -----
-    tSprite.push_back("castle1_center_center_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        158, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_center_center_top");
+    delay.push_back(0);
+    block.add(new Block(
+        158, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 159 -----
-    tSprite.push_back("castle1_center_center");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        159, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_center_center");
+    delay.push_back(0);
+    block.add(new Block(
+        159, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 160 -----
-    tSprite.push_back("castle1_center_left");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        160, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_center_left");
+    delay.push_back(0);
+    block.add(new Block(
+        160, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 161 -----
-    tSprite.push_back("castle1_center_right");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        161, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("castle1_center_right");
+    delay.push_back(0);
+    block.add(new Block(
+        161, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 162 -----
-    tSprite.push_back("seesaw1_0");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        162, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw1_0");
+    delay.push_back(0);
+    block.add(new Block(
+        162, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 163 -----
-    tSprite.push_back("seesaw1_1");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        163, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw1_1");
+    delay.push_back(0);
+    block.add(new Block(
+        163, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 164 -----
-    tSprite.push_back("seesaw1_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        164, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw1_2");
+    delay.push_back(0);
+    block.add(new Block(
+        164, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 165 -----
-    tSprite.push_back("seesaw1_3");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        165, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("seesaw1_3");
+    delay.push_back(0);
+    block.add(new Block(
+        165, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 166 -----
-    tSprite.push_back("gnd2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        166, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd2");
+    delay.push_back(0);
+    block.add(new Block(
+        166, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 167 -----
-    tSprite.push_back("gnd2_2");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        167, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd2_2");
+    delay.push_back(0);
+    block.add(new Block(
+        167, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 168 -----
-    tSprite.push_back("end1_flag");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        168, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("end1_flag");
+    delay.push_back(0);
+    block.add(new Block(
+        168, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 169 ----- TP
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        169, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        169, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 170 ----- TP2
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        170, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
-    // ----- 171 ----- TP3 - bTP
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        171, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        170, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
+    // ----- 171 ----- TP3 - tp
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        171, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 172 -----
-    tSprite.push_back("pipe5_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        172, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe5_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        172, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 173 -----
-    tSprite.push_back("pipe5_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        173, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe5_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        173, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 174 -----
-    tSprite.push_back("pipe5_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        174, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe5_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        174, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 175 -----
-    tSprite.push_back("pipe5_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        175, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe5_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        175, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 176 -----
-    tSprite.push_back("pipe6_left_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        176, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe6_left_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        176, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 177 -----
-    tSprite.push_back("pipe6_left_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        177, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe6_left_top");
+    delay.push_back(0);
+    block.add(new Block(
+        177, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 178 -----
-    tSprite.push_back("pipe6_right_bot");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        178, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe6_right_bot");
+    delay.push_back(0);
+    block.add(new Block(
+        178, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 179 -----
-    tSprite.push_back("pipe6_right_top");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        179, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("pipe6_right_top");
+    delay.push_back(0);
+    block.add(new Block(
+        179, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 180 -----
-    tSprite.push_back("crown");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        180, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("crown");
+    delay.push_back(0);
+    block.add(new Block(
+        180, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 181 -----
-    tSprite.push_back("gnd_5");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        166, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("gnd_5");
+    delay.push_back(0);
+    block.add(new Block(
+        166, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 182 ----- ENDUSE
-    tSprite.push_back("transp");
-    iDelay.push_back(0);
-    vBlock.push_back(new Block(
-        182, new Sprite(rR, tSprite, iDelay, false), false, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("transp");
+    delay.push_back(0);
+    block.add(new Block(
+        182, new Sprite(renderer, sprite, delay, false), false, false, true, true));
+    sprite.clear();
+    delay.clear();
 
     // --------------- MINION ---------------
 
     // ----- 0 -----
-    tSprite.push_back("goombas_0");
-    iDelay.push_back(200);
-    tSprite.push_back("goombas_1");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        0, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("goombas_0");
+    delay.push_back(200);
+    sprite.push_back("goombas_1");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        0, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 1 -----
-    tSprite.push_back("goombas_ded");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        1, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("goombas_ded");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        1, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 2 -----
-    tSprite.push_back("mushroom");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        2, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("mushroom");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        2, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 3 -----
-    tSprite.push_back("mushroom_1up");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        3, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("mushroom_1up");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        3, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 4 -----
-    tSprite.push_back("koopa_0");
-    iDelay.push_back(200);
-    tSprite.push_back("koopa_1");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        4, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa_0");
+    delay.push_back(200);
+    sprite.push_back("koopa_1");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        4, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 5 -----
-    tSprite.push_back("koopa_ded");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        5, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa_ded");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        5, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 6 -----
-    tSprite.push_back("flower0");
-    iDelay.push_back(50);
-    tSprite.push_back("flower1");
-    iDelay.push_back(50);
-    tSprite.push_back("flower2");
-    iDelay.push_back(50);
-    tSprite.push_back("flower3");
-    iDelay.push_back(50);
-    vMinion.push_back(new Block(
-        6, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("flower0");
+    delay.push_back(50);
+    sprite.push_back("flower1");
+    delay.push_back(50);
+    sprite.push_back("flower2");
+    delay.push_back(50);
+    sprite.push_back("flower3");
+    delay.push_back(50);
+    minionBlocks.add(new Block(
+        6, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 7 -----
-    tSprite.push_back("koopa_2");
-    iDelay.push_back(200);
-    tSprite.push_back("koopa_3");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        7, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa_2");
+    delay.push_back(200);
+    sprite.push_back("koopa_3");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        7, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 8 -----
-    tSprite.push_back("goombas1_0");
-    iDelay.push_back(200);
-    tSprite.push_back("goombas1_1");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        8, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("goombas1_0");
+    delay.push_back(200);
+    sprite.push_back("goombas1_1");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        8, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 9 -----
-    tSprite.push_back("goombas1_ded");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        9, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("goombas1_ded");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        9, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 10 -----
-    tSprite.push_back("goombas2_0");
-    iDelay.push_back(200);
-    tSprite.push_back("goombas2_1");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        10, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("goombas2_0");
+    delay.push_back(200);
+    sprite.push_back("goombas2_1");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        10, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 11 -----
-    tSprite.push_back("goombas2_ded");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        11, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("goombas2_ded");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        11, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 12 -----
-    tSprite.push_back("koopa1_0");
-    iDelay.push_back(200);
-    tSprite.push_back("koopa1_1");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        12, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa1_0");
+    delay.push_back(200);
+    sprite.push_back("koopa1_1");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        12, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 13 -----
-    tSprite.push_back("koopa1_ded");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        13, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa1_ded");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        13, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 14 -----
-    tSprite.push_back("koopa1_2");
-    iDelay.push_back(200);
-    tSprite.push_back("koopa1_3");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        14, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa1_2");
+    delay.push_back(200);
+    sprite.push_back("koopa1_3");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        14, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 15 -----
-    tSprite.push_back("koopa2_0");
-    iDelay.push_back(200);
-    tSprite.push_back("koopa2_1");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        15, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa2_0");
+    delay.push_back(200);
+    sprite.push_back("koopa2_1");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        15, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 16 -----
-    tSprite.push_back("koopa2_ded");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        16, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa2_ded");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        16, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 17 -----
-    tSprite.push_back("koopa2_2");
-    iDelay.push_back(200);
-    tSprite.push_back("koopa2_3");
-    iDelay.push_back(200);
-    vMinion.push_back(new Block(
-        17, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("koopa2_2");
+    delay.push_back(200);
+    sprite.push_back("koopa2_3");
+    delay.push_back(200);
+    minionBlocks.add(new Block(
+        17, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 18 -----
-    tSprite.push_back("plant_0");
-    iDelay.push_back(125);
-    tSprite.push_back("plant_1");
-    iDelay.push_back(125);
-    vMinion.push_back(new Block(
-        18, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("plant_0");
+    delay.push_back(125);
+    sprite.push_back("plant_1");
+    delay.push_back(125);
+    minionBlocks.add(new Block(
+        18, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 19 -----
-    tSprite.push_back("plant1_0");
-    iDelay.push_back(125);
-    tSprite.push_back("plant1_1");
-    iDelay.push_back(125);
-    vMinion.push_back(new Block(
-        19, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("plant1_0");
+    delay.push_back(125);
+    sprite.push_back("plant1_1");
+    delay.push_back(125);
+    minionBlocks.add(new Block(
+        19, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 20 -----
-    tSprite.push_back("bowser0");
-    iDelay.push_back(285);
-    tSprite.push_back("bowser1");
-    iDelay.push_back(285);
-    vMinion.push_back(new Block(
-        20, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bowser0");
+    delay.push_back(285);
+    sprite.push_back("bowser1");
+    delay.push_back(285);
+    minionBlocks.add(new Block(
+        20, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 21 -----
-    tSprite.push_back("bowser2");
-    iDelay.push_back(285);
-    tSprite.push_back("bowser3");
-    iDelay.push_back(285);
-    vMinion.push_back(new Block(
-        21, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bowser2");
+    delay.push_back(285);
+    sprite.push_back("bowser3");
+    delay.push_back(285);
+    minionBlocks.add(new Block(
+        21, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 22 -----
-    tSprite.push_back("fire_0");
-    iDelay.push_back(35);
-    tSprite.push_back("fire_1");
-    iDelay.push_back(35);
-    vMinion.push_back(new Block(
-        22, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("fire_0");
+    delay.push_back(35);
+    sprite.push_back("fire_1");
+    delay.push_back(35);
+    minionBlocks.add(new Block(
+        22, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 23 -----
-    tSprite.push_back("fireball_0");
-    iDelay.push_back(75);
-    tSprite.push_back("fireball_1");
-    iDelay.push_back(75);
-    tSprite.push_back("fireball_2");
-    iDelay.push_back(75);
-    tSprite.push_back("fireball_3");
-    iDelay.push_back(75);
-    vMinion.push_back(new Block(
-        23, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("fireball_0");
+    delay.push_back(75);
+    sprite.push_back("fireball_1");
+    delay.push_back(75);
+    sprite.push_back("fireball_2");
+    delay.push_back(75);
+    sprite.push_back("fireball_3");
+    delay.push_back(75);
+    minionBlocks.add(new Block(
+        23, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 24 -----
-    tSprite.push_back("star_0");
-    iDelay.push_back(75);
-    tSprite.push_back("star_1");
-    iDelay.push_back(75);
-    tSprite.push_back("star_2");
-    iDelay.push_back(75);
-    tSprite.push_back("star_3");
-    iDelay.push_back(75);
-    vMinion.push_back(new Block(
-        24, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("star_0");
+    delay.push_back(75);
+    sprite.push_back("star_1");
+    delay.push_back(75);
+    sprite.push_back("star_2");
+    delay.push_back(75);
+    sprite.push_back("star_3");
+    delay.push_back(75);
+    minionBlocks.add(new Block(
+        24, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 25 -----
-    tSprite.push_back("mushroom1_1up");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        25, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("mushroom1_1up");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        25, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 26 -----
-    tSprite.push_back("toad");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        26, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("toad");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        26, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 27 -----
-    tSprite.push_back("peach");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        27, new Sprite(rR, tSprite, iDelay, false), false, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("peach");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        27, new Sprite(renderer, sprite, delay, false), false, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 28 -----
-    tSprite.push_back("squid0");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        28, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("squid0");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        28, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 29 -----
-    tSprite.push_back("squid1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        29, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("squid1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        29, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 30 -----
-    tSprite.push_back("cheep0");
-    iDelay.push_back(120);
-    tSprite.push_back("cheep1");
-    iDelay.push_back(120);
-    vMinion.push_back(new Block(
-        30, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cheep0");
+    delay.push_back(120);
+    sprite.push_back("cheep1");
+    delay.push_back(120);
+    minionBlocks.add(new Block(
+        30, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 31 -----
-    tSprite.push_back("cheep2");
-    iDelay.push_back(110);
-    tSprite.push_back("cheep3");
-    iDelay.push_back(110);
-    vMinion.push_back(new Block(
-        31, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("cheep2");
+    delay.push_back(110);
+    sprite.push_back("cheep3");
+    delay.push_back(110);
+    minionBlocks.add(new Block(
+        31, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 32 -----
-    tSprite.push_back("upfire");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        32, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("upfire");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        32, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 33 -----
-    tSprite.push_back("vine_top");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        33, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("vine_top");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        33, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 34 -----
-    tSprite.push_back("vine");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        34, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("vine");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        34, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 35 -----
-    tSprite.push_back("vine1_top");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        35, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("vine1_top");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        35, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 36 -----
-    tSprite.push_back("vine1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        36, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("vine1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        36, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 37 -----
-    tSprite.push_back("spring_0");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        37, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spring_0");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        37, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 38 -----
-    tSprite.push_back("spring_1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        38, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spring_1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        38, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 39 -----
-    tSprite.push_back("spring_2");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        39, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spring_2");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        39, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 40 -----
-    tSprite.push_back("spring1_0");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        40, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spring1_0");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        40, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 41 -----
-    tSprite.push_back("spring1_1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        41, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spring1_1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        41, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 42 -----
-    tSprite.push_back("spring1_2");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        42, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spring1_2");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        42, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 43 -----
-    tSprite.push_back("hammerbro_0");
-    iDelay.push_back(175);
-    tSprite.push_back("hammerbro_1");
-    iDelay.push_back(175);
-    vMinion.push_back(new Block(
-        43, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammerbro_0");
+    delay.push_back(175);
+    sprite.push_back("hammerbro_1");
+    delay.push_back(175);
+    minionBlocks.add(new Block(
+        43, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 44 -----
-    tSprite.push_back("hammerbro_2");
-    iDelay.push_back(155);
-    tSprite.push_back("hammerbro_3");
-    iDelay.push_back(155);
-    vMinion.push_back(new Block(
-        44, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammerbro_2");
+    delay.push_back(155);
+    sprite.push_back("hammerbro_3");
+    delay.push_back(155);
+    minionBlocks.add(new Block(
+        44, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 45 -----
-    tSprite.push_back("hammerbro1_0");
-    iDelay.push_back(175);
-    tSprite.push_back("hammerbro1_1");
-    iDelay.push_back(175);
-    vMinion.push_back(new Block(
-        45, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammerbro1_0");
+    delay.push_back(175);
+    sprite.push_back("hammerbro1_1");
+    delay.push_back(175);
+    minionBlocks.add(new Block(
+        45, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 46 -----
-    tSprite.push_back("hammerbro1_2");
-    iDelay.push_back(155);
-    tSprite.push_back("hammerbro1_3");
-    iDelay.push_back(155);
-    vMinion.push_back(new Block(
-        46, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammerbro1_2");
+    delay.push_back(155);
+    sprite.push_back("hammerbro1_3");
+    delay.push_back(155);
+    minionBlocks.add(new Block(
+        46, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 47 -----
-    tSprite.push_back("hammer_0");
-    iDelay.push_back(95);
-    tSprite.push_back("hammer_1");
-    iDelay.push_back(95);
-    tSprite.push_back("hammer_2");
-    iDelay.push_back(95);
-    tSprite.push_back("hammer_3");
-    iDelay.push_back(95);
-    vMinion.push_back(new Block(
-        47, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammer_0");
+    delay.push_back(95);
+    sprite.push_back("hammer_1");
+    delay.push_back(95);
+    sprite.push_back("hammer_2");
+    delay.push_back(95);
+    sprite.push_back("hammer_3");
+    delay.push_back(95);
+    minionBlocks.add(new Block(
+        47, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 48 -----
-    tSprite.push_back("hammer1_0");
-    iDelay.push_back(95);
-    tSprite.push_back("hammer1_1");
-    iDelay.push_back(95);
-    tSprite.push_back("hammer1_2");
-    iDelay.push_back(95);
-    tSprite.push_back("hammer1_3");
-    iDelay.push_back(95);
-    vMinion.push_back(new Block(
-        48, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammer1_0");
+    delay.push_back(95);
+    sprite.push_back("hammer1_1");
+    delay.push_back(95);
+    sprite.push_back("hammer1_2");
+    delay.push_back(95);
+    sprite.push_back("hammer1_3");
+    delay.push_back(95);
+    minionBlocks.add(new Block(
+        48, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 49 -----
-    tSprite.push_back("lakito_0");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        49, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("lakito_0");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        49, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 50 -----
-    tSprite.push_back("lakito_1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        50, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("lakito_1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        50, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 51 -----
-    tSprite.push_back("spikey0_0");
-    iDelay.push_back(135);
-    tSprite.push_back("spikey0_1");
-    iDelay.push_back(135);
-    vMinion.push_back(new Block(
-        51, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spikey0_0");
+    delay.push_back(135);
+    sprite.push_back("spikey0_1");
+    delay.push_back(135);
+    minionBlocks.add(new Block(
+        51, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 52 -----
-    tSprite.push_back("spikey1_0");
-    iDelay.push_back(75);
-    tSprite.push_back("spikey1_1");
-    iDelay.push_back(75);
-    vMinion.push_back(new Block(
-        52, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("spikey1_0");
+    delay.push_back(75);
+    sprite.push_back("spikey1_1");
+    delay.push_back(75);
+    minionBlocks.add(new Block(
+        52, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 53 -----
-    tSprite.push_back("beetle_0");
-    iDelay.push_back(155);
-    tSprite.push_back("beetle_1");
-    iDelay.push_back(155);
-    vMinion.push_back(new Block(
-        53, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("beetle_0");
+    delay.push_back(155);
+    sprite.push_back("beetle_1");
+    delay.push_back(155);
+    minionBlocks.add(new Block(
+        53, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 54 -----
-    tSprite.push_back("beetle_2");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        54, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("beetle_2");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        54, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 55 -----
-    tSprite.push_back("beetle1_0");
-    iDelay.push_back(155);
-    tSprite.push_back("beetle1_1");
-    iDelay.push_back(155);
-    vMinion.push_back(new Block(
-        55, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("beetle1_0");
+    delay.push_back(155);
+    sprite.push_back("beetle1_1");
+    delay.push_back(155);
+    minionBlocks.add(new Block(
+        55, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 56 -----
-    tSprite.push_back("beetle1_2");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        56, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("beetle1_2");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        56, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 57 -----
-    tSprite.push_back("beetle2_0");
-    iDelay.push_back(155);
-    tSprite.push_back("beetle2_1");
-    iDelay.push_back(155);
-    vMinion.push_back(new Block(
-        57, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("beetle2_0");
+    delay.push_back(155);
+    sprite.push_back("beetle2_1");
+    delay.push_back(155);
+    minionBlocks.add(new Block(
+        57, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 58 -----
-    tSprite.push_back("beetle2_2");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        58, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("beetle2_2");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        58, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 59 -----
-    tSprite.push_back("bulletbill");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        59, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bulletbill");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        59, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 60 -----
-    tSprite.push_back("bulletbill1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        60, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("bulletbill1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        60, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 61 -----
-    tSprite.push_back("hammer1_0");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        61, new Sprite(rR, tSprite, iDelay, false), true, false, true, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("hammer1_0");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        61, new Sprite(renderer, sprite, delay, false), true, false, true, true));
+    sprite.clear();
+    delay.clear();
     // ----- 62 -----
-    tSprite.push_back("fireball_0");
-    iDelay.push_back(155);
-    tSprite.push_back("fireball_1");
-    iDelay.push_back(155);
-    tSprite.push_back("fireball_2");
-    iDelay.push_back(155);
-    tSprite.push_back("fireball_3");
-    iDelay.push_back(155);
-    vMinion.push_back(new Block(
-        62, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("fireball_0");
+    delay.push_back(155);
+    sprite.push_back("fireball_1");
+    delay.push_back(155);
+    sprite.push_back("fireball_2");
+    delay.push_back(155);
+    sprite.push_back("fireball_3");
+    delay.push_back(155);
+    minionBlocks.add(new Block(
+        62, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 63 -----
-    tSprite.push_back("firework0");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        63, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("firework0");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        63, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 64 -----
-    tSprite.push_back("firework1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        64, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("firework1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        64, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
     // ----- 65 -----
-    tSprite.push_back("firework1");
-    iDelay.push_back(0);
-    vMinion.push_back(new Block(
-        65, new Sprite(rR, tSprite, iDelay, false), true, false, false, true));
-    tSprite.clear();
-    iDelay.clear();
+    sprite.push_back("firework1");
+    delay.push_back(0);
+    minionBlocks.add(new Block(
+        65, new Sprite(renderer, sprite, delay, false), true, false, false, true));
+    sprite.clear();
+    delay.clear();
 
-    iBlockSize = vBlock.size();
-    iMinionSize = vMinion.size();
+    blockSize = block.size();
+    minionSize = minionBlocks.size();
 }
 
 /* ******************************************** */
 
 void Map::clearMap()
 {
-    for (int i = 0; i < iMapWidth; i++)
-    {
-        for (int j = 0; j < iMapHeight; j++)
-        {
-            delete lMap[i][j];
-        }
-        lMap[i].clear();
-    }
-    lMap.clear();
+    map.clear();
 
-    iMapWidth = iMapHeight = 0;
+    mapWidth = mapHeight = 0;
 
-    if (oFlag != NULL)
-    {
-        delete oFlag;
-        oFlag = NULL;
-    }
+    flag.reset();
 
-    oEvent->eventTypeID = oEvent->eNormal;
+    event->eventTypeID = event->eNormal;
 
     clearLevelText();
 }
 
 void Map::clearMinions()
 {
-    for (int i = 0; i < iMinionListSize; i++)
+    for (int i = 0; i < minionListSize; i++)
     {
-        for (int j = 0, jSize = lMinion[i].size(); j < jSize; j++)
-        {
-            delete lMinion[i][j];
-            jSize = lMinion[i].size();
-        }
-        lMinion[i].clear();
+        minion[i].clear();
     }
 
     clearPlatforms();
@@ -3127,41 +3052,31 @@ void Map::clearMinions()
 
 void Map::clearPlatforms()
 {
-    for (unsigned int i = 0; i < vPlatform.size(); i++)
-    {
-        delete vPlatform[i];
-    }
-
-    vPlatform.clear();
+    platform.clear();
 }
 
 void Map::clearBubbles()
 {
-    for (unsigned int i = 0; i < lBubble.size(); i++)
-    {
-        delete lBubble[i];
-    }
-
-    lBubble.clear();
+    bubble.clear();
 }
 
 /* ******************************************** */
 
-void Map::setBackgroundColor(SDL_Renderer* rR)
+void Map::setBackgroundColor(SDL_Renderer& renderer)
 {
-    switch (iLevelType)
+    switch (levelType)
     {
         case 0:
         case 2:
-            SDL_SetRenderDrawColor(rR, 93, 148, 252, 255);
+            SDL_SetRenderDrawColor(&renderer, 93, 148, 252, 255);
             break;
         case 1:
         case 3:
         case 4:
-            SDL_SetRenderDrawColor(rR, 0, 0, 0, 255);
+            SDL_SetRenderDrawColor(&renderer, 0, 0, 0, 255);
             break;
         default:
-            SDL_SetRenderDrawColor(rR, 93, 148, 252, 255);
+            SDL_SetRenderDrawColor(&renderer, 93, 148, 252, 255);
             break;
     }
 }
@@ -3208,7 +3123,7 @@ void Map::loadMinionsLVL_1_2()
 {
     clearMinions();
 
-    iLevelType = 1;
+    levelType = 1;
 
     addGoombas(16 * 32, 368, true);
     addGoombas(17 * 32 + 8, 368 - 32, true);
@@ -3237,26 +3152,26 @@ void Map::loadMinionsLVL_1_2()
     addGoombas(135 * 32, 368 - 3 * 32, true);
     addGoombas(136 * 32 + 16, 368 - 4 * 32, true);
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(146 * 32, 368, 1, false);
 
-    iLevelType = 1;
+    levelType = 1;
     addPlant(103 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
     addPlant(109 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
     addPlant(115 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
 
-    iLevelType = 0;
+    levelType = 0;
     addPlant(284 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
 
-    iLevelType = 1;
+    levelType = 1;
 }
 
 void Map::loadMinionsLVL_1_3()
 {
     clearMinions();
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(30 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
     addKoppa(110 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
@@ -3265,7 +3180,7 @@ void Map::loadMinionsLVL_1_3()
     addKoppa(114 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 9 * 32, 3, false);
 
     addKoppa(133 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    iLevelType = 0;
+    levelType = 0;
 
     addGoombas(44 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
     addGoombas(46 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
@@ -3370,10 +3285,10 @@ void Map::loadMinionsLVL_2_2()
     addCheep(183 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, 1);
     addCheep(186 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 7 * 32, 1, 1);
 
-    iLevelType = 0;
+    levelType = 0;
     addPlant(274 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
 
-    iLevelType = 2;
+    levelType = 2;
 }
 
 void Map::loadMinionsLVL_2_3()
@@ -3496,7 +3411,7 @@ void Map::loadMinionsLVL_3_3()
 
     addGoombas(26 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, true);
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(52 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
     addKoppa(54 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 1, true);
@@ -3507,7 +3422,7 @@ void Map::loadMinionsLVL_3_3()
     addKoppa(124 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
     addKoppa(126 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadMinionsLVL_3_4()
@@ -3576,18 +3491,18 @@ void Map::loadMinionsLVL_4_2()
     addBeetle(154 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, true);
     addBeetle(179 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
 
-    iLevelType = 0;
+    levelType = 0;
 
     addPlant(394 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
 
-    iLevelType = 1;
+    levelType = 1;
 }
 
 void Map::loadMinionsLVL_4_3()
 {
     clearMinions();
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(28 * 32 - 2, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
     addKoppa(29 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
@@ -3597,7 +3512,7 @@ void Map::loadMinionsLVL_4_3()
 
     addKoppa(35 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 3, false);
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadMinionsLVL_4_4()
@@ -3616,11 +3531,11 @@ void Map::loadMinionsLVL_4_4()
 
     addUpFire(165 * 32, 9 * 32);
 
-    iLevelType = 1;
+    levelType = 1;
 
     addPlant(40 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 void Map::loadMinionsLVL_5_1()
@@ -3693,11 +3608,11 @@ void Map::loadMinionsLVL_5_2()
     addBeetle(217 * 32 + 4, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
     addBeetle(218 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(237 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
 
-    iLevelType = 0;
+    levelType = 0;
 
     // -- MAP 5-2-2
 
@@ -3715,7 +3630,7 @@ void Map::loadMinionsLVL_5_3()
 {
     clearMinions();
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(30 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
     addKoppa(110 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
@@ -3724,7 +3639,7 @@ void Map::loadMinionsLVL_5_3()
     addKoppa(114 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 9 * 32, 3, false);
 
     addKoppa(133 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    iLevelType = 0;
+    levelType = 0;
 
     addGoombas(44 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
     addGoombas(46 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
@@ -3768,13 +3683,13 @@ void Map::loadMinionsLVL_6_1()
 {
     clearMinions();
 
-    iLevelType = 0;
+    levelType = 0;
 
     addLakito(23 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 176 * 32);
 
     addPlant(102 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadMinionsLVL_6_2()
@@ -3924,10 +3839,10 @@ void Map::loadMinionsLVL_7_2()
     addCheep(183 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, 1);
     addCheep(186 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 7 * 32, 1, 1);
 
-    iLevelType = 0;
+    levelType = 0;
     addPlant(274 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
 
-    iLevelType = 2;
+    levelType = 2;
 }
 
 void Map::loadMinionsLVL_7_3()
@@ -3940,13 +3855,13 @@ void Map::loadMinionsLVL_7_3()
     addKoppa(140 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 0, true);
     addKoppa(156 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 0, true);
 
-    iLevelType = 3;
+    levelType = 3;
 
     addKoppa(79 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
     addKoppa(95 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
     addKoppa(119 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadMinionsLVL_7_4()
@@ -4116,14 +4031,14 @@ void Map::loadMinionsLVL_8_4()
 
     addHammerBro(316 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
 
-    iLevelType = 1;
+    levelType = 1;
 
     addKoppa(150 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
     addKoppa(152 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
     addKoppa(165 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
     addKoppa(167 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
 
-    iLevelType = 3;
+    levelType = 3;
 
     addCheepSpawner(224 * 32, 237 * 32);
 
@@ -4148,44 +4063,41 @@ void Map::createMap()
 {
     // ----- MIONION LIST -----
 
-    for (int i = 0; i < iMapWidth; i += 5)
+    for (int i = 0; i < mapWidth; i += 5)
     {
-        std::vector<Minion*> temp;
-        lMinion.push_back(temp);
+        minion.create();
     }
 
-    iMinionListSize = lMinion.size();
+    minionListSize = minion.size();
 
     // ----- MIONION LIST -----
     // ----- CREATE MAP -----
 
-    for (int i = 0; i < iMapWidth; i++)
+    for (int i = 0; i < mapWidth; i++)
     {
-        std::vector<MapLevel*> temp;
-        for (int i = 0; i < iMapHeight; i++)
+        auto& column = map.create();
+        for (int j = 0; j < mapHeight; j++)
         {
-            temp.push_back(new MapLevel(0));
+            column.createNew(0);
         }
-
-        lMap.push_back(temp);
     }
 
     // ----- CREATE MAP -----
 
     underWater = false;
-    bTP = false;
+    tp = false;
 }
 
 void Map::checkSpawnPoint()
 {
     if (getNumOfSpawnPoints() > 1)
     {
-        for (int i = iSpawnPointID + 1; i < getNumOfSpawnPoints(); i++)
+        for (int i = spawnPointID + 1; i < getNumOfSpawnPoints(); i++)
         {
-            if (getSpawnPointXPos(i) > oPlayer->getXPos() - fXPos
-                && getSpawnPointXPos(i) < oPlayer->getXPos() - fXPos + 128)
+            if (getSpawnPointXPos(i) > player->getXPos() - xPos
+                && getSpawnPointXPos(i) < player->getXPos() - xPos + 128)
             {
-                iSpawnPointID = i;
+                spawnPointID = i;
             }
         }
     }
@@ -4220,12 +4132,12 @@ int Map::getNumOfSpawnPoints()
     return 1;
 }
 
-int Map::getSpawnPointXPos(int iID)
+int Map::getSpawnPointXPos(int id)
 {
     switch (currentLevelID)
     {
         case 0:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4233,7 +4145,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 82 * 32;
             }
         case 1:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4241,7 +4153,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 89 * 32;
             }
         case 2:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4251,7 +4163,7 @@ int Map::getSpawnPointXPos(int iID)
         case 3:
             return 64;
         case 4:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4259,7 +4171,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 98 * 32;
             }
         case 5:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4267,7 +4179,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 86 * 32;
             }
         case 6:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4277,7 +4189,7 @@ int Map::getSpawnPointXPos(int iID)
         case 7:
             return 64;
         case 8:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4285,7 +4197,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 90 * 32;
             }
         case 9:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4293,7 +4205,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 98 * 32;
             }
         case 10:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4301,7 +4213,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 66 * 32;
             }
         case 13:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4309,7 +4221,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 95 * 32;
             }
         case 14:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4317,7 +4229,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 65 * 32;
             }
         case 16:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4325,7 +4237,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 97 * 32;
             }
         case 17:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84 + 80 * 32;
@@ -4333,7 +4245,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 177 * 32;
             }
         case 18:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4341,7 +4253,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 66 * 32;
             }
         case 20:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4349,7 +4261,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 98 * 32;
             }
         case 21:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84 + 85 * 32;
@@ -4357,7 +4269,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 183 * 32;
             }
         case 22:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4365,7 +4277,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 98 * 32;
             }
         case 24:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4373,7 +4285,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 98 * 32;
             }
         case 25:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4381,7 +4293,7 @@ int Map::getSpawnPointXPos(int iID)
                     return 86 * 32;
             }
         case 26:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 84;
@@ -4393,24 +4305,24 @@ int Map::getSpawnPointXPos(int iID)
     return 84;
 }
 
-int Map::getSpawnPointYPos(int iID)
+int Map::getSpawnPointYPos(int id)
 {
     switch (currentLevelID)
     {
         case 1:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 64;
             }
         case 5:
         case 25:
-            switch (iID)
+            switch (id)
             {
                 case 0:
                     return 64;
                 case 1:
-                    return CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
+                    return CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
                     ;
             }
         case 3:
@@ -4424,39 +4336,39 @@ int Map::getSpawnPointYPos(int iID)
             return 150;
     }
 
-    return CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
+    return CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
 }
 
 void Map::setSpawnPoint()
 {
-    float X = (float) getSpawnPointXPos(iSpawnPointID);
+    float X = (float) getSpawnPointXPos(spawnPointID);
 
     if (X > 6 * 32)
     {
-        fXPos = -(X - 6 * 32);
-        oPlayer->setXPos(6 * 32);
-        oPlayer->setYPos((float) getSpawnPointYPos(iSpawnPointID));
+        xPos = -(X - 6 * 32);
+        player->setXPos(6 * 32);
+        player->setYPos((float) getSpawnPointYPos(spawnPointID));
     }
     else
     {
-        fXPos = 0;
-        oPlayer->setXPos(X);
-        oPlayer->setYPos((float) getSpawnPointYPos(iSpawnPointID));
+        xPos = 0;
+        player->setXPos(X);
+        player->setYPos((float) getSpawnPointYPos(spawnPointID));
     }
 
-    oPlayer->setMoveDirection(true);
+    player->setMoveDirection(true);
 }
 
 void Map::resetGameData()
 {
     currentLevelID = 0;
-    iSpawnPointID = 0;
+    spawnPointID = 0;
 
-    oPlayer->setCoins(0);
-    oPlayer->setScore(0);
-    oPlayer->resetPowerLVL();
+    player->setCoins(0);
+    player->setScore(0);
+    player->resetPowerLVL();
 
-    oPlayer->setNumOfLives(3);
+    player->setNumOfLives(3);
 
     setSpawnPoint();
 
@@ -4572,494 +4484,484 @@ void Map::loadLVL()
 
 void Map::clearLevelText()
 {
-    for (unsigned int i = 0; i < vLevelText.size(); i++)
-    {
-        delete vLevelText[i];
-    }
-
-    vLevelText.clear();
+    levelText.clear();
 }
 
 // ---------- LOADPIPEEVENTS -----
 
 void Map::clearPipeEvents()
 {
-    for (unsigned int i = 0; i < lPipe.size(); i++)
-    {
-        delete lPipe[i];
-    }
-
-    lPipe.clear();
+    pipe.clear();
 }
 
 void Map::loadPipeEventsLVL_1_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 57, 5, 58, 5, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             253,
-                             3,
-                             253,
-                             2,
-                             163 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      253,
+                      3,
+                      253,
+                      2,
+                      163 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_1_2()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 103, 4, 104, 4, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             253,
-                             3,
-                             253,
-                             2,
-                             115 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             1,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      253,
+                      3,
+                      253,
+                      2,
+                      115 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      1,
+                      true,
+                      350,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(1,
-                             166,
-                             6,
-                             166,
-                             5,
-                             284 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      166,
+                      6,
+                      166,
+                      5,
+                      284 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 
     // -- WARP ZONE 2
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 186, 4, 187, 4, 84, CCFG::GAME_HEIGHT - 80, 4, 0, true, 350, 1, false));
     // -- WARP ZONE 3
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 182, 4, 183, 4, 84, CCFG::GAME_HEIGHT - 80, 8, 4, true, 350, 1, false));
     // -- WARP ZONE 4
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 178, 4, 179, 4, 84, CCFG::GAME_HEIGHT - 80, 12, 0, true, 350, 1, false));
 }
 
 void Map::loadPipeEventsLVL_2_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 103, 5, 104, 5, 232 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             243,
-                             3,
-                             243,
-                             2,
-                             115 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      243,
+                      3,
+                      243,
+                      2,
+                      115 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_2_2()
 {
-    lPipe.push_back(new Pipe(1,
-                             189,
-                             7,
-                             189,
-                             6,
-                             274 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      189,
+                      7,
+                      189,
+                      6,
+                      274 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_3_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 38, 5, 39, 5, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             253,
-                             3,
-                             253,
-                             2,
-                             67 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             4,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      253,
+                      3,
+                      253,
+                      2,
+                      67 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      4,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_4_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 132, 5, 133, 5, 252 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             263,
-                             3,
-                             263,
-                             2,
-                             163 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      263,
+                      3,
+                      263,
+                      2,
+                      163 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_4_2()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 84, 4, 85, 4, 272 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             283,
-                             3,
-                             283,
-                             2,
-                             131 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             1,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      283,
+                      3,
+                      283,
+                      2,
+                      131 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      1,
+                      true,
+                      350,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(1,
-                             187,
-                             6,
-                             187,
-                             5,
-                             394 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      187,
+                      6,
+                      187,
+                      5,
+                      394 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 
     // -- WARP ZONE 5
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 214, 4, 215, 4, 84, CCFG::GAME_HEIGHT - 80, 16, 0, true, 350, 1, false));
     // -- WARP ZONE 6
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 368, 4, 369, 4, 84, CCFG::GAME_HEIGHT - 80, 20, 4, true, 350, 1, false));
     // -- WARP ZONE 7
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 364, 4, 365, 4, 84, CCFG::GAME_HEIGHT - 80, 24, 0, true, 350, 1, false));
     // -- WARP ZONE 8
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 360, 4, 361, 4, 84, CCFG::GAME_HEIGHT - 80, 28, 0, true, 350, 1, false));
 }
 
 void Map::loadPipeEventsLVL_5_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 156, 7, 157, 7, 230 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             241,
-                             3,
-                             241,
-                             2,
-                             163 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      241,
+                      3,
+                      241,
+                      2,
+                      163 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_5_2()
 {
-    lPipe.push_back(
+    pipe.add(
         new Pipe(0, 135, 4, 136, 4, 0, 32, currentLevelID, 2, true, 350, 1, true));
 
-    lPipe.push_back(new Pipe(1,
-                             62,
-                             7,
-                             62,
-                             6,
-                             195 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      62,
+                      7,
+                      62,
+                      6,
+                      195 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_6_2()
 {
-    lPipe.push_back(
+    pipe.add(
         new Pipe(0, 141, 6, 142, 6, 0, 32, currentLevelID, 2, true, 350, 1, true));
 
-    lPipe.push_back(new Pipe(1,
-                             62,
-                             7,
-                             62,
-                             6,
-                             200 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             4,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      62,
+                      7,
+                      62,
+                      6,
+                      200 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      4,
+                      true,
+                      350,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 104, 5, 105, 5, 332 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             343,
-                             3,
-                             343,
-                             2,
-                             120 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             4,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      343,
+                      3,
+                      343,
+                      2,
+                      120 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      4,
+                      true,
+                      350,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 238, 4, 239, 4, 362 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             373,
-                             3,
-                             373,
-                             2,
-                             264 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             4,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      373,
+                      3,
+                      373,
+                      2,
+                      264 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      4,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_7_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 93, 4, 94, 4, 212 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             223,
-                             3,
-                             223,
-                             2,
-                             115 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      223,
+                      3,
+                      223,
+                      2,
+                      115 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_7_2()
 {
-    lPipe.push_back(new Pipe(1,
-                             189,
-                             7,
-                             189,
-                             6,
-                             274 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      189,
+                      7,
+                      189,
+                      6,
+                      274 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_8_1()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 104, 5, 105, 5, 412 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             423,
-                             3,
-                             423,
-                             2,
-                             115 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      423,
+                      3,
+                      423,
+                      2,
+                      115 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_8_2()
 {
-    lPipe.push_back(new Pipe(
+    pipe.add(new Pipe(
         0, 156, 5, 157, 5, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
-    lPipe.push_back(new Pipe(1,
-                             253,
-                             3,
-                             253,
-                             2,
-                             163 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             0,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(1,
+                      253,
+                      3,
+                      253,
+                      2,
+                      163 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      0,
+                      true,
+                      350,
+                      1,
+                      false));
 }
 
 void Map::loadPipeEventsLVL_8_4()
 {
-    lPipe.push_back(new Pipe(2,
-                             81,
-                             6,
-                             82,
-                             6,
-                             126 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             250,
-                             1,
-                             false));
+    pipe.add(new Pipe(2,
+                      81,
+                      6,
+                      82,
+                      6,
+                      126 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      250,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(2,
-                             163,
-                             8,
-                             164,
-                             8,
-                             215 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             250,
-                             1,
-                             false));
+    pipe.add(new Pipe(2,
+                      163,
+                      8,
+                      164,
+                      8,
+                      215 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      250,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(2,
-                             248,
-                             6,
-                             249,
-                             6,
-                             393 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             2,
-                             true,
-                             250,
-                             1,
-                             true));
-    lPipe.push_back(new Pipe(1,
-                             458,
-                             7,
-                             458,
-                             6,
-                             302 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             350,
-                             1,
-                             false));
+    pipe.add(new Pipe(2,
+                      248,
+                      6,
+                      249,
+                      6,
+                      393 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      2,
+                      true,
+                      250,
+                      1,
+                      true));
+    pipe.add(new Pipe(1,
+                      458,
+                      7,
+                      458,
+                      6,
+                      302 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      350,
+                      1,
+                      false));
 
-    lPipe.push_back(new Pipe(2,
-                             51,
-                             4,
-                             52,
-                             4,
-                             19 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             250,
-                             1,
-                             false));
-    lPipe.push_back(new Pipe(2,
-                             143,
-                             3,
-                             144,
-                             3,
-                             19 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             250,
-                             1,
-                             false));
-    lPipe.push_back(new Pipe(2,
-                             232,
-                             7,
-                             232,
-                             7,
-                             19 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             250,
-                             1,
-                             false));
-    lPipe.push_back(new Pipe(2,
-                             309,
-                             3,
-                             310,
-                             3,
-                             19 * 32,
-                             CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                             currentLevelID,
-                             3,
-                             true,
-                             250,
-                             1,
-                             false));
+    pipe.add(new Pipe(2,
+                      51,
+                      4,
+                      52,
+                      4,
+                      19 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      250,
+                      1,
+                      false));
+    pipe.add(new Pipe(2,
+                      143,
+                      3,
+                      144,
+                      3,
+                      19 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      250,
+                      1,
+                      false));
+    pipe.add(new Pipe(2,
+                      232,
+                      7,
+                      232,
+                      7,
+                      19 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      250,
+                      1,
+                      false));
+    pipe.add(new Pipe(2,
+                      309,
+                      3,
+                      310,
+                      3,
+                      19 * 32,
+                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      currentLevelID,
+                      3,
+                      true,
+                      250,
+                      1,
+                      false));
 }
 
 // ---------- LOADPIPEEVENTS -----
@@ -5068,10 +4970,10 @@ void Map::loadLVL_1_1()
 {
     clearMap();
 
-    iMapWidth = 260;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 260;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -5170,33 +5072,33 @@ void Map::loadLVL_1_1()
     struckBlockQ(16, 5, 1);
     structBrick(20, 5, 1, 1);
     struckBlockQ(21, 5, 1);
-    lMap[21][5]->setSpawnMushroom(true);
+    map[21][5]->setSpawnMushroom(true);
     structBrick(22, 5, 1, 1);
     struckBlockQ(22, 9, 1);
     struckBlockQ(23, 5, 1);
     structBrick(24, 5, 1, 1);
 
     struckBlockQ2(64, 6, 1);
-    lMap[64][6]->setSpawnMushroom(true);
-    lMap[64][6]->setPowerUP(false);
+    map[64][6]->setSpawnMushroom(true);
+    map[64][6]->setPowerUP(false);
 
     structBrick(77, 5, 1, 1);
     struckBlockQ(78, 5, 1);
-    lMap[78][5]->setSpawnMushroom(true);
+    map[78][5]->setSpawnMushroom(true);
     structBrick(79, 5, 1, 1);
 
     structBrick(80, 9, 8, 1);
     structBrick(91, 9, 3, 1);
     struckBlockQ(94, 9, 1);
     structBrick(94, 5, 1, 1);
-    lMap[94][5]->setNumOfUse(4);
+    map[94][5]->setNumOfUse(4);
 
     structBrick(100, 5, 2, 1);
 
     struckBlockQ(106, 5, 1);
     struckBlockQ(109, 5, 1);
     struckBlockQ(109, 9, 1);
-    lMap[109][9]->setSpawnMushroom(true);
+    map[109][9]->setSpawnMushroom(true);
     struckBlockQ(112, 5, 1);
 
     structBrick(118, 5, 1, 1);
@@ -5213,7 +5115,7 @@ void Map::loadLVL_1_1()
     struckBlockQ(170, 5, 1);
     structBrick(171, 5, 1, 1);
 
-    lMap[101][5]->setSpawnStar(true);
+    map[101][5]->setSpawnStar(true);
 
     // ----- BRICK -----
 
@@ -5235,7 +5137,7 @@ void Map::loadLVL_1_1()
 
     // ----- MAP 1_1_2 -----
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(240, 0, 17, 2);
 
@@ -5252,17 +5154,17 @@ void Map::loadLVL_1_1()
 
     // ----- END LEVEL
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_1_2()
 {
     clearMap();
 
-    iMapWidth = 330;
-    iMapHeight = 25;
-    iLevelType = 1;
-    iMapTime = 400;
+    mapWidth = 330;
+    mapHeight = 25;
+    levelType = 1;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -5276,53 +5178,50 @@ void Map::loadLVL_1_2()
     // ----- PIPEEVENTS
     loadPipeEventsLVL_1_2();
 
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     139 * 32 + 16,
-                                     139 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     139 * 32 + 16,
-                                     9 * 32 + 16,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     139 * 32 + 16,
-                                     139 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     139 * 32 + 16,
-                                     1 * 32 + 16,
-                                     true));
+    platform.add(new Platform(6,
+                              0,
+                              139 * 32 + 16,
+                              139 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              139 * 32 + 16,
+                              9 * 32 + 16,
+                              true));
+    platform.add(new Platform(6,
+                              0,
+                              139 * 32 + 16,
+                              139 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              139 * 32 + 16,
+                              1 * 32 + 16,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     1,
-                                     154 * 32 + 16,
-                                     154 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     154 * 32 + 16,
-                                     10 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     1,
-                                     154 * 32 + 16,
-                                     154 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     154 * 32 + 16,
-                                     2 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              1,
+                              154 * 32 + 16,
+                              154 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              154 * 32 + 16,
+                              10 * 32,
+                              true));
+    platform.add(new Platform(6,
+                              1,
+                              154 * 32 + 16,
+                              154 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              154 * 32 + 16,
+                              2 * 32,
+                              true));
 
-    vLevelText.push_back(new LevelText(
+    levelText.add(new LevelText(
         178 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
 
-    vLevelText.push_back(
-        new LevelText(178 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "4"));
-    vLevelText.push_back(
-        new LevelText(182 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "3"));
-    vLevelText.push_back(
-        new LevelText(186 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "2"));
+    levelText.add(new LevelText(178 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "4"));
+    levelText.add(new LevelText(182 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "3"));
+    levelText.add(new LevelText(186 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "2"));
 
     // ----- GND -----
 
@@ -5348,7 +5247,7 @@ void Map::loadLVL_1_2()
     structBrick(6, 12, 132, 1);
 
     structBrick(29, 6, 1, 1);
-    lMap[29][6]->setNumOfUse(10);
+    map[29][6]->setNumOfUse(10);
 
     structBrick(39, 5, 1, 3);
     structBrick(40, 5, 1, 1);
@@ -5369,20 +5268,20 @@ void Map::loadLVL_1_2()
     structBrick(67, 5, 1, 5);
     structBrick(68, 5, 1, 1);
     structBrick(69, 5, 1, 2);
-    lMap[69][6]->setSpawnMushroom(true);
+    map[69][6]->setSpawnMushroom(true);
 
     structBrick(72, 5, 2, 5);
-    lMap[73][6]->setNumOfUse(10);
+    map[73][6]->setNumOfUse(10);
 
     structBrick(76, 5, 4, 1);
     structBrick(76, 10, 4, 2);
 
     structBrick(84, 6, 6, 2);
-    lMap[89][12]->setSpawnMushroom(true);
-    lMap[89][12]->setPowerUP(false);
+    map[89][12]->setSpawnMushroom(true);
+    map[89][12]->setPowerUP(false);
 
     structBrick(145, 6, 6, 1);
-    lMap[150][6]->setSpawnMushroom(true);
+    map[150][6]->setSpawnMushroom(true);
 
     structBrick(160, 2, 17, 3);
     structBrick(170, 5, 7, 8);
@@ -5391,7 +5290,7 @@ void Map::loadLVL_1_2()
 
     structBrick(190, 2, 13, 17);
 
-    lMap[46][7]->setSpawnStar(true);
+    map[46][7]->setSpawnStar(true);
 
     // ----- Brick -----
 
@@ -5414,7 +5313,7 @@ void Map::loadLVL_1_2()
     // ----- BLOCKQ -----
 
     struckBlockQ(10, 5, 5);
-    lMap[10][5]->setSpawnMushroom(true);
+    map[10][5]->setSpawnMushroom(true);
 
     // ----- BLOCKQ -----
 
@@ -5445,7 +5344,7 @@ void Map::loadLVL_1_2()
 
     // ----- MAP 1-1-2
 
-    iLevelType = 0;
+    levelType = 0;
 
     structGND(210, 0, 24, 2);
 
@@ -5461,7 +5360,7 @@ void Map::loadLVL_1_2()
     // ----- MAP 1-1-2
     // ----- MAP 1-1-3
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(240, 0, 17, 2);
 
@@ -5470,7 +5369,7 @@ void Map::loadLVL_1_2()
     structBrick(243, 9, 10, 4);
     structBrick(253, 4, 2, 9);
 
-    lMap[252][5]->setNumOfUse(10);
+    map[252][5]->setNumOfUse(10);
 
     structCoins(243, 2, 9, 1);
     structCoins(244, 6, 8, 1);
@@ -5481,7 +5380,7 @@ void Map::loadLVL_1_2()
     // ----- MAP 1-1-3
     // ----- MAP 1-1-4
 
-    iLevelType = 0;
+    levelType = 0;
 
     structCloud(285, 11, 2);
     structCloud(305, 10, 1);
@@ -5509,17 +5408,17 @@ void Map::loadLVL_1_2()
 
     // ----- END
 
-    iLevelType = 1;
+    levelType = 1;
 }
 
 void Map::loadLVL_1_3()
 {
     clearMap();
 
-    iMapWidth = 270;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 270;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -5529,45 +5428,45 @@ void Map::loadLVL_1_3()
 
     // ---------- LOAD LISTS ----------
 
-    vPlatform.push_back(new Platform(6,
-                                     2,
-                                     55 * 32,
-                                     55 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     CCFG::GAME_HEIGHT - 32,
-                                     55 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 32,
-                                     true));
+    platform.add(new Platform(6,
+                              2,
+                              55 * 32,
+                              55 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              CCFG::GAME_HEIGHT - 32,
+                              55 * 32,
+                              (float) CCFG::GAME_HEIGHT - 32,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     83 * 32 - 16,
-                                     86 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     83 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              3,
+                              83 * 32 - 16,
+                              86 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              83 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     91 * 32 - 16,
-                                     93 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     93 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     false));
+    platform.add(new Platform(6,
+                              3,
+                              91 * 32 - 16,
+                              93 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              93 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              false));
 
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     127 * 32 - 16,
-                                     131 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     127 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(6,
+                              3,
+                              127 * 32 - 16,
+                              131 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              127 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     // ----- CLOUDS
 
@@ -5621,7 +5520,7 @@ void Map::loadLVL_1_3()
     // ----- GND2
 
     struckBlockQ(59, 4, 1);
-    lMap[59][4]->setSpawnMushroom(true);
+    map[59][4]->setSpawnMushroom(true);
 
     structGND2(138, 2, 2, 4);
     structGND2(140, 2, 2, 6);
@@ -5651,17 +5550,17 @@ void Map::loadLVL_1_3()
     structCastleBig(155, 2);
     structCastleWall(164, 2, 12, 6);
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_1_4()
 {
     clearMap();
 
-    iMapWidth = 180;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 300;
+    mapWidth = 180;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -5669,15 +5568,15 @@ void Map::loadLVL_1_4()
 
     loadMinionsLVL_1_4();
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     136 * 32 - 16,
-                                     138 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     136 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              136 * 32 - 16,
+                              138 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              136 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     structGND(0, 0, 3, 8);
     structGND(3, 0, 1, 7);
@@ -5711,21 +5610,21 @@ void Map::loadLVL_1_4()
     structLava(32, 0, 3, 2);
     structLava(128, 0, 13, 2);
 
-    lMap[23][8]->setBlockID(56);
-    lMap[37][8]->setBlockID(56);
-    lMap[80][10]->setBlockID(56);
-    lMap[92][5]->setBlockID(56);
+    map[23][8]->setBlockID(56);
+    map[37][8]->setBlockID(56);
+    map[80][10]->setBlockID(56);
+    map[92][5]->setBlockID(56);
 
-    lMap[30][4]->setBlockID(56);
-    lMap[49][8]->setBlockID(56);
-    lMap[60][8]->setBlockID(56);
-    lMap[67][8]->setBlockID(56);
-    lMap[76][5]->setBlockID(56);
-    lMap[84][5]->setBlockID(56);
-    lMap[88][10]->setBlockID(56);
+    map[30][4]->setBlockID(56);
+    map[49][8]->setBlockID(56);
+    map[60][8]->setBlockID(56);
+    map[67][8]->setBlockID(56);
+    map[76][5]->setBlockID(56);
+    map[84][5]->setBlockID(56);
+    map[88][10]->setBlockID(56);
 
     struckBlockQ(30, 8, 1);
-    lMap[30][8]->setSpawnMushroom(true);
+    map[30][8]->setSpawnMushroom(true);
 
     struckBlockQ2(106, 5, 1);
     struckBlockQ2(109, 5, 1);
@@ -5734,17 +5633,17 @@ void Map::loadLVL_1_4()
     struckBlockQ2(110, 9, 1);
     struckBlockQ2(113, 9, 1);
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 void Map::loadLVL_2_1()
 {
     clearMap();
 
-    iMapWidth = 365;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 365;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -5844,19 +5743,19 @@ void Map::loadLVL_2_1()
     structBrick(92, 9, 4, 1);
     structBrick(125, 9, 4, 1);
     structBrick(161, 5, 1, 1);
-    lMap[161][5]->setNumOfUse(7);
+    map[161][5]->setNumOfUse(7);
     structBrick(164, 9, 5, 1);
     structBrick(172, 9, 1, 1);
     structBrick(185, 5, 2, 1);
 
-    lMap[69][9]->setSpawnStar(true);
+    map[69][9]->setSpawnStar(true);
 
-    lMap[16][5]->setSpawnMushroom(true);
-    lMap[28][9]->setSpawnMushroom(true);
-    lMap[28][9]->setPowerUP(false);
-    lMap[53][5]->setSpawnMushroom(true);
-    lMap[125][9]->setSpawnMushroom(true);
-    lMap[172][9]->setSpawnMushroom(true);
+    map[16][5]->setSpawnMushroom(true);
+    map[28][9]->setSpawnMushroom(true);
+    map[28][9]->setPowerUP(false);
+    map[53][5]->setSpawnMushroom(true);
+    map[125][9]->setSpawnMushroom(true);
+    map[172][9]->setSpawnMushroom(true);
 
     struckBlockQ(53, 5, 5);
     struckBlockQ(53, 9, 5);
@@ -5879,7 +5778,7 @@ void Map::loadLVL_2_1()
 
     // -- MAP 2-1-2
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(230, 0, 17, 2);
 
@@ -5896,15 +5795,15 @@ void Map::loadLVL_2_1()
 
     // -- MAP 2-1-3
 
-    iLevelType = 0;
+    levelType = 0;
 
-    lMap[83][9]->setBlockID(128);
+    map[83][9]->setBlockID(128);
 
     structBonus(270, 1, 4);
     structBonus(275, 1, 57);
 
-    lMap[274][0]->setBlockID(130); // VINE
-    lMap[274][1]->setBlockID(83);
+    map[274][0]->setBlockID(130); // VINE
+    map[274][1]->setBlockID(83);
 
     structCoins(285, 8, 16, 1);
     structCoins(302, 10, 3, 1);
@@ -5914,29 +5813,29 @@ void Map::loadLVL_2_1()
 
     structBonusEnd(332);
 
-    vPlatform.push_back(new Platform(6,
-                                     4,
-                                     286 * 32 + 16,
-                                     335 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     286 * 32.0f + 16,
-                                     CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              4,
+                              286 * 32 + 16,
+                              335 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              286 * 32.0f + 16,
+                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              true));
 
     // -- BONUS END
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_2_2()
 {
     clearMap();
 
-    iMapWidth = 320;
-    iMapHeight = 25;
-    iLevelType = 2;
-    iMapTime = 400;
+    mapWidth = 320;
+    mapHeight = 25;
+    levelType = 2;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -6021,7 +5920,7 @@ void Map::loadLVL_2_2()
 
     // -- MAP 2-2-2
 
-    iLevelType = 0;
+    levelType = 0;
 
     structGND(220, 0, 24, 2);
 
@@ -6060,17 +5959,17 @@ void Map::loadLVL_2_2()
 
     // -- END
 
-    iLevelType = 2;
+    levelType = 2;
 }
 
 void Map::loadLVL_2_3()
 {
     clearMap();
 
-    iMapWidth = 250;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 250;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -6181,7 +6080,7 @@ void Map::loadLVL_2_3()
     structCoins(173, 8, 6, 1);
 
     struckBlockQ(102, 9, 1);
-    lMap[102][9]->setSpawnMushroom(true);
+    map[102][9]->setSpawnMushroom(true);
 
     structCastleSmall(0, 2);
 
@@ -6193,17 +6092,17 @@ void Map::loadLVL_2_3()
 
     // -- END
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_2_4()
 {
     clearMap();
 
-    iMapWidth = 190;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 300;
+    mapWidth = 190;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -6211,53 +6110,53 @@ void Map::loadLVL_2_4()
     // ----- MINIONS
     loadMinionsLVL_2_4();
 
-    vPlatform.push_back(new Platform(3,
-                                     1,
-                                     85 * 32 + 24,
-                                     85 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     85 * 32 + 24,
-                                     9 * 32 + 16,
-                                     true));
-    vPlatform.push_back(new Platform(3,
-                                     1,
-                                     85 * 32 + 24,
-                                     85 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     85 * 32 + 24,
-                                     1 * 32 + 16,
-                                     true));
+    platform.add(new Platform(3,
+                              1,
+                              85 * 32 + 24,
+                              85 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              85 * 32 + 24,
+                              9 * 32 + 16,
+                              true));
+    platform.add(new Platform(3,
+                              1,
+                              85 * 32 + 24,
+                              85 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              85 * 32 + 24,
+                              1 * 32 + 16,
+                              true));
 
-    vPlatform.push_back(new Platform(3,
-                                     0,
-                                     88 * 32 + 24,
-                                     88 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     88 * 32 + 24,
-                                     10 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(3,
-                                     0,
-                                     88 * 32 + 24,
-                                     88 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     88 * 32 + 24,
-                                     2 * 32,
-                                     true));
+    platform.add(new Platform(3,
+                              0,
+                              88 * 32 + 24,
+                              88 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              88 * 32 + 24,
+                              10 * 32,
+                              true));
+    platform.add(new Platform(3,
+                              0,
+                              88 * 32 + 24,
+                              88 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              88 * 32 + 24,
+                              2 * 32,
+                              true));
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     136 * 32 - 16,
-                                     138 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     136 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              136 * 32 - 16,
+                              138 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              136 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     structGND(32, 0, 52, 2);
     structGND(92, 0, 17, 2);
@@ -6290,23 +6189,23 @@ void Map::loadLVL_2_4()
     structGND(128, 12, 42, 1);
     structGND(142, 9, 2, 3);
 
-    lMap[23][7]->setBlockID(56);
-    lMap[43][1]->setBlockID(56);
-    lMap[49][5]->setBlockID(56);
-    lMap[55][9]->setBlockID(56);
-    lMap[55][1]->setBlockID(56);
-    lMap[61][5]->setBlockID(56);
-    lMap[67][1]->setBlockID(56);
-    lMap[73][5]->setBlockID(56);
-    lMap[82][8]->setBlockID(56);
-    lMap[92][4]->setBlockID(56);
-    lMap[103][3]->setBlockID(56);
+    map[23][7]->setBlockID(56);
+    map[43][1]->setBlockID(56);
+    map[49][5]->setBlockID(56);
+    map[55][9]->setBlockID(56);
+    map[55][1]->setBlockID(56);
+    map[61][5]->setBlockID(56);
+    map[67][1]->setBlockID(56);
+    map[73][5]->setBlockID(56);
+    map[82][8]->setBlockID(56);
+    map[92][4]->setBlockID(56);
+    map[103][3]->setBlockID(56);
 
     structCoins(102, 2, 3, 1);
     structCoins(102, 6, 3, 1);
 
     struckBlockQ(23, 11, 1);
-    lMap[23][11]->setSpawnMushroom(true);
+    map[23][11]->setSpawnMushroom(true);
 
     structBridge(128, 4, 13);
 
@@ -6320,17 +6219,17 @@ void Map::loadLVL_2_4()
     structPlatformLine(86);
     structPlatformLine(89);
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 void Map::loadLVL_3_1()
 {
     clearMap();
 
-    iMapWidth = 375;
-    iMapHeight = 25;
-    iLevelType = 4;
-    iMapTime = 400;
+    mapWidth = 375;
+    mapHeight = 25;
+    levelType = 4;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -6435,7 +6334,7 @@ void Map::loadLVL_3_1()
     structBrick(26, 5, 3, 1);
     structBrick(61, 5, 1, 1);
     structBrick(90, 9, 3, 1);
-    lMap[90][9]->setSpawnStar(true);
+    map[90][9]->setSpawnStar(true);
     structBrick(111, 5, 12, 1);
     structBrick(111, 9, 11, 1);
     structBrick(129, 6, 3, 1);
@@ -6445,24 +6344,24 @@ void Map::loadLVL_3_1()
     structBrick(150, 9, 3, 1);
     structBrick(155, 9, 3, 1);
     structBrick(166, 5, 5, 1);
-    lMap[167][5]->setNumOfUse(8);
+    map[167][5]->setNumOfUse(8);
 
     struckBlockQ(16, 5, 1);
     struckBlockQ(19, 6, 1);
     struckBlockQ(22, 6, 1);
-    lMap[22][6]->setSpawnMushroom(true);
+    map[22][6]->setSpawnMushroom(true);
     struckBlockQ(113, 9, 1);
     struckBlockQ(117, 9, 1);
-    lMap[117][9]->setSpawnMushroom(true);
+    map[117][9]->setSpawnMushroom(true);
     struckBlockQ(151, 5, 1);
     struckBlockQ(156, 5, 1);
     struckBlockQ(151, 9, 1);
     struckBlockQ(156, 9, 1);
-    lMap[156][5]->setSpawnMushroom(true);
+    map[156][5]->setSpawnMushroom(true);
 
     struckBlockQ2(82, 9, 1);
-    lMap[82][9]->setSpawnMushroom(true);
-    lMap[82][9]->setPowerUP(false);
+    map[82][9]->setSpawnMushroom(true);
+    map[82][9]->setPowerUP(false);
 
     structGND2(200, 2, 1, 1);
     structEnd(200, 3, 9);
@@ -6471,7 +6370,7 @@ void Map::loadLVL_3_1()
 
     // -- MAP 3-1-2
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(240, 0, 17, 2);
 
@@ -6506,20 +6405,20 @@ void Map::loadLVL_3_1()
     structCoins(246, 10, 4, 1);
     structCoins(247, 11, 2, 1);
 
-    lMap[245][9]->setSpawnMushroom(true);
+    map[245][9]->setSpawnMushroom(true);
 
     structPipeVertical(255, 2, 10);
     structPipeHorizontal(253, 2, 1);
 
     // -- MAP 3-1-3 BONUS
 
-    iLevelType = 4;
+    levelType = 4;
 
-    lMap[131][9]->setBlockID(128);
+    map[131][9]->setBlockID(128);
 
     structBonus(270, 1, 4);
-    lMap[274][0]->setBlockID(131); // VINE
-    lMap[274][1]->setBlockID(83);
+    map[274][0]->setBlockID(131); // VINE
+    map[274][1]->setBlockID(83);
     structBonus(275, 1, 78);
 
     structBonus(301, 6, 1);
@@ -6542,29 +6441,29 @@ void Map::loadLVL_3_1()
 
     structBonusEnd(353);
 
-    vPlatform.push_back(new Platform(6,
-                                     4,
-                                     286 * 32 + 16,
-                                     355 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     286 * 32.0f + 16,
-                                     CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              4,
+                              286 * 32 + 16,
+                              355 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              286 * 32.0f + 16,
+                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              true));
 
     // -- END
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadLVL_3_2()
 {
     clearMap();
 
-    iMapWidth = 230;
-    iMapHeight = 25;
-    iLevelType = 4;
-    iMapTime = 300;
+    mapWidth = 230;
+    mapHeight = 25;
+    levelType = 4;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -6658,12 +6557,12 @@ void Map::loadLVL_3_2()
     structCoins(168, 8, 4, 1);
 
     struckBlockQ(60, 8, 1);
-    lMap[60][8]->setSpawnMushroom(true);
+    map[60][8]->setSpawnMushroom(true);
 
     structBrick(77, 5, 1, 1);
-    lMap[77][5]->setNumOfUse(8);
+    map[77][5]->setNumOfUse(8);
     structBrick(77, 9, 1, 1);
-    lMap[77][9]->setSpawnStar(true);
+    map[77][9]->setSpawnStar(true);
     structBrick(126, 8, 1, 1);
 
     structPipe(169, 2, 2);
@@ -6679,10 +6578,10 @@ void Map::loadLVL_3_3()
 {
     clearMap();
 
-    iMapWidth = 180;
-    iMapHeight = 25;
-    iLevelType = 4;
-    iMapTime = 300;
+    mapWidth = 180;
+    mapHeight = 25;
+    levelType = 4;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -6751,13 +6650,13 @@ void Map::loadLVL_3_3()
     structCoins(108, 4, 1, 1);
 
     struckBlockQ(49, 11, 1);
-    lMap[49][11]->setSpawnMushroom(true);
+    map[49][11]->setSpawnMushroom(true);
 
     structCastleSmall(0, 2);
     structCastleBig(154, 2);
     structCastleWall(163, 2, 10, 6);
 
-    iLevelType = 0;
+    levelType = 0;
 
     structGND2(151, 2, 1, 1);
     structEnd(151, 3, 9);
@@ -6765,141 +6664,141 @@ void Map::loadLVL_3_3()
     // -- SEESAW
     structSeeSaw(82, 12, 8);
 
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     81 * 32,
-                                     81 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     81 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     true,
-                                     1));
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     88 * 32,
-                                     88 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     88 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true,
-                                     0));
+    platform.add(new Platform(6,
+                              6,
+                              81 * 32,
+                              81 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              81 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              true,
+                              1));
+    platform.add(new Platform(6,
+                              6,
+                              88 * 32,
+                              88 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              88 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true,
+                              0));
 
     structSeeSaw(137, 12, 5);
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     136 * 32,
-                                     136 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     136 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     3));
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     140 * 32,
-                                     140 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     140 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true,
-                                     2));
+    platform.add(new Platform(6,
+                              6,
+                              136 * 32,
+                              136 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              136 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              3));
+    platform.add(new Platform(6,
+                              6,
+                              140 * 32,
+                              140 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              140 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true,
+                              2));
     // -- SEESAW
 
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     27 * 32 - 16,
-                                     30 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 10 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 10 * 32,
-                                     27 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 10 * 32,
-                                     false));
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     30 * 32 - 16,
-                                     33 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     33 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     91 * 32 - 32,
-                                     94 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     94 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     92 * 32,
-                                     96 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     92 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     false));
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     100 * 32 - 16,
-                                     103 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     103 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     3,
-                                     129 * 32 - 16,
-                                     132 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     132 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              3,
+                              27 * 32 - 16,
+                              30 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 10 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 10 * 32,
+                              27 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 10 * 32,
+                              false));
+    platform.add(new Platform(6,
+                              3,
+                              30 * 32 - 16,
+                              33 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              33 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true));
+    platform.add(new Platform(6,
+                              3,
+                              91 * 32 - 32,
+                              94 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              94 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true));
+    platform.add(new Platform(6,
+                              3,
+                              92 * 32,
+                              96 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              92 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              false));
+    platform.add(new Platform(6,
+                              3,
+                              100 * 32 - 16,
+                              103 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              103 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              true));
+    platform.add(new Platform(6,
+                              3,
+                              129 * 32 - 16,
+                              132 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              132 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     5,
-                                     60 * 32,
-                                     60 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     60 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              5,
+                              60 * 32,
+                              60 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              60 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              true));
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadLVL_3_4()
 {
     clearMap();
 
-    iMapWidth = 225;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 300;
+    mapWidth = 225;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
     createMap();
 
     loadMinionsLVL_3_4();
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     136 * 32 - 16,
-                                     138 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     136 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              136 * 32 - 16,
+                              138 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              136 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     structGND(0, 0, 16, 5);
     structGND(0, 5, 5, 1);
@@ -6945,18 +6844,18 @@ void Map::loadLVL_3_4()
     structLava(128, 0, 13, 2);
     structBridge(128, 4, 13);
 
-    lMap[19][3]->setBlockID(56);
-    lMap[24][3]->setBlockID(56);
-    lMap[29][3]->setBlockID(56);
-    lMap[54][9]->setBlockID(56);
-    lMap[54][3]->setBlockID(56);
-    lMap[64][3]->setBlockID(56);
-    lMap[64][9]->setBlockID(56);
-    lMap[80][3]->setBlockID(56);
-    lMap[80][9]->setBlockID(56);
+    map[19][3]->setBlockID(56);
+    map[24][3]->setBlockID(56);
+    map[29][3]->setBlockID(56);
+    map[54][9]->setBlockID(56);
+    map[54][3]->setBlockID(56);
+    map[64][3]->setBlockID(56);
+    map[64][9]->setBlockID(56);
+    map[80][3]->setBlockID(56);
+    map[80][9]->setBlockID(56);
 
     struckBlockQ(42, 5, 3);
-    lMap[43][5]->setSpawnMushroom(true);
+    map[43][5]->setSpawnMushroom(true);
 
     structCoins(81, 8, 3, 1);
 }
@@ -6965,10 +6864,10 @@ void Map::loadLVL_4_1()
 {
     clearMap();
 
-    iMapWidth = 325;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 325;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -7036,7 +6935,7 @@ void Map::loadLVL_4_1()
     structPipe(163, 2, 1);
 
     struckBlockQ(25, 5, 1);
-    lMap[25][5]->setSpawnMushroom(true);
+    map[25][5]->setSpawnMushroom(true);
     struckBlockQ(25, 9, 1);
 
     struckBlockQ(64, 5, 1);
@@ -7047,17 +6946,17 @@ void Map::loadLVL_4_1()
     struckBlockQ(90, 5, 4);
 
     struckBlockQ2(92, 9, 1);
-    lMap[92][9]->setSpawnMushroom(true);
-    lMap[92][9]->setPowerUP(false);
+    map[92][9]->setSpawnMushroom(true);
+    map[92][9]->setPowerUP(false);
 
     struckBlockQ(146, 5, 3);
     struckBlockQ(151, 5, 3);
     struckBlockQ(148, 9, 4);
-    lMap[148][5]->setSpawnMushroom(true);
+    map[148][5]->setSpawnMushroom(true);
 
     structBrick(149, 5, 2, 1);
     structBrick(220, 5, 1, 1);
-    lMap[220][5]->setNumOfUse(6);
+    map[220][5]->setNumOfUse(6);
 
     structCoins(41, 5, 1, 1);
     structCoins(42, 6, 2, 1);
@@ -7079,7 +6978,7 @@ void Map::loadLVL_4_1()
 
     // -- MAP 4-1-2
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(250, 0, 17, 2);
 
@@ -7093,24 +6992,24 @@ void Map::loadLVL_4_1()
     structCoins(253, 6, 8, 1);
 
     structBrick(263, 5, 1, 1);
-    lMap[263][5]->setSpawnMushroom(true);
+    map[263][5]->setSpawnMushroom(true);
 
     structPipeVertical(265, 2, 10);
     structPipeHorizontal(263, 2, 1);
 
     // -- END
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_4_2()
 {
     clearMap();
 
-    iMapWidth = 435;
-    iMapHeight = 25;
-    iLevelType = 1;
-    iMapTime = 400;
+    mapWidth = 435;
+    mapHeight = 25;
+    levelType = 1;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -7141,15 +7040,15 @@ void Map::loadLVL_4_2()
     structBrick(6, 12, 14, 1);
     structBrick(22, 3, 5, 3);
     structBrick(27, 5, 2, 1);
-    lMap[28][5]->setSpawnMushroom(true);
+    map[28][5]->setSpawnMushroom(true);
     structBrick(30, 2, 18, 4);
     structBrick(20, 9, 28, 4);
     structBrick(48, 12, 9, 1);
-    lMap[43][10]->setNumOfUse(8);
-    lMap[77][5]->setNumOfUse(6);
-    lMap[81][5]->setSpawnStar(true);
+    map[43][10]->setNumOfUse(8);
+    map[77][5]->setNumOfUse(6);
+    map[81][5]->setSpawnStar(true);
     structBrick(65, 9, 2, 1);
-    lMap[64][9]->setBlockID(129);
+    map[64][9]->setBlockID(129);
     structBrick(76, 5, 2, 1);
     structBrick(80, 5, 2, 1);
     structBrick(87, 6, 1, 1);
@@ -7159,8 +7058,8 @@ void Map::loadLVL_4_2()
     structBrick(67, 12, 45, 1);
     structBrick(128, 12, 27, 1);
     structBrick(161, 5, 11, 1);
-    lMap[161][5]->setSpawnMushroom(true);
-    lMap[120][9]->setSpawnMushroom(true);
+    map[161][5]->setSpawnMushroom(true);
+    map[120][9]->setSpawnMushroom(true);
     structBrick(160, 7, 1, 6);
     structBrick(161, 9, 15, 4);
     structBrick(176, 12, 13, 1);
@@ -7177,7 +7076,7 @@ void Map::loadLVL_4_2()
     struckBlockQ(50, 5, 2);
     struckBlockQ(54, 5, 3);
     struckBlockQ(50, 9, 2);
-    lMap[55][5]->setSpawnMushroom(true);
+    map[55][5]->setSpawnMushroom(true);
 
     structGND2(103, 2, 1, 2);
     structGND2(104, 2, 1, 3);
@@ -7202,91 +7101,90 @@ void Map::loadLVL_4_2()
     structCoins(27, 2, 3, 1);
     structCoins(162, 6, 10, 1);
 
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     58 * 32 + 16,
-                                     58 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     58 * 32 + 16,
-                                     9 * 32 + 16,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     58 * 32 + 16,
-                                     58 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     58 * 32 + 16,
-                                     1 * 32 + 16,
-                                     true));
+    platform.add(new Platform(6,
+                              0,
+                              58 * 32 + 16,
+                              58 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              58 * 32 + 16,
+                              9 * 32 + 16,
+                              true));
+    platform.add(new Platform(6,
+                              0,
+                              58 * 32 + 16,
+                              58 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              58 * 32 + 16,
+                              1 * 32 + 16,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     114 * 32 + 16,
-                                     114 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     114 * 32 + 16,
-                                     9 * 32 + 16,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     114 * 32 + 16,
-                                     114 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     114 * 32 + 16,
-                                     1 * 32 + 16,
-                                     true));
+    platform.add(new Platform(6,
+                              0,
+                              114 * 32 + 16,
+                              114 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              114 * 32 + 16,
+                              9 * 32 + 16,
+                              true));
+    platform.add(new Platform(6,
+                              0,
+                              114 * 32 + 16,
+                              114 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              114 * 32 + 16,
+                              1 * 32 + 16,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     1,
-                                     124 * 32,
-                                     124 * 32,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     124 * 32,
-                                     10 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     1,
-                                     124 * 32,
-                                     124 * 32,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     124 * 32,
-                                     2 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              1,
+                              124 * 32,
+                              124 * 32,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              124 * 32,
+                              10 * 32,
+                              true));
+    platform.add(new Platform(6,
+                              1,
+                              124 * 32,
+                              124 * 32,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              124 * 32,
+                              2 * 32,
+                              true));
 
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     156 * 32,
-                                     156 * 32,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     156 * 32,
-                                     9 * 32 + 16,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     0,
-                                     156 * 32,
-                                     156 * 32,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     156 * 32,
-                                     1 * 32 + 16,
-                                     true));
+    platform.add(new Platform(6,
+                              0,
+                              156 * 32,
+                              156 * 32,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              156 * 32,
+                              9 * 32 + 16,
+                              true));
+    platform.add(new Platform(6,
+                              0,
+                              156 * 32,
+                              156 * 32,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              156 * 32,
+                              1 * 32 + 16,
+                              true));
 
-    vLevelText.push_back(new LevelText(
+    levelText.add(new LevelText(
         210 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
 
-    vLevelText.push_back(
-        new LevelText(214 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "5"));
+    levelText.add(new LevelText(214 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "5"));
 
     // -- MAP 4-2-2
 
-    iLevelType = 0;
+    levelType = 0;
 
     structGND(240, 0, 24, 2);
 
@@ -7301,12 +7199,12 @@ void Map::loadLVL_4_2()
 
     for (int i = 13; i < 19; i++)
     {
-        lMap[285][i]->setBlockID(83);
+        map[285][i]->setBlockID(83);
     }
 
     // -- MAP 4-2-3
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(270, 0, 17, 2);
 
@@ -7319,7 +7217,7 @@ void Map::loadLVL_4_2()
     structBrick(274, 12, 6, 1);
 
     structBrick(284, 7, 1, 1);
-    lMap[284][7]->setNumOfUse(8);
+    map[284][7]->setNumOfUse(8);
 
     structCoins(275, 8, 5, 2);
 
@@ -7328,7 +7226,7 @@ void Map::loadLVL_4_2()
 
     // -- MAP 4-2-4
 
-    iLevelType = 0;
+    levelType = 0;
 
     structCloud(308, 2, 1);
     structCloud(313, 10, 2);
@@ -7363,37 +7261,34 @@ void Map::loadLVL_4_2()
     structCoins(340, 11, 5, 1);
     structCoins(345, 5, 2, 1);
 
-    vLevelText.push_back(new LevelText(
+    levelText.add(new LevelText(
         360 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
 
-    vLevelText.push_back(
-        new LevelText(360 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "8"));
-    vLevelText.push_back(
-        new LevelText(364 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "7"));
-    vLevelText.push_back(
-        new LevelText(368 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "6"));
+    levelText.add(new LevelText(360 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "8"));
+    levelText.add(new LevelText(364 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "7"));
+    levelText.add(new LevelText(368 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "6"));
 
     for (int i = 0; i < 19; i++)
     {
-        lMap[374][i]->setBlockID(83);
+        map[374][i]->setBlockID(83);
     }
 
-    iLevelType = 5;
+    levelType = 5;
 
     structPipe(360, 2, 2);
     structPipe(364, 2, 2);
     structPipe(368, 2, 2);
 
-    lMap[314][0]->setBlockID(130);
-    lMap[314][1]->setBlockID(83);
+    map[314][0]->setBlockID(130);
+    map[314][1]->setBlockID(83);
 
     // -- MAP 4-2-5
 
-    iLevelType = 0;
+    levelType = 0;
 
     for (int i = 0; i < 19; i++)
     {
-        lMap[390][i]->setBlockID(83);
+        map[390][i]->setBlockID(83);
     }
 
     structCloud(395, 11, 2);
@@ -7420,17 +7315,17 @@ void Map::loadLVL_4_2()
 
     // -- END
 
-    iLevelType = 1;
+    levelType = 1;
 }
 
 void Map::loadLVL_4_3()
 {
     clearMap();
 
-    iMapWidth = 170;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 170;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -7497,125 +7392,125 @@ void Map::loadLVL_4_3()
     structCoins(113, 6, 5, 1);
 
     struckBlockQ(43, 12, 1);
-    lMap[43][12]->setSpawnMushroom(true);
+    map[43][12]->setSpawnMushroom(true);
 
     // -- SEESAW
     structSeeSaw(49, 12, 8);
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     48 * 32,
-                                     48 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     48 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     1));
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     55 * 32,
-                                     55 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     55 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true,
-                                     0));
+    platform.add(new Platform(6,
+                              6,
+                              48 * 32,
+                              48 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              48 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              1));
+    platform.add(new Platform(6,
+                              6,
+                              55 * 32,
+                              55 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              55 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true,
+                              0));
 
     structSeeSaw(81, 12, 9);
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     80 * 32,
-                                     80 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     80 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     3));
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     88 * 32,
-                                     88 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     88 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true,
-                                     2));
+    platform.add(new Platform(6,
+                              6,
+                              80 * 32,
+                              80 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              80 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              3));
+    platform.add(new Platform(6,
+                              6,
+                              88 * 32,
+                              88 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              88 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true,
+                              2));
 
     structSeeSaw(92, 12, 6);
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     91 * 32,
-                                     91 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     91 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     5));
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     96 * 32,
-                                     96 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     96 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true,
-                                     4));
+    platform.add(new Platform(6,
+                              6,
+                              91 * 32,
+                              91 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              91 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              5));
+    platform.add(new Platform(6,
+                              6,
+                              96 * 32,
+                              96 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              96 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true,
+                              4));
 
     structSeeSaw(103, 12, 7);
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     102 * 32,
-                                     102 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     102 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     7));
-    vPlatform.push_back(new Platform(6,
-                                     6,
-                                     108 * 32,
-                                     108 * 32,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     108 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true,
-                                     6));
+    platform.add(new Platform(6,
+                              6,
+                              102 * 32,
+                              102 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              102 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              7));
+    platform.add(new Platform(6,
+                              6,
+                              108 * 32,
+                              108 * 32,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              108 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true,
+                              6));
     // -- SEESAW
 
-    vPlatform.push_back(new Platform(6,
-                                     2,
-                                     58 * 32,
-                                     58 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 10 * 32,
-                                     CCFG::GAME_HEIGHT - 64,
-                                     58 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 64,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     2,
-                                     62 * 32,
-                                     62 * 32,
-                                     CCFG::GAME_HEIGHT - 12 * 32,
-                                     CCFG::GAME_HEIGHT - 128,
-                                     62 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 12 * 32,
-                                     false));
-    vPlatform.push_back(new Platform(6,
-                                     2,
-                                     136 * 32,
-                                     136 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     CCFG::GAME_HEIGHT - 48,
-                                     136 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 6 * 32,
-                                     false));
+    platform.add(new Platform(6,
+                              2,
+                              58 * 32,
+                              58 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 10 * 32,
+                              CCFG::GAME_HEIGHT - 64,
+                              58 * 32,
+                              (float) CCFG::GAME_HEIGHT - 64,
+                              true));
+    platform.add(new Platform(6,
+                              2,
+                              62 * 32,
+                              62 * 32,
+                              CCFG::GAME_HEIGHT - 12 * 32,
+                              CCFG::GAME_HEIGHT - 128,
+                              62 * 32,
+                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              false));
+    platform.add(new Platform(6,
+                              2,
+                              136 * 32,
+                              136 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              CCFG::GAME_HEIGHT - 48,
+                              136 * 32,
+                              (float) CCFG::GAME_HEIGHT - 6 * 32,
+                              false));
 
     structCastleSmall(0, 2);
 
@@ -7630,10 +7525,10 @@ void Map::loadLVL_4_4()
 {
     clearMap();
 
-    iMapWidth = 200;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 300;
+    mapWidth = 200;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -7709,23 +7604,23 @@ void Map::loadLVL_4_4()
     structLava(88, 0, 2, 2);
     structLava(91, 0, 4, 2);
 
-    iLevelType = 4;
+    levelType = 4;
 
     structPipe(40, 2, 2);
 
     // -- END
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 void Map::loadLVL_5_1()
 {
     clearMap();
 
-    iMapWidth = 300;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 300;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -7785,7 +7680,7 @@ void Map::loadLVL_5_1()
     structGND2(182, 2, 5, true);
     structGND2(189, 4, 2, 6);
 
-    iLevelType = 4;
+    levelType = 4;
 
     structTree(11, 2, 1, false);
     structTree(13, 2, 1, true);
@@ -7826,24 +7721,24 @@ void Map::loadLVL_5_1()
     structGND2(199, 2, 1, 1);
     structEnd(199, 3, 9);
 
-    iLevelType = 0;
+    levelType = 0;
 
     structBulletBill(111, 2, 0);
     structBulletBill(159, 2, 0);
     structBulletBill(170, 2, 0);
 
     structBrick(90, 9, 3, 1);
-    lMap[91][9]->setSpawnStar(true);
+    map[91][9]->setSpawnStar(true);
 
     structBrick(148, 5, 3, 1);
-    lMap[148][5]->setSpawnMushroom(true);
+    map[148][5]->setSpawnMushroom(true);
 
     structCastleSmall(0, 2);
     structCastleSmall(203, 2);
 
     // -- MAP 5-1-2
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(228, 0, 17, 2);
 
@@ -7856,7 +7751,7 @@ void Map::loadLVL_5_1()
     structBrick(232, 12, 6, 1);
 
     structBrick(242, 7, 1, 1);
-    lMap[242][7]->setNumOfUse(8);
+    map[242][7]->setNumOfUse(8);
 
     structCoins(233, 8, 5, 2);
 
@@ -7865,17 +7760,17 @@ void Map::loadLVL_5_1()
 
     // -- END
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_5_2()
 {
     clearMap();
 
-    iMapWidth = 415;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 415;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -7886,7 +7781,7 @@ void Map::loadLVL_5_2()
 
     for (int i = 0; i < 16; i++)
     {
-        lMap[79][i]->setBlockID(83);
+        map[79][i]->setBlockID(83);
     }
 
     structGND(74, 0, 33, 2);
@@ -7940,7 +7835,7 @@ void Map::loadLVL_5_2()
     structBulletBill(97, 6, 0);
     structBulletBill(187, 2, 0);
 
-    iLevelType = 4;
+    levelType = 4;
 
     structGND2(280, 2, 1, 1);
     structEnd(280, 3, 9);
@@ -8005,23 +7900,23 @@ void Map::loadLVL_5_2()
 
     structBrick(109, 5, 6, 1);
     structBrick(109, 9, 6, 1);
-    lMap[114][9]->setSpawnMushroom(true);
+    map[114][9]->setSpawnMushroom(true);
 
     structBrick(166, 9, 2, 1);
     structBrick(169, 6, 3, 1);
 
     structBrick(198, 5, 8, 1);
     structBrick(198, 9, 8, 1);
-    lMap[205][9]->setSpawnStar(true);
+    map[205][9]->setSpawnStar(true);
 
     structBrick(221, 3, 2, 1);
-    lMap[221][3]->setNumOfUse(6);
-    lMap[222][3]->setSpawnMushroom(true);
+    map[221][3]->setNumOfUse(6);
+    map[222][3]->setSpawnMushroom(true);
 
     structBrick(227, 5, 3, 1);
     structBrick(233, 9, 5, 1);
     structBrick(248, 5, 1, 1);
-    lMap[248][5]->setSpawnMushroom(true);
+    map[248][5]->setSpawnMushroom(true);
     structBrick(252, 9, 4, 1);
 
     struckBlockQ(158, 5, 5);
@@ -8033,7 +7928,7 @@ void Map::loadLVL_5_2()
 
     // -- MAP 5-2-2
 
-    iLevelType = 2;
+    levelType = 2;
 
     structWater(0, 0, 65, 13);
 
@@ -8071,38 +7966,38 @@ void Map::loadLVL_5_2()
     structCoins(50, 6, 4, 1);
     structCoins(54, 9, 4, 1);
 
-    vPlatform.push_back(new Platform(6,
-                                     2,
-                                     22 * 32,
-                                     22 * 32,
-                                     CCFG::GAME_HEIGHT - 12 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     22 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(6,
-                                     2,
-                                     28 * 32,
-                                     28 * 32,
-                                     CCFG::GAME_HEIGHT - 12 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     28 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 12 * 32,
-                                     false));
+    platform.add(new Platform(6,
+                              2,
+                              22 * 32,
+                              22 * 32,
+                              CCFG::GAME_HEIGHT - 12 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              22 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              true));
+    platform.add(new Platform(6,
+                              2,
+                              28 * 32,
+                              28 * 32,
+                              CCFG::GAME_HEIGHT - 12 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              28 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              false));
 
-    iLevelType = 0;
+    levelType = 0;
 
     // -- MAP 5-2-3 BONUS
 
-    iLevelType = 0;
+    levelType = 0;
 
-    lMap[165][9]->setBlockID(128);
+    map[165][9]->setBlockID(128);
 
     structBonus(325, 1, 4);
     structBonus(330, 1, 57);
 
-    lMap[329][0]->setBlockID(130); // VINE
-    lMap[329][1]->setBlockID(83);
+    map[329][0]->setBlockID(130); // VINE
+    map[329][1]->setBlockID(83);
 
     structCoins(340, 8, 16, 1);
     structCoins(357, 10, 3, 1);
@@ -8112,25 +8007,25 @@ void Map::loadLVL_5_2()
 
     structBonusEnd(387);
 
-    vPlatform.push_back(new Platform(6,
-                                     4,
-                                     341 * 32 + 16,
-                                     390 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     341 * 32.0f + 16,
-                                     CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              4,
+                              341 * 32 + 16,
+                              390 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              341 * 32.0f + 16,
+                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              true));
 }
 
 void Map::loadLVL_5_3()
 {
     clearMap();
 
-    iMapWidth = 270;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 270;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -8140,45 +8035,45 @@ void Map::loadLVL_5_3()
 
     // ---------- LOAD LISTS ----------
 
-    vPlatform.push_back(new Platform(4,
-                                     2,
-                                     55 * 32,
-                                     55 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     CCFG::GAME_HEIGHT - 32,
-                                     55 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 32,
-                                     true));
+    platform.add(new Platform(4,
+                              2,
+                              55 * 32,
+                              55 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              CCFG::GAME_HEIGHT - 32,
+                              55 * 32,
+                              (float) CCFG::GAME_HEIGHT - 32,
+                              true));
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     83 * 32 - 16,
-                                     86 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     83 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true));
+    platform.add(new Platform(4,
+                              3,
+                              83 * 32 - 16,
+                              86 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              83 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true));
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     91 * 32 - 16,
-                                     93 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     93 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              91 * 32 - 16,
+                              93 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              93 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              false));
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     127 * 32 - 16,
-                                     131 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     127 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              127 * 32 - 16,
+                              131 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              127 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     // ----- CLOUDS
 
@@ -8232,7 +8127,7 @@ void Map::loadLVL_5_3()
     // ----- GND2
 
     struckBlockQ(59, 4, 1);
-    lMap[59][4]->setSpawnMushroom(true);
+    map[59][4]->setSpawnMushroom(true);
 
     structGND2(138, 2, 2, 4);
     structGND2(140, 2, 2, 6);
@@ -8262,17 +8157,17 @@ void Map::loadLVL_5_3()
     structCastleBig(155, 2);
     structCastleWall(164, 2, 12, 6);
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_5_4()
 {
     clearMap();
 
-    iMapWidth = 190;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 300;
+    mapWidth = 190;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -8280,53 +8175,53 @@ void Map::loadLVL_5_4()
     // ----- MINIONS
     loadMinionsLVL_5_4();
 
-    vPlatform.push_back(new Platform(3,
-                                     1,
-                                     85 * 32 + 24,
-                                     85 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     85 * 32 + 24,
-                                     9 * 32 + 16,
-                                     true));
-    vPlatform.push_back(new Platform(3,
-                                     1,
-                                     85 * 32 + 24,
-                                     85 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     85 * 32 + 24,
-                                     1 * 32 + 16,
-                                     true));
+    platform.add(new Platform(3,
+                              1,
+                              85 * 32 + 24,
+                              85 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              85 * 32 + 24,
+                              9 * 32 + 16,
+                              true));
+    platform.add(new Platform(3,
+                              1,
+                              85 * 32 + 24,
+                              85 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              85 * 32 + 24,
+                              1 * 32 + 16,
+                              true));
 
-    vPlatform.push_back(new Platform(3,
-                                     0,
-                                     88 * 32 + 24,
-                                     88 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     88 * 32 + 24,
-                                     10 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(3,
-                                     0,
-                                     88 * 32 + 24,
-                                     88 * 32 + 16,
-                                     -32,
-                                     CCFG::GAME_HEIGHT + 32,
-                                     88 * 32 + 24,
-                                     2 * 32,
-                                     true));
+    platform.add(new Platform(3,
+                              0,
+                              88 * 32 + 24,
+                              88 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              88 * 32 + 24,
+                              10 * 32,
+                              true));
+    platform.add(new Platform(3,
+                              0,
+                              88 * 32 + 24,
+                              88 * 32 + 16,
+                              -32,
+                              CCFG::GAME_HEIGHT + 32,
+                              88 * 32 + 24,
+                              2 * 32,
+                              true));
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     136 * 32 - 16,
-                                     138 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     136 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              136 * 32 - 16,
+                              138 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              136 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     structGND(32, 0, 52, 2);
     structGND(92, 0, 17, 2);
@@ -8359,23 +8254,23 @@ void Map::loadLVL_5_4()
     structGND(128, 12, 42, 1);
     structGND(142, 9, 2, 3);
 
-    lMap[23][7]->setBlockID(56);
-    lMap[43][1]->setBlockID(56);
-    lMap[49][5]->setBlockID(56);
-    lMap[55][9]->setBlockID(56);
-    lMap[55][1]->setBlockID(56);
-    lMap[61][5]->setBlockID(56);
-    lMap[67][1]->setBlockID(56);
-    lMap[73][5]->setBlockID(56);
-    lMap[82][8]->setBlockID(56);
-    lMap[92][4]->setBlockID(56);
-    lMap[103][3]->setBlockID(56);
+    map[23][7]->setBlockID(56);
+    map[43][1]->setBlockID(56);
+    map[49][5]->setBlockID(56);
+    map[55][9]->setBlockID(56);
+    map[55][1]->setBlockID(56);
+    map[61][5]->setBlockID(56);
+    map[67][1]->setBlockID(56);
+    map[73][5]->setBlockID(56);
+    map[82][8]->setBlockID(56);
+    map[92][4]->setBlockID(56);
+    map[103][3]->setBlockID(56);
 
     structCoins(102, 2, 3, 1);
     structCoins(102, 6, 3, 1);
 
     struckBlockQ(23, 11, 1);
-    lMap[23][11]->setSpawnMushroom(true);
+    map[23][11]->setSpawnMushroom(true);
 
     structBridge(128, 4, 13);
 
@@ -8389,17 +8284,17 @@ void Map::loadLVL_5_4()
     structPlatformLine(86);
     structPlatformLine(89);
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 void Map::loadLVL_6_1()
 {
     clearMap();
 
-    iMapWidth = 210;
-    iMapHeight = 25;
-    iLevelType = 4;
-    iMapTime = 400;
+    mapWidth = 210;
+    mapHeight = 25;
+    levelType = 4;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -8479,25 +8374,25 @@ void Map::loadLVL_6_1()
     struckBlockQ(16, 5, 2);
 
     structBrick(36, 9, 2, 1);
-    lMap[36][9]->setSpawnMushroom(true);
+    map[36][9]->setSpawnMushroom(true);
     structBrick(41, 5, 3, 1);
-    lMap[43][5]->setNumOfUse(7);
+    map[43][5]->setNumOfUse(7);
     structBrick(90, 8, 3, 1);
     structBrick(92, 4, 3, 1);
 
     structBrick(127, 6, 2, 1);
     struckBlockQ(130, 6, 2);
-    lMap[130][6]->setSpawnMushroom(true);
+    map[130][6]->setSpawnMushroom(true);
     structBrick(130, 2, 5, 1);
 
     structBrick(149, 7, 2, 1);
     structBrick(151, 5, 2, 1);
-    lMap[152][5]->setNumOfUse(8);
+    map[152][5]->setNumOfUse(8);
     structBrick(152, 3, 2, 1);
 
     struckBlockQ2(90, 6, 1);
-    lMap[90][6]->setSpawnMushroom(true);
-    lMap[90][6]->setPowerUP(false);
+    map[90][6]->setSpawnMushroom(true);
+    map[90][6]->setPowerUP(false);
     struckBlockQ2(113, 5, 1);
     struckBlockQ2(113, 9, 1);
 
@@ -8505,24 +8400,24 @@ void Map::loadLVL_6_1()
     structCoins(76, 7, 2, 1);
     structCoins(105, 6, 3, 1);
 
-    iLevelType = 0;
+    levelType = 0;
 
     structPipe(102, 2, 2);
 
     structGND2(186, 2, 1, 1);
     structEnd(186, 3, 9);
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadLVL_6_2()
 {
     clearMap();
 
-    iMapWidth = 495;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 495;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -8533,7 +8428,7 @@ void Map::loadLVL_6_2()
 
     for (int i = 0; i < 16; i++)
     {
-        lMap[84][i]->setBlockID(83);
+        map[84][i]->setBlockID(83);
     }
 
     structGND(77, 0, 131, 2);
@@ -8602,7 +8497,7 @@ void Map::loadLVL_6_2()
     structBrick(95, 5, 3, 1);
     structBrick(108, 9, 3, 1);
     structBrick(136, 5, 2, 1);
-    lMap[137][5]->setSpawnMushroom(true);
+    map[137][5]->setSpawnMushroom(true);
     structBrick(152, 9, 5, 1);
     structBrick(162, 9, 4, 1);
     structBrick(195, 5, 1, 1);
@@ -8611,13 +8506,13 @@ void Map::loadLVL_6_2()
     structBrick(204, 9, 9, 1);
     structBrick(223, 6, 2, 1);
     structBrick(225, 9, 2, 1);
-    lMap[225][9]->setSpawnStar(true);
+    map[225][9]->setSpawnStar(true);
     structBrick(229, 5, 3, 1);
     structBrick(230, 9, 2, 1);
     structBrick(245, 5, 3, 1);
     structBrick(245, 9, 3, 1);
 
-    lMap[109][9]->setNumOfUse(8);
+    map[109][9]->setNumOfUse(8);
 
     structCastleSmall(85, 2);
     structCastleSmall(305, 2);
@@ -8625,7 +8520,7 @@ void Map::loadLVL_6_2()
     struckBlockQ2(109, 5, 1);
     struckBlockQ2(167, 5, 1);
 
-    iLevelType = 0;
+    levelType = 0;
 
     structPipe(104, 2, 3);
     structPipe(113, 2, 3);
@@ -8661,7 +8556,7 @@ void Map::loadLVL_6_2()
 
     // -- MAP 6-2-2
 
-    iLevelType = 2;
+    levelType = 2;
 
     structWater(0, 0, 65, 13);
 
@@ -8699,28 +8594,28 @@ void Map::loadLVL_6_2()
     structCoins(50, 6, 4, 1);
     structCoins(54, 9, 4, 1);
 
-    vPlatform.push_back(new Platform(4,
-                                     2,
-                                     22 * 32,
-                                     22 * 32,
-                                     CCFG::GAME_HEIGHT - 12 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     22 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(4,
-                                     2,
-                                     28 * 32,
-                                     28 * 32,
-                                     CCFG::GAME_HEIGHT - 12 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                                     28 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 12 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              2,
+                              22 * 32,
+                              22 * 32,
+                              CCFG::GAME_HEIGHT - 12 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              22 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              true));
+    platform.add(new Platform(4,
+                              2,
+                              28 * 32,
+                              28 * 32,
+                              CCFG::GAME_HEIGHT - 12 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              28 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              false));
 
     // -- MAP 6-2-3
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(330, 0, 17, 2);
 
@@ -8733,7 +8628,7 @@ void Map::loadLVL_6_2()
     structBrick(334, 12, 6, 1);
 
     structBrick(344, 7, 1, 1);
-    lMap[344][7]->setNumOfUse(8);
+    map[344][7]->setNumOfUse(8);
 
     structCoins(335, 8, 5, 2);
 
@@ -8742,7 +8637,7 @@ void Map::loadLVL_6_2()
 
     // -- MAP 6-2-4
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(360, 0, 17, 2);
 
@@ -8756,25 +8651,25 @@ void Map::loadLVL_6_2()
     structCoins(363, 6, 8, 1);
 
     structBrick(373, 5, 1, 1);
-    lMap[373][5]->setSpawnMushroom(true);
+    map[373][5]->setSpawnMushroom(true);
 
     structPipeVertical(375, 2, 10);
     structPipeHorizontal(373, 2, 1);
 
     // -- MAP 6-2-5 BONUS
 
-    iLevelType = 4;
+    levelType = 4;
 
-    lMap[166][9]->setBlockID(128);
+    map[166][9]->setBlockID(128);
 
     for (int i = 0; i < 16; i++)
     {
-        lMap[389][i]->setBlockID(83);
+        map[389][i]->setBlockID(83);
     }
 
     structBonus(390, 1, 4);
-    lMap[394][0]->setBlockID(130); // VINE
-    lMap[394][1]->setBlockID(83);
+    map[394][0]->setBlockID(130); // VINE
+    map[394][1]->setBlockID(83);
     structBonus(395, 1, 78);
 
     structBonus(421, 6, 1);
@@ -8797,29 +8692,29 @@ void Map::loadLVL_6_2()
 
     structBonusEnd(473);
 
-    vPlatform.push_back(new Platform(6,
-                                     4,
-                                     406 * 32 + 16,
-                                     475 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                                     406 * 32.0f + 16,
-                                     CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
-                                     true));
+    platform.add(new Platform(6,
+                              4,
+                              406 * 32 + 16,
+                              475 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              406 * 32.0f + 16,
+                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              true));
 
     // -- END
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadLVL_6_3()
 {
     clearMap();
 
-    iMapWidth = 200;
-    iMapHeight = 25;
-    iLevelType = 6;
-    iMapTime = 300;
+    mapWidth = 200;
+    mapHeight = 25;
+    levelType = 6;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -8830,7 +8725,7 @@ void Map::loadLVL_6_3()
     structGND(0, 0, 16, 2);
     structGND(160, 0, 30, 2);
 
-    iLevelType = 3;
+    levelType = 3;
 
     structCloud(3, 10, 2);
     structCloud(18, 11, 2);
@@ -8886,175 +8781,175 @@ void Map::loadLVL_6_3()
     // -- SEESAW
     structSeeSaw(71, 12, 5);
 
-    vPlatform.push_back(new Platform(4,
-                                     6,
-                                     70 * 32 + 16,
-                                     70 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     70 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     1));
-    vPlatform.push_back(new Platform(4,
-                                     6,
-                                     74 * 32 + 16,
-                                     74 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     74 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true,
-                                     0));
+    platform.add(new Platform(4,
+                              6,
+                              70 * 32 + 16,
+                              70 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              70 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              1));
+    platform.add(new Platform(4,
+                              6,
+                              74 * 32 + 16,
+                              74 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              74 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true,
+                              0));
 
     structSeeSaw(79, 12, 4);
 
-    vPlatform.push_back(new Platform(4,
-                                     6,
-                                     78 * 32 + 16,
-                                     78 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     78 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     3));
-    vPlatform.push_back(new Platform(4,
-                                     6,
-                                     81 * 32 + 16,
-                                     81 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     81 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true,
-                                     2));
+    platform.add(new Platform(4,
+                              6,
+                              78 * 32 + 16,
+                              78 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              78 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              3));
+    platform.add(new Platform(4,
+                              6,
+                              81 * 32 + 16,
+                              81 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              81 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true,
+                              2));
 
     structSeeSaw(127, 12, 4);
 
-    vPlatform.push_back(new Platform(4,
-                                     6,
-                                     126 * 32 + 16,
-                                     126 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     126 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     true,
-                                     5));
-    vPlatform.push_back(new Platform(4,
-                                     6,
-                                     129 * 32 + 16,
-                                     129 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16,
-                                     CCFG::GAME_HEIGHT - 16 - 11 * 32,
-                                     129 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                                     true,
-                                     4));
+    platform.add(new Platform(4,
+                              6,
+                              126 * 32 + 16,
+                              126 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              126 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              true,
+                              5));
+    platform.add(new Platform(4,
+                              6,
+                              129 * 32 + 16,
+                              129 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16,
+                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              129 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              true,
+                              4));
 
     // -- SEESAW
 
-    vPlatform.push_back(new Platform(4,
-                                     2,
-                                     28 * 32,
-                                     28 * 32,
-                                     CCFG::GAME_HEIGHT - 11 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 2 * 32,
-                                     28 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 12 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              2,
+                              28 * 32,
+                              28 * 32,
+                              CCFG::GAME_HEIGHT - 11 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 2 * 32,
+                              28 * 32,
+                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              false));
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     39 * 32 + 16,
-                                     45 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 9 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                                     39 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 9 * 32,
-                                     false));
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     45 * 32 + 16,
-                                     49 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 7 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     45 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 7 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     51 * 32,
-                                     56 * 32,
-                                     CCFG::GAME_HEIGHT - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     51 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              39 * 32 + 16,
+                              45 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 9 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              39 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 9 * 32,
+                              false));
+    platform.add(new Platform(4,
+                              3,
+                              45 * 32 + 16,
+                              49 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 7 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              45 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 7 * 32,
+                              true));
+    platform.add(new Platform(4,
+                              3,
+                              51 * 32,
+                              56 * 32,
+                              CCFG::GAME_HEIGHT - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              51 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 8 * 32,
+                              false));
 
-    vPlatform.push_back(new Platform(4,
-                                     2,
-                                     60 * 32,
-                                     60 * 32,
-                                     CCFG::GAME_HEIGHT - 11 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 2 * 32,
-                                     60 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 12 * 32,
-                                     false));
-    vPlatform.push_back(new Platform(4,
-                                     2,
-                                     121 * 32 + 16,
-                                     121 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 11 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 2 * 32,
-                                     121 * 32 + 16,
-                                     (float) CCFG::GAME_HEIGHT - 12 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              2,
+                              60 * 32,
+                              60 * 32,
+                              CCFG::GAME_HEIGHT - 11 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 2 * 32,
+                              60 * 32,
+                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              false));
+    platform.add(new Platform(4,
+                              2,
+                              121 * 32 + 16,
+                              121 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 11 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 2 * 32,
+                              121 * 32 + 16,
+                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              false));
 
-    vPlatform.push_back(new Platform(4,
-                                     5,
-                                     141 * 32,
-                                     141 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     141 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(4,
-                                     5,
-                                     145 * 32,
-                                     145 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     145 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(4,
-                                     5,
-                                     149 * 32,
-                                     149 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     149 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(4,
-                                     5,
-                                     153 * 32,
-                                     153 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     153 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     true));
+    platform.add(new Platform(4,
+                              5,
+                              141 * 32,
+                              141 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              141 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              true));
+    platform.add(new Platform(4,
+                              5,
+                              145 * 32,
+                              145 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              145 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              true));
+    platform.add(new Platform(4,
+                              5,
+                              149 * 32,
+                              149 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              149 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true));
+    platform.add(new Platform(4,
+                              5,
+                              153 * 32,
+                              153 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              153 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              true));
 
     addSpring(38 * 32, 336);
     addSpring(116 * 32, 336);
 
     structGND2(167, 2, 1, 1);
 
-    iLevelType = 4;
+    levelType = 4;
 
     structEnd(167, 3, 9);
 
@@ -9068,21 +8963,21 @@ void Map::loadLVL_6_3()
     structCoins(154, 11, 2, 1);
 
     struckBlockQ(55, 11, 1);
-    lMap[55][11]->setSpawnMushroom(true);
+    map[55][11]->setSpawnMushroom(true);
 
     // -- END
 
-    iLevelType = 4;
+    levelType = 4;
 }
 
 void Map::loadLVL_6_4()
 {
     clearMap();
 
-    iMapWidth = 180;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 300;
+    mapWidth = 180;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -9090,15 +8985,15 @@ void Map::loadLVL_6_4()
 
     loadMinionsLVL_6_4();
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     136 * 32 - 16,
-                                     138 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     136 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                                     false));
+    platform.add(new Platform(4,
+                              3,
+                              136 * 32 - 16,
+                              138 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              136 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              false));
 
     structGND(0, 0, 3, 8);
     structGND(3, 0, 1, 7);
@@ -9132,21 +9027,21 @@ void Map::loadLVL_6_4()
     structLava(32, 0, 3, 2);
     structLava(128, 0, 13, 2);
 
-    lMap[23][8]->setBlockID(56);
-    lMap[37][8]->setBlockID(56);
-    lMap[80][10]->setBlockID(56);
-    lMap[92][5]->setBlockID(56);
+    map[23][8]->setBlockID(56);
+    map[37][8]->setBlockID(56);
+    map[80][10]->setBlockID(56);
+    map[92][5]->setBlockID(56);
 
-    lMap[30][4]->setBlockID(56);
-    lMap[49][8]->setBlockID(56);
-    lMap[60][8]->setBlockID(56);
-    lMap[67][8]->setBlockID(56);
-    lMap[76][5]->setBlockID(56);
-    lMap[84][5]->setBlockID(56);
-    lMap[88][10]->setBlockID(56);
+    map[30][4]->setBlockID(56);
+    map[49][8]->setBlockID(56);
+    map[60][8]->setBlockID(56);
+    map[67][8]->setBlockID(56);
+    map[76][5]->setBlockID(56);
+    map[84][5]->setBlockID(56);
+    map[88][10]->setBlockID(56);
 
     struckBlockQ(30, 8, 1);
-    lMap[30][8]->setSpawnMushroom(true);
+    map[30][8]->setSpawnMushroom(true);
 
     struckBlockQ2(106, 5, 1);
     struckBlockQ2(109, 5, 1);
@@ -9155,17 +9050,17 @@ void Map::loadLVL_6_4()
     struckBlockQ2(110, 9, 1);
     struckBlockQ2(113, 9, 1);
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 void Map::loadLVL_7_1()
 {
     clearMap();
 
-    iMapWidth = 300;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 300;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -9229,7 +9124,7 @@ void Map::loadLVL_7_1()
     structFence(159, 2, 3);
     structFence(182, 2, 1);
 
-    iLevelType = 4;
+    levelType = 4;
 
     structTree(11, 2, 1, false);
     structTree(13, 2, 1, true);
@@ -9261,13 +9156,13 @@ void Map::loadLVL_7_1()
     structGND2(179, 2, 1, 1);
     structEnd(179, 3, 9);
 
-    iLevelType = 0;
+    levelType = 0;
 
     structBrick(27, 9, 3, 1);
-    lMap[27][9]->setSpawnMushroom(true);
+    map[27][9]->setSpawnMushroom(true);
     structBrick(62, 5, 2, 1);
     structBrick(65, 5, 2, 1);
-    lMap[65][5]->setNumOfUse(8);
+    map[65][5]->setNumOfUse(8);
     structBrick(82, 5, 7, 1);
     structBrick(82, 9, 7, 1);
 
@@ -9277,11 +9172,11 @@ void Map::loadLVL_7_1()
     structBrick(149, 6, 2, 1);
     structBrick(153, 8, 2, 1);
     structBrick(151, 12, 1, 1);
-    lMap[151][12]->setSpawnMushroom(true);
+    map[151][12]->setSpawnMushroom(true);
 
     struckBlockQ2(93, 9, 1);
-    lMap[93][9]->setSpawnMushroom(true);
-    lMap[93][9]->setPowerUP(false);
+    map[93][9]->setSpawnMushroom(true);
+    map[93][9]->setPowerUP(false);
 
     struckBlockQ(39, 5, 4);
 
@@ -9296,7 +9191,7 @@ void Map::loadLVL_7_1()
 
     // -- MAP 7-1-2
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(210, 0, 17, 2);
 
@@ -9313,17 +9208,17 @@ void Map::loadLVL_7_1()
 
     // -- END
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_7_2()
 {
     clearMap();
 
-    iMapWidth = 320;
-    iMapHeight = 25;
-    iLevelType = 2;
-    iMapTime = 400;
+    mapWidth = 320;
+    mapHeight = 25;
+    levelType = 2;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -9408,7 +9303,7 @@ void Map::loadLVL_7_2()
 
     // -- MAP 2-2-2
 
-    iLevelType = 0;
+    levelType = 0;
 
     structGND(220, 0, 24, 2);
 
@@ -9447,17 +9342,17 @@ void Map::loadLVL_7_2()
 
     // -- END
 
-    iLevelType = 2;
+    levelType = 2;
 }
 
 void Map::loadLVL_7_3()
 {
     clearMap();
 
-    iMapWidth = 250;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 250;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -9568,7 +9463,7 @@ void Map::loadLVL_7_3()
     structCoins(173, 8, 6, 1);
 
     struckBlockQ(102, 9, 1);
-    lMap[102][9]->setSpawnMushroom(true);
+    map[102][9]->setSpawnMushroom(true);
 
     structCastleSmall(0, 2);
 
@@ -9580,17 +9475,17 @@ void Map::loadLVL_7_3()
 
     // -- END
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_7_4()
 {
     clearMap();
 
-    iMapWidth = 300;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 400;
+    mapWidth = 300;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
     createMap();
@@ -9649,48 +9544,48 @@ void Map::loadLVL_7_4()
     structLava(164, 0, 3, 2);
     structLava(16, 0, 11, 2);
 
-    vPlatform.push_back(new Platform(4,
-                                     5,
-                                     18 * 32,
-                                     18 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     18 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                                     true));
-    vPlatform.push_back(new Platform(4,
-                                     5,
-                                     22 * 32,
-                                     22 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     22 * 32,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                                     true));
+    platform.add(new Platform(4,
+                              5,
+                              18 * 32,
+                              18 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              18 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              true));
+    platform.add(new Platform(4,
+                              5,
+                              22 * 32,
+                              22 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              22 * 32,
+                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              true));
 
-    lMap[167][7]->setBlockID(56);
+    map[167][7]->setBlockID(56);
 
     // -- TP
 
     for (int i = 0; i < 3; i++)
     {
-        lMap[60][5 + i]->setBlockID(171);
-        lMap[124][5 + i]->setBlockID(171);
+        map[60][5 + i]->setBlockID(171);
+        map[124][5 + i]->setBlockID(171);
     }
 
     for (int i = 0; i < 3; i++)
     {
-        lMap[78][9 + i]->setBlockID(169);
+        map[78][9 + i]->setBlockID(169);
     }
 
     for (int i = 0; i < 3; i++)
     {
-        lMap[138][9 + i]->setBlockID(169);
+        map[138][9 + i]->setBlockID(169);
     }
 
     for (int i = 0; i < 3; i++)
     {
-        lMap[138][2 + i]->setBlockID(170);
+        map[138][2 + i]->setBlockID(170);
     }
 
     // -- TP
@@ -9739,10 +9634,10 @@ void Map::loadLVL_8_1()
 {
     clearMap();
 
-    iMapWidth = 440;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 440;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -9909,7 +9804,7 @@ void Map::loadLVL_8_1()
     structPipe(140, 2, 2);
 
     struckBlockQ2(80, 6, 1);
-    lMap[80][6]->setSpawnMushroom(true);
+    map[80][6]->setSpawnMushroom(true);
     struckBlockQ2(158, 5, 1);
 
     structCoins(64, 6, 1, 1);
@@ -9932,9 +9827,9 @@ void Map::loadLVL_8_1()
     structBrick(184, 6, 8, 1);
     structBrick(184, 6, 8, 1);
     structBrick(154, 9, 8, 1);
-    lMap[158][9]->setNumOfUse(8);
+    map[158][9]->setNumOfUse(8);
     structBrick(184, 6, 8, 1);
-    lMap[186][6]->setSpawnStar(true);
+    map[186][6]->setSpawnStar(true);
 
     structGND2(153, 2, 1, 4);
     structGND2(163, 2, 1, 4);
@@ -9965,7 +9860,7 @@ void Map::loadLVL_8_1()
     structGND2(376, 2, 1, 1);
     structEnd(376, 3, 9);
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(410, 0, 17, 2);
 
@@ -9974,7 +9869,7 @@ void Map::loadLVL_8_1()
     structBrick(413, 9, 10, 4);
     structBrick(423, 4, 2, 9);
 
-    lMap[422][5]->setNumOfUse(10);
+    map[422][5]->setNumOfUse(10);
 
     structCoins(413, 2, 9, 1);
     structCoins(414, 6, 8, 1);
@@ -9982,17 +9877,17 @@ void Map::loadLVL_8_1()
     structPipeVertical(425, 2, 10);
     structPipeHorizontal(423, 2, 1);
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_8_2()
 {
     clearMap();
 
-    iMapWidth = 400;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 400;
+    mapWidth = 400;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -10111,16 +10006,16 @@ void Map::loadLVL_8_2()
 
     structBrick(118, 5, 1, 1);
     structBrick(120, 5, 1, 1);
-    lMap[120][5]->setNumOfUse(8);
+    map[120][5]->setNumOfUse(8);
     structGND2(119, 5, 1, 1);
     structBrick(110, 5, 2, 1);
     structBrick(99, 5, 2, 1);
-    lMap[100][5]->setSpawnMushroom(true);
+    map[100][5]->setSpawnMushroom(true);
 
     structBrick(77, 5, 2, 1);
     structBrick(43, 9, 33, 1);
-    lMap[44][9]->setSpawnMushroom(true);
-    lMap[44][9]->setPowerUP(false);
+    map[44][9]->setSpawnMushroom(true);
+    map[44][9]->setPowerUP(false);
 
     addSpring(44 * 32, 336);
 
@@ -10136,7 +10031,7 @@ void Map::loadLVL_8_2()
 
     // -- MAP 8-2-2
 
-    iLevelType = 1;
+    levelType = 1;
 
     structGND(240, 0, 17, 2);
 
@@ -10149,24 +10044,24 @@ void Map::loadLVL_8_2()
     structBrick(244, 12, 6, 1);
 
     structBrick(254, 7, 1, 1);
-    lMap[254][7]->setNumOfUse(8);
+    map[254][7]->setNumOfUse(8);
 
     structCoins(245, 8, 5, 2);
 
     structPipeVertical(255, 2, 10);
     structPipeHorizontal(253, 2, 1);
 
-    iLevelType = 0;
+    levelType = 0;
 }
 
 void Map::loadLVL_8_3()
 {
     clearMap();
 
-    iMapWidth = 240;
-    iMapHeight = 25;
-    iLevelType = 0;
-    iMapTime = 300;
+    mapWidth = 240;
+    mapHeight = 25;
+    levelType = 0;
+    mapTime = 300;
 
     // ---------- LOAD LISTS ----------
 
@@ -10242,10 +10137,10 @@ void Map::loadLVL_8_3()
 
     structBrick(115, 5, 8, 1);
     structBrick(115, 9, 8, 1);
-    lMap[116][9]->setSpawnMushroom(true);
+    map[116][9]->setSpawnMushroom(true);
     structBrick(60, 5, 8, 1);
     structBrick(60, 9, 8, 1);
-    lMap[66][9]->setSpawnMushroom(true);
+    map[66][9]->setSpawnMushroom(true);
 
     structFence(208, 2, 2);
     structFence(87, 2, 1);
@@ -10266,7 +10161,7 @@ void Map::loadLVL_8_3()
     structCastleWall(172, 2, 20, 6);
 
     structBrick(190, 5, 1, 1);
-    lMap[190][5]->setNumOfUse(10);
+    map[190][5]->setNumOfUse(10);
 
     structCastleBig(220, 2);
     structCastleWall(229, 2, 10, 6);
@@ -10279,10 +10174,10 @@ void Map::loadLVL_8_4()
 {
     clearMap();
 
-    iMapWidth = 480;
-    iMapHeight = 25;
-    iLevelType = 3;
-    iMapTime = 400;
+    mapWidth = 480;
+    mapHeight = 25;
+    levelType = 3;
+    mapTime = 400;
 
     // ---------- LOAD LISTS ----------
 
@@ -10327,24 +10222,24 @@ void Map::loadLVL_8_4()
     structGND(163, 5, 2, 1);
     structPipe(163, 6, 2);
 
-    vPlatform.push_back(new Platform(4,
-                                     3,
-                                     68 * 32 - 16,
-                                     71 * 32 + 16,
-                                     CCFG::GAME_HEIGHT - 16 - 32,
-                                     CCFG::GAME_HEIGHT - 16 - 32,
-                                     68 * 32 - 16,
-                                     (float) CCFG::GAME_HEIGHT - 16 - 30,
-                                     true));
+    platform.add(new Platform(4,
+                              3,
+                              68 * 32 - 16,
+                              71 * 32 + 16,
+                              CCFG::GAME_HEIGHT - 16 - 32,
+                              CCFG::GAME_HEIGHT - 16 - 32,
+                              68 * 32 - 16,
+                              (float) CCFG::GAME_HEIGHT - 16 - 30,
+                              true));
 
     for (int i = 0; i < 10; i++)
     {
-        lMap[110][2 + i]->setBlockID(169);
+        map[110][2 + i]->setBlockID(169);
     }
 
     for (int i = 0; i < 10; i++)
     {
-        lMap[191][2 + i]->setBlockID(170);
+        map[191][2 + i]->setBlockID(170);
     }
 
     structGND(218, 2, 22, 3);
@@ -10354,7 +10249,7 @@ void Map::loadLVL_8_4()
 
     for (int i = 0; i < 10; i++)
     {
-        lMap[274][2 + i]->setBlockID(171);
+        map[274][2 + i]->setBlockID(171);
     }
 
     structPipe(302, 0, 3);
@@ -10376,12 +10271,12 @@ void Map::loadLVL_8_4()
     structGND(344, 2, 3, 4);
     structGND(345, 9, 2, 3);
 
-    iLevelType = 2;
+    levelType = 2;
 
     structWater(392, 2, 67, 11);
     structPipeHorizontal(458, 6, 1);
 
-    iLevelType = 7;
+    levelType = 7;
 
     structGND(385, 0, 7, 13);
     structGND(392, 0, 79, 2);
@@ -10402,27 +10297,27 @@ void Map::loadLVL_8_4()
 
     structPipe(393, 0, 3);
 
-    iLevelType = 3;
+    levelType = 3;
 }
 
 /* ******************************************** */
 
 // ----- POS 0 = TOP, 1 = BOT
-bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
+bool Map::blockUse(int nX, int nY, int blockID, int POS)
 {
     if (POS == 0)
     {
-        switch (iBlockID)
+        switch (blockID)
         {
             case 8:
             case 55: // ----- BlockQ
-                if (lMap[nX][nY]->getSpawnMushroom())
+                if (map[nX][nY]->getSpawnMushroom())
                 {
-                    if (lMap[nX][nY]->getPowerUP())
+                    if (map[nX][nY]->getPowerUP())
                     {
-                        if (oPlayer->getPowerLVL() == 0)
+                        if (player->getPowerLVL() == 0)
                         {
-                            lMinion[getListID(32 * nX)].push_back(
+                            minion[getListID(32 * nX)].add(
                                 new Mushroom(32 * nX,
                                              CCFG::GAME_HEIGHT - 16 - 32 * nY,
                                              true,
@@ -10431,68 +10326,68 @@ bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
                         }
                         else
                         {
-                            lMinion[getListID(32 * nX)].push_back(new Flower(
+                            minion[getListID(32 * nX)].add(new Flower(
                                 32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
                         }
                     }
                     else
                     {
-                        lMinion[getListID(32 * nX)].push_back(
+                        minion[getListID(32 * nX)].add(
                             new Mushroom(32 * nX,
                                          CCFG::GAME_HEIGHT - 16 - 32 * nY,
                                          false,
                                          nX,
                                          nY));
                     }
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cMUSHROOMAPPER);
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else
                 {
-                    lCoin.push_back(
+                    coin.add(
                         new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-                    oPlayer->setScore(oPlayer->getScore() + 200);
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cCOIN);
-                    oPlayer->setCoins(oPlayer->getCoins() + 1);
+                    player->setScore(player->getScore() + 200);
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+                    player->setCoins(player->getCoins() + 1);
                 }
 
-                if (lMap[nX][nY]->getNumOfUse() > 1)
+                if (map[nX][nY]->getNumOfUse() > 1)
                 {
-                    lMap[nX][nY]->setNumOfUse(lMap[nX][nY]->getNumOfUse() - 1);
+                    map[nX][nY]->setNumOfUse(map[nX][nY]->getNumOfUse() - 1);
                 }
                 else
                 {
-                    lMap[nX][nY]->setNumOfUse(0);
-                    lMap[nX][nY]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 9
-                                             : iLevelType == 1 ? 56
-                                                               : 56);
+                    map[nX][nY]->setNumOfUse(0);
+                    map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
+                                            : levelType == 1                 ? 56
+                                                                             : 56);
                 }
 
-                lMap[nX][nY]->startBlockAnimation();
+                map[nX][nY]->startBlockAnimation();
                 checkCollisionOnTopOfTheBlock(nX, nY);
                 break;
             case 13:
             case 28:
             case 81: // ----- Brick
-                if (lMap[nX][nY]->getSpawnStar())
+                if (map[nX][nY]->getSpawnStar())
                 {
-                    lMap[nX][nY]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 9
-                                             : iLevelType == 1 ? 56
-                                                               : 80);
-                    lMinion[getListID(32 * nX)].push_back(
+                    map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
+                                            : levelType == 1                 ? 56
+                                                                             : 80);
+                    minion[getListID(32 * nX)].add(
                         new Star(32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
-                    lMap[nX][nY]->startBlockAnimation();
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cMUSHROOMAPPER);
+                    map[nX][nY]->startBlockAnimation();
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
-                else if (lMap[nX][nY]->getSpawnMushroom())
+                else if (map[nX][nY]->getSpawnMushroom())
                 {
-                    lMap[nX][nY]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 9
-                                             : iLevelType == 1 ? 56
-                                                               : 80);
-                    if (lMap[nX][nY]->getPowerUP())
+                    map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
+                                            : levelType == 1                 ? 56
+                                                                             : 80);
+                    if (map[nX][nY]->getPowerUP())
                     {
-                        if (oPlayer->getPowerLVL() == 0)
+                        if (player->getPowerLVL() == 0)
                         {
-                            lMinion[getListID(32 * nX)].push_back(
+                            minion[getListID(32 * nX)].add(
                                 new Mushroom(32 * nX,
                                              CCFG::GAME_HEIGHT - 16 - 32 * nY,
                                              true,
@@ -10501,68 +10396,67 @@ bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
                         }
                         else
                         {
-                            lMinion[getListID(32 * nX)].push_back(new Flower(
+                            minion[getListID(32 * nX)].add(new Flower(
                                 32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
                         }
                     }
                     else
                     {
-                        lMinion[getListID(32 * nX)].push_back(
+                        minion[getListID(32 * nX)].add(
                             new Mushroom(32 * nX,
                                          CCFG::GAME_HEIGHT - 16 - 32 * nY,
                                          false,
                                          nX,
                                          nY));
                     }
-                    lMap[nX][nY]->startBlockAnimation();
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cMUSHROOMAPPER);
+                    map[nX][nY]->startBlockAnimation();
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
-                else if (lMap[nX][nY]->getNumOfUse() > 0)
+                else if (map[nX][nY]->getNumOfUse() > 0)
                 {
-                    lCoin.push_back(
+                    coin.add(
                         new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-                    oPlayer->setScore(oPlayer->getScore() + 200);
-                    oPlayer->setCoins(oPlayer->getCoins() + 1);
+                    player->setScore(player->getScore() + 200);
+                    player->setCoins(player->getCoins() + 1);
 
-                    lMap[nX][nY]->setNumOfUse(lMap[nX][nY]->getNumOfUse() - 1);
-                    if (lMap[nX][nY]->getNumOfUse() == 0)
+                    map[nX][nY]->setNumOfUse(map[nX][nY]->getNumOfUse() - 1);
+                    if (map[nX][nY]->getNumOfUse() == 0)
                     {
-                        lMap[nX][nY]->setBlockID(iLevelType == 0 || iLevelType == 4
-                                                     ? 9
-                                                 : iLevelType == 1 ? 56
-                                                                   : 80);
+                        map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
+                                                : levelType == 1 ? 56
+                                                                 : 80);
                     }
 
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cCOIN);
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
 
-                    lMap[nX][nY]->startBlockAnimation();
+                    map[nX][nY]->startBlockAnimation();
                 }
                 else
                 {
-                    if (oPlayer->getPowerLVL() > 0)
+                    if (player->getPowerLVL() > 0)
                     {
-                        lMap[nX][nY]->setBlockID(0);
-                        lBlockDebris.push_back(new BlockDebris(
+                        map[nX][nY]->setBlockID(0);
+                        blockDebris.add(new BlockDebris(
                             nX * 32, CCFG::GAME_HEIGHT - 48 - nY * 32));
-                        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBLOCKBREAK);
+                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKBREAK);
                     }
                     else
                     {
-                        lMap[nX][nY]->startBlockAnimation();
-                        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBLOCKHIT);
+                        map[nX][nY]->startBlockAnimation();
+                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
                     }
                 }
 
                 checkCollisionOnTopOfTheBlock(nX, nY);
                 break;
             case 24: // ----- BlockQ2
-                if (lMap[nX][nY]->getSpawnMushroom())
+                if (map[nX][nY]->getSpawnMushroom())
                 {
-                    if (lMap[nX][nY]->getPowerUP())
+                    if (map[nX][nY]->getPowerUP())
                     {
-                        if (oPlayer->getPowerLVL() == 0)
+                        if (player->getPowerLVL() == 0)
                         {
-                            lMinion[getListID(32 * nX)].push_back(
+                            minion[getListID(32 * nX)].add(
                                 new Mushroom(32 * nX,
                                              CCFG::GAME_HEIGHT - 16 - 32 * nY,
                                              true,
@@ -10571,42 +10465,42 @@ bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
                         }
                         else
                         {
-                            lMinion[getListID(32 * nX)].push_back(new Flower(
+                            minion[getListID(32 * nX)].add(new Flower(
                                 32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
                         }
                     }
                     else
                     {
-                        lMinion[getListID(32 * nX)].push_back(
+                        minion[getListID(32 * nX)].add(
                             new Mushroom(32 * nX,
                                          CCFG::GAME_HEIGHT - 16 - 32 * nY,
                                          false,
                                          nX,
                                          nY));
                     }
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cMUSHROOMAPPER);
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else
                 {
-                    lCoin.push_back(
+                    coin.add(
                         new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-                    oPlayer->setCoins(oPlayer->getCoins() + 1);
-                    oPlayer->setScore(oPlayer->getScore() + 200);
-                    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cCOIN);
+                    player->setCoins(player->getCoins() + 1);
+                    player->setScore(player->getScore() + 200);
+                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
 
-                    lMap[nX][nY]->startBlockAnimation();
+                    map[nX][nY]->startBlockAnimation();
                 }
 
-                lMap[nX][nY]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 9
-                                         : iLevelType == 1                  ? 56
-                                                                            : 80);
+                map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
+                                        : levelType == 1                 ? 56
+                                                                         : 80);
                 checkCollisionOnTopOfTheBlock(nX, nY);
                 break;
             case 128:
             case 129:
-                spawnVine(nX, nY, iBlockID);
-                lMap[nX][nY]->setBlockID(iBlockID == 128 ? 9 : 56);
-                lMap[nX][nY]->startBlockAnimation();
+                spawnVine(nX, nY, blockID);
+                map[nX][nY]->setBlockID(blockID == 128 ? 9 : 56);
+                map[nX][nY]->startBlockAnimation();
                 break;
             default:
                 break;
@@ -10614,7 +10508,7 @@ bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
     }
     else if (POS == 1)
     {
-        switch (iBlockID)
+        switch (blockID)
         {
             case 21:
             case 23:
@@ -10645,15 +10539,15 @@ bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
         }
     }
 
-    switch (iBlockID)
+    switch (blockID)
     {
         case 29:
         case 71:
         case 72:
         case 73: // COIN
-            lMap[nX][nY]->setBlockID(iLevelType == 2 ? 94 : 0);
-            oPlayer->addCoin();
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cCOIN);
+            map[nX][nY]->setBlockID(levelType == 2 ? 94 : 0);
+            player->addCoin();
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
             return false;
             break;
         case 36:
@@ -10687,9 +10581,9 @@ bool Map::blockUse(int nX, int nY, int iBlockID, int POS)
 
 void Map::pipeUse()
 {
-    for (unsigned int i = 0; i < lPipe.size(); i++)
+    for (int i = 0; i < pipe.size(); i++)
     {
-        lPipe[i]->checkUse();
+        pipe[i]->checkUse();
     }
 }
 
@@ -10697,885 +10591,884 @@ void Map::EndUse()
 {
     inEvent = true;
 
-    oEvent->resetData();
-    oPlayer->resetJump();
-    oPlayer->stopMove();
+    event->resetData();
+    player->resetJump();
+    player->stopMove();
 
-    oEvent->newUnderWater = false;
+    event->newUnderWater = false;
 
-    CCFG::getMusic()->StopMusic();
-    CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cLEVELEND);
+    CCFG::getMusic().StopMusic();
+    CCFG::getMusic().PlayChunk(CCFG::getMusic().cLEVELEND);
 
-    oEvent->eventTypeID = oEvent->eEnd;
+    event->eventTypeID = event->eEnd;
 
-    if (oPlayer->getYPos() < CCFG::GAME_HEIGHT - 16 - 10 * 32)
+    if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 10 * 32)
     {
-        oFlag->iPoints = 5000;
+        flag->points = 5000;
     }
-    else if (oPlayer->getYPos() < CCFG::GAME_HEIGHT - 16 - 8 * 32)
+    else if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 8 * 32)
     {
-        oFlag->iPoints = 2000;
+        flag->points = 2000;
     }
-    else if (oPlayer->getYPos() < CCFG::GAME_HEIGHT - 16 - 6 * 32)
+    else if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 6 * 32)
     {
-        oFlag->iPoints = 500;
+        flag->points = 500;
     }
-    else if (oPlayer->getYPos() < CCFG::GAME_HEIGHT - 16 - 4 * 32)
+    else if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 4 * 32)
     {
-        oFlag->iPoints = 200;
+        flag->points = 200;
     }
     else
     {
-        oFlag->iPoints = 100;
+        flag->points = 100;
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eRIGHTEND);
-    oEvent->vOLDLength.push_back(oPlayer->getHitBoxX());
+    event->oldDir.push_back(event->eRIGHTEND);
+    event->oldLength.push_back(player->getHitBoxX());
 
-    oEvent->vOLDDir.push_back(oEvent->eENDBOT1);
-    oEvent->vOLDLength.push_back((CCFG::GAME_HEIGHT - 16 - 32 * 2)
-                                 - oPlayer->getYPos() - oPlayer->getHitBoxY() - 2);
+    event->oldDir.push_back(event->eENDBOT1);
+    event->oldLength.push_back((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
+                               - player->getHitBoxY() - 2);
 
-    oEvent->vOLDDir.push_back(oEvent->eENDBOT2);
-    oEvent->vOLDLength.push_back((CCFG::GAME_HEIGHT - 16 - 32 * 2)
-                                 - oPlayer->getYPos() - oPlayer->getHitBoxY() - 2);
+    event->oldDir.push_back(event->eENDBOT2);
+    event->oldLength.push_back((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
+                               - player->getHitBoxY() - 2);
 
-    oEvent->vOLDDir.push_back(oEvent->eRIGHTEND);
-    oEvent->vOLDLength.push_back(oPlayer->getHitBoxX());
+    event->oldDir.push_back(event->eRIGHTEND);
+    event->oldLength.push_back(player->getHitBoxX());
 
-    oEvent->vOLDDir.push_back(oEvent->eBOTRIGHTEND);
-    oEvent->vOLDLength.push_back(32);
+    event->oldDir.push_back(event->eBOTRIGHTEND);
+    event->oldLength.push_back(32);
 
-    oEvent->vOLDDir.push_back(oEvent->eRIGHTEND);
-    oEvent->vOLDLength.push_back(132);
+    event->oldDir.push_back(event->eRIGHTEND);
+    event->oldLength.push_back(132);
 
-    oEvent->iSpeed = 3;
+    event->speed = 3;
 
     switch (currentLevelID)
     {
         case 0:
         {
-            oEvent->newLevelType = 100;
+            event->newLevelType = 100;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = 1;
-            oEvent->inEvent = true;
+            event->delay = 1500;
+            event->newCurrentLevel = 1;
+            event->inEvent = true;
 
-            oEvent->newMapXPos = -210 * 32;
-            oEvent->newPlayerXPos = 64;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = false;
+            event->newMapXPos = -210 * 32;
+            event->newPlayerXPos = 64;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = false;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(204);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(204);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(205);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(205);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(204);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(204);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(205);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(205);
+            event->reDrawY.push_back(3);
             break;
         }
         case 1:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = 2;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = 2;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(309);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(309);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(310);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(310);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(309);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(309);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(310);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(310);
+            event->reDrawY.push_back(3);
             break;
         }
         case 2:
         {
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = 3;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = 3;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oEvent->reDrawX.push_back(159);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(159);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(160);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(160);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(159);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(159);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(160);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(160);
+            event->reDrawY.push_back(3);
             break;
         }
         case 4:
         {
-            oEvent->newLevelType = 100;
+            event->newLevelType = 100;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = 5;
-            oEvent->inEvent = true;
+            event->delay = 1500;
+            event->newCurrentLevel = 5;
+            event->inEvent = true;
 
-            oEvent->newMapXPos = -220 * 32;
-            oEvent->newPlayerXPos = 64;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = false;
+            event->newMapXPos = -220 * 32;
+            event->newPlayerXPos = 64;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = false;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(206);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(206);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(207);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(207);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(206);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(206);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(207);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(207);
+            event->reDrawY.push_back(3);
             break;
         }
         case 5:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = 6;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = 6;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oEvent->reDrawX.push_back(299);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(299);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(300);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(300);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(299);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(299);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(300);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(300);
+            event->reDrawY.push_back(3);
             break;
         }
         case 6:
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oEvent->reDrawX.push_back(232);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(232);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(234);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(234);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(232);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(232);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(234);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(234);
+            event->reDrawY.push_back(3);
             break;
         case 8:
-            oEvent->newLevelType = 4;
+            event->newLevelType = 4;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(206);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(206);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(207);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(207);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(206);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(206);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(207);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(207);
+            event->reDrawY.push_back(3);
             break;
         case 9:
-            oEvent->newLevelType = 4;
+            event->newLevelType = 4;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(215);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(215);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(216);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(216);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(215);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(215);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(216);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(216);
+            event->reDrawY.push_back(3);
             break;
         case 10:
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(158);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(158);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(159);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(159);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(158);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(158);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(159);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(159);
+            event->reDrawY.push_back(3);
             break;
         case 12:
         {
-            oEvent->newLevelType = 100;
+            event->newLevelType = 100;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = true;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = true;
 
-            oEvent->newMapXPos = -240 * 32;
-            oEvent->newPlayerXPos = 64;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = false;
+            event->newMapXPos = -240 * 32;
+            event->newPlayerXPos = 64;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = false;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(231);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(231);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(232);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(232);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(231);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(231);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(232);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(232);
+            event->reDrawY.push_back(3);
             break;
             case 13:
-                oEvent->newLevelType = 0;
+                event->newLevelType = 0;
 
-                oEvent->iDelay = 1500;
-                oEvent->newCurrentLevel = currentLevelID + 1;
-                oEvent->inEvent = false;
+                event->delay = 1500;
+                event->newCurrentLevel = currentLevelID + 1;
+                event->inEvent = false;
 
-                oEvent->newMapXPos = 0;
-                oEvent->newPlayerXPos = 84;
-                oEvent->newPlayerYPos =
-                    CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-                oEvent->newMoveMap = true;
+                event->newMapXPos = 0;
+                event->newPlayerXPos = 84;
+                event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+                event->newMoveMap = true;
 
-                oPlayer->setMoveDirection(true);
+                player->setMoveDirection(true);
 
-                oEvent->reDrawX.push_back(419);
-                oEvent->reDrawY.push_back(2);
-                oEvent->reDrawX.push_back(419);
-                oEvent->reDrawY.push_back(3);
-                oEvent->reDrawX.push_back(420);
-                oEvent->reDrawY.push_back(2);
-                oEvent->reDrawX.push_back(420);
-                oEvent->reDrawY.push_back(3);
+                event->reDrawX.push_back(419);
+                event->reDrawY.push_back(2);
+                event->reDrawX.push_back(419);
+                event->reDrawY.push_back(3);
+                event->reDrawX.push_back(420);
+                event->reDrawY.push_back(2);
+                event->reDrawX.push_back(420);
+                event->reDrawY.push_back(3);
                 break;
             case 14:
-                oEvent->newLevelType = 3;
+                event->newLevelType = 3;
 
-                oEvent->iDelay = 1500;
-                oEvent->newCurrentLevel = currentLevelID + 1;
-                oEvent->inEvent = false;
+                event->delay = 1500;
+                event->newCurrentLevel = currentLevelID + 1;
+                event->inEvent = false;
 
-                oEvent->newMapXPos = 0;
-                oEvent->newPlayerXPos = 84;
-                oEvent->newPlayerYPos = 150;
-                oEvent->newMoveMap = true;
+                event->newMapXPos = 0;
+                event->newPlayerXPos = 84;
+                event->newPlayerYPos = 150;
+                event->newMoveMap = true;
 
-                oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-                oEvent->vOLDLength.push_back(32);
+                event->oldDir.push_back(event->eRIGHT);
+                event->oldLength.push_back(32);
 
-                oFlag->castleFlagExtraXPos = 32;
+                flag->castleFlagExtraXPos = 32;
 
-                oPlayer->setMoveDirection(true);
+                player->setMoveDirection(true);
 
-                oEvent->reDrawX.push_back(154);
-                oEvent->reDrawY.push_back(2);
-                oEvent->reDrawX.push_back(154);
-                oEvent->reDrawY.push_back(3);
-                oEvent->reDrawX.push_back(155);
-                oEvent->reDrawY.push_back(2);
-                oEvent->reDrawX.push_back(155);
-                oEvent->reDrawY.push_back(3);
+                event->reDrawX.push_back(154);
+                event->reDrawY.push_back(2);
+                event->reDrawX.push_back(154);
+                event->reDrawY.push_back(3);
+                event->reDrawX.push_back(155);
+                event->reDrawY.push_back(2);
+                event->reDrawX.push_back(155);
+                event->reDrawY.push_back(3);
                 break;
         }
         case 16:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = -80 * 32;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = -80 * 32;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(205);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(205);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(206);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(206);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(205);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(205);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(206);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(206);
+            event->reDrawY.push_back(3);
             break;
         }
         case 17:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(286);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(286);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(287);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(287);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(286);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(286);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(287);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(287);
+            event->reDrawY.push_back(3);
             break;
         }
         case 18:
         {
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(159);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(159);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(160);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(160);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(159);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(159);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(160);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(160);
+            event->reDrawY.push_back(3);
             break;
         }
         case 20:
         {
-            oEvent->newLevelType = 4;
+            event->newLevelType = 4;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = -85 * 32;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = -85 * 32;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(96);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(96);
 
-            oFlag->castleFlagExtraXPos = 96;
+            flag->castleFlagExtraXPos = 96;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(194);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(194);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(195);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(195);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(194);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(194);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(195);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(195);
+            event->reDrawY.push_back(3);
             break;
         }
         case 21:
         {
-            oEvent->newLevelType = 4;
+            event->newLevelType = 4;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(307);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(307);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(308);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(308);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(307);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(307);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(308);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(308);
+            event->reDrawY.push_back(3);
             break;
         }
         case 22:
         {
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(174);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(174);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(175);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(175);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(174);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(174);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(175);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(175);
+            event->reDrawY.push_back(3);
             break;
         }
         case 24:
         {
-            oEvent->newLevelType = 100;
+            event->newLevelType = 100;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = true;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = true;
 
-            oEvent->newMapXPos = -220 * 32;
-            oEvent->newPlayerXPos = 64;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = false;
+            event->newMapXPos = -220 * 32;
+            event->newPlayerXPos = 64;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = false;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(185);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(185);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(186);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(186);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(185);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(185);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(186);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(186);
+            event->reDrawY.push_back(3);
             break;
         }
         case 25:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oEvent->reDrawX.push_back(299);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(299);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(300);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(300);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(299);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(299);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(300);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(300);
+            event->reDrawY.push_back(3);
             break;
         }
         case 26:
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(32);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(32);
 
-            oFlag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = 32;
 
-            oEvent->reDrawX.push_back(232);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(232);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(233);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(233);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(232);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(232);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(233);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(233);
+            event->reDrawY.push_back(3);
             break;
         case 28:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(382);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(382);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(383);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(383);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(382);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(382);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(383);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(383);
+            event->reDrawY.push_back(3);
             break;
         }
         case 29:
         {
-            oEvent->newLevelType = 0;
+            event->newLevelType = 0;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->reDrawX.push_back(222);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(222);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(223);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(223);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(222);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(222);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(223);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(223);
+            event->reDrawY.push_back(3);
             break;
         }
         case 30:
         {
-            oEvent->newLevelType = 3;
+            event->newLevelType = 3;
 
-            oEvent->iDelay = 1500;
-            oEvent->newCurrentLevel = currentLevelID + 1;
-            oEvent->inEvent = false;
+            event->delay = 1500;
+            event->newCurrentLevel = currentLevelID + 1;
+            event->inEvent = false;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 84;
-            oEvent->newPlayerYPos = 150;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 84;
+            event->newPlayerYPos = 150;
+            event->newMoveMap = true;
 
-            oPlayer->setMoveDirection(true);
+            player->setMoveDirection(true);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(128);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(128);
 
-            oFlag->castleFlagExtraXPos = 128;
+            flag->castleFlagExtraXPos = 128;
 
-            oEvent->reDrawX.push_back(224);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(224);
-            oEvent->reDrawY.push_back(3);
-            oEvent->reDrawX.push_back(225);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(225);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(224);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(224);
+            event->reDrawY.push_back(3);
+            event->reDrawX.push_back(225);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(225);
+            event->reDrawY.push_back(3);
             break;
         }
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eENDPOINTS);
-    oEvent->vOLDLength.push_back(iMapTime);
+    event->oldDir.push_back(event->eENDPOINTS);
+    event->oldLength.push_back(mapTime);
 
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(128);
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(128);
 }
 
 void Map::EndBoss()
 {
     inEvent = true;
 
-    oEvent->resetData();
-    oPlayer->resetJump();
-    oPlayer->stopMove();
+    event->resetData();
+    player->resetJump();
+    player->stopMove();
 
-    oEvent->endGame = false;
+    event->endGame = false;
 
     switch (currentLevelID)
     {
         case 31:
-            oEvent->endGame = true;
+            event->endGame = true;
             break;
         default:
-            CCFG::getMusic()->StopMusic();
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cCASTLEEND);
+            CCFG::getMusic().StopMusic();
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCASTLEEND);
             break;
     }
 
-    oEvent->eventTypeID = oEvent->eBossEnd;
+    event->eventTypeID = event->eBossEnd;
 
-    oEvent->iSpeed = 3;
+    event->speed = 3;
 
-    oEvent->newLevelType = 0;
-    oEvent->newCurrentLevel = currentLevelID + 1;
-    oEvent->newMoveMap = true;
-    oEvent->iDelay = 500;
-    oEvent->inEvent = false;
+    event->newLevelType = 0;
+    event->newCurrentLevel = currentLevelID + 1;
+    event->newMoveMap = true;
+    event->delay = 500;
+    event->inEvent = false;
 
-    oEvent->newMapXPos = 0;
-    oEvent->newPlayerXPos = 64;
-    oEvent->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - oPlayer->getHitBoxY();
-    oEvent->newMoveMap = true;
+    event->newMapXPos = 0;
+    event->newPlayerXPos = 64;
+    event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+    event->newMoveMap = true;
 
     switch (currentLevelID)
     {
         case 7:
-            oEvent->newLevelType = 4;
+            event->newLevelType = 4;
             break;
         case 19:
-            oEvent->newLevelType = 4;
+            event->newLevelType = 4;
             break;
     }
 
     bool addOne = false;
 
-    if (lMap[getBlockIDX(
-            (int) (oPlayer->getXPos() + oPlayer->getHitBoxX() / 2 - fXPos))][6]
-            ->getBlockID()
+    if (map[getBlockIDX((int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))]
+           [6]
+               ->getBlockID()
         == 82)
     {
-        oEvent->vOLDDir.push_back(oEvent->eBOT);
-        oEvent->vOLDLength.push_back(CCFG::GAME_HEIGHT - 16 - 5 * 32
-                                     - (oPlayer->getYPos() + oPlayer->getHitBoxY()));
+        event->oldDir.push_back(event->eBOT);
+        event->oldLength.push_back(CCFG::GAME_HEIGHT - 16 - 5 * 32
+                                   - (player->getYPos() + player->getHitBoxY()));
     }
     else
     {
-        oEvent->vOLDDir.push_back(oEvent->eBOTRIGHTEND);
-        oEvent->vOLDLength.push_back(CCFG::GAME_HEIGHT - 16 - 5 * 32
-                                     - (oPlayer->getYPos() + oPlayer->getHitBoxY()));
+        event->oldDir.push_back(event->eBOTRIGHTEND);
+        event->oldLength.push_back(CCFG::GAME_HEIGHT - 16 - 5 * 32
+                                   - (player->getYPos() + player->getHitBoxY()));
 
-        oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-        oEvent->vOLDLength.push_back(32 - CCFG::GAME_HEIGHT - 16 - 5 * 32
-                                     - (oPlayer->getYPos() + oPlayer->getHitBoxY()));
+        event->oldDir.push_back(event->eRIGHT);
+        event->oldLength.push_back(32 - CCFG::GAME_HEIGHT - 16 - 5 * 32
+                                   - (player->getYPos() + player->getHitBoxY()));
         addOne = true;
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eBOSSEND1);
-    oEvent->vOLDLength.push_back(1);
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(10);
+    event->oldDir.push_back(event->eBOSSEND1);
+    event->oldLength.push_back(1);
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(10);
 
-    oEvent->vOLDDir.push_back(oEvent->eBOSSEND2);
-    oEvent->vOLDLength.push_back(1);
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(3);
+    event->oldDir.push_back(event->eBOSSEND2);
+    event->oldLength.push_back(1);
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(3);
 
     for (int i = 0; i < 6; i++)
     {
-        oEvent->vOLDDir.push_back(oEvent->eBOSSEND3);
-        oEvent->vOLDLength.push_back(2 + i);
-        oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-        oEvent->vOLDLength.push_back(3);
+        event->oldDir.push_back(event->eBOSSEND3);
+        event->oldLength.push_back(2 + i);
+        event->oldDir.push_back(event->eNOTHING);
+        event->oldLength.push_back(3);
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eBOSSEND4);
-    oEvent->vOLDLength.push_back(1);
+    event->oldDir.push_back(event->eBOSSEND4);
+    event->oldLength.push_back(1);
 
     for (int i = 6; i < 12; i++)
     {
-        oEvent->vOLDDir.push_back(oEvent->eBOSSEND3);
-        oEvent->vOLDLength.push_back(2 + i);
-        oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-        oEvent->vOLDLength.push_back(3);
+        event->oldDir.push_back(event->eBOSSEND3);
+        event->oldLength.push_back(2 + i);
+        event->oldDir.push_back(event->eNOTHING);
+        event->oldLength.push_back(3);
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(90);
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(90);
 
     if (currentLevelID == 31)
     {
-        CCFG::getMusic()->StopMusic();
-        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cPRINCESSMUSIC);
+        CCFG::getMusic().StopMusic();
+        CCFG::getMusic().PlayChunk(CCFG::getMusic().cPRINCESSMUSIC);
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eBOTRIGHTBOSS);
-    oEvent->vOLDLength.push_back(8 * 32);
+    event->oldDir.push_back(event->eBOTRIGHTBOSS);
+    event->oldLength.push_back(8 * 32);
 
     switch (currentLevelID)
     {
         case 31:
-            oEvent->vOLDDir.push_back(oEvent->eENDGAMEBOSSTEXT1);
-            oEvent->vOLDLength.push_back(
+            event->oldDir.push_back(event->eENDGAMEBOSSTEXT1);
+            event->oldLength.push_back(
                 getBlockIDX(
-                    (int) (oPlayer->getXPos() + oPlayer->getHitBoxX() / 2 - fXPos))
+                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
                 + 7 * 32 + (addOne ? 32 : 0));
             break;
         default:
-            oEvent->vOLDDir.push_back(oEvent->eBOSSTEXT1);
-            oEvent->vOLDLength.push_back(
+            event->oldDir.push_back(event->eBOSSTEXT1);
+            event->oldLength.push_back(
                 getBlockIDX(
-                    (int) (oPlayer->getXPos() + oPlayer->getHitBoxX() / 2 - fXPos))
+                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
                 + 7 * 32 + (addOne ? 32 : 0));
             break;
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-    oEvent->vOLDLength.push_back(2 * 32 + 16);
+    event->oldDir.push_back(event->eRIGHT);
+    event->oldLength.push_back(2 * 32 + 16);
 
-    oEvent->vOLDDir.push_back(oEvent->eMARIOSPRITE1);
-    oEvent->vOLDLength.push_back(1);
+    event->oldDir.push_back(event->eMARIOSPRITE1);
+    event->oldLength.push_back(1);
 
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(90);
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(90);
 
     switch (currentLevelID)
     {
         case 31:
-            oEvent->vOLDDir.push_back(oEvent->eENDGAMEBOSSTEXT2);
-            oEvent->vOLDLength.push_back(
+            event->oldDir.push_back(event->eENDGAMEBOSSTEXT2);
+            event->oldLength.push_back(
                 getBlockIDX(
-                    (int) (oPlayer->getXPos() + oPlayer->getHitBoxX() / 2 - fXPos))
+                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
                 + 5 * 32 + (addOne ? 32 : 0) + 28);
             break;
         default:
-            oEvent->vOLDDir.push_back(oEvent->eBOSSTEXT2);
-            oEvent->vOLDLength.push_back(
+            event->oldDir.push_back(event->eBOSSTEXT2);
+            event->oldLength.push_back(
                 getBlockIDX(
-                    (int) (oPlayer->getXPos() + oPlayer->getHitBoxX() / 2 - fXPos))
+                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
                 + 5 * 32 + (addOne ? 32 : 0));
             break;
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(300 + (currentLevelID == 31 ? 100 : 0));
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(300 + (currentLevelID == 31 ? 100 : 0));
 
     switch (currentLevelID)
     {
         case 31:
-            oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-            oEvent->vOLDLength.push_back(90);
+            event->oldDir.push_back(event->eNOTHING);
+            event->oldLength.push_back(90);
             break;
     }
 }
@@ -11584,137 +11477,136 @@ void Map::EndBonus()
 {
     inEvent = true;
 
-    oEvent->resetData();
-    oPlayer->resetJump();
-    oPlayer->stopMove();
+    event->resetData();
+    player->resetJump();
+    player->stopMove();
 
-    oEvent->eventTypeID = oEvent->eNormal;
+    event->eventTypeID = event->eNormal;
 
-    oEvent->iSpeed = 3;
+    event->speed = 3;
 
-    oEvent->newLevelType = iLevelType;
-    oEvent->newCurrentLevel = currentLevelID;
-    oEvent->newMoveMap = true;
-    oEvent->iDelay = 0;
-    oEvent->inEvent = false;
+    event->newLevelType = levelType;
+    event->newCurrentLevel = currentLevelID;
+    event->newMoveMap = true;
+    event->delay = 0;
+    event->inEvent = false;
 
-    oEvent->newMoveMap = true;
+    event->newMoveMap = true;
 
     switch (currentLevelID)
     {
         case 4:
         {
-            oEvent->newMapXPos = -158 * 32 + 16;
-            oEvent->newPlayerXPos = 128;
-            oEvent->newPlayerYPos = -oPlayer->getHitBoxY();
+            event->newMapXPos = -158 * 32 + 16;
+            event->newPlayerXPos = 128;
+            event->newPlayerYPos = -player->getHitBoxY();
 
             break;
         }
         case 8:
         {
-            oEvent->newMapXPos = -158 * 32 + 16;
-            oEvent->newPlayerXPos = 128;
-            oEvent->newPlayerYPos = -oPlayer->getHitBoxY();
+            event->newMapXPos = -158 * 32 + 16;
+            event->newPlayerXPos = 128;
+            event->newPlayerYPos = -player->getHitBoxY();
             break;
         }
         case 17:
         {
-            oEvent->newMapXPos = -207 * 32 + 16;
-            oEvent->newPlayerXPos = 128;
-            oEvent->newPlayerYPos = -oPlayer->getHitBoxY();
+            event->newMapXPos = -207 * 32 + 16;
+            event->newPlayerXPos = 128;
+            event->newPlayerYPos = -player->getHitBoxY();
             break;
         }
         case 21:
         {
-            oEvent->newMapXPos = -243 * 32 + 16;
-            oEvent->newPlayerXPos = 128;
-            oEvent->newPlayerYPos = -oPlayer->getHitBoxY();
+            event->newMapXPos = -243 * 32 + 16;
+            event->newPlayerXPos = 128;
+            event->newPlayerYPos = -player->getHitBoxY();
             break;
         }
     }
 
-    oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-    oEvent->vOLDLength.push_back(1);
+    event->oldDir.push_back(event->eNOTHING);
+    event->oldLength.push_back(1);
 }
 
 void Map::playerDeath(bool animation, bool instantDeath)
 {
-    if ((oPlayer->getPowerLVL() == 0 && !oPlayer->getUnkillAble()) || instantDeath)
+    if ((player->getPowerLVL() == 0 && !player->getUnkillAble()) || instantDeath)
     {
         inEvent = true;
 
-        oEvent->resetData();
-        oPlayer->resetJump();
-        oPlayer->stopMove();
+        event->resetData();
+        player->resetJump();
+        player->stopMove();
 
-        oEvent->iDelay = 150;
-        oEvent->newCurrentLevel = currentLevelID;
+        event->delay = 150;
+        event->newCurrentLevel = currentLevelID;
 
-        oEvent->newMoveMap = bMoveMap;
+        event->newMoveMap = shouldMoveMap;
 
-        oEvent->eventTypeID = oEvent->eNormal;
+        event->eventTypeID = event->eNormal;
 
-        oPlayer->resetPowerLVL();
+        player->resetPowerLVL();
 
         if (animation)
         {
-            oEvent->iSpeed = 4;
-            oEvent->newLevelType = iLevelType;
+            event->speed = 4;
+            event->newLevelType = levelType;
 
-            oPlayer->setYPos(oPlayer->getYPos() + 4.0f);
+            player->setYPos(player->getYPos() + 4.0f);
 
-            oEvent->vOLDDir.push_back(oEvent->eDEATHNOTHING);
-            oEvent->vOLDLength.push_back(30);
+            event->oldDir.push_back(event->eDEATHNOTHING);
+            event->oldLength.push_back(30);
 
-            oEvent->vOLDDir.push_back(oEvent->eDEATHTOP);
-            oEvent->vOLDLength.push_back(64);
+            event->oldDir.push_back(event->eDEATHTOP);
+            event->oldLength.push_back(64);
 
-            oEvent->vOLDDir.push_back(oEvent->eDEATHBOT);
-            oEvent->vOLDLength.push_back(CCFG::GAME_HEIGHT - oPlayer->getYPos()
-                                         + 128);
+            event->oldDir.push_back(event->eDEATHBOT);
+            event->oldLength.push_back(CCFG::GAME_HEIGHT - player->getYPos() + 128);
         }
         else
         {
-            oEvent->iSpeed = 4;
-            oEvent->newLevelType = iLevelType;
+            event->speed = 4;
+            event->newLevelType = levelType;
 
-            oEvent->vOLDDir.push_back(oEvent->eDEATHTOP);
-            oEvent->vOLDLength.push_back(1);
+            event->oldDir.push_back(event->eDEATHTOP);
+            event->oldLength.push_back(1);
         }
 
-        oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-        oEvent->vOLDLength.push_back(64);
+        event->oldDir.push_back(event->eNOTHING);
+        event->oldLength.push_back(64);
 
-        if (oPlayer->getNumOfLives() > 1)
+        if (player->getNumOfLives() > 1)
         {
-            oEvent->vOLDDir.push_back(oEvent->eLOADINGMENU);
-            oEvent->vOLDLength.push_back(90);
+            event->oldDir.push_back(event->eLOADINGMENU);
+            event->oldLength.push_back(90);
 
-            oPlayer->setNumOfLives(oPlayer->getNumOfLives() - 1);
+            player->setNumOfLives(player->getNumOfLives() - 1);
 
-            CCFG::getMusic()->StopMusic();
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cDEATH);
+            CCFG::getMusic().StopMusic();
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cDEATH);
         }
         else
         {
-            oEvent->vOLDDir.push_back(oEvent->eGAMEOVER);
-            oEvent->vOLDLength.push_back(90);
+            event->oldDir.push_back(event->eGAMEOVER);
+            event->oldLength.push_back(90);
 
-            oPlayer->setNumOfLives(oPlayer->getNumOfLives() - 1);
+            player->setNumOfLives(player->getNumOfLives() - 1);
 
-            CCFG::getMusic()->StopMusic();
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cDEATH);
+            CCFG::getMusic().StopMusic();
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cDEATH);
         }
     }
-    else if (!oPlayer->getUnkillAble())
+    else if (!player->getUnkillAble())
     {
-        oPlayer->setPowerLVL(oPlayer->getPowerLVL() - 1);
+        player->setPowerLVL(player->getPowerLVL() - 1);
     }
 }
 
 void Map::startLevelAnimation()
 {
-    oEvent->newUnderWater = false;
+    event->newUnderWater = false;
 
     switch (currentLevelID)
     {
@@ -11722,179 +11614,179 @@ void Map::startLevelAnimation()
 
             break;
         case 1:
-            oEvent->resetData();
-            oPlayer->resetJump();
-            oPlayer->stopMove();
+            event->resetData();
+            player->resetJump();
+            player->stopMove();
 
-            oEvent->iSpeed = 2;
-            oEvent->newLevelType = 1;
+            event->speed = 2;
+            event->newLevelType = 1;
 
-            oEvent->iDelay = 150;
-            oEvent->newCurrentLevel = 1;
+            event->delay = 150;
+            event->newCurrentLevel = 1;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 96;
-            oEvent->newPlayerYPos = 64;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 96;
+            event->newPlayerYPos = 64;
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(7 * 32 + 4);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(7 * 32 + 4);
 
-            oEvent->vOLDDir.push_back(oEvent->ePLAYPIPERIGHT);
-            oEvent->vOLDLength.push_back(1);
+            event->oldDir.push_back(event->ePLAYPIPERIGHT);
+            event->oldLength.push_back(1);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(1 * 32 - 2);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(1 * 32 - 2);
 
-            oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-            oEvent->vOLDLength.push_back(75);
+            event->oldDir.push_back(event->eNOTHING);
+            event->oldLength.push_back(75);
 
-            oEvent->reDrawX.push_back(220);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(220);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(220);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(220);
+            event->reDrawY.push_back(3);
             break;
         case 5:
-            oEvent->resetData();
-            oPlayer->resetJump();
-            oPlayer->stopMove();
+            event->resetData();
+            player->resetJump();
+            player->stopMove();
 
-            oEvent->iSpeed = 2;
-            oEvent->newLevelType = 2;
+            event->speed = 2;
+            event->newLevelType = 2;
 
-            oEvent->iDelay = 150;
-            oEvent->newCurrentLevel = 5;
+            event->delay = 150;
+            event->newCurrentLevel = 5;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 96;
-            oEvent->newPlayerYPos = 64;
-            oEvent->newMoveMap = true;
-            oEvent->newUnderWater = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 96;
+            event->newPlayerYPos = 64;
+            event->newMoveMap = true;
+            event->newUnderWater = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(7 * 32 + 4);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(7 * 32 + 4);
 
-            oEvent->vOLDDir.push_back(oEvent->ePLAYPIPERIGHT);
-            oEvent->vOLDLength.push_back(1);
+            event->oldDir.push_back(event->ePLAYPIPERIGHT);
+            event->oldLength.push_back(1);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(1 * 32 - 2);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(1 * 32 - 2);
 
-            oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-            oEvent->vOLDLength.push_back(75);
+            event->oldDir.push_back(event->eNOTHING);
+            event->oldLength.push_back(75);
 
-            oEvent->reDrawX.push_back(230);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(230);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(230);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(230);
+            event->reDrawY.push_back(3);
             break;
         case 13:
-            oEvent->resetData();
-            oPlayer->resetJump();
-            oPlayer->stopMove();
+            event->resetData();
+            player->resetJump();
+            player->stopMove();
 
-            oEvent->iSpeed = 2;
-            oEvent->newLevelType = 1;
+            event->speed = 2;
+            event->newLevelType = 1;
 
-            oEvent->iDelay = 150;
-            oEvent->newCurrentLevel = currentLevelID;
+            event->delay = 150;
+            event->newCurrentLevel = currentLevelID;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 96;
-            oEvent->newPlayerYPos = 64;
-            oEvent->newMoveMap = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 96;
+            event->newPlayerYPos = 64;
+            event->newMoveMap = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(7 * 32 + 4);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(7 * 32 + 4);
 
-            oEvent->vOLDDir.push_back(oEvent->ePLAYPIPERIGHT);
-            oEvent->vOLDLength.push_back(1);
+            event->oldDir.push_back(event->ePLAYPIPERIGHT);
+            event->oldLength.push_back(1);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(1 * 32 - 2);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(1 * 32 - 2);
 
-            oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-            oEvent->vOLDLength.push_back(75);
+            event->oldDir.push_back(event->eNOTHING);
+            event->oldLength.push_back(75);
 
-            oEvent->reDrawX.push_back(250);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(250);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(250);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(250);
+            event->reDrawY.push_back(3);
             break;
         case 25:
-            oEvent->resetData();
-            oPlayer->resetJump();
-            oPlayer->stopMove();
+            event->resetData();
+            player->resetJump();
+            player->stopMove();
 
-            oEvent->iSpeed = 2;
-            oEvent->newLevelType = 2;
+            event->speed = 2;
+            event->newLevelType = 2;
 
-            oEvent->iDelay = 150;
-            oEvent->newCurrentLevel = 25;
+            event->delay = 150;
+            event->newCurrentLevel = 25;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 96;
-            oEvent->newPlayerYPos = 64;
-            oEvent->newMoveMap = true;
-            oEvent->newUnderWater = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 96;
+            event->newPlayerYPos = 64;
+            event->newMoveMap = true;
+            event->newUnderWater = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(7 * 32 + 4);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(7 * 32 + 4);
 
-            oEvent->vOLDDir.push_back(oEvent->ePLAYPIPERIGHT);
-            oEvent->vOLDLength.push_back(1);
+            event->oldDir.push_back(event->ePLAYPIPERIGHT);
+            event->oldLength.push_back(1);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(1 * 32 - 2);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(1 * 32 - 2);
 
-            oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-            oEvent->vOLDLength.push_back(75);
+            event->oldDir.push_back(event->eNOTHING);
+            event->oldLength.push_back(75);
 
-            oEvent->reDrawX.push_back(230);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(230);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(230);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(230);
+            event->reDrawY.push_back(3);
             break;
         case 26:
-            oEvent->resetData();
-            oPlayer->resetJump();
-            oPlayer->stopMove();
+            event->resetData();
+            player->resetJump();
+            player->stopMove();
 
-            oEvent->iSpeed = 2;
-            oEvent->newLevelType = 2;
+            event->speed = 2;
+            event->newLevelType = 2;
 
-            oEvent->iDelay = 150;
-            oEvent->newCurrentLevel = 26;
+            event->delay = 150;
+            event->newCurrentLevel = 26;
 
-            oEvent->newMapXPos = 0;
-            oEvent->newPlayerXPos = 96;
-            oEvent->newPlayerYPos = 64;
-            oEvent->newMoveMap = true;
-            oEvent->newUnderWater = true;
+            event->newMapXPos = 0;
+            event->newPlayerXPos = 96;
+            event->newPlayerYPos = 64;
+            event->newMoveMap = true;
+            event->newUnderWater = true;
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(7 * 32 + 4);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(7 * 32 + 4);
 
-            oEvent->vOLDDir.push_back(oEvent->ePLAYPIPERIGHT);
-            oEvent->vOLDLength.push_back(1);
+            event->oldDir.push_back(event->ePLAYPIPERIGHT);
+            event->oldLength.push_back(1);
 
-            oEvent->vOLDDir.push_back(oEvent->eRIGHT);
-            oEvent->vOLDLength.push_back(1 * 32 - 2);
+            event->oldDir.push_back(event->eRIGHT);
+            event->oldLength.push_back(1 * 32 - 2);
 
-            oEvent->vOLDDir.push_back(oEvent->eNOTHING);
-            oEvent->vOLDLength.push_back(75);
+            event->oldDir.push_back(event->eNOTHING);
+            event->oldLength.push_back(75);
 
-            oEvent->reDrawX.push_back(230);
-            oEvent->reDrawY.push_back(2);
-            oEvent->reDrawX.push_back(230);
-            oEvent->reDrawY.push_back(3);
+            event->reDrawX.push_back(230);
+            event->reDrawY.push_back(2);
+            event->reDrawX.push_back(230);
+            event->reDrawY.push_back(3);
             break;
     }
 }
 
-void Map::spawnVine(int nX, int nY, int iBlockID)
+void Map::spawnVine(int nX, int nY, int blockID)
 {
-    if (iLevelType == 0 || iLevelType == 4)
+    if (levelType == 0 || levelType == 4)
     {
         addVine(nX, nY, 0, 34);
     }
@@ -11909,24 +11801,24 @@ void Map::TPUse()
     switch (currentLevelID)
     {
         case 27:
-            if (bTP)
+            if (tp)
             {
-                if (!(-fXPos > 90 * 32))
+                if (!(-xPos > 90 * 32))
                 {
-                    fXPos -= 64 * 32;
-                    bTP = false;
+                    xPos -= 64 * 32;
+                    tp = false;
                 }
             }
             else
             {
-                if (!(-fXPos < 90 * 32))
+                if (!(-xPos < 90 * 32))
                 {
-                    fXPos += 64 * 32;
+                    xPos += 64 * 32;
                 }
             }
             break;
         case 31:
-            fXPos += 75 * 32;
+            xPos += 75 * 32;
             break;
     }
 }
@@ -11936,11 +11828,11 @@ void Map::TPUse2()
     switch (currentLevelID)
     {
         case 27:
-            fXPos += 64 * 32;
-            bTP = false;
+            xPos += 64 * 32;
+            tp = false;
             break;
         case 31:
-            fXPos += 12 * 32;
+            xPos += 12 * 32;
             break;
     }
 }
@@ -11950,93 +11842,93 @@ void Map::TPUse3()
     switch (currentLevelID)
     {
         case 27:
-            bTP = true;
+            tp = true;
             break;
         case 31:
-            fXPos += 79 * 32;
+            xPos += 79 * 32;
             break;
     }
 }
 
 /* ******************************************** */
 
-void Map::structBush(int X, int Y, int iSize)
+void Map::structBush(int X, int Y, int size)
 {
     // ----- LEFT & RIGHT
-    for (int i = 0; i < iSize; i++)
+    for (int i = 0; i < size; i++)
     {
-        lMap[X + i][Y + i]->setBlockID(5);
-        lMap[X + iSize + 1 + i][Y + iSize - 1 - i]->setBlockID(6);
+        map[X + i][Y + i]->setBlockID(5);
+        map[X + size + 1 + i][Y + size - 1 - i]->setBlockID(6);
     }
 
     // ----- CENTER LEFT & RIGHT
-    for (int i = 0, k = 1; i < iSize - 1; i++)
+    for (int i = 0, k = 1; i < size - 1; i++)
     {
         for (int j = 0; j < k; j++)
         {
-            lMap[X + 1 + i][Y + j]->setBlockID((i % 2 == 0 ? 3 : 4));
-            lMap[X + iSize * 2 - 1 - i][Y + j]->setBlockID((i % 2 == 0 ? 3 : 4));
+            map[X + 1 + i][Y + j]->setBlockID((i % 2 == 0 ? 3 : 4));
+            map[X + size * 2 - 1 - i][Y + j]->setBlockID((i % 2 == 0 ? 3 : 4));
         }
         ++k;
     }
 
     // ----- CENTER
-    for (int i = 0; i < iSize; i++)
+    for (int i = 0; i < size; i++)
     {
-        lMap[X + iSize][Y + i]->setBlockID((i % 2 == 0 && iSize != 1 ? 4 : 3));
+        map[X + size][Y + i]->setBlockID((i % 2 == 0 && size != 1 ? 4 : 3));
     }
 
     // ----- TOP
-    lMap[X + iSize][Y + iSize]->setBlockID(7);
+    map[X + size][Y + size]->setBlockID(7);
 }
 
-void Map::structGrass(int X, int Y, int iSize)
+void Map::structGrass(int X, int Y, int size)
 {
-    lMap[X][Y]->setBlockID(10);
-    for (int i = 0; i < iSize; i++)
+    map[X][Y]->setBlockID(10);
+    for (int i = 0; i < size; i++)
     {
-        lMap[X + 1 + i][Y]->setBlockID(11);
+        map[X + 1 + i][Y]->setBlockID(11);
     }
-    lMap[X + iSize + 1][Y]->setBlockID(12);
+    map[X + size + 1][Y]->setBlockID(12);
 }
 
-void Map::structCloud(int X, int Y, int iSize)
+void Map::structCloud(int X, int Y, int size)
 {
     // ----- LEFT
-    lMap[X][Y]->setBlockID(iLevelType == 3 ? 148 : 14);
-    lMap[X][Y + 1]->setBlockID(15);
+    map[X][Y]->setBlockID(levelType == 3 ? 148 : 14);
+    map[X][Y + 1]->setBlockID(15);
 
-    for (int i = 0; i < iSize; i++)
+    for (int i = 0; i < size; i++)
     {
-        lMap[X + 1 + i][Y]->setBlockID(iLevelType == 3 ? 149 : 16);
-        lMap[X + 1 + i][Y + 1]->setBlockID(iLevelType == 3 ? 150 : 17);
+        map[X + 1 + i][Y]->setBlockID(levelType == 3 ? 149 : 16);
+        map[X + 1 + i][Y + 1]->setBlockID(levelType == 3 ? 150 : 17);
     }
 
-    lMap[X + iSize + 1][Y]->setBlockID(18);
-    lMap[X + iSize + 1][Y + 1]->setBlockID(19);
+    map[X + size + 1][Y]->setBlockID(18);
+    map[X + size + 1][Y + 1]->setBlockID(19);
 }
 
-void Map::structGND(int X, int Y, int iWidth, int iHeight)
+void Map::structGND(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight; j++)
+        for (int j = 0; j < height; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 1
-                                           : iLevelType == 1                  ? 26
-                                           : iLevelType == 2                  ? 92
-                                           : iLevelType == 6                  ? 166
-                                           : iLevelType == 7                  ? 181
-                                                                              : 75);
+            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 1
+                                          : levelType == 1                 ? 26
+                                          : levelType == 2                 ? 92
+                                          : levelType == 6                 ? 166
+                                          : levelType == 7                 ? 181
+                                                                           : 75);
         }
     }
 }
 
-void Map::structBonus(int X, int Y, int iWidth)
+void Map::structBonus(int X, int Y, int width)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y]->setBlockID(125);
+        map[X + i][Y]->setBlockID(125);
     }
 }
 
@@ -12044,208 +11936,207 @@ void Map::structBonusEnd(int X)
 {
     for (int i = 0; i < 20; i++)
     {
-        lMap[X + i][0]->setBlockID(127);
+        map[X + i][0]->setBlockID(127);
     }
 }
 
-void Map::structUW1(int X, int Y, int iWidth, int iHeight)
+void Map::structUW1(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight; j++)
+        for (int j = 0; j < height; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(93);
+            map[X + i][Y + j]->setBlockID(93);
         }
     }
 }
 
 // ----- true = LEFT, false = RIGHT -----
-void Map::structGND2(int X, int Y, int iSize, bool bDir)
+void Map::structGND2(int X, int Y, int size, bool dir)
 {
-    if (bDir)
+    if (dir)
     {
-        for (int i = 0, k = 1; i < iSize; i++)
+        for (int i = 0, k = 1; i < size; i++)
         {
             for (int j = 0; j < k; j++)
             {
-                lMap[X + i][Y + j]->setBlockID(iLevelType == 0 || iLevelType == 4
-                                                   ? 25
-                                               : iLevelType == 3 ? 167
-                                                                 : 27);
+                map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 25
+                                              : levelType == 3                 ? 167
+                                                                               : 27);
             }
             ++k;
         }
     }
     else
     {
-        for (int i = 0, k = 1; i < iSize; i++)
+        for (int i = 0, k = 1; i < size; i++)
         {
             for (int j = 0; j < k; j++)
             {
-                lMap[X + iSize - 1 - i][Y + j]->setBlockID(
-                    iLevelType == 0 || iLevelType == 4 ? 25
-                    : iLevelType == 3                  ? 167
-                                                       : 27);
+                map[X + size - 1 - i][Y + j]->setBlockID(
+                    levelType == 0 || levelType == 4 ? 25
+                    : levelType == 3                 ? 167
+                                                     : 27);
             }
             ++k;
         }
     }
 }
 
-void Map::structGND2(int X, int Y, int iWidth, int iHeight)
+void Map::structGND2(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight; j++)
+        for (int j = 0; j < height; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 25
-                                           : iLevelType == 3                  ? 167
-                                                                              : 27);
+            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 25
+                                          : levelType == 3                 ? 167
+                                                                           : 27);
         }
     }
 }
 
-void Map::structPipe(int X, int Y, int iHeight)
+void Map::structPipe(int X, int Y, int height)
 {
-    for (int i = 0; i < iHeight; i++)
+    for (int i = 0; i < height; i++)
     {
-        lMap[X][Y + i]->setBlockID(iLevelType == 0   ? 20
-                                   : iLevelType == 2 ? 97
-                                   : iLevelType == 4 ? 112
-                                   : iLevelType == 5 ? 136
-                                   : iLevelType == 3 ? 176
-                                   : iLevelType == 7 ? 172
-                                                     : 30);
-        lMap[X + 1][Y + i]->setBlockID(iLevelType == 0   ? 22
-                                       : iLevelType == 2 ? 99
-                                       : iLevelType == 4 ? 114
-                                       : iLevelType == 5 ? 138
-                                       : iLevelType == 3 ? 178
-                                       : iLevelType == 7 ? 174
-                                                         : 32);
+        map[X][Y + i]->setBlockID(levelType == 0   ? 20
+                                  : levelType == 2 ? 97
+                                  : levelType == 4 ? 112
+                                  : levelType == 5 ? 136
+                                  : levelType == 3 ? 176
+                                  : levelType == 7 ? 172
+                                                   : 30);
+        map[X + 1][Y + i]->setBlockID(levelType == 0   ? 22
+                                      : levelType == 2 ? 99
+                                      : levelType == 4 ? 114
+                                      : levelType == 5 ? 138
+                                      : levelType == 3 ? 178
+                                      : levelType == 7 ? 174
+                                                       : 32);
     }
 
-    lMap[X][Y + iHeight]->setBlockID(iLevelType == 0   ? 21
-                                     : iLevelType == 2 ? 98
-                                     : iLevelType == 4 ? 113
-                                     : iLevelType == 5 ? 137
-                                     : iLevelType == 3 ? 177
-                                     : iLevelType == 7 ? 173
-                                                       : 31);
-    lMap[X + 1][Y + iHeight]->setBlockID(iLevelType == 0   ? 23
-                                         : iLevelType == 2 ? 100
-                                         : iLevelType == 4 ? 115
-                                         : iLevelType == 5 ? 139
-                                         : iLevelType == 3 ? 179
-                                         : iLevelType == 7 ? 175
-                                                           : 33);
+    map[X][Y + height]->setBlockID(levelType == 0   ? 21
+                                   : levelType == 2 ? 98
+                                   : levelType == 4 ? 113
+                                   : levelType == 5 ? 137
+                                   : levelType == 3 ? 177
+                                   : levelType == 7 ? 173
+                                                    : 31);
+    map[X + 1][Y + height]->setBlockID(levelType == 0   ? 23
+                                       : levelType == 2 ? 100
+                                       : levelType == 4 ? 115
+                                       : levelType == 5 ? 139
+                                       : levelType == 3 ? 179
+                                       : levelType == 7 ? 175
+                                                        : 33);
 }
 
-void Map::structPipeVertical(int X, int Y, int iHeight)
+void Map::structPipeVertical(int X, int Y, int height)
 {
-    for (int i = 0; i < iHeight + 1; i++)
+    for (int i = 0; i < height + 1; i++)
     {
-        lMap[X][Y + i]->setBlockID(iLevelType == 0   ? 20
-                                   : iLevelType == 2 ? 97
-                                   : iLevelType == 4 ? 112
-                                                     : 30);
-        lMap[X + 1][Y + i]->setBlockID(iLevelType == 0   ? 22
-                                       : iLevelType == 2 ? 99
-                                       : iLevelType == 4 ? 114
-                                                         : 32);
+        map[X][Y + i]->setBlockID(levelType == 0   ? 20
+                                  : levelType == 2 ? 97
+                                  : levelType == 4 ? 112
+                                                   : 30);
+        map[X + 1][Y + i]->setBlockID(levelType == 0   ? 22
+                                      : levelType == 2 ? 99
+                                      : levelType == 4 ? 114
+                                                       : 32);
     }
 }
 
-void Map::structPipeHorizontal(int X, int Y, int iWidth)
+void Map::structPipeHorizontal(int X, int Y, int width)
 {
-    lMap[X][Y]->setBlockID(iLevelType == 0   ? 62
-                           : iLevelType == 2 ? 105
-                           : iLevelType == 4 ? 120
-                                             : 38);
-    lMap[X][Y + 1]->setBlockID(iLevelType == 0   ? 60
-                               : iLevelType == 2 ? 103
-                               : iLevelType == 4 ? 118
-                                                 : 36);
+    map[X][Y]->setBlockID(levelType == 0   ? 62
+                          : levelType == 2 ? 105
+                          : levelType == 4 ? 120
+                                           : 38);
+    map[X][Y + 1]->setBlockID(levelType == 0   ? 60
+                              : levelType == 2 ? 103
+                              : levelType == 4 ? 118
+                                               : 36);
 
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + 1 + i][Y]->setBlockID(iLevelType == 0   ? 61
-                                       : iLevelType == 2 ? 104
-                                       : iLevelType == 4 ? 119
-                                                         : 37);
-        lMap[X + 1 + i][Y + 1]->setBlockID(iLevelType == 0   ? 59
-                                           : iLevelType == 2 ? 102
-                                           : iLevelType == 4 ? 117
-                                                             : 35);
+        map[X + 1 + i][Y]->setBlockID(levelType == 0   ? 61
+                                      : levelType == 2 ? 104
+                                      : levelType == 4 ? 119
+                                                       : 37);
+        map[X + 1 + i][Y + 1]->setBlockID(levelType == 0   ? 59
+                                          : levelType == 2 ? 102
+                                          : levelType == 4 ? 117
+                                                           : 35);
     }
 
-    lMap[X + 1 + iWidth][Y]->setBlockID(iLevelType == 0   ? 58
-                                        : iLevelType == 2 ? 101
-                                        : iLevelType == 4 ? 116
-                                                          : 34);
-    lMap[X + 1 + iWidth][Y + 1]->setBlockID(iLevelType == 0   ? 63
-                                            : iLevelType == 2 ? 106
-                                            : iLevelType == 4 ? 121
-                                                              : 39);
+    map[X + 1 + width][Y]->setBlockID(levelType == 0   ? 58
+                                      : levelType == 2 ? 101
+                                      : levelType == 4 ? 116
+                                                       : 34);
+    map[X + 1 + width][Y + 1]->setBlockID(levelType == 0   ? 63
+                                          : levelType == 2 ? 106
+                                          : levelType == 4 ? 121
+                                                           : 39);
 }
 
-void Map::structBrick(int X, int Y, int iWidth, int iHeight)
+void Map::structBrick(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight; j++)
+        for (int j = 0; j < height; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 13
-                                           : iLevelType == 3                  ? 81
-                                                                              : 28);
+            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 13
+                                          : levelType == 3                 ? 81
+                                                                           : 28);
         }
     }
 }
 
-void Map::struckBlockQ(int X, int Y, int iWidth)
+void Map::struckBlockQ(int X, int Y, int width)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 8 : 55);
+        map[X + i][Y]->setBlockID(levelType == 0 || levelType == 4 ? 8 : 55);
     }
 }
 
-void Map::struckBlockQ2(int X, int Y, int iWidth)
+void Map::struckBlockQ2(int X, int Y, int width)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y]->setBlockID(24);
+        map[X + i][Y]->setBlockID(24);
     }
 }
 
-void Map::structCoins(int X, int Y, int iWidth, int iHeight)
+void Map::structCoins(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight; j++)
+        for (int j = 0; j < height; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(iLevelType == 0 || iLevelType == 4 ? 71
-                                           : iLevelType == 1                  ? 29
-                                           : iLevelType == 2                  ? 73
-                                                                              : 29);
+            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 71
+                                          : levelType == 1                 ? 29
+                                          : levelType == 2                 ? 73
+                                                                           : 29);
         }
     }
 }
 
-void Map::structEnd(int X, int Y, int iHeight)
+void Map::structEnd(int X, int Y, int height)
 {
-    for (int i = 0; i < iHeight; i++)
+    for (int i = 0; i < height; i++)
     {
-        lMap[X][Y + i]->setBlockID(iLevelType == 4 ? 123 : 40);
+        map[X][Y + i]->setBlockID(levelType == 4 ? 123 : 40);
     }
 
-    oFlag = new Flag(X * 32 - 16, Y + iHeight + 72);
+    flag = new Flag(X * 32 - 16, Y + height + 72);
 
-    lMap[X][Y + iHeight]->setBlockID(iLevelType == 4 ? 124 : 41);
+    map[X][Y + height]->setBlockID(levelType == 4 ? 124 : 41);
 
-    for (int i = Y + iHeight + 1; i < Y + iHeight + 4; i++)
+    for (int i = Y + height + 1; i < Y + height + 4; i++)
     {
-        lMap[X][i]->setBlockID(182);
+        map[X][i]->setBlockID(182);
     }
 }
 
@@ -12253,30 +12144,30 @@ void Map::structCastleSmall(int X, int Y)
 {
     for (int i = 0; i < 2; i++)
     {
-        lMap[X][Y + i]->setBlockID(iLevelType == 3 ? 155 : 43);
-        lMap[X + 1][Y + i]->setBlockID(iLevelType == 3 ? 155 : 43);
-        lMap[X + 3][Y + i]->setBlockID(iLevelType == 3 ? 155 : 43);
-        lMap[X + 4][Y + i]->setBlockID(iLevelType == 3 ? 155 : 43);
+        map[X][Y + i]->setBlockID(levelType == 3 ? 155 : 43);
+        map[X + 1][Y + i]->setBlockID(levelType == 3 ? 155 : 43);
+        map[X + 3][Y + i]->setBlockID(levelType == 3 ? 155 : 43);
+        map[X + 4][Y + i]->setBlockID(levelType == 3 ? 155 : 43);
 
-        lMap[X + 2][Y + i]->setBlockID(iLevelType == 3 ? 159 : 47);
+        map[X + 2][Y + i]->setBlockID(levelType == 3 ? 159 : 47);
     }
 
-    lMap[X + 2][Y + 1]->setBlockID(iLevelType == 3 ? 158 : 46);
+    map[X + 2][Y + 1]->setBlockID(levelType == 3 ? 158 : 46);
 
     for (int i = 0; i < 5; i++)
     {
-        lMap[X + i][Y + 2]->setBlockID(i == 0 || i == 4  ? iLevelType == 3 ? 157 : 45
-                                       : iLevelType == 3 ? 156
-                                                         : 44);
+        map[X + i][Y + 2]->setBlockID(i == 0 || i == 4 ? levelType == 3 ? 157 : 45
+                                      : levelType == 3 ? 156
+                                                       : 44);
     }
 
-    lMap[X + 1][Y + 3]->setBlockID(iLevelType == 3 ? 160 : 48);
-    lMap[X + 2][Y + 3]->setBlockID(iLevelType == 3 ? 155 : 43);
-    lMap[X + 3][Y + 3]->setBlockID(iLevelType == 3 ? 161 : 49);
+    map[X + 1][Y + 3]->setBlockID(levelType == 3 ? 160 : 48);
+    map[X + 2][Y + 3]->setBlockID(levelType == 3 ? 155 : 43);
+    map[X + 3][Y + 3]->setBlockID(levelType == 3 ? 161 : 49);
 
     for (int i = 0; i < 3; i++)
     {
-        lMap[X + i + 1][Y + 4]->setBlockID(iLevelType == 3 ? 157 : 45);
+        map[X + i + 1][Y + 4]->setBlockID(levelType == 3 ? 157 : 45);
     }
 }
 
@@ -12286,292 +12177,292 @@ void Map::structCastleBig(int X, int Y)
     {
         for (int j = 0; j < 5; j++)
         {
-            setBlockID(X + i, Y + j, iLevelType == 3 ? 155 : 43);
-            setBlockID(X + i + 7, Y + j, iLevelType == 3 ? 155 : 43);
+            setBlockID(X + i, Y + j, levelType == 3 ? 155 : 43);
+            setBlockID(X + i + 7, Y + j, levelType == 3 ? 155 : 43);
         }
     }
 
     for (int i = 0; i < 3; i++)
     {
-        setBlockID(X + 2 + i * 2, Y, iLevelType == 3 ? 159 : 47);
-        setBlockID(X + 2 + i * 2, Y + 1, iLevelType == 3 ? 158 : 46);
+        setBlockID(X + 2 + i * 2, Y, levelType == 3 ? 159 : 47);
+        setBlockID(X + 2 + i * 2, Y + 1, levelType == 3 ? 158 : 46);
     }
 
     for (int i = 0; i < 9; i++)
     {
-        setBlockID(X + i, Y + 2, iLevelType == 3 ? 155 : 43);
+        setBlockID(X + i, Y + 2, levelType == 3 ? 155 : 43);
     }
 
     for (int i = 0; i < 9; i++)
     {
         if (i < 2 || i > 6)
         {
-            setBlockID(X + i, Y + 5, iLevelType == 3 ? 157 : 45);
+            setBlockID(X + i, Y + 5, levelType == 3 ? 157 : 45);
         }
         else
         {
-            setBlockID(X + i, Y + 5, iLevelType == 3 ? 156 : 44);
+            setBlockID(X + i, Y + 5, levelType == 3 ? 156 : 44);
         }
     }
 
     for (int i = 0; i < 2; i++)
     {
-        setBlockID(X + 3 + i * 2, Y, iLevelType == 3 ? 155 : 43);
-        setBlockID(X + 3 + i * 2, Y + 1, iLevelType == 3 ? 155 : 43);
+        setBlockID(X + 3 + i * 2, Y, levelType == 3 ? 155 : 43);
+        setBlockID(X + 3 + i * 2, Y + 1, levelType == 3 ? 155 : 43);
     }
 
     for (int i = 0; i < 2; i++)
     {
-        setBlockID(X + 3 + i * 2, Y + 3, iLevelType == 3 ? 159 : 47);
-        setBlockID(X + 3 + i * 2, Y + 4, iLevelType == 3 ? 158 : 46);
+        setBlockID(X + 3 + i * 2, Y + 3, levelType == 3 ? 159 : 47);
+        setBlockID(X + 3 + i * 2, Y + 4, levelType == 3 ? 158 : 46);
     }
 
     for (int i = 0; i < 3; i++)
     {
-        setBlockID(X + 2 + i * 2, Y + 3, iLevelType == 3 ? 155 : 43);
-        setBlockID(X + 2 + i * 2, Y + 4, iLevelType == 3 ? 155 : 43);
+        setBlockID(X + 2 + i * 2, Y + 3, levelType == 3 ? 155 : 43);
+        setBlockID(X + 2 + i * 2, Y + 4, levelType == 3 ? 155 : 43);
     }
 
     for (int i = 0; i < 2; i++)
     {
-        setBlockID(X + 2, Y + 6 + i, iLevelType == 3 ? 155 : 43);
-        setBlockID(X + 3, Y + 6 + i, iLevelType == 3 ? 155 : 43);
-        setBlockID(X + 5, Y + 6 + i, iLevelType == 3 ? 155 : 43);
-        setBlockID(X + 6, Y + 6 + i, iLevelType == 3 ? 155 : 43);
+        setBlockID(X + 2, Y + 6 + i, levelType == 3 ? 155 : 43);
+        setBlockID(X + 3, Y + 6 + i, levelType == 3 ? 155 : 43);
+        setBlockID(X + 5, Y + 6 + i, levelType == 3 ? 155 : 43);
+        setBlockID(X + 6, Y + 6 + i, levelType == 3 ? 155 : 43);
     }
 
-    setBlockID(X + 4, Y + 6, iLevelType == 3 ? 159 : 47);
-    setBlockID(X + 4, Y + 7, iLevelType == 3 ? 158 : 46);
+    setBlockID(X + 4, Y + 6, levelType == 3 ? 159 : 47);
+    setBlockID(X + 4, Y + 7, levelType == 3 ? 158 : 46);
 
     for (int i = 0; i < 3; i++)
     {
-        setBlockID(X + 3 + i, Y + 8, iLevelType == 3 ? 156 : 44);
+        setBlockID(X + 3 + i, Y + 8, levelType == 3 ? 156 : 44);
     }
 
-    setBlockID(X + 2, Y + 8, iLevelType == 3 ? 157 : 45);
-    setBlockID(X + 6, Y + 8, iLevelType == 3 ? 157 : 45);
+    setBlockID(X + 2, Y + 8, levelType == 3 ? 157 : 45);
+    setBlockID(X + 6, Y + 8, levelType == 3 ? 157 : 45);
 
-    setBlockID(X + 2, Y + 8, iLevelType == 3 ? 157 : 45);
+    setBlockID(X + 2, Y + 8, levelType == 3 ? 157 : 45);
 
-    setBlockID(X + 3, Y + 9, iLevelType == 3 ? 160 : 48);
-    setBlockID(X + 4, Y + 9, iLevelType == 3 ? 155 : 43);
-    setBlockID(X + 5, Y + 9, iLevelType == 3 ? 161 : 49);
+    setBlockID(X + 3, Y + 9, levelType == 3 ? 160 : 48);
+    setBlockID(X + 4, Y + 9, levelType == 3 ? 155 : 43);
+    setBlockID(X + 5, Y + 9, levelType == 3 ? 161 : 49);
 
     for (int i = 0; i < 3; i++)
     {
-        setBlockID(X + 3 + i, Y + 10, iLevelType == 3 ? 157 : 45);
+        setBlockID(X + 3 + i, Y + 10, levelType == 3 ? 157 : 45);
     }
 }
 
-void Map::structCastleWall(int X, int Y, int iWidth, int iHeight)
+void Map::structCastleWall(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight - 1; j++)
+        for (int j = 0; j < height - 1; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(iLevelType == 3 ? 155 : 43);
+            map[X + i][Y + j]->setBlockID(levelType == 3 ? 155 : 43);
         }
     }
 
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y + iHeight - 1]->setBlockID(iLevelType == 3 ? 157 : 45);
+        map[X + i][Y + height - 1]->setBlockID(levelType == 3 ? 157 : 45);
     }
 }
 
-void Map::structT(int X, int Y, int iWidth, int iHeight)
+void Map::structT(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iHeight - 1; i++)
+    for (int i = 0; i < height - 1; i++)
     {
-        for (int j = 1; j < iWidth - 1; j++)
+        for (int j = 1; j < width - 1; j++)
         {
-            lMap[X + j][Y + i]->setBlockID(iLevelType == 3 ? 154 : 70);
+            map[X + j][Y + i]->setBlockID(levelType == 3 ? 154 : 70);
         }
     }
 
-    for (int i = 1; i < iWidth - 1; i++)
+    for (int i = 1; i < width - 1; i++)
     {
-        lMap[X + i][Y + iHeight - 1]->setBlockID(iLevelType == 3 ? 152 : 68);
+        map[X + i][Y + height - 1]->setBlockID(levelType == 3 ? 152 : 68);
     }
 
-    lMap[X][Y + iHeight - 1]->setBlockID(iLevelType == 3 ? 151 : 67);
-    lMap[X + iWidth - 1][Y + iHeight - 1]->setBlockID(iLevelType == 3 ? 153 : 69);
+    map[X][Y + height - 1]->setBlockID(levelType == 3 ? 151 : 67);
+    map[X + width - 1][Y + height - 1]->setBlockID(levelType == 3 ? 153 : 69);
 }
 
-void Map::structTMush(int X, int Y, int iWidth, int iHeight)
+void Map::structTMush(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iHeight - 2; i++)
+    for (int i = 0; i < height - 2; i++)
     {
-        lMap[X + iWidth / 2][Y + i]->setBlockID(144);
+        map[X + width / 2][Y + i]->setBlockID(144);
     }
 
-    lMap[X + iWidth / 2][Y + iHeight - 2]->setBlockID(143);
+    map[X + width / 2][Y + height - 2]->setBlockID(143);
 
-    for (int i = 1; i < iWidth - 1; i++)
+    for (int i = 1; i < width - 1; i++)
     {
-        lMap[X + i][Y + iHeight - 1]->setBlockID(141);
+        map[X + i][Y + height - 1]->setBlockID(141);
     }
 
-    lMap[X][Y + iHeight - 1]->setBlockID(140);
-    lMap[X + iWidth - 1][Y + iHeight - 1]->setBlockID(142);
+    map[X][Y + height - 1]->setBlockID(140);
+    map[X + width - 1][Y + height - 1]->setBlockID(142);
 }
 
-void Map::structWater(int X, int Y, int iWidth, int iHeight)
+void Map::structWater(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight - 1; j++)
+        for (int j = 0; j < height - 1; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(iLevelType == 2 ? 94 : 110);
+            map[X + i][Y + j]->setBlockID(levelType == 2 ? 94 : 110);
         }
-        lMap[X + i][Y + iHeight - 1]->setBlockID(iLevelType == 2 ? 95 : 111);
+        map[X + i][Y + height - 1]->setBlockID(levelType == 2 ? 95 : 111);
     }
 }
 
-void Map::structLava(int X, int Y, int iWidth, int iHeight)
+void Map::structLava(int X, int Y, int width, int height)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        for (int j = 0; j < iHeight - 1; j++)
+        for (int j = 0; j < height - 1; j++)
         {
-            lMap[X + i][Y + j]->setBlockID(77);
+            map[X + i][Y + j]->setBlockID(77);
         }
-        lMap[X + i][Y + iHeight - 1]->setBlockID(78);
+        map[X + i][Y + height - 1]->setBlockID(78);
     }
 }
 
-void Map::structBridge(int X, int Y, int iWidth)
+void Map::structBridge(int X, int Y, int width)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y]->setBlockID(76);
+        map[X + i][Y]->setBlockID(76);
     }
 
-    lMap[X + iWidth - 1][Y + 1]->setBlockID(79);
+    map[X + width - 1][Y + 1]->setBlockID(79);
 
-    lMap[X + iWidth][6]->setBlockID(82);
-    lMap[X + iWidth + 1][6]->setBlockID(83);
-    lMap[X + iWidth + 1][7]->setBlockID(83);
-    lMap[X + iWidth + 1][8]->setBlockID(83);
+    map[X + width][6]->setBlockID(82);
+    map[X + width + 1][6]->setBlockID(83);
+    map[X + width + 1][7]->setBlockID(83);
+    map[X + width + 1][8]->setBlockID(83);
 }
 
-void Map::structBridge2(int X, int Y, int iWidth)
+void Map::structBridge2(int X, int Y, int width)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y]->setBlockID(107);
-        lMap[X + i][Y + 1]->setBlockID(iLevelType == 4 ? 122 : 108);
+        map[X + i][Y]->setBlockID(107);
+        map[X + i][Y + 1]->setBlockID(levelType == 4 ? 122 : 108);
     }
 }
 
-void Map::structTree(int X, int Y, int iHeight, bool BIG)
+void Map::structTree(int X, int Y, int height, bool BIG)
 {
-    for (int i = 0; i < iHeight; i++)
+    for (int i = 0; i < height; i++)
     {
-        lMap[X][Y + i]->setBlockID(91);
+        map[X][Y + i]->setBlockID(91);
     }
 
     if (BIG)
     {
-        lMap[X][Y + iHeight]->setBlockID(iLevelType == 4 ? 88 : 85);
-        lMap[X][Y + iHeight + 1]->setBlockID(iLevelType == 4 ? 89 : 86);
+        map[X][Y + height]->setBlockID(levelType == 4 ? 88 : 85);
+        map[X][Y + height + 1]->setBlockID(levelType == 4 ? 89 : 86);
     }
     else
     {
-        lMap[X][Y + iHeight]->setBlockID(iLevelType == 4 ? 87 : 84);
+        map[X][Y + height]->setBlockID(levelType == 4 ? 87 : 84);
     }
 }
 
-void Map::structFence(int X, int Y, int iWidth)
+void Map::structFence(int X, int Y, int width)
 {
-    for (int i = 0; i < iWidth; i++)
+    for (int i = 0; i < width; i++)
     {
-        lMap[X + i][Y]->setBlockID(90);
+        map[X + i][Y]->setBlockID(90);
     }
 }
 
 void Map::structPlatformLine(int X)
 {
-    for (int i = 0; i < iMapHeight; i++)
+    for (int i = 0; i < mapHeight; i++)
     {
-        lMap[X][i]->setBlockID(109);
+        map[X][i]->setBlockID(109);
     }
 }
 
-void Map::structSeeSaw(int X, int Y, int iWidth)
+void Map::structSeeSaw(int X, int Y, int width)
 {
-    lMap[X][Y]->setBlockID(iLevelType == 3 ? 162 : 132);
-    lMap[X + iWidth - 1][Y]->setBlockID(iLevelType == 3 ? 163 : 133);
+    map[X][Y]->setBlockID(levelType == 3 ? 162 : 132);
+    map[X + width - 1][Y]->setBlockID(levelType == 3 ? 163 : 133);
 
-    for (int i = 1; i < iWidth - 1; i++)
+    for (int i = 1; i < width - 1; i++)
     {
-        lMap[X + i][Y]->setBlockID(iLevelType == 3 ? 164 : 134);
+        map[X + i][Y]->setBlockID(levelType == 3 ? 164 : 134);
     }
 }
 
-void Map::structBulletBill(int X, int Y, int iHieght)
+void Map::structBulletBill(int X, int Y, int hieght)
 {
-    lMap[X][Y + iHieght + 1]->setBlockID(145);
-    lMap[X][Y + iHieght]->setBlockID(146);
+    map[X][Y + hieght + 1]->setBlockID(145);
+    map[X][Y + hieght]->setBlockID(146);
 
-    for (int i = 0; i < iHieght; i++)
+    for (int i = 0; i < hieght; i++)
     {
-        lMap[X][Y + i]->setBlockID(147);
+        map[X][Y + i]->setBlockID(147);
     }
 
-    addBulletBillSpawner(X, Y + iHieght + 1, 0);
+    addBulletBillSpawner(X, Y + hieght + 1, 0);
 }
 
 /* ******************************************** */
 
-void Map::setBlockID(int X, int Y, int iBlockID)
+void Map::setBlockID(int X, int Y, int blockID)
 {
-    if (X >= 0 && X < iMapWidth)
+    if (X >= 0 && X < mapWidth)
     {
-        lMap[X][Y]->setBlockID(iBlockID);
+        map[X][Y]->setBlockID(blockID);
     }
 }
 
 /* ******************************************** */
 
-Player* Map::getPlayer()
+Player& Map::getPlayer()
 {
-    return oPlayer;
+    return *player;
 }
 
-Platform* Map::getPlatform(int iID)
+Platform* Map::getPlatform(int id)
 {
-    return vPlatform[iID];
+    return platform[id];
 }
 
 float Map::getXPos()
 {
-    return fXPos;
+    return xPos;
 }
 
-void Map::setXPos(float iXPos)
+void Map::setXPos(float xPosToUse)
 {
-    fXPos = iXPos;
+    xPos = xPosToUse;
 }
 
 float Map::getYPos()
 {
-    return fYPos;
+    return yPos;
 }
 
-void Map::setYPos(float iYPos)
+void Map::setYPos(float yPosToUse)
 {
-    fYPos = iYPos;
+    yPos = yPosToUse;
 }
 
 int Map::getLevelType()
 {
-    return iLevelType;
+    return levelType;
 }
 
-void Map::setLevelType(int iLevelTypeToUse)
+void Map::setLevelType(int levelTypeToUse)
 {
-    iLevelType = iLevelTypeToUse;
+    levelType = levelTypeToUse;
 }
 
 int Map::getCurrentLevelID()
@@ -12584,9 +12475,9 @@ void Map::setCurrentLevelID(int currentLevelIDToUse)
     if (currentLevelID != currentLevelIDToUse)
     {
         currentLevelID = currentLevelIDToUse;
-        oEvent->resetRedraw();
+        event->resetRedraw();
         loadLVL();
-        iSpawnPointID = 0;
+        spawnPointID = 0;
     }
 
     currentLevelID = currentLevelIDToUse;
@@ -12602,34 +12493,34 @@ void Map::setUnderWater(bool underWaterToUse)
     underWater = underWaterToUse;
 }
 
-void Map::setSpawnPointID(int iSpawnPointIDToUse)
+void Map::setSpawnPointID(int spawnPointIDToUse)
 {
-    iSpawnPointID = iSpawnPointIDToUse;
+    spawnPointID = spawnPointIDToUse;
 }
 
 int Map::getMapTime()
 {
-    return iMapTime;
+    return mapTime;
 }
 
-void Map::setMapTime(int iMapTimeToUse)
+void Map::setMapTime(int mapTimeToUse)
 {
-    iMapTime = iMapTimeToUse;
+    mapTime = mapTimeToUse;
 }
 
 int Map::getMapWidth()
 {
-    return iMapWidth;
+    return mapWidth;
 }
 
 bool Map::getMoveMap()
 {
-    return bMoveMap;
+    return shouldMoveMap;
 }
 
-void Map::setMoveMap(bool bMoveMapToUse)
+void Map::setMoveMap(bool moveMapToUse)
 {
-    bMoveMap = bMoveMapToUse;
+    shouldMoveMap = moveMapToUse;
 }
 
 bool Map::getDrawLines()
@@ -12644,9 +12535,9 @@ void Map::setDrawLines(bool drawLinesToUse)
 
 /* ******************************************** */
 
-Event* Map::getEvent()
+Event& Map::getEvent()
 {
-    return oEvent;
+    return *event;
 }
 
 bool Map::getInEvent()
@@ -12661,22 +12552,22 @@ void Map::setInEvent(bool inEventToUse)
 
 /* ******************************************** */
 
-Block* Map::getBlock(int iID)
+Block* Map::getBlock(int id)
 {
-    return vBlock[iID];
+    return block[id];
 }
 
-Block* Map::getMinionBlock(int iID)
+Block* Map::getMinionBlock(int id)
 {
-    return vMinion[iID];
+    return minionBlocks[id];
 }
 
-MapLevel* Map::getMapBlock(int iX, int iY)
+MapLevel* Map::getMapBlock(int x, int y)
 {
-    return lMap[iX][iY];
+    return map[x][y];
 }
 
 Flag* Map::getFlag()
 {
-    return oFlag;
+    return flag;
 }

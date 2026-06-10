@@ -4,6 +4,8 @@
 #include "Vector2.h"
 #include <vector>
 #include <string>
+#include <ea_data_structures/Pointers/OwningPointer.h>
+#include <ea_data_structures/Structures/OwnedVector.h>
 
 class Player
 {
@@ -14,26 +16,25 @@ private:
     bool checkCollisionBot(int nX, int nY);
     bool checkCollisionCenter(int nX, int nY);
 
-    Vector2* getBlockLB(float nX, float nY);
-    Vector2* getBlockRB(float nX, float nY);
+    Vector2 getBlockLB(float nX, float nY);
+    Vector2 getBlockRB(float nX, float nY);
 
-    Vector2* getBlockLC(float nX, float nY);
-    Vector2* getBlockRC(float nX, float nY);
+    Vector2 getBlockLC(float nX, float nY);
+    Vector2 getBlockRC(float nX, float nY);
 
-    Vector2* getBlockLT(float nX, float nY);
-    Vector2* getBlockRT(float nX, float nY);
+    Vector2 getBlockLT(float nX, float nY);
+    Vector2 getBlockRT(float nX, float nY);
 
 public:
-    Player(SDL_Renderer* rR, float fXPosToUse, float fYPosToUse);
-    ~Player();
+    Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse);
 
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
     void Update();
 
     void playerPhysics();
 
-    void updateXPos(int iN);
-    void updateYPos(int iN);
+    void updateXPos(int n);
+    void updateYPos(int n);
 
     void powerUPAnimation();
 
@@ -55,11 +56,11 @@ public:
     // ----- MOVE
     // ----- JUMP
     void jump();
-    void startJump(int iH);
+    void startJump(int h);
     void resetJump();
     // ----- JUMP
 
-    void setMarioSpriteID(int iID);
+    void setMarioSpriteID(int id);
     int getMarioSpriteID();
 
     int getHitBoxX();
@@ -71,9 +72,9 @@ public:
     void setInLevelAnimation(bool inLevelAnimationToUse);
 
     int getXPos();
-    void setXPos(float fXPosToUse);
+    void setXPos(float xPosToUse);
     int getYPos();
-    void setYPos(float fYPosToUse);
+    void setYPos(float yPosToUse);
 
     int getPowerLVL();
     void setPowerLVL(int powerLVLToUse);
@@ -82,7 +83,7 @@ public:
     bool getUnkillAble();
 
     int getNumOfLives();
-    void setNumOfLives(int iNumOfLivesToUse);
+    void setNumOfLives(int numOfLivesToUse);
 
     bool getStarEffect();
     void setStarEffect(bool starEffectToUse);
@@ -97,7 +98,7 @@ public:
     int getJumpState();
 
     bool getSquat();
-    void setSquat(bool bSquatToUse);
+    void setSquat(bool squatToUse);
 
     CIMG* getMarioLVLUP();
     Sprite* getMarioSprite();
@@ -105,86 +106,86 @@ public:
     void addCoin();
 
     unsigned int getScore();
-    void setScore(unsigned int iScoreToUse);
+    void setScore(unsigned int scoreToUse);
     void addComboPoints();
     int getComboPoints();
     unsigned int getCoins();
-    void setCoins(unsigned int iCoinsToUse);
+    void setCoins(unsigned int coinsToUse);
 
     void setSpringJump(bool springJumpToUse);
 
 private:
-    std::vector<Sprite*> sMario;
-    int iSpriteID;
-    unsigned int iMoveAnimationTime;
+    EA::OwnedVector<Sprite> mario;
+    int spriteID = 1;
+    unsigned int moveAnimationTime = 0;
 
-    CIMG* tMarioLVLUP;
+    EA::OwningPointer<CIMG> marioLVLUP;
 
-    float fXPos, fYPos;
-    int iNumOfLives;
+    float xPos, yPos;
+    int numOfLives = 3;
 
-    bool unKillAble;
-    bool starEffect;
+    bool unKillAble = false;
+    bool starEffect = false;
 
-    int unKillAbleTimeFrameID;
+    int unKillAbleTimeFrameID = 0;
     int unKillAbleFrameID;
 
-    bool inLevelDownAnimation;
-    int inLevelDownAnimationFrameID;
+    bool inLevelDownAnimation = false;
+    int inLevelDownAnimationFrameID = 0;
 
-    unsigned int iScore;
-    unsigned int iCoins;
+    unsigned int score = 0;
+    unsigned int coins = 0;
 
-    int iComboPoints, iFrameID;
+    int comboPoints = 1, frameID = 0;
 
     // ----- LVL UP
 
-    int powerLVL;
+    int powerLVL = 0;
     // -- LEVEL CHANGE ANIMATION
-    bool inLevelAnimation;
-    bool inLevelAnimationType; // -- true = UP, false = DOWN
+    bool inLevelAnimation = false;
+    bool inLevelAnimationType = false; // -- true = UP, false = DOWN
 
     int inLevelAnimationFrameID;
 
     // ----- LVL UP
     // ----- MOVE
 
-    bool moveDirection; // true = LEFT, false = RIGHT
-    bool bMove;
-    bool changeMoveDirection;
+    bool moveDirection = true; // true = LEFT, false = RIGHT
+    bool move = false;
+    bool changeMoveDirection = false;
     bool newMoveDirection;
 
     static const int maxMove = 4;
-    int currentMaxMove;
-    int moveSpeed;
-    unsigned int iTimePassed;
+    int currentMaxMove = 4;
+    int moveSpeed = 0;
+    unsigned int timePassed;
 
-    bool bSquat;
+    bool squat = false;
 
-    int onPlatformID;
+    int onPlatformID = -1;
 
     // ----- MOVE
     // ----- JUMP
 
-    int jumpState;
+    int jumpState = 0;
 
-    float startJumpSpeed;
+    float startJumpSpeed = 7.65f;
     float currentJumpSpeed;
     float jumpDistance;
     float currentJumpDistance;
 
-    float currentFallingSpeed;
+    float currentFallingSpeed = 2.7f;
 
-    bool springJump;
+    bool springJump = false;
 
     // ----- JUMP
     // ----- BUBBLE
 
-    unsigned int nextBubbleTime;
-    int nextFallFrameID;
+    unsigned int nextBubbleTime = 0;
+    int nextFallFrameID = 0;
 
-    const static int iSmallX = 24, iSmallY = 32;
-    const static int iBigX = 32, iBigY = 64;
+    const static int smallX = 24, smallY = 32;
+    const static int bigX = 32, bigY = 64;
 
-    int nextFireBallFrameID;
+    int nextFireBallFrameID = 8;
 };

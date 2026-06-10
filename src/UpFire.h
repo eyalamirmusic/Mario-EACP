@@ -5,11 +5,10 @@
 class UpFire : public Minion
 {
 public:
-    UpFire(int iXPos, int iYJumpToUse);
-    ~UpFire();
+    UpFire(int xPos, int yJumpToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 
@@ -17,6 +16,6 @@ public:
 
 private:
     // moveDirection true = TOP, false = BOT
-    int iYJump;
-    int nextJumpFrameID;
+    int yJump;
+    int nextJumpFrameID = 0;
 };

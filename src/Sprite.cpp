@@ -4,31 +4,19 @@
 
 Sprite::Sprite() {}
 
-Sprite::Sprite(SDL_Renderer* rR,
-               std::vector<std::string> sSprite,
-               std::vector<unsigned int> iDelayToUse,
-               bool bRotateToUse)
+Sprite::Sprite(SDL_Renderer& renderer,
+               std::vector<std::string> spriteNames,
+               std::vector<unsigned int> delayToUse,
+               bool rotateToUse)
 {
-    iDelay = iDelayToUse;
-    bRotate = bRotateToUse;
+    delay = delayToUse;
+    rotate = rotateToUse;
 
-    iCurrentFrame = 0;
-    iStartFrame = 0;
-    iEndFrame = sSprite.size() - 1;
+    endFrame = spriteNames.size() - 1;
 
-    for (int i = 0; i < iEndFrame + 1; i++)
+    for (int i = 0; i < endFrame + 1; i++)
     {
-        tSprite.push_back(new CIMG(sSprite[i], rR));
-    }
-
-    lTimePassed = 0;
-}
-
-Sprite::~Sprite()
-{
-    for (std::vector<CIMG*>::iterator i = tSprite.begin(); i != tSprite.end(); i++)
-    {
-        delete (*i);
+        sprite.createNew(spriteNames[i], renderer);
     }
 }
 
@@ -36,17 +24,17 @@ Sprite::~Sprite()
 
 void Sprite::Update()
 {
-    if (SDL_GetTicks() - iDelay[iCurrentFrame] > lTimePassed)
+    if (SDL_GetTicks() - delay[currentFrame] > timePassed)
     {
-        lTimePassed = SDL_GetTicks();
+        timePassed = SDL_GetTicks();
 
-        if (iCurrentFrame == iEndFrame)
+        if (currentFrame == endFrame)
         {
-            iCurrentFrame = 0;
+            currentFrame = 0;
         }
         else
         {
-            ++iCurrentFrame;
+            ++currentFrame;
         }
     }
 }
@@ -55,10 +43,10 @@ void Sprite::Update()
 
 CIMG* Sprite::getTexture()
 {
-    return tSprite[iCurrentFrame];
+    return sprite[currentFrame];
 }
 
-CIMG* Sprite::getTexture(int iID)
+CIMG* Sprite::getTexture(int id)
 {
-    return tSprite[iID];
+    return sprite[id];
 }

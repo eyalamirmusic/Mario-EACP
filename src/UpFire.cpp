@@ -5,25 +5,22 @@
 
 /* ******************************************** */
 
-UpFire::UpFire(int iXPos, int iYJumpToUse)
+UpFire::UpFire(int xPos, int yJumpToUse)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) CCFG::GAME_HEIGHT + 16;
+    xPos = (float) xPos;
+    yPos = (float) CCFG::GAME_HEIGHT + 16;
 
     moveDirection = true;
 
-    nextJumpFrameID = 0;
     collisionOnlyWithPlayer = true;
 
-    iYJump = iYJumpToUse + 16;
-    jumpDistance = (float) iYJumpToUse + 16;
+    yJump = yJumpToUse + 16;
+    jumpDistance = (float) yJumpToUse + 16;
 
-    iBlockID = 32;
+    blockID = 32;
 
     srand((unsigned) time(NULL));
 }
-
-UpFire::~UpFire() {}
 
 /* ******************************************** */
 
@@ -35,58 +32,58 @@ void UpFire::Update()
         {
             if (jumpDistance < 32)
             {
-                fYPos -= 2;
+                yPos -= 2;
                 jumpDistance -= 2;
             }
             else if (jumpDistance < 2 * 32)
             {
-                fYPos -= 4;
+                yPos -= 4;
                 jumpDistance -= 4;
             }
             else if (jumpDistance < 4 * 32)
             {
-                fYPos -= 5;
+                yPos -= 5;
                 jumpDistance -= 5;
             }
             else
             {
-                fYPos -= 6;
+                yPos -= 6;
                 jumpDistance -= 6;
             }
 
             if (jumpDistance <= 0)
             {
                 moveDirection = !moveDirection;
-                jumpDistance = (float) iYJump;
+                jumpDistance = (float) yJump;
             }
         }
         else
         {
-            if (jumpDistance > iYJump - 32)
+            if (jumpDistance > yJump - 32)
             {
-                fYPos += 2;
+                yPos += 2;
                 jumpDistance -= 2;
             }
-            else if (jumpDistance > iYJump - 2 * 32)
+            else if (jumpDistance > yJump - 2 * 32)
             {
-                fYPos += 4;
+                yPos += 4;
                 jumpDistance -= 4;
             }
-            else if (jumpDistance > iYJump - 4 * 32)
+            else if (jumpDistance > yJump - 4 * 32)
             {
-                fYPos += 5;
+                yPos += 5;
                 jumpDistance -= 5;
             }
             else
             {
-                fYPos += 6;
+                yPos += 6;
                 jumpDistance -= 6;
             }
 
             if (jumpDistance <= 0)
             {
                 moveDirection = !moveDirection;
-                jumpDistance = (float) iYJump;
+                jumpDistance = (float) yJump;
                 nextJumpFrameID = 25 + rand() % 355;
             }
         }
@@ -97,17 +94,19 @@ void UpFire::Update()
     }
 }
 
-void UpFire::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void UpFire::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (moveDirection)
     {
-        iIMG->Draw(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos, false);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos,
+                  false);
     }
     else
     {
-        iIMG->DrawVert(
-            rR, (int) fXPos + (int) CCore::getMap()->getXPos(), (int) fYPos);
+        img->DrawVert(
+            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos);
     }
 }
 
@@ -117,5 +116,5 @@ void UpFire::minionPhysics() {}
 
 void UpFire::collisionWithPlayer(bool TOP)
 {
-    CCore::getMap()->playerDeath(true, false);
+    CCore::getMap().playerDeath(true, false);
 }

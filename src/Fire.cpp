@@ -3,49 +3,47 @@
 
 /* ******************************************** */
 
-Fire::Fire(float fXPosToUse, float fYPosToUse, int toYPosToUse)
+Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
 {
-    fXPos = fXPosToUse;
-    fYPos = fYPosToUse;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
     toYPos = toYPosToUse;
 
     collisionOnlyWithPlayer = true;
 
     moveDirection = true;
 
-    iBlockID = 22;
-    iHitBoxX = 48;
-    iHitBoxY = 10;
+    blockID = 22;
+    hitBoxX = 48;
+    hitBoxY = 10;
 
     minionSpawned = true;
 }
-
-Fire::~Fire() {}
 
 /* ******************************************** */
 
 void Fire::Update()
 {
-    fXPos -= 2;
+    xPos -= 2;
 
-    if (fXPos + iHitBoxX < 0)
+    if (xPos + hitBoxX < 0)
     {
         minionState = -1;
     }
 
-    if (toYPos > fYPos)
+    if (toYPos > yPos)
     {
-        ++fYPos;
+        ++yPos;
     }
-    else if (toYPos < fYPos)
+    else if (toYPos < yPos)
     {
-        --fYPos;
+        --yPos;
     }
 }
 
-void Fire::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Fire::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(rR, (int) (fXPos + CCore::getMap()->getXPos()), (int) fYPos - 4);
+    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos - 4);
 }
 
 void Fire::minionPhysics() {}
@@ -54,5 +52,5 @@ void Fire::minionPhysics() {}
 
 void Fire::collisionWithPlayer(bool TOP)
 {
-    CCore::getMap()->playerDeath(true, false);
+    CCore::getMap().playerDeath(true, false);
 }

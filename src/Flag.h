@@ -7,20 +7,19 @@ class Flag
 {
 private:
 public:
-    Flag(int iXPosToUse, int iYPosToUse);
-    ~Flag();
+    Flag(int xPosToUse, int yPosToUse);
 
     void Update();
     void UpdateCastleFlag();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
-    void DrawCastleFlag(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void DrawCastleFlag(SDL_Renderer& renderer, CIMG* img);
 
-    int iXPos, iYPos;
-    int iBlockID;
+    int xPos, yPos;
+    int blockID;
 
-    int iYTextPos;
-    int iPoints;
+    int yTextPos;
+    int points = -1;
 
-    int castleFlagExtraXPos;
-    int castleFlagY;
+    int castleFlagExtraXPos = 0;
+    int castleFlagY = 0;
 };

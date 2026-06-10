@@ -5,51 +5,12 @@
 
 /* ******************************************** */
 
-Player::Player(SDL_Renderer* rR, float fXPosToUse, float fYPosToUse)
+Player::Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse)
 {
-    fXPos = fXPosToUse;
-    fYPos = fYPosToUse;
-    iNumOfLives = 3;
+    xPos = xPosToUse;
+    yPos = yPosToUse;
 
-    iSpriteID = 1;
-
-    iScore = iCoins = 0;
-    iFrameID = 0, iComboPoints = 1;
-
-    nextBubbleTime = 0;
-    nextFallFrameID = 0;
-
-    powerLVL = 0;
-    inLevelAnimation = false;
-    inLevelAnimationType = false;
-
-    unKillAble = false;
-    starEffect = false;
-    unKillAbleTimeFrameID = 0;
-
-    inLevelDownAnimation = false;
-    inLevelDownAnimationFrameID = 0;
-
-    moveDirection = true;
-    currentMaxMove = 4;
-    moveSpeed = 0;
-    bMove = false;
-    changeMoveDirection = false;
-    bSquat = false;
-
-    onPlatformID = -1;
-
-    springJump = false;
-
-    iTimePassed = SDL_GetTicks();
-
-    jumpState = 0;
-    startJumpSpeed = 7.65f;
-    currentFallingSpeed = 2.7f;
-
-    iMoveAnimationTime = 0;
-
-    nextFireBallFrameID = 8;
+    timePassed = SDL_GetTicks();
 
     // ----- LOAD SPRITE
     std::vector<std::string> tempS;
@@ -60,296 +21,286 @@ Player::Player(SDL_Renderer* rR, float fXPosToUse, float fYPosToUse)
     // ----- 0
     tempS.push_back("mario/mario_death");
     tempI.push_back(0);
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ----- 1
     tempS.push_back("mario/mario");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 2
     tempS.push_back("mario/mario_move0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 3
     tempS.push_back("mario/mario_move1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 4
     tempS.push_back("mario/mario_move2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 5
     tempS.push_back("mario/mario_jump");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 6
     tempS.push_back("mario/mario_st");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 7
     tempS.push_back("mario/mario"); // SQUAT
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 8
     tempS.push_back("mario/mario_underwater0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 9
     tempS.push_back("mario/mario_underwater1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 10
     tempS.push_back("mario/mario_end");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 11
     tempS.push_back("mario/mario_end1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ---------- BIG
     // ----- 12
     tempS.push_back("mario/mario1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 13
     tempS.push_back("mario/mario1_move0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 14
     tempS.push_back("mario/mario1_move1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 15
     tempS.push_back("mario/mario1_move2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 16
     tempS.push_back("mario/mario1_jump");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 17
     tempS.push_back("mario/mario1_st");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 18
     tempS.push_back("mario/mario1_squat"); // SQUAT
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 19
     tempS.push_back("mario/mario1_underwater0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 20
     tempS.push_back("mario/mario1_underwater1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 21
     tempS.push_back("mario/mario1_end");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 22
     tempS.push_back("mario/mario1_end1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ----- 23
     tempS.push_back("mario/mario2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 24
     tempS.push_back("mario/mario2_move0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 25
     tempS.push_back("mario/mario2_move1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 26
     tempS.push_back("mario/mario2_move2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 27
     tempS.push_back("mario/mario2_jump");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 28
     tempS.push_back("mario/mario2_st");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 29
     tempS.push_back("mario/mario2_squat"); // SQUAT
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 30
     tempS.push_back("mario/mario2_underwater0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 31
     tempS.push_back("mario/mario2_underwater1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 32
     tempS.push_back("mario/mario2_end");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 33
     tempS.push_back("mario/mario2_end1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ----- 34
     tempS.push_back("mario/mario2s");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 35
     tempS.push_back("mario/mario2s_move0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 36
     tempS.push_back("mario/mario2s_move1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 37
     tempS.push_back("mario/mario2s_move2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 38
     tempS.push_back("mario/mario2s_jump");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 39
     tempS.push_back("mario/mario2s_st");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 40
     tempS.push_back("mario/mario2s_squat"); // SQUAT
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 41
     tempS.push_back("mario/mario2s_underwater0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 42
     tempS.push_back("mario/mario2s_underwater1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 43
     tempS.push_back("mario/mario2s_end");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 44
     tempS.push_back("mario/mario2s_end1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ----- 45
     tempS.push_back("mario/mario_s0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 46
     tempS.push_back("mario/mario_s0_move0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 47
     tempS.push_back("mario/mario_s0_move1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 48
     tempS.push_back("mario/mario_s0_move2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 49
     tempS.push_back("mario/mario_s0_jump");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 50
     tempS.push_back("mario/mario_s0_st");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 51
     tempS.push_back("mario/mario_s0"); // SQUAT
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 52
     tempS.push_back("mario/mario_s0_underwater0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 53
     tempS.push_back("mario/mario_s0_underwater1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 54
     tempS.push_back("mario/mario_s0_end");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 55
     tempS.push_back("mario/mario_s0_end1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ----- 56
     tempS.push_back("mario/mario_s1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 57
     tempS.push_back("mario/mario_s1_move0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 58
     tempS.push_back("mario/mario_s1_move1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 59
     tempS.push_back("mario/mario_s1_move2");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 60
     tempS.push_back("mario/mario_s1_jump");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 61
     tempS.push_back("mario/mario_s1_st");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 62
     tempS.push_back("mario/mario_s1"); // SQUAT
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 63
     tempS.push_back("mario/mario_s1_underwater0");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 64
     tempS.push_back("mario/mario_s1_underwater1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 65
     tempS.push_back("mario/mario_s1_end");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
     // ----- 66
     tempS.push_back("mario/mario_s1_end1");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
 
     // ----- LOAD SPRITE
 
     // ----- 67
     tempS.push_back("mario/mario_lvlup");
-    sMario.push_back(new Sprite(rR, tempS, tempI, true));
+    mario.createNew(renderer, tempS, tempI, true);
     tempS.clear();
-}
-
-Player::~Player()
-{
-    for (std::vector<Sprite*>::iterator i = sMario.begin(); i != sMario.end(); i++)
-    {
-        delete (*i);
-    }
-
-    delete tMarioLVLUP;
 }
 
 /* ******************************************** */
@@ -359,13 +310,13 @@ void Player::Update()
     playerPhysics();
     movePlayer();
 
-    if (iFrameID > 0)
+    if (frameID > 0)
     {
-        --iFrameID;
+        --frameID;
     }
-    else if (iComboPoints > 1)
+    else if (comboPoints > 1)
     {
-        --iComboPoints;
+        --comboPoints;
     }
 
     if (powerLVL == 2)
@@ -391,7 +342,7 @@ void Player::Update()
 
 void Player::playerPhysics()
 {
-    if (!CCore::getMap()->getUnderWater())
+    if (!CCore::getMap().getUnderWater())
     {
         if (jumpState == 1)
         {
@@ -422,18 +373,18 @@ void Player::playerPhysics()
         {
             if (onPlatformID == -1)
             {
-                onPlatformID = CCore::getMap()->checkCollisionWithPlatform(
-                    (int) fXPos, (int) fYPos, getHitBoxX(), getHitBoxY());
+                onPlatformID = CCore::getMap().checkCollisionWithPlatform(
+                    (int) xPos, (int) yPos, getHitBoxX(), getHitBoxY());
                 if (onPlatformID >= 0)
                 {
-                    if (CCore::getMap()->checkCollisionLB(
-                            (int) (fXPos - CCore::getMap()->getXPos() + 2),
-                            (int) fYPos + 2,
+                    if (CCore::getMap().checkCollisionLB(
+                            (int) (xPos - CCore::getMap().getXPos() + 2),
+                            (int) yPos + 2,
                             getHitBoxY(),
                             true)
-                        || CCore::getMap()->checkCollisionRB(
-                            (int) (fXPos - CCore::getMap()->getXPos() - 2),
-                            (int) fYPos + 2,
+                        || CCore::getMap().checkCollisionRB(
+                            (int) (xPos - CCore::getMap().getXPos() - 2),
+                            (int) yPos + 2,
                             getHitBoxX(),
                             getHitBoxY(),
                             true))
@@ -443,31 +394,31 @@ void Player::playerPhysics()
                     }
                     else
                     {
-                        fYPos = (float) CCore::getMap()
-                                    ->getPlatform(onPlatformID)
-                                    ->getYPos()
-                                - getHitBoxY();
+                        yPos = (float) CCore::getMap()
+                                   .getPlatform(onPlatformID)
+                                   ->getYPos()
+                               - getHitBoxY();
                         resetJump();
-                        CCore::getMap()->getPlatform(onPlatformID)->turnON();
+                        CCore::getMap().getPlatform(onPlatformID)->turnON();
                     }
                 }
             }
             else
             {
-                onPlatformID = CCore::getMap()->checkCollisionWithPlatform(
-                    (int) fXPos, (int) fYPos, getHitBoxX(), getHitBoxY());
+                onPlatformID = CCore::getMap().checkCollisionWithPlatform(
+                    (int) xPos, (int) yPos, getHitBoxX(), getHitBoxY());
             }
 
             if (onPlatformID >= 0)
             {
-                if (CCore::getMap()->checkCollisionLB(
-                        (int) (fXPos - CCore::getMap()->getXPos() + 2),
-                        (int) fYPos + 2,
+                if (CCore::getMap().checkCollisionLB(
+                        (int) (xPos - CCore::getMap().getXPos() + 2),
+                        (int) yPos + 2,
                         getHitBoxY(),
                         true)
-                    || CCore::getMap()->checkCollisionRB(
-                        (int) (fXPos - CCore::getMap()->getXPos() - 2),
-                        (int) fYPos + 2,
+                    || CCore::getMap().checkCollisionRB(
+                        (int) (xPos - CCore::getMap().getXPos() - 2),
+                        (int) yPos + 2,
                         getHitBoxX(),
                         getHitBoxY(),
                         true))
@@ -477,24 +428,24 @@ void Player::playerPhysics()
                 }
                 else
                 {
-                    fYPos += CCore::getMap()->getPlatform(onPlatformID)->getMoveY();
-                    CCore::getMap()->getPlatform(onPlatformID)->moveY();
+                    yPos += CCore::getMap().getPlatform(onPlatformID)->getMoveY();
+                    CCore::getMap().getPlatform(onPlatformID)->moveY();
                     //if(moveSpeed == 0)
-                    CCore::getMap()->setXPos(
-                        CCore::getMap()->getXPos()
-                        - CCore::getMap()->getPlatform(onPlatformID)->getMoveX());
+                    CCore::getMap().setXPos(
+                        CCore::getMap().getXPos()
+                        - CCore::getMap().getPlatform(onPlatformID)->getMoveX());
 
                     jumpState = 0;
                 }
             }
-            else if (!CCore::getMap()->checkCollisionLB(
-                         (int) (fXPos - CCore::getMap()->getXPos() + 2),
-                         (int) fYPos + 2,
+            else if (!CCore::getMap().checkCollisionLB(
+                         (int) (xPos - CCore::getMap().getXPos() + 2),
+                         (int) yPos + 2,
                          getHitBoxY(),
                          true)
-                     && !CCore::getMap()->checkCollisionRB(
-                         (int) (fXPos - CCore::getMap()->getXPos() - 2),
-                         (int) fYPos + 2,
+                     && !CCore::getMap().checkCollisionRB(
+                         (int) (xPos - CCore::getMap().getXPos() - 2),
+                         (int) yPos + 2,
                          getHitBoxX(),
                          getHitBoxY(),
                          true))
@@ -533,16 +484,16 @@ void Player::playerPhysics()
     {
         if (nextBubbleTime + 685 < SDL_GetTicks())
         {
-            CCore::getMap()->addBubble(
-                (int) (fXPos - CCore::getMap()->getXPos()
+            CCore::getMap().addBubble(
+                (int) (xPos - CCore::getMap().getXPos()
                        + (moveDirection ? getHitBoxX() - rand() % 8 : rand() % 8)),
-                (int) fYPos + 4);
+                (int) yPos + 4);
             nextBubbleTime = SDL_GetTicks() + rand() % 715;
         }
 
         if (jumpState == 1)
         {
-            if (fYPos > CCFG::GAME_HEIGHT - 12 * 32 - 16)
+            if (yPos > CCFG::GAME_HEIGHT - 12 * 32 - 16)
             {
                 updateYPos(-2);
                 currentJumpDistance += 2;
@@ -565,14 +516,14 @@ void Player::playerPhysics()
         }
         else
         {
-            if (!CCore::getMap()->checkCollisionLB(
-                    (int) (fXPos - CCore::getMap()->getXPos() + 2),
-                    (int) fYPos + 2,
+            if (!CCore::getMap().checkCollisionLB(
+                    (int) (xPos - CCore::getMap().getXPos() + 2),
+                    (int) yPos + 2,
                     getHitBoxY(),
                     true)
-                && !CCore::getMap()->checkCollisionRB(
-                    (int) (fXPos - CCore::getMap()->getXPos() - 2),
-                    (int) fYPos + 2,
+                && !CCore::getMap().checkCollisionRB(
+                    (int) (xPos - CCore::getMap().getXPos() - 2),
+                    (int) yPos + 2,
                     getHitBoxX(),
                     getHitBoxY(),
                     true))
@@ -608,17 +559,17 @@ void Player::playerPhysics()
 
 void Player::movePlayer()
 {
-    if (bMove && !changeMoveDirection && (!bSquat || powerLVL == 0))
+    if (move && !changeMoveDirection && (!squat || powerLVL == 0))
     {
         if (moveSpeed > currentMaxMove)
         {
             --moveSpeed;
         }
-        else if (SDL_GetTicks() - (100 + 35 * moveSpeed) >= iTimePassed
+        else if (SDL_GetTicks() - (100 + 35 * moveSpeed) >= timePassed
                  && moveSpeed < currentMaxMove)
         {
             ++moveSpeed;
-            iTimePassed = SDL_GetTicks();
+            timePassed = SDL_GetTicks();
         }
         else if (moveSpeed == 0)
         {
@@ -630,13 +581,13 @@ void Player::movePlayer()
         if (SDL_GetTicks()
                     - (50
                        + 15 * (currentMaxMove - moveSpeed)
-                             * (bSquat && powerLVL > 0 ? 6 : 1))
-                > iTimePassed
+                             * (squat && powerLVL > 0 ? 6 : 1))
+                > timePassed
             && moveSpeed != 0)
         {
             --moveSpeed;
-            iTimePassed = SDL_GetTicks();
-            if (jumpState == 0 && !CCore::getMap()->getUnderWater())
+            timePassed = SDL_GetTicks();
+            if (jumpState == 0 && !CCore::getMap().getUnderWater())
                 setMarioSpriteID(6);
         }
 
@@ -644,7 +595,7 @@ void Player::movePlayer()
         {
             moveDirection = newMoveDirection;
             changeMoveDirection = false;
-            bMove = true;
+            move = true;
         }
     }
 
@@ -660,11 +611,11 @@ void Player::movePlayer()
         }
 
         // ----- SPRITE ANIMATION
-        if (CCore::getMap()->getUnderWater())
+        if (CCore::getMap().getUnderWater())
         {
             swimingAnimation();
         }
-        else if (!changeMoveDirection && jumpState == 0 && bMove)
+        else if (!changeMoveDirection && jumpState == 0 && move)
         {
             moveAnimation();
         }
@@ -680,7 +631,7 @@ void Player::movePlayer()
         updateXPos(0);
     }
 
-    if (bSquat && !CCore::getMap()->getUnderWater() && powerLVL > 0)
+    if (squat && !CCore::getMap().getUnderWater() && powerLVL > 0)
     {
         setMarioSpriteID(7);
     }
@@ -694,29 +645,29 @@ void Player::powerUPAnimation()
     {
         if (inLevelAnimationFrameID % 15 < 5)
         {
-            iSpriteID = 12;
+            spriteID = 12;
             if (inLevelAnimationFrameID != 0 && inLevelAnimationFrameID % 15 == 0)
             {
-                fYPos += 16;
-                fXPos -= 4;
+                yPos += 16;
+                xPos -= 4;
             }
         }
         else if (inLevelAnimationFrameID % 15 < 10)
         {
-            iSpriteID = 67;
+            spriteID = 67;
             if (inLevelAnimationFrameID % 15 == 5)
             {
-                fYPos += 16;
-                fXPos += 1;
+                yPos += 16;
+                xPos += 1;
             }
         }
         else
         {
-            iSpriteID = 1;
+            spriteID = 1;
             if (inLevelAnimationFrameID % 15 == 10)
             {
-                fYPos -= 32;
-                fXPos += 3;
+                yPos -= 32;
+                xPos += 3;
             }
         }
 
@@ -724,7 +675,7 @@ void Player::powerUPAnimation()
         if (inLevelAnimationFrameID > 59)
         {
             inLevelAnimation = false;
-            fYPos += 32;
+            yPos += 32;
             if (jumpState != 0)
             {
                 setMarioSpriteID(5);
@@ -735,29 +686,29 @@ void Player::powerUPAnimation()
     {
         if (inLevelAnimationFrameID % 15 < 5)
         {
-            iSpriteID = 1;
+            spriteID = 1;
             if (inLevelAnimationFrameID != 0 && inLevelAnimationFrameID % 15 == 0)
             {
-                fYPos += 32;
-                fXPos += 4;
+                yPos += 32;
+                xPos += 4;
             }
         }
         else if (inLevelAnimationFrameID % 15 < 10)
         {
-            iSpriteID = 67;
+            spriteID = 67;
             if (inLevelAnimationFrameID % 15 == 5)
             {
-                fYPos -= 16;
-                fXPos -= 3;
+                yPos -= 16;
+                xPos -= 3;
             }
         }
         else
         {
-            iSpriteID = 12;
+            spriteID = 12;
             if (inLevelAnimationFrameID % 15 == 10)
             {
-                fYPos -= 16;
-                fXPos -= 1;
+                yPos -= 16;
+                xPos -= 1;
             }
         }
 
@@ -775,11 +726,11 @@ void Player::powerUPAnimation()
     {
         if (inLevelAnimationFrameID % 10 < 5)
         {
-            iSpriteID = iSpriteID % 11 + 22;
+            spriteID = spriteID % 11 + 22;
         }
         else
         {
-            iSpriteID = iSpriteID % 11 + 33;
+            spriteID = spriteID % 11 + 33;
         }
 
         ++inLevelAnimationFrameID;
@@ -790,7 +741,7 @@ void Player::powerUPAnimation()
             {
                 setMarioSpriteID(5);
             }
-            iSpriteID = iSpriteID % 11 + 22;
+            spriteID = spriteID % 11 + 22;
         }
     }
     else
@@ -801,26 +752,26 @@ void Player::powerUPAnimation()
 
 void Player::moveAnimation()
 {
-    if (SDL_GetTicks() - 65 + moveSpeed * 4 > iMoveAnimationTime)
+    if (SDL_GetTicks() - 65 + moveSpeed * 4 > moveAnimationTime)
     {
-        iMoveAnimationTime = SDL_GetTicks();
-        if (iSpriteID >= 4 + 11 * powerLVL)
+        moveAnimationTime = SDL_GetTicks();
+        if (spriteID >= 4 + 11 * powerLVL)
         {
             setMarioSpriteID(2);
         }
         else
         {
-            ++iSpriteID;
+            ++spriteID;
         }
     }
 }
 
 void Player::swimingAnimation()
 {
-    if (SDL_GetTicks() - 105 > iMoveAnimationTime)
+    if (SDL_GetTicks() - 105 > moveAnimationTime)
     {
-        iMoveAnimationTime = SDL_GetTicks();
-        if (iSpriteID % 11 == 8)
+        moveAnimationTime = SDL_GetTicks();
+        if (spriteID % 11 == 8)
         {
             setMarioSpriteID(9);
         }
@@ -833,11 +784,11 @@ void Player::swimingAnimation()
 
 void Player::startMove()
 {
-    iMoveAnimationTime = SDL_GetTicks();
-    iTimePassed = SDL_GetTicks();
+    moveAnimationTime = SDL_GetTicks();
+    timePassed = SDL_GetTicks();
     moveSpeed = 1;
-    bMove = true;
-    if (CCore::getMap()->getUnderWater())
+    move = true;
+    if (CCore::getMap().getUnderWater())
     {
         setMarioSpriteID(8);
     }
@@ -846,21 +797,21 @@ void Player::startMove()
 void Player::resetMove()
 {
     --moveSpeed;
-    bMove = false;
+    move = false;
 }
 
 void Player::stopMove()
 {
     moveSpeed = 0;
-    bMove = false;
+    move = false;
     changeMoveDirection = false;
-    bSquat = false;
+    squat = false;
     setMarioSpriteID(1);
 }
 
 void Player::startRun()
 {
-    currentMaxMove = maxMove + (CCore::getMap()->getUnderWater() ? 0 : 2);
+    currentMaxMove = maxMove + (CCore::getMap().getUnderWater() ? 0 : 2);
 
     createFireBall();
 }
@@ -876,13 +827,13 @@ void Player::createFireBall()
     {
         if (nextFireBallFrameID <= 0)
         {
-            CCore::getMap()->addPlayerFireBall(
-                (int) (fXPos - CCore::getMap()->getXPos()
+            CCore::getMap().addPlayerFireBall(
+                (int) (xPos - CCore::getMap().getXPos()
                        + (moveDirection ? getHitBoxX() : -32)),
-                (int) (fYPos + getHitBoxY() / 2),
+                (int) (yPos + getHitBoxY() / 2),
                 !moveDirection);
             nextFireBallFrameID = 16;
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cFIREBALL);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cFIREBALL);
         }
     }
 }
@@ -891,7 +842,7 @@ void Player::createFireBall()
 
 void Player::jump()
 {
-    if (CCore::getMap()->getUnderWater())
+    if (CCore::getMap().getUnderWater())
     {
         startJump(1);
         nextBubbleTime -= 65;
@@ -902,13 +853,13 @@ void Player::jump()
     }
 }
 
-void Player::startJump(int iH)
+void Player::startJump(int h)
 {
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = 32 * iH + 24.0f;
+    jumpDistance = 32 * h + 24.0f;
     currentJumpDistance = 0;
 
-    if (!CCore::getMap()->getUnderWater())
+    if (!CCore::getMap().getUnderWater())
     {
         setMarioSpriteID(5);
     }
@@ -916,22 +867,22 @@ void Player::startJump(int iH)
     {
         if (jumpState == 0)
         {
-            iMoveAnimationTime = SDL_GetTicks();
+            moveAnimationTime = SDL_GetTicks();
             setMarioSpriteID(8);
             swimingAnimation();
         }
-        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cSWIM);
+        CCFG::getMusic().PlayChunk(CCFG::getMusic().cSWIM);
     }
 
-    if (iH > 1)
+    if (h > 1)
     {
         if (powerLVL == 0)
         {
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cJUMP);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cJUMP);
         }
         else
         {
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cJUMPBIG);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cJUMPBIG);
         }
     }
 
@@ -950,109 +901,107 @@ void Player::resetJump()
 
 /* ******************************************** */
 
-void Player::updateXPos(int iN)
+void Player::updateXPos(int n)
 {
-    checkCollisionBot(iN, 0);
-    checkCollisionCenter(iN, 0);
-    if (iN > 0)
+    checkCollisionBot(n, 0);
+    checkCollisionCenter(n, 0);
+    if (n > 0)
     {
-        if (!CCore::getMap()->checkCollisionRB(
-                (int) (fXPos - CCore::getMap()->getXPos() + iN),
-                (int) fYPos - 2,
+        if (!CCore::getMap().checkCollisionRB(
+                (int) (xPos - CCore::getMap().getXPos() + n),
+                (int) yPos - 2,
                 getHitBoxX(),
                 getHitBoxY(),
                 true)
-            && !CCore::getMap()->checkCollisionRT(
-                (int) (fXPos - CCore::getMap()->getXPos() + iN),
-                (int) fYPos + 2,
+            && !CCore::getMap().checkCollisionRT(
+                (int) (xPos - CCore::getMap().getXPos() + n),
+                (int) yPos + 2,
                 getHitBoxX(),
                 true)
             && (powerLVL == 0 ? true
-                              : (!CCore::getMap()->checkCollisionRC(
-                                    (int) (fXPos - CCore::getMap()->getXPos() + iN),
-                                    (int) fYPos,
+                              : (!CCore::getMap().checkCollisionRC(
+                                    (int) (xPos - CCore::getMap().getXPos() + n),
+                                    (int) yPos,
                                     getHitBoxX(),
                                     getHitBoxY() / 2,
                                     true))))
         {
-            if (fXPos >= 416 && CCore::getMap()->getMoveMap())
+            if (xPos >= 416 && CCore::getMap().getMoveMap())
             {
-                CCore::getMap()->moveMap(-iN, 0);
+                CCore::getMap().moveMap(-n, 0);
             }
             else
             {
-                fXPos += iN;
+                xPos += n;
             }
         }
         else
         {
-            updateXPos(iN - 1);
+            updateXPos(n - 1);
             if (moveSpeed > 1 && jumpState == 0)
                 --moveSpeed;
         }
     }
-    else if (iN < 0)
+    else if (n < 0)
     {
-        if (!CCore::getMap()->checkCollisionLB(
-                (int) (fXPos - CCore::getMap()->getXPos() + iN),
-                (int) fYPos - 2,
+        if (!CCore::getMap().checkCollisionLB(
+                (int) (xPos - CCore::getMap().getXPos() + n),
+                (int) yPos - 2,
                 getHitBoxY(),
                 true)
-            && !CCore::getMap()->checkCollisionLT(
-                (int) (fXPos - CCore::getMap()->getXPos() + iN),
-                (int) fYPos + 2,
-                true)
+            && !CCore::getMap().checkCollisionLT(
+                (int) (xPos - CCore::getMap().getXPos() + n), (int) yPos + 2, true)
             && (powerLVL == 0 ? true
-                              : (!CCore::getMap()->checkCollisionLC(
-                                    (int) (fXPos - CCore::getMap()->getXPos() + iN),
-                                    (int) fYPos,
+                              : (!CCore::getMap().checkCollisionLC(
+                                    (int) (xPos - CCore::getMap().getXPos() + n),
+                                    (int) yPos,
                                     getHitBoxY() / 2,
                                     true))))
         {
-            if (fXPos <= 192 && CCore::getMap()->getXPos()
-                && CCore::getMap()->getMoveMap() && CCFG::canMoveBackward)
+            if (xPos <= 192 && CCore::getMap().getXPos()
+                && CCore::getMap().getMoveMap() && CCFG::canMoveBackward)
             {
-                CCore::getMap()->moveMap(-iN, 0);
+                CCore::getMap().moveMap(-n, 0);
             }
-            else if (fXPos - CCore::getMap()->getXPos() + iN >= 0 && fXPos >= 0)
+            else if (xPos - CCore::getMap().getXPos() + n >= 0 && xPos >= 0)
             {
-                fXPos += iN;
+                xPos += n;
             }
-            else if (CCFG::canMoveBackward && fXPos >= 0)
+            else if (CCFG::canMoveBackward && xPos >= 0)
             {
-                updateXPos(iN + 1);
+                updateXPos(n + 1);
             }
         }
         else
         {
-            updateXPos(iN + 1);
+            updateXPos(n + 1);
             if (moveSpeed > 1 && jumpState == 0)
                 --moveSpeed;
         }
     }
 }
 
-void Player::updateYPos(int iN)
+void Player::updateYPos(int n)
 {
-    bool bLEFT, bRIGHT;
+    bool left, right;
 
-    if (iN > 0)
+    if (n > 0)
     {
-        bLEFT = CCore::getMap()->checkCollisionLB(
-            (int) (fXPos - CCore::getMap()->getXPos() + 2),
-            (int) fYPos + iN,
+        left = CCore::getMap().checkCollisionLB(
+            (int) (xPos - CCore::getMap().getXPos() + 2),
+            (int) yPos + n,
             getHitBoxY(),
             true);
-        bRIGHT = CCore::getMap()->checkCollisionRB(
-            (int) (fXPos - CCore::getMap()->getXPos() - 2),
-            (int) fYPos + iN,
+        right = CCore::getMap().checkCollisionRB(
+            (int) (xPos - CCore::getMap().getXPos() - 2),
+            (int) yPos + n,
             getHitBoxX(),
             getHitBoxY(),
             true);
 
-        if (!bLEFT && !bRIGHT)
+        if (!left && !right)
         {
-            fYPos += iN;
+            yPos += n;
         }
         else
         {
@@ -1060,52 +1009,51 @@ void Player::updateYPos(int iN)
             {
                 jumpState = 0;
             }
-            updateYPos(iN - 1);
+            updateYPos(n - 1);
         }
     }
-    else if (iN < 0)
+    else if (n < 0)
     {
-        bLEFT = CCore::getMap()->checkCollisionLT(
-            (int) (fXPos - CCore::getMap()->getXPos() + 2), (int) fYPos + iN, false);
-        bRIGHT = CCore::getMap()->checkCollisionRT(
-            (int) (fXPos - CCore::getMap()->getXPos() - 2),
-            (int) fYPos + iN,
+        left = CCore::getMap().checkCollisionLT(
+            (int) (xPos - CCore::getMap().getXPos() + 2), (int) yPos + n, false);
+        right = CCore::getMap().checkCollisionRT(
+            (int) (xPos - CCore::getMap().getXPos() - 2),
+            (int) yPos + n,
             getHitBoxX(),
             false);
 
-        if (CCore::getMap()->checkCollisionWithPlatform(
-                (int) fXPos, (int) fYPos, 0, 0)
+        if (CCore::getMap().checkCollisionWithPlatform((int) xPos, (int) yPos, 0, 0)
                 >= 0
-            || CCore::getMap()->checkCollisionWithPlatform(
-                   (int) fXPos, (int) fYPos, getHitBoxX(), 0)
+            || CCore::getMap().checkCollisionWithPlatform(
+                   (int) xPos, (int) yPos, getHitBoxX(), 0)
                    >= 0)
         {
             jumpState = 2;
         }
-        else if (!bLEFT && !bRIGHT)
+        else if (!left && !right)
         {
-            fYPos += iN;
+            yPos += n;
         }
         else
         {
             if (jumpState == 1)
             {
-                if (!bLEFT && bRIGHT)
+                if (!left && right)
                 {
-                    Vector2* vRT =
-                        getBlockRT(fXPos - CCore::getMap()->getXPos(), fYPos + iN);
+                    Vector2 rt =
+                        getBlockRT(xPos - CCore::getMap().getXPos(), yPos + n);
 
                     if (!CCore::getMap()
-                             ->getBlock(CCore::getMap()
-                                            ->getMapBlock(vRT->getX(), vRT->getY())
-                                            ->getBlockID())
+                             .getBlock(CCore::getMap()
+                                           .getMapBlock(rt.getX(), rt.getY())
+                                           ->getBlockID())
                              ->getVisible())
                     {
-                        if (CCore::getMap()->blockUse(
-                                vRT->getX(),
-                                vRT->getY(),
+                        if (CCore::getMap().blockUse(
+                                rt.getX(),
+                                rt.getY(),
                                 CCore::getMap()
-                                    ->getMapBlock(vRT->getX(), vRT->getY())
+                                    .getMapBlock(rt.getX(), rt.getY())
                                     ->getBlockID(),
                                 0))
                         {
@@ -1113,30 +1061,28 @@ void Player::updateYPos(int iN)
                         }
                         else
                         {
-                            fYPos += iN;
+                            yPos += n;
                         }
                     }
-                    else if ((int) (fXPos + getHitBoxX()
-                                    - CCore::getMap()->getXPos())
+                    else if ((int) (xPos + getHitBoxX() - CCore::getMap().getXPos())
                                  % 32
                              <= 8)
                     {
                         updateXPos((int) -(
-                            (int) (fXPos + getHitBoxX() - CCore::getMap()->getXPos())
+                            (int) (xPos + getHitBoxX() - CCore::getMap().getXPos())
                             % 32));
                     }
                     else if (CCore::getMap()
-                                 ->getBlock(
-                                     CCore::getMap()
-                                         ->getMapBlock(vRT->getX(), vRT->getY())
-                                         ->getBlockID())
+                                 .getBlock(CCore::getMap()
+                                               .getMapBlock(rt.getX(), rt.getY())
+                                               ->getBlockID())
                                  ->getUse())
                     {
-                        if (CCore::getMap()->blockUse(
-                                vRT->getX(),
-                                vRT->getY(),
+                        if (CCore::getMap().blockUse(
+                                rt.getX(),
+                                rt.getY(),
                                 CCore::getMap()
-                                    ->getMapBlock(vRT->getX(), vRT->getY())
+                                    .getMapBlock(rt.getX(), rt.getY())
                                     ->getBlockID(),
                                 0))
                         {
@@ -1144,31 +1090,29 @@ void Player::updateYPos(int iN)
                         }
                         else
                         {
-                            fYPos += iN;
+                            yPos += n;
                         }
                     }
                     else
                     {
                         jumpState = 2;
                     }
-
-                    delete vRT;
                 }
-                else if (bLEFT && !bRIGHT)
+                else if (left && !right)
                 {
-                    Vector2* vLT =
-                        getBlockLT(fXPos - CCore::getMap()->getXPos(), fYPos + iN);
+                    Vector2 lt =
+                        getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
                     if (!CCore::getMap()
-                             ->getBlock(CCore::getMap()
-                                            ->getMapBlock(vLT->getX(), vLT->getY())
-                                            ->getBlockID())
+                             .getBlock(CCore::getMap()
+                                           .getMapBlock(lt.getX(), lt.getY())
+                                           ->getBlockID())
                              ->getVisible())
                     {
-                        if (CCore::getMap()->blockUse(
-                                vLT->getX(),
-                                vLT->getY(),
+                        if (CCore::getMap().blockUse(
+                                lt.getX(),
+                                lt.getY(),
                                 CCore::getMap()
-                                    ->getMapBlock(vLT->getX(), vLT->getY())
+                                    .getMapBlock(lt.getX(), lt.getY())
                                     ->getBlockID(),
                                 0))
                         {
@@ -1176,28 +1120,26 @@ void Player::updateYPos(int iN)
                         }
                         else
                         {
-                            fYPos += iN;
+                            yPos += n;
                         }
                     }
-                    else if ((int) (fXPos - CCore::getMap()->getXPos()) % 32 >= 24)
+                    else if ((int) (xPos - CCore::getMap().getXPos()) % 32 >= 24)
                     {
                         updateXPos(
                             (int) (32
-                                   - (int) (fXPos - CCore::getMap()->getXPos())
-                                         % 32));
+                                   - (int) (xPos - CCore::getMap().getXPos()) % 32));
                     }
                     else if (CCore::getMap()
-                                 ->getBlock(
-                                     CCore::getMap()
-                                         ->getMapBlock(vLT->getX(), vLT->getY())
-                                         ->getBlockID())
+                                 .getBlock(CCore::getMap()
+                                               .getMapBlock(lt.getX(), lt.getY())
+                                               ->getBlockID())
                                  ->getUse())
                     {
-                        if (CCore::getMap()->blockUse(
-                                vLT->getX(),
-                                vLT->getY(),
+                        if (CCore::getMap().blockUse(
+                                lt.getX(),
+                                lt.getY(),
                                 CCore::getMap()
-                                    ->getMapBlock(vLT->getX(), vLT->getY())
+                                    .getMapBlock(lt.getX(), lt.getY())
                                     ->getBlockID(),
                                 0))
                         {
@@ -1205,37 +1147,33 @@ void Player::updateYPos(int iN)
                         }
                         else
                         {
-                            fYPos += iN;
+                            yPos += n;
                         }
                     }
                     else
                     {
                         jumpState = 2;
                     }
-
-                    delete vLT;
                 }
                 else
                 {
-                    if ((int) (fXPos + getHitBoxX() - CCore::getMap()->getXPos())
-                            % 32
-                        > 32 - (int) (fXPos - CCore::getMap()->getXPos()) % 32)
+                    if ((int) (xPos + getHitBoxX() - CCore::getMap().getXPos()) % 32
+                        > 32 - (int) (xPos - CCore::getMap().getXPos()) % 32)
                     {
-                        Vector2* vRT = getBlockRT(fXPos - CCore::getMap()->getXPos(),
-                                                  fYPos + iN);
+                        Vector2 rt =
+                            getBlockRT(xPos - CCore::getMap().getXPos(), yPos + n);
 
                         if (CCore::getMap()
-                                ->getBlock(
-                                    CCore::getMap()
-                                        ->getMapBlock(vRT->getX(), vRT->getY())
-                                        ->getBlockID())
+                                .getBlock(CCore::getMap()
+                                              .getMapBlock(rt.getX(), rt.getY())
+                                              ->getBlockID())
                                 ->getUse())
                         {
-                            if (CCore::getMap()->blockUse(
-                                    vRT->getX(),
-                                    vRT->getY(),
+                            if (CCore::getMap().blockUse(
+                                    rt.getX(),
+                                    rt.getY(),
                                     CCore::getMap()
-                                        ->getMapBlock(vRT->getX(), vRT->getY())
+                                        .getMapBlock(rt.getX(), rt.getY())
                                         ->getBlockID(),
                                     0))
                             {
@@ -1246,26 +1184,23 @@ void Player::updateYPos(int iN)
                         {
                             jumpState = 2;
                         }
-
-                        delete vRT;
                     }
                     else
                     {
-                        Vector2* vLT = getBlockLT(fXPos - CCore::getMap()->getXPos(),
-                                                  fYPos + iN);
+                        Vector2 lt =
+                            getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
 
                         if (CCore::getMap()
-                                ->getBlock(
-                                    CCore::getMap()
-                                        ->getMapBlock(vLT->getX(), vLT->getY())
-                                        ->getBlockID())
+                                .getBlock(CCore::getMap()
+                                              .getMapBlock(lt.getX(), lt.getY())
+                                              ->getBlockID())
                                 ->getUse())
                         {
-                            if (CCore::getMap()->blockUse(
-                                    vLT->getX(),
-                                    vLT->getY(),
+                            if (CCore::getMap().blockUse(
+                                    lt.getX(),
+                                    lt.getY(),
                                     CCore::getMap()
-                                        ->getMapBlock(vLT->getX(), vLT->getY())
+                                        .getMapBlock(lt.getX(), lt.getY())
                                         ->getBlockID(),
                                     0))
                             {
@@ -1276,25 +1211,23 @@ void Player::updateYPos(int iN)
                         {
                             jumpState = 2;
                         }
-
-                        delete vLT;
                     }
                 }
             }
 
-            updateYPos(iN + 1);
+            updateYPos(n + 1);
         }
     }
 
-    if ((int) fYPos % 2 == 1)
+    if ((int) yPos % 2 == 1)
     {
-        fYPos += 1;
+        yPos += 1;
     }
 
-    if (!CCore::getMap()->getInEvent() && fYPos - getHitBoxY() > CCFG::GAME_HEIGHT)
+    if (!CCore::getMap().getInEvent() && yPos - getHitBoxY() > CCFG::GAME_HEIGHT)
     {
-        CCore::getMap()->playerDeath(false, true);
-        fYPos = -80;
+        CCore::getMap().playerDeath(false, true);
+        yPos = -80;
     }
 }
 
@@ -1302,37 +1235,34 @@ void Player::updateYPos(int iN)
 
 bool Player::checkCollisionBot(int nX, int nY)
 {
-    Vector2* vLT = getBlockLB(fXPos - CCore::getMap()->getXPos() + nX, fYPos + nY);
+    Vector2 lt = getBlockLB(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
 
     if (CCore::getMap()
-            ->getBlock(
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID())
+            .getBlock(
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
             ->getUse())
     {
-        CCore::getMap()->blockUse(
-            vLT->getX(),
-            vLT->getY(),
-            CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+        CCore::getMap().blockUse(
+            lt.getX(),
+            lt.getY(),
+            CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
             1);
     }
 
-    delete vLT;
-
-    vLT = getBlockRB(fXPos - CCore::getMap()->getXPos() + nX, fYPos + nY);
+    lt = getBlockRB(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
 
     if (CCore::getMap()
-            ->getBlock(
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID())
+            .getBlock(
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
             ->getUse())
     {
-        CCore::getMap()->blockUse(
-            vLT->getX(),
-            vLT->getY(),
-            CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+        CCore::getMap().blockUse(
+            lt.getX(),
+            lt.getY(),
+            CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
             1);
     }
 
-    delete vLT;
     return true;
 }
 
@@ -1340,114 +1270,95 @@ bool Player::checkCollisionCenter(int nX, int nY)
 {
     if (powerLVL == 0)
     {
-        Vector2* vLT =
-            getBlockLC(fXPos - CCore::getMap()->getXPos() + nX, fYPos + nY);
+        Vector2 lt = getBlockLC(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
 
         if (CCore::getMap()
-                ->getBlock(CCore::getMap()
-                               ->getMapBlock(vLT->getX(), vLT->getY())
-                               ->getBlockID())
+                .getBlock(
+                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
                 ->getUse())
         {
-            CCore::getMap()->blockUse(
-                vLT->getX(),
-                vLT->getY(),
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+            CCore::getMap().blockUse(
+                lt.getX(),
+                lt.getY(),
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
                 2);
         }
 
-        delete vLT;
-
-        vLT = getBlockRC(fXPos - CCore::getMap()->getXPos() + nX, fYPos + nY);
+        lt = getBlockRC(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
 
         if (CCore::getMap()
-                ->getBlock(CCore::getMap()
-                               ->getMapBlock(vLT->getX(), vLT->getY())
-                               ->getBlockID())
+                .getBlock(
+                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
                 ->getUse())
         {
-            CCore::getMap()->blockUse(
-                vLT->getX(),
-                vLT->getY(),
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+            CCore::getMap().blockUse(
+                lt.getX(),
+                lt.getY(),
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
                 2);
         }
-
-        delete vLT;
     }
     else
     {
-        Vector2* vLT = getBlockLC(fXPos - CCore::getMap()->getXPos() + nX,
-                                  fYPos + nY + (powerLVL > 0 ? 16 : 0));
+        Vector2 lt = getBlockLC(xPos - CCore::getMap().getXPos() + nX,
+                                yPos + nY + (powerLVL > 0 ? 16 : 0));
 
         if (CCore::getMap()
-                ->getBlock(CCore::getMap()
-                               ->getMapBlock(vLT->getX(), vLT->getY())
-                               ->getBlockID())
+                .getBlock(
+                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
                 ->getUse())
         {
-            CCore::getMap()->blockUse(
-                vLT->getX(),
-                vLT->getY(),
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+            CCore::getMap().blockUse(
+                lt.getX(),
+                lt.getY(),
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
                 2);
         }
 
-        delete vLT;
-
-        vLT = getBlockRC(fXPos - CCore::getMap()->getXPos() + nX,
-                         fYPos + nY + (powerLVL > 0 ? 16 : 0));
+        lt = getBlockRC(xPos - CCore::getMap().getXPos() + nX,
+                        yPos + nY + (powerLVL > 0 ? 16 : 0));
 
         if (CCore::getMap()
-                ->getBlock(CCore::getMap()
-                               ->getMapBlock(vLT->getX(), vLT->getY())
-                               ->getBlockID())
+                .getBlock(
+                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
                 ->getUse())
         {
-            CCore::getMap()->blockUse(
-                vLT->getX(),
-                vLT->getY(),
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+            CCore::getMap().blockUse(
+                lt.getX(),
+                lt.getY(),
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
                 2);
         }
 
-        delete vLT;
-
-        vLT = getBlockLC(fXPos - CCore::getMap()->getXPos() + nX,
-                         fYPos + nY - (powerLVL > 0 ? 16 : 0));
+        lt = getBlockLC(xPos - CCore::getMap().getXPos() + nX,
+                        yPos + nY - (powerLVL > 0 ? 16 : 0));
 
         if (CCore::getMap()
-                ->getBlock(CCore::getMap()
-                               ->getMapBlock(vLT->getX(), vLT->getY())
-                               ->getBlockID())
+                .getBlock(
+                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
                 ->getUse())
         {
-            CCore::getMap()->blockUse(
-                vLT->getX(),
-                vLT->getY(),
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+            CCore::getMap().blockUse(
+                lt.getX(),
+                lt.getY(),
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
                 2);
         }
 
-        delete vLT;
-
-        vLT = getBlockRC(fXPos - CCore::getMap()->getXPos() + nX,
-                         fYPos + nY - (powerLVL > 0 ? 16 : 0));
+        lt = getBlockRC(xPos - CCore::getMap().getXPos() + nX,
+                        yPos + nY - (powerLVL > 0 ? 16 : 0));
 
         if (CCore::getMap()
-                ->getBlock(CCore::getMap()
-                               ->getMapBlock(vLT->getX(), vLT->getY())
-                               ->getBlockID())
+                .getBlock(
+                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
                 ->getUse())
         {
-            CCore::getMap()->blockUse(
-                vLT->getX(),
-                vLT->getY(),
-                CCore::getMap()->getMapBlock(vLT->getX(), vLT->getY())->getBlockID(),
+            CCore::getMap().blockUse(
+                lt.getX(),
+                lt.getY(),
+                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
                 2);
         }
-
-        delete vLT;
     }
 
     return true;
@@ -1455,48 +1366,48 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
 /* ******************************************** */
 
-Vector2* Player::getBlockLB(float nX, float nY)
+Vector2 Player::getBlockLB(float nX, float nY)
 {
-    return CCore::getMap()->getBlockID((int) nX + 1, (int) nY + getHitBoxY() + 2);
+    return CCore::getMap().getBlockID((int) nX + 1, (int) nY + getHitBoxY() + 2);
 }
 
-Vector2* Player::getBlockRB(float nX, float nY)
+Vector2 Player::getBlockRB(float nX, float nY)
 {
-    return CCore::getMap()->getBlockID((int) nX + getHitBoxX() - 1,
-                                       (int) nY + getHitBoxY() + 2);
+    return CCore::getMap().getBlockID((int) nX + getHitBoxX() - 1,
+                                      (int) nY + getHitBoxY() + 2);
 }
 
-Vector2* Player::getBlockLC(float nX, float nY)
+Vector2 Player::getBlockLC(float nX, float nY)
 {
-    return CCore::getMap()->getBlockID((int) nX - 1, (int) nY + getHitBoxY() / 2);
+    return CCore::getMap().getBlockID((int) nX - 1, (int) nY + getHitBoxY() / 2);
 }
 
-Vector2* Player::getBlockRC(float nX, float nY)
+Vector2 Player::getBlockRC(float nX, float nY)
 {
-    return CCore::getMap()->getBlockID((int) nX + getHitBoxX() + 1,
-                                       (int) nY + getHitBoxY() / 2);
+    return CCore::getMap().getBlockID((int) nX + getHitBoxX() + 1,
+                                      (int) nY + getHitBoxY() / 2);
 }
 
-Vector2* Player::getBlockLT(float nX, float nY)
+Vector2 Player::getBlockLT(float nX, float nY)
 {
-    return CCore::getMap()->getBlockID((int) nX + 1, (int) nY);
+    return CCore::getMap().getBlockID((int) nX + 1, (int) nY);
 }
 
-Vector2* Player::getBlockRT(float nX, float nY)
+Vector2 Player::getBlockRT(float nX, float nY)
 {
-    return CCore::getMap()->getBlockID((int) nX + getHitBoxX() - 1, (int) nY);
+    return CCore::getMap().getBlockID((int) nX + getHitBoxX() - 1, (int) nY);
 }
 
 /* ******************************************** */
 
-void Player::Draw(SDL_Renderer* rR)
+void Player::Draw(SDL_Renderer& renderer)
 {
-    if (!inLevelDownAnimation || CCore::getMap()->getInEvent())
+    if (!inLevelDownAnimation || CCore::getMap().getInEvent())
     {
-        sMario[getMarioSpriteID()]->getTexture()->Draw(
-            rR,
-            (int) fXPos,
-            (int) fYPos + (CCore::getMap()->getInEvent() ? 0 : 2),
+        mario[getMarioSpriteID()]->getTexture()->Draw(
+            renderer,
+            (int) xPos,
+            (int) yPos + (CCore::getMap().getInEvent() ? 0 : 2),
             !moveDirection);
     }
     else
@@ -1508,10 +1419,10 @@ void Player::Draw(SDL_Renderer* rR)
                : inLevelDownAnimationFrameID > 30 ? 13
                                                   : 14))
         {
-            sMario[getMarioSpriteID()]->getTexture()->Draw(
-                rR,
-                (int) fXPos,
-                (int) fYPos + (CCore::getMap()->getInEvent() ? 0 : 2),
+            mario[getMarioSpriteID()]->getTexture()->Draw(
+                renderer,
+                (int) xPos,
+                (int) yPos + (CCore::getMap().getInEvent() ? 0 : 2),
                 !moveDirection);
         }
     }
@@ -1522,7 +1433,7 @@ void Player::Draw(SDL_Renderer* rR)
 int Player::getMarioSpriteID()
 {
     if (starEffect && !inLevelAnimation
-        && CCFG::getMM()->getViewID() == CCFG::getMM()->eGame)
+        && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
     {
         if (unKillAbleTimeFrameID <= 0)
         {
@@ -1531,7 +1442,7 @@ int Player::getMarioSpriteID()
 
         if (unKillAbleTimeFrameID == 35)
         {
-            CCFG::getMusic()->changeMusic(true, true);
+            CCFG::getMusic().changeMusic(true, true);
         }
 
         ++unKillAbleFrameID;
@@ -1542,15 +1453,15 @@ int Player::getMarioSpriteID()
         {
             if (unKillAbleFrameID < 5)
             {
-                return powerLVL < 1    ? iSpriteID + 44
-                       : powerLVL == 2 ? iSpriteID
-                                       : iSpriteID + 11;
+                return powerLVL < 1    ? spriteID + 44
+                       : powerLVL == 2 ? spriteID
+                                       : spriteID + 11;
             }
             else if (unKillAbleFrameID < 10)
             {
-                return powerLVL < 1    ? iSpriteID + 55
-                       : powerLVL == 2 ? iSpriteID + 11
-                                       : iSpriteID + 22;
+                return powerLVL < 1    ? spriteID + 55
+                       : powerLVL == 2 ? spriteID + 11
+                                       : spriteID + 22;
             }
             else
             {
@@ -1561,15 +1472,15 @@ int Player::getMarioSpriteID()
         {
             if (unKillAbleFrameID < 20)
             {
-                return powerLVL < 1    ? iSpriteID + 44
-                       : powerLVL == 2 ? iSpriteID
-                                       : iSpriteID + 11;
+                return powerLVL < 1    ? spriteID + 44
+                       : powerLVL == 2 ? spriteID
+                                       : spriteID + 11;
             }
             else if (unKillAbleFrameID < 40)
             {
-                return powerLVL < 1    ? iSpriteID + 55
-                       : powerLVL == 2 ? iSpriteID + 11
-                                       : iSpriteID + 22;
+                return powerLVL < 1    ? spriteID + 55
+                       : powerLVL == 2 ? spriteID + 11
+                                       : spriteID + 22;
             }
             else
             {
@@ -1578,30 +1489,30 @@ int Player::getMarioSpriteID()
         }
     }
 
-    return iSpriteID;
+    return spriteID;
 }
 
-void Player::setMarioSpriteID(int iID)
+void Player::setMarioSpriteID(int id)
 {
-    iSpriteID = iID + 11 * powerLVL;
+    spriteID = id + 11 * powerLVL;
 }
 
 int Player::getHitBoxX()
 {
-    return powerLVL == 0 ? iSmallX : iBigX;
+    return powerLVL == 0 ? smallX : bigX;
 }
 
 int Player::getHitBoxY()
 {
-    return powerLVL == 0 ? iSmallY : bSquat ? 44 : iBigY;
+    return powerLVL == 0 ? smallY : squat ? 44 : bigY;
 }
 
 /* ******************************************** */
 
 void Player::addCoin()
 {
-    ++iCoins;
-    iScore += 100;
+    ++coins;
+    score += 100;
 }
 
 /* ******************************************** */
@@ -1636,17 +1547,17 @@ void Player::setInLevelAnimation(bool inLevelAnimationToUse)
 
 int Player::getXPos()
 {
-    return (int) fXPos;
+    return (int) xPos;
 }
 
-void Player::setXPos(float fXPosToUse)
+void Player::setXPos(float xPosToUse)
 {
-    fXPos = fXPosToUse;
+    xPos = xPosToUse;
 }
 
 int Player::getYPos()
 {
-    return (int) fYPos;
+    return (int) yPos;
 }
 
 int Player::getPowerLVL()
@@ -1660,11 +1571,11 @@ void Player::setPowerLVL(int powerLVLToUse)
     {
         if (powerLVL < powerLVLToUse)
         {
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cMUSHROOMMEAT);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMMEAT);
             setScore(getScore() + 1000);
-            CCore::getMap()->addPoints(
-                (int) (fXPos - CCore::getMap()->getXPos() + getHitBoxX() / 2),
-                (int) fYPos + 16,
+            CCore::getMap().addPoints(
+                (int) (xPos - CCore::getMap().getXPos() + getHitBoxX() / 2),
+                (int) yPos + 16,
                 "1000",
                 8,
                 16);
@@ -1676,7 +1587,7 @@ void Player::setPowerLVL(int powerLVLToUse)
         }
         else if (powerLVL > 0)
         {
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cSHRINK);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSHRINK);
             inLevelDownAnimation = true;
             inLevelDownAnimationFrameID = 180;
             inLevelAnimation = true;
@@ -1687,26 +1598,26 @@ void Player::setPowerLVL(int powerLVLToUse)
     }
     else
     {
-        ++iNumOfLives;
-        CCore::getMap()->addPoints(
-            (int) (fXPos - CCore::getMap()->getXPos() + getHitBoxX() / 2),
-            (int) fYPos + 16,
+        ++numOfLives;
+        CCore::getMap().addPoints(
+            (int) (xPos - CCore::getMap().getXPos() + getHitBoxX() / 2),
+            (int) yPos + 16,
             "1UP",
             10,
             14);
-        CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cONEUP);
+        CCFG::getMusic().PlayChunk(CCFG::getMusic().cONEUP);
     }
 }
 
 void Player::resetPowerLVL()
 {
     powerLVL = 0;
-    iSpriteID = 1;
+    spriteID = 1;
 }
 
 int Player::getNumOfLives()
 {
-    return iNumOfLives;
+    return numOfLives;
 }
 
 bool Player::getStarEffect()
@@ -1718,7 +1629,7 @@ void Player::setStarEffect(bool starEffectToUse)
 {
     if (starEffectToUse && starEffect != starEffectToUse)
     {
-        CCFG::getMusic()->PlayMusic(CCFG::getMusic()->mSTAR);
+        CCFG::getMusic().PlayMusic(CCFG::getMusic().mSTAR);
     }
     starEffect = starEffectToUse;
     unKillAble = starEffectToUse;
@@ -1733,9 +1644,9 @@ bool Player::getUnkillAble()
     return unKillAble;
 }
 
-void Player::setNumOfLives(int iNumOfLivesToUse)
+void Player::setNumOfLives(int numOfLivesToUse)
 {
-    iNumOfLives = iNumOfLivesToUse;
+    numOfLives = numOfLivesToUse;
 }
 
 int Player::getMoveSpeed()
@@ -1750,7 +1661,7 @@ int Player::getJumpState()
 
 bool Player::getMove()
 {
-    return bMove;
+    return move;
 }
 
 bool Player::getMoveDirection()
@@ -1773,33 +1684,33 @@ void Player::setMoveSpeed(int moveSpeedToUse)
     moveSpeed = moveSpeedToUse;
 }
 
-void Player::setYPos(float fYPosToUse)
+void Player::setYPos(float yPosToUse)
 {
-    fYPos = fYPosToUse;
+    yPos = yPosToUse;
 }
 
 bool Player::getSquat()
 {
-    return bSquat;
+    return squat;
 }
 
-void Player::setSquat(bool bSquatToUse)
+void Player::setSquat(bool squatToUse)
 {
-    if (bSquatToUse && bSquat != bSquatToUse)
+    if (squatToUse && squat != squatToUse)
     {
         if (powerLVL > 0)
         {
-            fYPos += 20;
+            yPos += 20;
         }
-        bSquat = bSquatToUse;
+        squat = squatToUse;
     }
-    else if (bSquat != bSquatToUse && !CCore::getMap()->getUnderWater())
+    else if (squat != squatToUse && !CCore::getMap().getUnderWater())
     {
         if (powerLVL > 0)
         {
-            fYPos -= 20;
+            yPos -= 20;
         }
-        bSquat = bSquatToUse;
+        squat = squatToUse;
     }
 }
 
@@ -1810,41 +1721,41 @@ void Player::setSpringJump(bool springJumpToUse)
 
 unsigned int Player::getScore()
 {
-    return iScore;
+    return score;
 }
 
-void Player::setScore(unsigned int iScoreToUse)
+void Player::setScore(unsigned int scoreToUse)
 {
-    iScore = iScoreToUse;
+    score = scoreToUse;
 }
 
 void Player::addComboPoints()
 {
-    ++iComboPoints;
-    iFrameID = 40;
+    ++comboPoints;
+    frameID = 40;
 }
 
 int Player::getComboPoints()
 {
-    return iComboPoints;
+    return comboPoints;
 }
 
 unsigned int Player::getCoins()
 {
-    return iCoins;
+    return coins;
 }
 
-void Player::setCoins(unsigned int iCoinsToUse)
+void Player::setCoins(unsigned int coinsToUse)
 {
-    iCoins = iCoinsToUse;
+    coins = coinsToUse;
 }
 
 Sprite* Player::getMarioSprite()
 {
-    return sMario[1 + 11 * powerLVL];
+    return mario[1 + 11 * powerLVL];
 }
 
 CIMG* Player::getMarioLVLUP()
 {
-    return tMarioLVLUP;
+    return marioLVLUP;
 }

@@ -6,19 +6,18 @@ class MainMenu : public Menu
 {
 public:
     MainMenu();
-    ~MainMenu();
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     void enter();
     void escape();
 
-    void updateActiveButton(int iDir);
+    void updateActiveButton(int dir);
 
 private:
-    bool selectWorld;
-    int activeWorldID, activeSecondWorldID;
+    bool selectWorld = false;
+    int activeWorldID = 0, activeSecondWorldID = 0;
 
-    SDL_Rect rSelectWorld;
+    SDL_Rect selectWorldRect {122, 280, 306, 72};
 };

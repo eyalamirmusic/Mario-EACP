@@ -6,11 +6,10 @@ class Spikey : public Minion
 {
 private:
 public:
-    Spikey(int iXPos, int iYPos);
-    ~Spikey();
+    Spikey(int xPos, int yPos);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 

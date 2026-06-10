@@ -5,21 +5,20 @@
 class Lakito : public Minion
 {
 public:
-    Lakito(int iXPos, int iYPos, int iMaxXPosToUse);
-    ~Lakito();
+    Lakito(int xPos, int yPos, int maxXPosToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
 
     void collisionWithPlayer(bool TOP);
 
 private:
-    int iMaxXPos;
-    bool end;
+    int maxXPos;
+    bool end = false;
 
-    bool followPlayer;
+    bool followPlayer = false;
 
-    int nextSpikeyFrameID;
+    int nextSpikeyFrameID = 128;
 };

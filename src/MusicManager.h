@@ -8,15 +8,12 @@
 class MusicManager
 {
 public:
-    MusicManager();
-    ~MusicManager();
-
     Mix_Music* loadMusic(std::string fileName);
 
     void PlayMusic();
 
 private:
-    std::vector<Mix_Music*> vMusic;
+    std::vector<Mix_Music*> music;
 
-    std::vector<Mix_Chunk*> vChunk;
+    std::vector<Mix_Chunk*> chunk;
 };

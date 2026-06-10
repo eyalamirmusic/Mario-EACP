@@ -5,17 +5,14 @@
 class LoadingMenu : public Menu
 {
 public:
-    LoadingMenu();
-    ~LoadingMenu();
-
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     void updateTime();
 
 private:
-    unsigned int iTime;
+    unsigned int time = 0;
 
 public:
-    bool loadingType; // -- true = LOADING, false = GAME OVER
+    bool loadingType = true; // -- true = LOADING, false = GAME OVER
 };

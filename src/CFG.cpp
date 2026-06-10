@@ -2,25 +2,14 @@
 
 /* ******************************************** */
 
-CCFG::CCFG() {}
-
-CCFG::~CCFG()
-{
-    delete oText;
-    delete oMM;
-    delete tSMBLOGO;
-}
-
-/* ******************************************** */
-
 int CCFG::GAME_WIDTH = 800;
 int CCFG::GAME_HEIGHT = 448;
 
-Text* CCFG::oText = new Text();
-CIMG* CCFG::tSMBLOGO = new CIMG();
+EA::OwningPointer<Text> CCFG::text = new Text();
+EA::OwningPointer<CIMG> CCFG::smblogo = new CIMG();
 
-MenuManager* CCFG::oMM = new MenuManager();
-Music* CCFG::oMusic = new Music();
+EA::OwningPointer<MenuManager> CCFG::mm = new MenuManager();
+EA::OwningPointer<Music> CCFG::music = new Music();
 
 bool CCFG::keySpace = false;
 
@@ -34,24 +23,24 @@ bool CCFG::canMoveBackward = true;
 
 /* ******************************************** */
 
-Text* CCFG::getText()
+Text& CCFG::getText()
 {
-    return oText;
+    return *text;
 }
 
-MenuManager* CCFG::getMM()
+MenuManager& CCFG::getMM()
 {
-    return oMM;
+    return *mm;
 }
 
-Music* CCFG::getMusic()
+Music& CCFG::getMusic()
 {
-    return oMusic;
+    return *music;
 }
 
-CIMG* CCFG::getSMBLOGO()
+CIMG& CCFG::getSMBLOGO()
 {
-    return tSMBLOGO;
+    return *smblogo;
 }
 
 std::string CCFG::getKeyString(int keyID)

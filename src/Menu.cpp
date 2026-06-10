@@ -3,34 +3,26 @@
 
 /* ******************************************** */
 
-Menu::Menu()
-{
-    activeMenuOption = 0;
-}
-
-Menu::~Menu() {}
-
-/* ******************************************** */
-
 void Menu::Update() {}
 
-void Menu::Draw(SDL_Renderer* rR)
+void Menu::Draw(SDL_Renderer& renderer)
 {
-    for (unsigned int i = 0; i < lMO.size(); i++)
+    for (int i = 0; i < mo.size(); i++)
     {
-        CCFG::getText()->Draw(
-            rR, lMO[i]->getText(), lMO[i]->getXPos(), lMO[i]->getYPos());
+        CCFG::getText().Draw(
+            renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos());
     }
 
-    CCFG::getMM()->getActiveOption()->Draw(
-        rR, lMO[activeMenuOption]->getXPos() - 32, lMO[activeMenuOption]->getYPos());
+    CCFG::getMM().getActiveOption()->Draw(renderer,
+                                          mo[activeMenuOption]->getXPos() - 32,
+                                          mo[activeMenuOption]->getYPos());
 }
 
 /* ******************************************** */
 
-void Menu::updateActiveButton(int iDir)
+void Menu::updateActiveButton(int dir)
 {
-    switch (iDir)
+    switch (dir)
     {
         case 0:
             if (activeMenuOption - 1 < 0)

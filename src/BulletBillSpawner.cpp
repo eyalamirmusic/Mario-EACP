@@ -5,10 +5,10 @@
 
 /* ******************************************** */
 
-BulletBillSpawner::BulletBillSpawner(int iXPos, int iYPos, int minionStateToUse)
+BulletBillSpawner::BulletBillSpawner(int xPos, int yPos, int minionStateToUse)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos;
+    xPos = (float) xPos;
+    yPos = (float) yPos;
 
     moveSpeed = 0;
 
@@ -16,15 +16,11 @@ BulletBillSpawner::BulletBillSpawner(int iXPos, int iYPos, int minionStateToUse)
 
     minionState = minionStateToUse;
 
-    iBlockID = 0;
+    blockID = 0;
     minionSpawned = minionStateToUse != 0;
 
     srand((unsigned) time(NULL));
-
-    nextBulletBillFrameID = 12;
 }
-
-BulletBillSpawner::~BulletBillSpawner() {}
 
 /* ******************************************** */
 
@@ -34,43 +30,43 @@ void BulletBillSpawner::Update()
     {
         if (minionState == 0)
         {
-            if (fXPos > -CCore::getMap()->getXPos() - 64
-                && fXPos < -CCore::getMap()->getXPos() + CCFG::GAME_WIDTH + 64
-                               + iHitBoxX)
+            if (xPos > -CCore::getMap().getXPos() - 64
+                && xPos < -CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 64
+                              + hitBoxX)
             {
-                if (!(CCore::getMap()->getPlayer()->getXPos()
-                              - CCore::getMap()->getXPos()
-                              + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                          > fXPos - 96
-                      && CCore::getMap()->getPlayer()->getXPos()
-                                 - CCore::getMap()->getXPos()
-                                 + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                             < fXPos + 96))
+                if (!(CCore::getMap().getPlayer().getXPos()
+                              - CCore::getMap().getXPos()
+                              + CCore::getMap().getPlayer().getHitBoxX() / 2
+                          > xPos - 96
+                      && CCore::getMap().getPlayer().getXPos()
+                                 - CCore::getMap().getXPos()
+                                 + CCore::getMap().getPlayer().getHitBoxX() / 2
+                             < xPos + 96))
                 {
-                    CCore::getMap()->addBulletBill(
-                        (int) fXPos, (int) fYPos - 14, true, minionState);
+                    CCore::getMap().addBulletBill(
+                        (int) xPos, (int) yPos - 14, true, minionState);
                     nextBulletBillFrameID = 145 + rand() % 145;
                 }
             }
         }
         else
         {
-            CCore::getMap()->addBulletBill((int) (-CCore::getMap()->getXPos()
-                                                  + CCFG::GAME_WIDTH + iHitBoxX * 2),
-                                           (int) fYPos - rand() % 9 * 32 - 16,
-                                           true,
-                                           minionState);
+            CCore::getMap().addBulletBill(
+                (int) (-CCore::getMap().getXPos() + CCFG::GAME_WIDTH + hitBoxX * 2),
+                (int) yPos - rand() % 9 * 32 - 16,
+                true,
+                minionState);
             nextBulletBillFrameID = 80 + rand() % 96;
         }
     }
     else
     {
-        if (!(CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos()
-                      + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                  > fXPos - 96
-              && CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos()
-                         + CCore::getMap()->getPlayer()->getHitBoxX() / 2
-                     < fXPos + 96))
+        if (!(CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+                      + CCore::getMap().getPlayer().getHitBoxX() / 2
+                  > xPos - 96
+              && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+                         + CCore::getMap().getPlayer().getHitBoxX() / 2
+                     < xPos + 96))
         {
             --nextBulletBillFrameID;
         }

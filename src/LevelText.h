@@ -5,16 +5,15 @@
 class LevelText
 {
 public:
-    LevelText(int iXPosToUse, int iYPosToUse, std::string sTextToUse);
-    ~LevelText();
+    LevelText(int xPosToUse, int yPosToUse, std::string textToUse);
 
     int getXPos();
     int getYPos();
     std::string getText();
-    void setText(std::string sTextToUse);
+    void setText(std::string textToUse);
 
 private:
-    int iXPos, iYPos;
+    int xPos, yPos;
 
-    std::string sText;
+    std::string text;
 };

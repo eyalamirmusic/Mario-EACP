@@ -6,18 +6,17 @@
 class Bubble
 {
 public:
-    Bubble(int iXPosToUse, int iYPosToUse);
-    ~Bubble();
+    Bubble(int xPosToUse, int yPosToUse);
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     int getBlockID();
     bool getDestroy();
 
 private:
-    int iXPos, iYPos;
+    int xPos, yPos;
 
-    bool bDestoy; // -- DELETE BUBBLE
-    int iBlockID;
+    bool destoy = false; // -- DELETE BUBBLE
+    int blockID = 96;
 };

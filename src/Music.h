@@ -75,16 +75,16 @@ public:
     // -- get & set
 
     int getVolume();
-    void setVolume(int iVolumeToUse);
+    void setVolume(int volumeToUse);
 
 private:
-    std::vector<Mix_Music*> vMusic;
-    std::vector<Mix_Chunk*> vChunk;
+    std::vector<Mix_Music*> music;
+    std::vector<Mix_Chunk*> chunk;
 
-    int iVolume;
+    int volume;
 
 public:
     bool musicStopped;
 
-    eMusic currentMusic;
+    eMusic currentMusic = mNOTHING;
 };

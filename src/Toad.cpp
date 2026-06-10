@@ -3,32 +3,32 @@
 
 /* ******************************************** */
 
-Toad::Toad(int iXPos, int iYPos, bool peach)
+Toad::Toad(int xPos, int yPos, bool peach)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos;
+    xPos = (float) xPos;
+    yPos = (float) yPos;
 
     moveSpeed = 0;
     collisionOnlyWithPlayer = true;
 
     minionSpawned = true;
-    iBlockID = peach ? 27 : 26;
+    blockID = peach ? 27 : 26;
 
-    iHitBoxX = 32;
-    iHitBoxY = 48;
+    hitBoxX = 32;
+    hitBoxY = 48;
 }
-
-Toad::~Toad() {}
 
 /* ******************************************** */
 
 void Toad::Update() {}
 void Toad::minionPhysics() {}
 
-void Toad::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Toad::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    iIMG->Draw(
-        rR, (int) (fXPos + CCore::getMap()->getXPos()), (int) fYPos, !moveDirection);
+    img->Draw(renderer,
+              (int) (xPos + CCore::getMap().getXPos()),
+              (int) yPos,
+              !moveDirection);
 }
 
 /* ******************************************** */

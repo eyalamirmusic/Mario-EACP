@@ -5,31 +5,29 @@
 
 /* ******************************************** */
 
-CheepSpawner::CheepSpawner(int iXPos, int iXEndToUse)
+CheepSpawner::CheepSpawner(int xPos, int xEndToUse)
 {
-    fXPos = (float) iXPos;
-    fYPos = 0;
-    iXEnd = iXEndToUse;
+    xPos = (float) xPos;
+    yPos = 0;
+    xEnd = xEndToUse;
 
     collisionOnlyWithPlayer = true;
-    iHitBoxX = iHitBoxY = 1;
+    hitBoxX = hitBoxY = 1;
 
     minionSpawned = true;
 
     nextCheep();
 
-    iBlockID = 0;
+    blockID = 0;
 
     srand((unsigned) time(NULL));
 }
-
-CheepSpawner::~CheepSpawner() {}
 
 /* ******************************************** */
 
 void CheepSpawner::Update()
 {
-    if (iSpawnTime < SDL_GetTicks())
+    if (spawnTime < SDL_GetTicks())
     {
         spawnCheep();
         nextCheep();
@@ -42,16 +40,15 @@ void CheepSpawner::minionPhysics() {}
 
 void CheepSpawner::spawnCheep()
 {
-    if (CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos() > fXPos
-        && CCore::getMap()->getPlayer()->getXPos() - CCore::getMap()->getXPos()
-               < iXEnd)
+    if (CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() > xPos
+        && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() < xEnd)
     {
-        CCore::getMap()->addCheep((int) (-CCore::getMap()->getXPos() + 64
-                                         + rand() % (CCFG::GAME_WIDTH - 128)),
-                                  CCFG::GAME_HEIGHT - 4,
-                                  2,
-                                  2 + rand() % 32,
-                                  !(rand() % 4 == 0));
+        CCore::getMap().addCheep((int) (-CCore::getMap().getXPos() + 64
+                                        + rand() % (CCFG::GAME_WIDTH - 128)),
+                                 CCFG::GAME_HEIGHT - 4,
+                                 2,
+                                 2 + rand() % 32,
+                                 !(rand() % 4 == 0));
     }
     else
     {
@@ -61,5 +58,5 @@ void CheepSpawner::spawnCheep()
 
 void CheepSpawner::nextCheep()
 {
-    iSpawnTime = SDL_GetTicks() + 675 + rand() % 1025;
+    spawnTime = SDL_GetTicks() + 675 + rand() % 1025;
 }

@@ -3,129 +3,111 @@
 
 /* ******************************************** */
 
-Text::Text()
-{
-    rCrop.x = 0;
-    rCrop.y = 0;
-    rCrop.w = 8;
-    rCrop.h = 8;
-
-    rRect.x = 0;
-    rRect.y = 0;
-    rRect.w = 16;
-    rRect.h = 16;
-
-    fontSize = 16;
-    extraLeft = 0;
-    nextExtraLeft = 0;
-}
-
-Text::~Text()
-{
-    delete FONT;
-}
-
-/* ******************************************** */
-
-void Text::Draw(SDL_Renderer* rR, std::string sText, int X, int Y, int fontSizeToUse)
+void Text::Draw(
+    SDL_Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse)
 {
     fontSize = fontSizeToUse;
     extraLeft = 0;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < sText.size(); i++)
+    for (unsigned int i = 0; i < text.size(); i++)
     {
-        rCrop.x = getPos(sText.at(i));
+        crop.x = getPos(text.at(i));
 
-        rRect.x = X + fontSizeToUse * i - extraLeft;
-        rRect.y = Y;
-        rRect.w = fontSizeToUse;
-        rRect.h = fontSizeToUse;
-        FONT->Draw(rR, rCrop, rRect);
+        rect.x = X + fontSizeToUse * i - extraLeft;
+        rect.y = Y;
+        rect.w = fontSizeToUse;
+        rect.h = fontSizeToUse;
+        FONT->Draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
     }
 }
 
-void Text::Draw(SDL_Renderer* rR,
-                std::string sText,
+void Text::Draw(SDL_Renderer& renderer,
+                std::string text,
                 int X,
                 int Y,
                 int fontSizeToUse,
-                int iR,
-                int iG,
-                int iB)
+                int r,
+                int g,
+                int b)
 {
     fontSize = fontSizeToUse;
     extraLeft = 0;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < sText.size(); i++)
+    for (unsigned int i = 0; i < text.size(); i++)
     {
-        SDL_SetTextureColorMod(FONT->getIMG(), iR, iG, iB);
-        rCrop.x = getPos(sText.at(i));
+        SDL_SetTextureColorMod(FONT->getIMG(), r, g, b);
+        crop.x = getPos(text.at(i));
 
-        rRect.x = X + fontSizeToUse * i - extraLeft;
-        rRect.y = Y;
-        rRect.w = fontSizeToUse;
-        rRect.h = fontSizeToUse;
-        FONT->Draw(rR, rCrop, rRect);
+        rect.x = X + fontSizeToUse * i - extraLeft;
+        rect.y = Y;
+        rect.w = fontSizeToUse;
+        rect.h = fontSizeToUse;
+        FONT->Draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
         SDL_SetTextureColorMod(FONT->getIMG(), 255, 255, 255);
     }
 }
 
-void Text::DrawCenterX(
-    SDL_Renderer* rR, std::string sText, int Y, int fontSize, int iR, int iG, int iB)
+void Text::DrawCenterX(SDL_Renderer& renderer,
+                       std::string text,
+                       int Y,
+                       int fontSize,
+                       int r,
+                       int g,
+                       int b)
 {
-    int X = CCFG::GAME_WIDTH / 2 - getTextWidth(sText, fontSize) / 2;
+    int X = CCFG::GAME_WIDTH / 2 - getTextWidth(text, fontSize) / 2;
 
-    Draw(rR, sText, X, Y, fontSize, iR, iG, iB);
+    Draw(renderer, text, X, Y, fontSize, r, g, b);
 }
 
 void Text::Draw(
-    SDL_Renderer* rR, std::string sText, int X, int Y, int iWidth, int iHeight)
+    SDL_Renderer& renderer, std::string text, int X, int Y, int width, int height)
 {
-    for (unsigned int i = 0; i < sText.size(); i++)
+    for (unsigned int i = 0; i < text.size(); i++)
     {
-        rCrop.x = getPos(sText.at(i));
+        crop.x = getPos(text.at(i));
 
-        rRect.x = X + iWidth * i - extraLeft;
-        rRect.y = Y;
-        rRect.w = iWidth;
-        rRect.h = iHeight;
-        FONT->Draw(rR, rCrop, rRect);
+        rect.x = X + width * i - extraLeft;
+        rect.y = Y;
+        rect.w = width;
+        rect.h = height;
+        FONT->Draw(renderer, crop, rect);
     }
 }
 
-void Text::DrawWS(SDL_Renderer* rR,
-                  std::string sText,
+void Text::DrawWS(SDL_Renderer& renderer,
+                  std::string text,
                   int X,
                   int Y,
-                  int iR,
-                  int iG,
-                  int iB,
+                  int r,
+                  int g,
+                  int b,
                   int fontSizeToUse)
 {
     fontSize = fontSizeToUse;
     extraLeft = 0;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < sText.size(); i++)
+    for (unsigned int i = 0; i < text.size(); i++)
     {
         SDL_SetTextureColorMod(FONT->getIMG(), 0, 0, 0);
-        rCrop.x = getPos(sText.at(i));
+        crop.x = getPos(text.at(i));
 
-        rRect.x = X + fontSizeToUse * i - extraLeft - 1;
-        rRect.y = Y + 1;
-        rRect.w = fontSizeToUse;
-        rRect.h = fontSizeToUse;
-        FONT->Draw(rR, rCrop, rRect);
+        rect.x = X + fontSizeToUse * i - extraLeft - 1;
+        rect.y = Y + 1;
+        rect.w = fontSizeToUse;
+        rect.h = fontSizeToUse;
+        FONT->Draw(renderer, crop, rect);
         SDL_SetTextureColorMod(FONT->getIMG(), 255, 255, 255);
-        rRect.x = X + fontSizeToUse * i - extraLeft + 1;
-        rRect.y = Y - 1;
-        FONT->Draw(rR, rCrop, rRect);
+        rect.x = X + fontSizeToUse * i - extraLeft + 1;
+        rect.y = Y - 1;
+        FONT->Draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
     }
@@ -133,32 +115,32 @@ void Text::DrawWS(SDL_Renderer* rR,
 
 /* ******************************************** */
 
-int Text::getTextWidth(std::string sText, int fontSize)
+int Text::getTextWidth(std::string text, int fontSize)
 {
-    int iOutput = sText.size() * fontSize;
+    int output = text.size() * fontSize;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < sText.size(); i++)
+    for (unsigned int i = 0; i < text.size(); i++)
     {
-        checkExtra(sText.at(i));
+        checkExtra(text.at(i));
     }
 
-    iOutput -= nextExtraLeft;
+    output -= nextExtraLeft;
 
-    return iOutput;
+    return output;
 }
 
-int Text::getPos(int iChar)
+int Text::getPos(int character)
 {
-    if (iChar >= 43 && iChar < 91)
+    if (character >= 43 && character < 91)
     {
-        checkExtra(iChar);
-        return (iChar - 43) * rCrop.w + rCrop.w;
+        checkExtra(character);
+        return (character - 43) * crop.w + crop.w;
     }
 
-    if (iChar >= 118 && iChar < 123)
+    if (character >= 118 && character < 123)
     { // v w x y z
-        return (iChar - 70) * rCrop.w + rCrop.w;
+        return (character - 70) * crop.w + crop.w;
     }
 
     return 0;
@@ -166,22 +148,22 @@ int Text::getPos(int iChar)
 
 /* ******************************************** */
 
-void Text::checkExtra(int iChar)
+void Text::checkExtra(int character)
 {
-    switch (iChar)
+    switch (character)
     {
         case 44:
         case 46:
         case 58:
         case 59:
-            nextExtraLeft += 4 * fontSize / rRect.w;
+            nextExtraLeft += 4 * fontSize / rect.w;
             break;
     }
 }
 
 /* ******************************************** */
 
-void Text::setFont(SDL_Renderer* rR, std::string fileName)
+void Text::setFont(SDL_Renderer& renderer, std::string fileName)
 {
-    FONT = new CIMG(fileName, rR);
+    FONT = new CIMG(fileName, renderer);
 }

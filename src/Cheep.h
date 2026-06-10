@@ -5,19 +5,18 @@
 class Cheep : public Minion
 {
 public:
-    Cheep(int iXPos,
-          int iYPos,
+    Cheep(int xPos,
+          int yPos,
           int minionType,
           int moveSpeedToUse,
           bool moveDirectionToUse = false);
-    ~Cheep();
 
     void Update();
-    void Draw(SDL_Renderer* rR, CIMG* iIMG);
+    void Draw(SDL_Renderer& renderer, CIMG* img);
 
     void minionPhysics();
     void collisionWithPlayer(bool TOP);
 
 private:
-    bool moveY, moveYDIR;
+    bool moveY = false, moveYDIR;
 };

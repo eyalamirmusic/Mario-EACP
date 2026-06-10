@@ -47,9 +47,6 @@ public:
         eBossEnd,
     };
 
-    Event();
-    ~Event();
-
     void Normal();
     void end();
 
@@ -57,7 +54,7 @@ public:
 
     // ----- Methods
 
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     void Animation();
     void newLevel();
@@ -65,22 +62,22 @@ public:
     void resetRedraw();
 
 private:
-    bool bState; // true = OLD, false = NEW
-    unsigned int stepID;
+    bool state = true; // true = OLD, false = NEW
+    unsigned int stepID = 0;
 
 public:
-    std::vector<animationType> vOLDDir;
-    std::vector<int> vOLDLength;
+    std::vector<animationType> oldDir;
+    std::vector<int> oldLength;
 
-    std::vector<animationType> vNEWDir;
-    std::vector<int> vNEWLength;
+    std::vector<animationType> newDir;
+    std::vector<int> newLength;
 
     std::vector<int> reDrawX;
     std::vector<int> reDrawY;
 
     eventType eventTypeID;
 
-    int iSpeed;
+    int speed;
 
     int newLevelType;
     int newMapXPos;
@@ -88,12 +85,12 @@ public:
     int newPlayerYPos;
     bool newMoveMap;
 
-    unsigned int iTime;
-    int iDelay;
+    unsigned int time = 0;
+    int delay = 0;
 
     int newCurrentLevel;
     bool inEvent;
-    bool newUnderWater;
+    bool newUnderWater = false;
 
-    bool endGame;
+    bool endGame = false;
 };

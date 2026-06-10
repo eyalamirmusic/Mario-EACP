@@ -6,16 +6,15 @@ class PauseMenu : public Menu
 {
 public:
     PauseMenu();
-    ~PauseMenu();
 
     void Update();
-    void Draw(SDL_Renderer* rR);
+    void Draw(SDL_Renderer& renderer);
 
     void enter();
     void escape();
 
-    void updateActiveButton(int iDir);
+    void updateActiveButton(int dir);
 
 private:
-    SDL_Rect rPause;
+    SDL_Rect pause {220, 140, 360, 142};
 };

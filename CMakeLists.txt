@@ -7,6 +7,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 include(CPM)
 
 find_package(eacp REQUIRED)
+find_package(EADataStructures REQUIRED)
 
 find_package(SDL2 CONFIG REQUIRED)
 find_package(SDL2_image CONFIG REQUIRED)
@@ -29,6 +30,7 @@ res_embed_add(uMario
         CATEGORY Sounds)
 
 target_link_libraries(uMario PRIVATE
+    ea_data_structures
     SDL2::SDL2
     SDL2_image::SDL2_image
     SDL2_mixer::SDL2_mixer)

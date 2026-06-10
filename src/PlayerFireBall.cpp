@@ -3,10 +3,10 @@
 
 /* ******************************************** */
 
-PlayerFireBall::PlayerFireBall(int iXPos, int iYPos, bool moveDirectionToUse)
+PlayerFireBall::PlayerFireBall(int xPos, int yPos, bool moveDirectionToUse)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) iYPos;
+    xPos = (float) xPos;
+    yPos = (float) yPos;
 
     moveDirection = moveDirectionToUse;
 
@@ -16,37 +16,31 @@ PlayerFireBall::PlayerFireBall(int iXPos, int iYPos, bool moveDirectionToUse)
 
     moveSpeed = 14;
 
-    iBlockID = 62;
+    blockID = 62;
 
     jumpState = 2;
 
-    iHitBoxX = 16;
-    iHitBoxY = 16;
-
-    bDestroy = false;
-
-    destroyFrameID = 15;
+    hitBoxX = 16;
+    hitBoxY = 16;
 }
-
-PlayerFireBall::~PlayerFireBall() {}
 
 /* ******************************************** */
 
 void PlayerFireBall::Update()
 {
-    if (bDestroy)
+    if (destroy)
     {
         if (destroyFrameID > 10)
         {
-            iBlockID = 63;
+            blockID = 63;
         }
         else if (destroyFrameID > 5)
         {
-            iBlockID = 64;
+            blockID = 64;
         }
         else if (destroyFrameID > 0)
         {
-            iBlockID = 65;
+            blockID = 65;
         }
         else
         {
@@ -75,17 +69,17 @@ void PlayerFireBall::Update()
         }
         else
         {
-            if (!CCore::getMap()->checkCollisionLB(
-                    (int) fXPos + 2, (int) fYPos + 2, iHitBoxY, true)
-                && !CCore::getMap()->checkCollisionRB(
-                    (int) fXPos - 2, (int) fYPos + 2, iHitBoxX, iHitBoxY, true)
+            if (!CCore::getMap().checkCollisionLB(
+                    (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
+                && !CCore::getMap().checkCollisionRB(
+                    (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true)
                 && !onAnotherMinion)
             {
                 updateYPos(1);
 
                 jumpState = 2;
 
-                if (fYPos >= CCFG::GAME_HEIGHT)
+                if (yPos >= CCFG::GAME_HEIGHT)
                 {
                     minionState = -1;
                 }
@@ -101,22 +95,22 @@ void PlayerFireBall::Update()
     }
 }
 
-void PlayerFireBall::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void PlayerFireBall::Draw(SDL_Renderer& renderer, CIMG* img)
 {
-    if (!bDestroy)
+    if (!destroy)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos,
-                   !moveDirection);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos,
+                  !moveDirection);
     }
     else
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos()
-                       - (moveDirection ? 16 : 0),
-                   (int) fYPos - 8,
-                   !moveDirection);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos()
+                      - (moveDirection ? 16 : 0),
+                  (int) yPos - 8,
+                  !moveDirection);
     }
 }
 
@@ -125,39 +119,39 @@ void PlayerFireBall::updateXPos()
     // ----- LEFT
     if (moveDirection)
     {
-        if (CCore::getMap()->checkCollisionLB(
-                (int) fXPos - moveSpeed, (int) fYPos - 2, iHitBoxY, true)
-            || CCore::getMap()->checkCollisionLT(
-                (int) fXPos - moveSpeed, (int) fYPos + 2, true))
+        if (CCore::getMap().checkCollisionLB(
+                (int) xPos - moveSpeed, (int) yPos - 2, hitBoxY, true)
+            || CCore::getMap().checkCollisionLT(
+                (int) xPos - moveSpeed, (int) yPos + 2, true))
         {
-            bDestroy = true;
+            destroy = true;
             collisionOnlyWithPlayer = true;
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBLOCKHIT);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
-            fXPos -= (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
+            xPos -= (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
         }
     }
     // ----- RIGHT
     else
     {
-        if (CCore::getMap()->checkCollisionRB(
-                (int) fXPos + moveSpeed, (int) fYPos - 2, iHitBoxX, iHitBoxY, true)
-            || CCore::getMap()->checkCollisionRT(
-                (int) fXPos + moveSpeed, (int) fYPos + 2, iHitBoxX, true))
+        if (CCore::getMap().checkCollisionRB(
+                (int) xPos + moveSpeed, (int) yPos - 2, hitBoxX, hitBoxY, true)
+            || CCore::getMap().checkCollisionRT(
+                (int) xPos + moveSpeed, (int) yPos + 2, hitBoxX, true))
         {
-            bDestroy = true;
+            destroy = true;
             collisionOnlyWithPlayer = true;
-            CCFG::getMusic()->PlayChunk(CCFG::getMusic()->cBLOCKHIT);
+            CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
-            fXPos += (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
+            xPos += (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
         }
     }
 
-    if (fXPos < -iHitBoxX)
+    if (xPos < -hitBoxX)
     {
         minionState = -1;
     }
@@ -165,7 +159,7 @@ void PlayerFireBall::updateXPos()
 
 void PlayerFireBall::minionPhysics()
 {
-    if (!bDestroy)
+    if (!destroy)
     {
         Minion::minionPhysics();
     }
@@ -177,7 +171,7 @@ void PlayerFireBall::collisionWithPlayer(bool TOP) {}
 
 void PlayerFireBall::collisionWithAnotherUnit()
 {
-    bDestroy = true;
+    destroy = true;
     collisionOnlyWithPlayer = true;
 }
 

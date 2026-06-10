@@ -3,24 +3,20 @@
 
 /* ******************************************** */
 
-Flower::Flower(int iXPos, int fYPosToUse, int iXToUse, int iYToUse)
+Flower::Flower(int xPos, int yPosToUse, int xToUse, int yToUse)
 {
-    fXPos = (float) iXPos;
-    fYPos = (float) fYPosToUse;
+    xPos = (float) xPos;
+    yPos = (float) yPosToUse;
 
-    iBlockID = 6;
+    blockID = 6;
     moveSpeed = 2;
-    inSpawnState = true;
     minionSpawned = true;
-    inSpawnY = 32;
     moveDirection = false;
     collisionOnlyWithPlayer = true;
 
-    iX = iXToUse;
-    iY = iYToUse;
+    x = xToUse;
+    y = yToUse;
 }
-
-Flower::~Flower() {}
 
 /* ******************************************** */
 
@@ -34,15 +30,15 @@ void Flower::Update()
         }
         else
         {
-            if (fYPos > -5)
+            if (yPos > -5)
             {
                 inSpawnY -= 2;
-                fYPos -= 2;
+                yPos -= 2;
             }
             else
             {
                 inSpawnY -= 1;
-                fYPos -= 1;
+                yPos -= 1;
             }
         }
     }
@@ -53,27 +49,27 @@ bool Flower::updateMinion()
     return minionSpawned;
 }
 
-void Flower::Draw(SDL_Renderer* rR, CIMG* iIMG)
+void Flower::Draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {
-        iIMG->Draw(rR,
-                   (int) fXPos + (int) CCore::getMap()->getXPos(),
-                   (int) fYPos + 2,
-                   false);
+        img->Draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  (int) yPos + 2,
+                  false);
         if (inSpawnState)
         {
             CCore::getMap()
-                ->getBlock(CCore::getMap()->getLevelType() == 0
-                                   || CCore::getMap()->getLevelType() == 4
-                               ? 9
-                               : 56)
+                .getBlock(CCore::getMap().getLevelType() == 0
+                                  || CCore::getMap().getLevelType() == 4
+                              ? 9
+                              : 56)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(rR,
-                       (int) fXPos + (int) CCore::getMap()->getXPos(),
-                       (int) fYPos + (32 - inSpawnY)
-                           - CCore::getMap()->getMapBlock(iX, iY)->getYPos() + 2,
+                ->Draw(renderer,
+                       (int) xPos + (int) CCore::getMap().getXPos(),
+                       (int) yPos + (32 - inSpawnY)
+                           - CCore::getMap().getMapBlock(x, y)->getYPos() + 2,
                        false);
         }
     }
@@ -85,8 +81,8 @@ void Flower::collisionWithPlayer(bool TOP)
 {
     if (!inSpawnState && minionState >= 0)
     {
-        CCore::getMap()->getPlayer()->setPowerLVL(
-            CCore::getMap()->getPlayer()->getPowerLVL() + 1);
+        CCore::getMap().getPlayer().setPowerLVL(
+            CCore::getMap().getPlayer().getPowerLVL() + 1);
         minionState = -1;
     }
 }
