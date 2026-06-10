@@ -5,7 +5,6 @@
 #include "Keys.h"
 #include "Renderer.h"
 #include "Text.h"
-#include "SDL_mixer.h"
 #include "SDL_image.h"
 #include <ResEmbed/ResEmbed.h>
 
@@ -30,7 +29,7 @@ CCore::CCore()
 {
     quitGame = false;
 
-    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER | SDL_INIT_AUDIO);
+    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER);
 
     window = SDL_CreateWindow("uMario - www.LukaszJakowski.pl",
                               SDL_WINDOWPOS_CENTERED,
@@ -59,8 +58,6 @@ CCore::CCore()
 
     mainEvent = new SDL_Event();
     // ----- ICO
-
-    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
     map = new Map(*drawRenderer);
     CCFG::getMM().setActiveOption(*drawRenderer);

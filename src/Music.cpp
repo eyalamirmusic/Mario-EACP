@@ -1,10 +1,12 @@
 #include "Music.h"
 #include "Core.h"
+#include "SDL.h"
 #include "SDL_mixer.h"
 #include <ResEmbed/ResEmbed.h>
 
 Music::Music()
 {
+    SDL_InitSubSystem(SDL_INIT_AUDIO);
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
     // ----- Order must match the eMusic enum (skipping mNOTHING)

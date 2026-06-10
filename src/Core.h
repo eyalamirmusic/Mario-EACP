@@ -4,6 +4,9 @@
 #include "Renderer.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
 
+struct SDL_Window;
+union SDL_Event;
+
 class CCore
 {
 private:

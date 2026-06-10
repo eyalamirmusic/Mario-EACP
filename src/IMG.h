@@ -3,6 +3,8 @@
 #include "Geometry.h"
 #include "header.h"
 
+struct SDL_Texture;
+
 class CIMG
 {
 public:
