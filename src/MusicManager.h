@@ -10,7 +10,7 @@ class MusicManager
 public:
     Mix_Music* loadMusic(std::string fileName);
 
-    void PlayMusic();
+    void playMusic();
 
 private:
     EA::Vector<Mix_Music*> music;

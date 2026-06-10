@@ -2,16 +2,16 @@
 
 #include "Minion.h"
 
-class Squid : public Minion
+class Squid final : public Minion
 {
 public:
     Squid(int xPos, int yPos);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
-    void collisionWithPlayer(bool TOP);
+    void minionPhysics() override;
+    void collisionWithPlayer(bool TOP) override;
 
     void changeBlockID();
 

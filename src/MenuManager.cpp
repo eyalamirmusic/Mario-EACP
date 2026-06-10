@@ -16,73 +16,73 @@ MenuManager::MenuManager()
 
 /* ******************************************** */
 
-void MenuManager::Update()
+void MenuManager::update()
 {
     switch (currentGameState)
     {
         case eMainMenu:
-            mainMenu->Update();
-            CCore::getMap().UpdateBlocks();
+            mainMenu->update();
+            CCore::getMap().updateBlocks();
             break;
         case eGameLoading:
-            loadingMenu->Update();
+            loadingMenu->update();
             break;
         case eGame:
-            CCore::getMap().Update();
-            CCore::getMap().UpdateMinionsCollisions();
-            //le->Update();
+            CCore::getMap().update();
+            CCore::getMap().updateMinionsCollisions();
+            //le->update();
             break;
         case eAbout:
-            CCore::getMap().UpdateMinions();
-            CCore::getMap().UpdateMinionBlokcs();
-            CCore::getMap().UpdateBlocks();
-            aboutMenu->Update();
+            CCore::getMap().updateMinions();
+            CCore::getMap().updateMinionBlocks();
+            CCore::getMap().updateBlocks();
+            aboutMenu->update();
             break;
         case eOptions:
-            optionsMenu->Update();
+            optionsMenu->update();
             break;
         case ePasue:
-            pauseMenu->Update();
+            pauseMenu->update();
             break;
     }
 }
 
-void MenuManager::Draw(SDL_Renderer& renderer)
+void MenuManager::draw(SDL_Renderer& renderer)
 {
     switch (currentGameState)
     {
         case eMainMenu:
-            CCore::getMap().DrawMap(renderer);
-            CCore::getMap().getPlayer().Draw(renderer);
-            CCore::getMap().DrawGameLayout(renderer);
-            mainMenu->Draw(renderer);
+            CCore::getMap().drawMap(renderer);
+            CCore::getMap().getPlayer().draw(renderer);
+            CCore::getMap().drawGameLayout(renderer);
+            mainMenu->draw(renderer);
             break;
         case eGameLoading:
-            loadingMenu->Draw(renderer);
+            loadingMenu->draw(renderer);
             break;
         case eGame:
-            CCore::getMap().Draw(renderer);
-            //le->Draw(renderer);
+            CCore::getMap().draw(renderer);
+            //le->draw(renderer);
             break;
         case eAbout:
-            CCore::getMap().DrawMap(renderer);
-            //CCore::getMap().getPlayer().Draw(renderer);
-            CCore::getMap().DrawMinions(renderer);
-            aboutMenu->Draw(renderer);
+            CCore::getMap().drawMap(renderer);
+            //CCore::getMap().getPlayer().draw(renderer);
+            CCore::getMap().drawMinions(renderer);
+            aboutMenu->draw(renderer);
             break;
         case eOptions:
-            CCore::getMap().DrawMap(renderer);
-            CCore::getMap().DrawMinions(renderer);
-            CCore::getMap().getPlayer().Draw(renderer);
-            CCore::getMap().DrawGameLayout(renderer);
-            optionsMenu->Draw(renderer);
+            CCore::getMap().drawMap(renderer);
+            CCore::getMap().drawMinions(renderer);
+            CCore::getMap().getPlayer().draw(renderer);
+            CCore::getMap().drawGameLayout(renderer);
+            optionsMenu->draw(renderer);
             break;
         case ePasue:
-            CCore::getMap().DrawMap(renderer);
-            CCore::getMap().DrawMinions(renderer);
-            CCore::getMap().getPlayer().Draw(renderer);
-            CCore::getMap().DrawGameLayout(renderer);
-            pauseMenu->Draw(renderer);
+            CCore::getMap().drawMap(renderer);
+            CCore::getMap().drawMinions(renderer);
+            CCore::getMap().getPlayer().draw(renderer);
+            CCore::getMap().drawGameLayout(renderer);
+            pauseMenu->draw(renderer);
             break;
     }
     /* -- CRT EFFECT
@@ -95,7 +95,7 @@ void MenuManager::Draw(SDL_Renderer& renderer)
 		SDL_RenderDrawLine(&renderer, 0, i, CCFG::GAME_WIDTH, i);
 	}*/
 
-    //console->Draw(renderer);
+    //console->draw(renderer);
 }
 
 void MenuManager::setBackgroundColor(SDL_Renderer& renderer)

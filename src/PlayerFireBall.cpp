@@ -26,7 +26,7 @@ PlayerFireBall::PlayerFireBall(int xPos, int yPos, bool moveDirectionToUse)
 
 /* ******************************************** */
 
-void PlayerFireBall::Update()
+void PlayerFireBall::update()
 {
     if (destroy)
     {
@@ -95,18 +95,18 @@ void PlayerFireBall::Update()
     }
 }
 
-void PlayerFireBall::Draw(SDL_Renderer& renderer, CIMG* img)
+void PlayerFireBall::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (!destroy)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos,
                   !moveDirection);
     }
     else
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos()
                       - (moveDirection ? 16 : 0),
                   (int) yPos - 8,
@@ -126,7 +126,7 @@ void PlayerFireBall::updateXPos()
         {
             destroy = true;
             collisionOnlyWithPlayer = true;
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
@@ -143,7 +143,7 @@ void PlayerFireBall::updateXPos()
         {
             destroy = true;
             collisionOnlyWithPlayer = true;
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {

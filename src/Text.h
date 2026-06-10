@@ -12,12 +12,12 @@ private:
     void checkExtra(int character);
 
 public:
-    void Draw(SDL_Renderer& renderer,
+    void draw(SDL_Renderer& renderer,
               std::string text,
               int X,
               int Y,
               int fontSizeToUse = 16);
-    void Draw(SDL_Renderer& renderer,
+    void draw(SDL_Renderer& renderer,
               std::string text,
               int X,
               int Y,
@@ -25,20 +25,20 @@ public:
               int r,
               int g,
               int b);
-    void DrawCenterX(SDL_Renderer& renderer,
+    void drawCenterX(SDL_Renderer& renderer,
                      std::string text,
                      int Y,
                      int fontSize = 16,
                      int r = 255,
                      int g = 255,
                      int b = 255);
-    void Draw(SDL_Renderer& renderer,
+    void draw(SDL_Renderer& renderer,
               std::string text,
               int X,
               int Y,
               int width,
               int height);
-    void DrawWS(SDL_Renderer& renderer,
+    void drawWS(SDL_Renderer& renderer,
                 std::string text,
                 int X,
                 int Y,

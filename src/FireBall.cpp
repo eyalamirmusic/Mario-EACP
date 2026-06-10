@@ -32,7 +32,7 @@ FireBall::FireBall(
 
 /* ******************************************** */
 
-void FireBall::Update()
+void FireBall::update()
 {
     if (moveDirection)
     {
@@ -68,9 +68,9 @@ void FireBall::Update()
     }
 }
 
-void FireBall::Draw(SDL_Renderer& renderer, CIMG* img)
+void FireBall::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
+    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
 }
 
 void FireBall::minionPhysics() {}

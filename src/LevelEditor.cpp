@@ -4,7 +4,7 @@
 
 /* ******************************************** */
 
-void LevelEditor::Update()
+void LevelEditor::update()
 {
     if (CCore::mouseRightPressed)
     {
@@ -25,7 +25,7 @@ void LevelEditor::Update()
     editMap();
 }
 
-void LevelEditor::Draw(SDL_Renderer& renderer)
+void LevelEditor::draw(SDL_Renderer& renderer)
 {
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
@@ -51,7 +51,7 @@ void LevelEditor::Draw(SDL_Renderer& renderer)
             .getBlock(currentBlockID)
             ->getSprite()
             ->getTexture()
-            ->Draw(renderer, block.x, block.y);
+            ->draw(renderer, block.x, block.y);
         SDL_RenderDrawRect(&renderer, &block);
     }
 
@@ -116,7 +116,7 @@ void LevelEditor::drawStruct(SDL_Renderer& renderer)
                 .getBlock(currentBlockID)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(renderer, block.x + i, block.y + j);
+                ->draw(renderer, block.x + i, block.y + j);
         }
     }
 }

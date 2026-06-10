@@ -2,17 +2,17 @@
 
 #include "Minion.h"
 
-class Vine : public Minion
+class Vine final : public Minion
 {
 public:
     Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
 private:
     // -- minionState = 0 VINE START, minionState = 1 VINE END

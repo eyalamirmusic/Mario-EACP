@@ -12,7 +12,7 @@ Bubble::Bubble(int xPosToUse, int yPosToUse)
 
 /* ******************************************** */
 
-void Bubble::Update()
+void Bubble::update()
 {
     if (yPos < CCFG::GAME_HEIGHT - 12 * 32 - 8)
     {
@@ -24,9 +24,9 @@ void Bubble::Update()
     }
 }
 
-void Bubble::Draw(SDL_Renderer& renderer, CIMG* img)
+void Bubble::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
+    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 }
 
 /* ******************************************** */

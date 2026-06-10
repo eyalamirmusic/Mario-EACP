@@ -62,12 +62,12 @@ public:
 
     void changeMusic(bool musicByLevel, bool forceChange);
 
-    void PlayMusic();
-    void PlayMusic(eMusic musicID);
-    void StopMusic();
-    void PauseMusic();
+    void playMusic();
+    void playMusic(eMusic musicID);
+    void stopMusic();
+    void pauseMusic();
 
-    void PlayChunk(eChunk chunkID);
+    void playChunk(eChunk chunkID);
 
     Mix_Music* loadMusic(std::string fileName);
     Mix_Chunk* loadChunk(std::string fileName);

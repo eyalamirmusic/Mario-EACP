@@ -22,7 +22,7 @@ Sprite::Sprite(SDL_Renderer& renderer,
 
 /* ******************************************** */
 
-void Sprite::Update()
+void Sprite::update()
 {
     if (SDL_GetTicks() - delay[currentFrame] > timePassed)
     {

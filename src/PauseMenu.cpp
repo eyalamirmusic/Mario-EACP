@@ -17,9 +17,9 @@ PauseMenu::PauseMenu()
 
 /* ******************************************** */
 
-void PauseMenu::Update() {}
+void PauseMenu::update() {}
 
-void PauseMenu::Draw(SDL_Renderer& renderer)
+void PauseMenu::draw(SDL_Renderer& renderer)
 {
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 235);
@@ -39,12 +39,12 @@ void PauseMenu::Draw(SDL_Renderer& renderer)
     {
         if (i == activeMenuOption)
         {
-            CCFG::getText().DrawCenterX(
+            CCFG::getText().drawCenterX(
                 renderer, mo[i]->getText(), mo[i]->getYPos(), 16, 255, 255, 255);
         }
         else
         {
-            CCFG::getText().DrawCenterX(
+            CCFG::getText().drawCenterX(
                 renderer, mo[i]->getText(), mo[i]->getYPos(), 16, 90, 90, 90);
         }
     }
@@ -61,7 +61,7 @@ void PauseMenu::enter()
     {
         case 0:
             CCFG::getMM().setViewID(CCFG::getMM().eGame);
-            CCFG::getMusic().PlayMusic();
+            CCFG::getMusic().playMusic();
             break;
         case 1:
             CCFG::getMM().getOptions()->setEscapeToMainMenu(false);
@@ -82,7 +82,7 @@ void PauseMenu::enter()
 void PauseMenu::escape()
 {
     CCFG::getMM().setViewID(CCFG::getMM().eGame);
-    CCFG::getMusic().PauseMusic();
+    CCFG::getMusic().pauseMusic();
 }
 
 void PauseMenu::updateActiveButton(int dir)

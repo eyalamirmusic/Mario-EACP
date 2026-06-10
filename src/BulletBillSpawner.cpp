@@ -24,7 +24,7 @@ BulletBillSpawner::BulletBillSpawner(int xPos, int yPos, int minionStateToUse)
 
 /* ******************************************** */
 
-void BulletBillSpawner::Update()
+void BulletBillSpawner::update()
 {
     if (nextBulletBillFrameID <= 0)
     {

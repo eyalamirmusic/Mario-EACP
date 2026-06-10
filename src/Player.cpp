@@ -305,7 +305,7 @@ Player::Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse)
 
 /* ******************************************** */
 
-void Player::Update()
+void Player::update()
 {
     playerPhysics();
     movePlayer();
@@ -833,7 +833,7 @@ void Player::createFireBall()
                 (int) (yPos + getHitBoxY() / 2),
                 !moveDirection);
             nextFireBallFrameID = 16;
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cFIREBALL);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cFIREBALL);
         }
     }
 }
@@ -871,18 +871,18 @@ void Player::startJump(int h)
             setMarioSpriteID(8);
             swimingAnimation();
         }
-        CCFG::getMusic().PlayChunk(CCFG::getMusic().cSWIM);
+        CCFG::getMusic().playChunk(CCFG::getMusic().cSWIM);
     }
 
     if (h > 1)
     {
         if (powerLVL == 0)
         {
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cJUMP);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cJUMP);
         }
         else
         {
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cJUMPBIG);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cJUMPBIG);
         }
     }
 
@@ -1400,11 +1400,11 @@ Vector2 Player::getBlockRT(float nX, float nY)
 
 /* ******************************************** */
 
-void Player::Draw(SDL_Renderer& renderer)
+void Player::draw(SDL_Renderer& renderer)
 {
     if (!inLevelDownAnimation || CCore::getMap().getInEvent())
     {
-        mario[getMarioSpriteID()]->getTexture()->Draw(
+        mario[getMarioSpriteID()]->getTexture()->draw(
             renderer,
             (int) xPos,
             (int) yPos + (CCore::getMap().getInEvent() ? 0 : 2),
@@ -1419,7 +1419,7 @@ void Player::Draw(SDL_Renderer& renderer)
                : inLevelDownAnimationFrameID > 30 ? 13
                                                   : 14))
         {
-            mario[getMarioSpriteID()]->getTexture()->Draw(
+            mario[getMarioSpriteID()]->getTexture()->draw(
                 renderer,
                 (int) xPos,
                 (int) yPos + (CCore::getMap().getInEvent() ? 0 : 2),
@@ -1571,7 +1571,7 @@ void Player::setPowerLVL(int powerLVLToUse)
     {
         if (powerLVL < powerLVLToUse)
         {
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMMEAT);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMMEAT);
             setScore(getScore() + 1000);
             CCore::getMap().addPoints(
                 (int) (xPos - CCore::getMap().getXPos() + getHitBoxX() / 2),
@@ -1587,7 +1587,7 @@ void Player::setPowerLVL(int powerLVLToUse)
         }
         else if (powerLVL > 0)
         {
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSHRINK);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cSHRINK);
             inLevelDownAnimation = true;
             inLevelDownAnimationFrameID = 180;
             inLevelAnimation = true;
@@ -1605,7 +1605,7 @@ void Player::setPowerLVL(int powerLVLToUse)
             "1UP",
             10,
             14);
-        CCFG::getMusic().PlayChunk(CCFG::getMusic().cONEUP);
+        CCFG::getMusic().playChunk(CCFG::getMusic().cONEUP);
     }
 }
 
@@ -1629,7 +1629,7 @@ void Player::setStarEffect(bool starEffectToUse)
 {
     if (starEffectToUse && starEffect != starEffectToUse)
     {
-        CCFG::getMusic().PlayMusic(CCFG::getMusic().mSTAR);
+        CCFG::getMusic().playMusic(CCFG::getMusic().mSTAR);
     }
     starEffect = starEffectToUse;
     unKillAble = starEffectToUse;

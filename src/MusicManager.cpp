@@ -8,7 +8,7 @@
 
 /* ******************************************** */
 
-void MusicManager::PlayMusic()
+void MusicManager::playMusic()
 {
     music.add(Mix_LoadMUS("files/sounds/overworld.wav"));
     music.add(Mix_LoadMUS("files/sounds/overworld.wav"));

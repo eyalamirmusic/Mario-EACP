@@ -24,7 +24,7 @@ Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
 
 /* ******************************************** */
 
-void Plant::Update()
+void Plant::update()
 {
     lockPlant = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
                     >= xPos - 48
@@ -75,9 +75,9 @@ void Plant::Update()
     }
 }
 
-void Plant::Draw(SDL_Renderer& renderer, CIMG* img)
+void Plant::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer,
+    img->draw(renderer,
               (int) (xPos + CCore::getMap().getXPos()) - 2,
               (int) yPos - 6,
               false);
@@ -88,7 +88,7 @@ void Plant::Draw(SDL_Renderer& renderer, CIMG* img)
         {
             CCore::getMap()
                 .getBlock(CCore::getMap().getMapBlock(X + j, Y - i)->getBlockID())
-                ->Draw(renderer,
+                ->draw(renderer,
                        (int) ((X + j) * 32 + CCore::getMap().getXPos()),
                        CCFG::GAME_HEIGHT - 32 * (Y - i) - 16);
         }

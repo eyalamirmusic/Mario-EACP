@@ -17,12 +17,12 @@ Texture::~Texture()
 
 /* ******************************************** */
 
-void Texture::Draw()
+void Texture::draw()
 {
-    Texture::Draw(0, 0);
+    Texture::draw(0, 0);
 }
 
-void Texture::Draw(int, int) {}
+void Texture::draw(int, int) {}
 
 /* ******************************************** */
 

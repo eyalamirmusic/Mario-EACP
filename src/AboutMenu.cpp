@@ -17,7 +17,7 @@ AboutMenu::AboutMenu()
 
 /* ******************************************** */
 
-void AboutMenu::Update()
+void AboutMenu::update()
 {
     if (SDL_GetTicks() >= time + 35)
     {
@@ -105,26 +105,26 @@ void AboutMenu::Update()
     //CCore::getMap().getPlayer().setXPos((float)CCore::getMap().getPlayer().getXPos() + 4 * (moveDirection ? -1 : 1));
 }
 
-void AboutMenu::Draw(SDL_Renderer& renderer)
+void AboutMenu::draw(SDL_Renderer& renderer)
 {
-    CCFG::getText().DrawWS(
+    CCFG::getText().drawWS(
         renderer, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);
-    CCFG::getText().DrawWS(renderer, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
+    CCFG::getText().drawWS(renderer, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
 
-    CCFG::getText().DrawWS(renderer, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);
-    CCFG::getText().DrawWS(
+    CCFG::getText().drawWS(renderer, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);
+    CCFG::getText().drawWS(
         renderer, "UNIWERSYTET SLASKI W KATOWICACH", 150, 206, 0, 0, 0);
-    CCFG::getText().DrawWS(renderer, "MAJ 2014", 150, 224, 0, 0, 0);
+    CCFG::getText().drawWS(renderer, "MAJ 2014", 150, 224, 0, 0, 0);
 
-    CCFG::getText().DrawWS(renderer, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
+    CCFG::getText().drawWS(renderer, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
 
     for (int i = 0; i < mo.size(); i++)
     {
-        CCFG::getText().DrawWS(
+        CCFG::getText().drawWS(
             renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos(), 0, 0, 0);
     }
 
-    CCFG::getMM().getActiveOption()->Draw(renderer,
+    CCFG::getMM().getActiveOption()->draw(renderer,
                                           mo[activeMenuOption]->getXPos() - 32,
                                           mo[activeMenuOption]->getYPos());
 }
@@ -136,7 +136,7 @@ void AboutMenu::enter()
     CCFG::getMM().resetActiveOptionID(CCFG::getMM().eMainMenu);
     CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
     reset();
-    CCFG::getMusic().StopMusic();
+    CCFG::getMusic().stopMusic();
 }
 
 /* ******************************************** */

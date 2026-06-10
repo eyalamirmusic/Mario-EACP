@@ -14,7 +14,7 @@ BlockDebris::BlockDebris(int xPos, int yPos)
 
 /* ******************************************** */
 
-void BlockDebris::Update()
+void BlockDebris::update()
 {
     ++frameID;
 
@@ -57,7 +57,7 @@ void BlockDebris::Update()
     }
 }
 
-void BlockDebris::Draw(SDL_Renderer& renderer)
+void BlockDebris::draw(SDL_Renderer& renderer)
 {
     CCore::getMap()
         .getBlock(CCore::getMap().getLevelType() == 0
@@ -67,7 +67,7 @@ void BlockDebris::Draw(SDL_Renderer& renderer)
                                                         : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(renderer,
+        ->draw(renderer,
                positionL->getX() + (int) CCore::getMap().getXPos(),
                positionL->getY(),
                rotate);
@@ -79,7 +79,7 @@ void BlockDebris::Draw(SDL_Renderer& renderer)
                                                         : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(renderer,
+        ->draw(renderer,
                positionR->getX() + (int) CCore::getMap().getXPos(),
                positionR->getY(),
                rotate);
@@ -91,7 +91,7 @@ void BlockDebris::Draw(SDL_Renderer& renderer)
                                                         : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(renderer,
+        ->draw(renderer,
                positionL2->getX() + (int) CCore::getMap().getXPos(),
                positionL2->getY(),
                rotate);
@@ -103,7 +103,7 @@ void BlockDebris::Draw(SDL_Renderer& renderer)
                                                         : 66)
         ->getSprite()
         ->getTexture()
-        ->Draw(renderer,
+        ->draw(renderer,
                positionR2->getX() + (int) CCore::getMap().getXPos(),
                positionR2->getY(),
                rotate);

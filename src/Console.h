@@ -6,7 +6,7 @@
 class Console
 {
 public:
-    void Draw(SDL_Renderer& renderer);
+    void draw(SDL_Renderer& renderer);
 
     void print(int);
     void print(std::string text);

@@ -20,7 +20,7 @@ Flower::Flower(int xPos, int yPosToUse, int xToUse, int yToUse)
 
 /* ******************************************** */
 
-void Flower::Update()
+void Flower::update()
 {
     if (inSpawnState)
     {
@@ -49,11 +49,11 @@ bool Flower::updateMinion()
     return minionSpawned;
 }
 
-void Flower::Draw(SDL_Renderer& renderer, CIMG* img)
+void Flower::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos + 2,
                   false);
@@ -66,7 +66,7 @@ void Flower::Draw(SDL_Renderer& renderer, CIMG* img)
                               : 56)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(renderer,
+                ->draw(renderer,
                        (int) xPos + (int) CCore::getMap().getXPos(),
                        (int) yPos + (32 - inSpawnY)
                            - CCore::getMap().getMapBlock(x, y)->getYPos() + 2,

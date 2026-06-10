@@ -3,7 +3,7 @@
 
 /* ******************************************** */
 
-void Event::Draw(SDL_Renderer& renderer)
+void Event::draw(SDL_Renderer& renderer)
 {
     for (int i = 0; i < reDrawX.size(); i++)
     {
@@ -12,7 +12,7 @@ void Event::Draw(SDL_Renderer& renderer)
                 .getBlock(CCore::getMap()
                               .getMapBlock(reDrawX[i], reDrawY[i])
                               ->getBlockID())
-                ->Draw(renderer,
+                ->draw(renderer,
                        32 * reDrawX[i] + (int) CCore::getMap().getXPos(),
                        CCFG::GAME_HEIGHT - 32 * reDrawY[i] - 16);
     }
@@ -20,33 +20,33 @@ void Event::Draw(SDL_Renderer& renderer)
 
 /* ******************************************** */
 
-void Event::Animation()
+void Event::animation()
 {
     switch (eventTypeID)
     {
         case eNormal:
         {
-            Normal();
+            normal();
             break;
         }
         case eEnd:
         {
-            Normal();
+            normal();
             end();
             break;
         }
         case eBossEnd:
         {
-            Normal();
+            normal();
             break;
         }
         default:
-            Normal();
+            normal();
             break;
     }
 }
 
-void Event::Normal()
+void Event::normal()
 {
     if (state)
     {
@@ -114,16 +114,16 @@ void Event::Normal()
                                 CCore::getMap().getPlayer().getScore() + 50);
                             if (CCFG::getMusic().musicStopped)
                             {
-                                CCFG::getMusic().PlayMusic(
+                                CCFG::getMusic().playMusic(
                                     CCFG::getMusic().mSCORERING);
                             }
                         }
                         else
                         {
                             oldLength[stepID] = 0;
-                            CCFG::getMusic().StopMusic();
+                            CCFG::getMusic().stopMusic();
                         }
-                        CCore::getMap().getFlag()->UpdateCastleFlag();
+                        CCore::getMap().getFlag()->updateCastleFlag();
                         break;
                     case eDEATHNOTHING:
                         oldLength[stepID] -= speed;
@@ -148,7 +148,7 @@ void Event::Normal()
                         CCore::getMap().getPlayer().setXPos(
                             (float) CCore::getMap().getPlayer().getXPos() + speed);
                         oldLength[stepID] -= 1;
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cPIPE);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cPIPE);
                         break;
                     case eLOADINGMENU:
                         oldLength[stepID] -= 1;
@@ -177,7 +177,7 @@ void Event::Normal()
                             CCFG::getMM().getLoadingMenu()->updateTime();
                             CCFG::getMM().setViewID(CCFG::getMM().eGameLoading);
 
-                            CCFG::getMusic().PlayChunk(CCFG::getMusic().cGAMEOVER);
+                            CCFG::getMusic().playChunk(CCFG::getMusic().cGAMEOVER);
                         }
                         break;
                     case eBOSSEND1:
@@ -192,7 +192,7 @@ void Event::Normal()
                         }
                         //CCore::getMap().getMapBlock(CCore::getMap().getBlockIDX((int)(CCore::getMap().getPlayer().getXPos() + CCore::getMap().getPlayer().getHitBoxX()/2 - CCore::getMap().getXPos()) + oldLength[stepID] - 1), 6)->setBlockID(0);
                         CCore::getMap().clearPlatforms();
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBRIDGEBREAK);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
                         oldLength[stepID] = 0;
                         CCore::getMap().getPlayer().setMoveDirection(false);
                         break;
@@ -217,7 +217,7 @@ void Event::Normal()
                                 break;
                             }
                         }
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBRIDGEBREAK);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
                         oldLength[stepID] = 0;
                         break;
                     case eBOSSEND3:
@@ -231,12 +231,12 @@ void Event::Normal()
                             }
                         }
                         //CCore::getMap().getMapBlock(CCore::getMap().getBlockIDX((int)(CCore::getMap().getPlayer().getXPos() + CCore::getMap().getPlayer().getHitBoxX()/2 - CCore::getMap().getXPos())) - oldLength[stepID], 4)->setBlockID(0);
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBRIDGEBREAK);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
                         CCore::getMap().getPlayer().setMoveDirection(true);
                         oldLength[stepID] = 0;
                         break;
                     case eBOSSEND4:
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBOWSERFALL);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cBOWSERFALL);
                         oldLength[stepID] = 0;
                         break;
                     case eBOTRIGHTBOSS: // BOT & RIGHT
@@ -373,7 +373,7 @@ void Event::Normal()
                         break;
                     case ePLAYPIPETOP:
                         newLength[stepID] -= 1;
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cPIPE);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cPIPE);
                         break;
                     case eNOTHING: // NOTHING YAY
                         newLength[stepID] -= 1;
@@ -416,7 +416,7 @@ void Event::end()
     if (CCore::getMap().getFlag() != NULL
         && CCore::getMap().getFlag()->yPos < CCFG::GAME_HEIGHT - 16 - 3 * 32 - 4)
     {
-        CCore::getMap().getFlag()->Update();
+        CCore::getMap().getFlag()->update();
     }
 }
 

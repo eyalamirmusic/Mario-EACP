@@ -65,7 +65,7 @@ CCore::CCore()
     CCFG::getMM().setActiveOption(*renderer);
     CCFG::getSMBLOGO().setIMG("super_mario_bros", *renderer);
 
-    CCFG::getMusic().PlayMusic();
+    CCFG::getMusic().playMusic();
 
     keyMenuPressed = movePressed = keyS = keyW = keyA = keyD = keyShift = false;
 
@@ -99,10 +99,10 @@ void CCore::mainLoop()
         CCFG::getMM().setBackgroundColor(*renderer);
         SDL_RenderFillRect(renderer, NULL);
 
-        Input();
-        MouseInput();
-        Update();
-        Draw();
+        input();
+        mouseInput();
+        update();
+        draw();
 
         SDL_RenderPresent(renderer);
 
@@ -113,7 +113,7 @@ void CCore::mainLoop()
     }
 }
 
-void CCore::Input()
+void CCore::input()
 {
     switch (CCFG::getMM().getViewID())
     {
@@ -121,7 +121,7 @@ void CCore::Input()
         case 7:
             if (!map->getInEvent())
             {
-                InputPlayer();
+                inputPlayer();
             }
             else
             {
@@ -129,12 +129,12 @@ void CCore::Input()
             }
             break;
         default:
-            InputMenu();
+            inputMenu();
             break;
     }
 }
 
-void CCore::InputMenu()
+void CCore::inputMenu()
 {
     if (mainEvent->type == SDL_KEYDOWN)
     {
@@ -215,7 +215,7 @@ void CCore::InputMenu()
     }
 }
 
-void CCore::InputPlayer()
+void CCore::inputPlayer()
 {
     if (mainEvent->type == SDL_WINDOWEVENT)
     {
@@ -224,8 +224,8 @@ void CCore::InputPlayer()
             case SDL_WINDOWEVENT_FOCUS_LOST:
                 CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
                 CCFG::getMM().setViewID(CCFG::getMM().ePasue);
-                CCFG::getMusic().PlayChunk(CCFG::getMusic().cPASUE);
-                CCFG::getMusic().PauseMusic();
+                CCFG::getMusic().playChunk(CCFG::getMusic().cPASUE);
+                CCFG::getMusic().pauseMusic();
                 break;
         }
     }
@@ -344,8 +344,8 @@ void CCore::InputPlayer()
                 {
                     CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
                     CCFG::getMM().setViewID(CCFG::getMM().ePasue);
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cPASUE);
-                    CCFG::getMusic().PauseMusic();
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cPASUE);
+                    CCFG::getMusic().pauseMusic();
                     keyMenuPressed = true;
                 }
                 break;
@@ -390,7 +390,7 @@ void CCore::InputPlayer()
     }
 }
 
-void CCore::MouseInput()
+void CCore::mouseInput()
 {
     switch (mainEvent->type)
     {
@@ -442,14 +442,14 @@ void CCore::resetKeys()
         keyShift = keyAPressed = keyDPressed = false;
 }
 
-void CCore::Update()
+void CCore::update()
 {
-    CCFG::getMM().Update();
+    CCFG::getMM().update();
 }
 
-void CCore::Draw()
+void CCore::draw()
 {
-    CCFG::getMM().Draw(*renderer);
+    CCFG::getMM().draw(*renderer);
 }
 
 /* ******************************************** */

@@ -2,21 +2,21 @@
 
 #include "Minion.h"
 
-class Star : public Minion
+class Star final : public Minion
 {
 public:
     Star(int xPos, int yPos, int xToUse, int yToUse);
 
-    void Update();
-    bool updateMinion();
+    void update() override;
+    bool updateMinion() override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
-    void setMinionState(int minionState);
+    void setMinionState(int minionState) override;
 
 private:
     bool inSpawnState = true;

@@ -5,8 +5,8 @@
 class LevelEditor
 {
 public:
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update();
+    void draw(SDL_Renderer& renderer);
 
     void mouseWheel(int Y);
 

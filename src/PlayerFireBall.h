@@ -2,25 +2,25 @@
 
 #include "Minion.h"
 
-class PlayerFireBall : public Minion
+class PlayerFireBall final : public Minion
 {
 public:
     PlayerFireBall(int X, int Y, bool moveDirectionToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void updateXPos();
+    void updateXPos() override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
-    void collisionWithAnotherUnit();
+    void collisionWithAnotherUnit() override;
 
-    void collisionEffect();
+    void collisionEffect() override;
 
-    void setMinionState(int minionState);
+    void setMinionState(int minionState) override;
 
 private:
     bool destroy = false;

@@ -2,19 +2,19 @@
 
 #include "Menu.h"
 
-class OptionsMenu : public Menu
+class OptionsMenu final : public Menu
 {
 public:
     OptionsMenu();
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update() override;
+    void draw(SDL_Renderer& renderer) override;
 
     void enter();
     void escape();
     void setKey(int keyID);
 
-    void updateActiveButton(int dir);
+    void updateActiveButton(int dir) override;
 
     void updateVolumeRect();
 

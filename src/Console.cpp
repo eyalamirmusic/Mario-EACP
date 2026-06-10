@@ -3,7 +3,7 @@
 
 /* ******************************************** */
 
-void Console::Draw(SDL_Renderer& renderer)
+void Console::draw(SDL_Renderer& renderer)
 {
     if (lines.size() > 0)
     {
@@ -16,7 +16,7 @@ void Console::Draw(SDL_Renderer& renderer)
 
         for (int i = lines.size() - 1, j = 0; i >= 0; i--, j++)
         {
-            CCFG::getText().Draw(renderer,
+            CCFG::getText().draw(renderer,
                                  lines[i],
                                  rect.x + rect.w - 5
                                      - CCFG::getText().getTextWidth(lines[i], 8),

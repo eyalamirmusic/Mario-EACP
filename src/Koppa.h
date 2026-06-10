@@ -2,7 +2,7 @@
 
 #include "Minion.h"
 
-class Koppa : public Minion
+class Koppa final : public Minion
 {
 public:
     Koppa(int x,
@@ -11,16 +11,16 @@ public:
           bool moveDirectionToUse,
           int blockIDToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
-    void updateXPos();
+    void minionPhysics() override;
+    void updateXPos() override;
 
-    void collisionWithPlayer(bool TOP);
-    void collisionEffect();
+    void collisionWithPlayer(bool TOP) override;
+    void collisionEffect() override;
 
-    void setMinionState(int minionStateToUse);
+    void setMinionState(int minionStateToUse) override;
 
     void setMinion();
 

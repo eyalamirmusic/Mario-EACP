@@ -26,8 +26,8 @@ public:
         //eLevelEditor,
     };
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update();
+    void draw(SDL_Renderer& renderer);
 
     void setBackgroundColor(SDL_Renderer& renderer);
 

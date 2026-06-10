@@ -2,11 +2,11 @@
 
 #include "Menu.h"
 
-class LoadingMenu : public Menu
+class LoadingMenu final : public Menu
 {
 public:
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update() override;
+    void draw(SDL_Renderer& renderer) override;
 
     void updateTime();
 

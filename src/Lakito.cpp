@@ -27,7 +27,7 @@ Lakito::Lakito(int xPos, int yPos, int maxXPosToUse)
 
 /* ******************************************** */
 
-void Lakito::Update()
+void Lakito::update()
 {
     if (minionState == -2)
     {
@@ -133,18 +133,18 @@ void Lakito::Update()
     }
 }
 
-void Lakito::Draw(SDL_Renderer& renderer, CIMG* img)
+void Lakito::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos - 16,
                   !moveDirection);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos - 16);
     }
 }

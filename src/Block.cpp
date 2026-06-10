@@ -21,9 +21,9 @@ Block::Block(int blockIDToUse,
 
 /* ******************************************** */
 
-void Block::Draw(SDL_Renderer& renderer, int offsetX, int offsetY)
+void Block::draw(SDL_Renderer& renderer, int offsetX, int offsetY)
 {
-    sprite->getTexture()->Draw(renderer, offsetX, offsetY);
+    sprite->getTexture()->draw(renderer, offsetX, offsetY);
 }
 
 /* ******************************************** */

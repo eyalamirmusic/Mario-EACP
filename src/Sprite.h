@@ -14,7 +14,7 @@ public:
            EA::Vector<unsigned int> delayToUse,
            bool rotateToUse);
 
-    void Update();
+    void update();
 
     /* ----- get & set ----- */
     CIMG* getTexture();

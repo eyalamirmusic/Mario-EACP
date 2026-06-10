@@ -2,17 +2,17 @@
 
 #include "Minion.h"
 
-class UpFire : public Minion
+class UpFire final : public Minion
 {
 public:
     UpFire(int xPos, int yJumpToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
 private:
     // moveDirection true = TOP, false = BOT

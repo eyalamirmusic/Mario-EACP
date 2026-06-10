@@ -2,14 +2,14 @@
 
 #include "Minion.h"
 
-class BulletBillSpawner : public Minion
+class BulletBillSpawner final : public Minion
 {
 public:
     BulletBillSpawner(int xPos, int yPos, int minionStateToUse);
 
-    void Update();
+    void update() override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
 private:
     int nextBulletBillFrameID = 12;

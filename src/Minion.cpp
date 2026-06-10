@@ -3,14 +3,14 @@
 
 /* ******************************************** */
 
-void Minion::Update() {}
-void Minion::Draw(SDL_Renderer&, CIMG*) {}
+void Minion::update() {}
+void Minion::draw(SDL_Renderer&, CIMG*) {}
 
 bool Minion::updateMinion()
 {
     if (!minionSpawned)
     {
-        Spawn();
+        spawn();
     }
     else
     {
@@ -96,7 +96,7 @@ void Minion::updateXPos()
             if (killOtherUnits && xPos > -CCore::getMap().getXPos() - 64
                 && xPos < -CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 64
                               + hitBoxX)
-                CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
+                CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
@@ -115,7 +115,7 @@ void Minion::updateXPos()
             if (killOtherUnits && xPos > -CCore::getMap().getXPos() - 64
                 && xPos < -CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 64
                               + hitBoxX)
-                CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
+                CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
         }
         else
         {
@@ -187,7 +187,7 @@ void Minion::lockMinion() {}
 
 /* ******************************************** */
 
-void Minion::Spawn()
+void Minion::spawn()
 {
     if ((xPos >= -CCore::getMap().getXPos()
          && xPos <= -CCore::getMap().getXPos() + CCFG::GAME_WIDTH)
@@ -283,7 +283,7 @@ void Minion::setMinionState(int minionStateToUse)
         yPos -= hitBoxY / 4;
         points(200);
         collisionOnlyWithPlayer = true;
-        CCFG::getMusic().PlayChunk(CCFG::getMusic().cSHOT);
+        CCFG::getMusic().playChunk(CCFG::getMusic().cSHOT);
     }
 }
 

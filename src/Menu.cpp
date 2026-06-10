@@ -3,17 +3,17 @@
 
 /* ******************************************** */
 
-void Menu::Update() {}
+void Menu::update() {}
 
-void Menu::Draw(SDL_Renderer& renderer)
+void Menu::draw(SDL_Renderer& renderer)
 {
     for (int i = 0; i < mo.size(); i++)
     {
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos());
     }
 
-    CCFG::getMM().getActiveOption()->Draw(renderer,
+    CCFG::getMM().getActiveOption()->draw(renderer,
                                           mo[activeMenuOption]->getXPos() - 32,
                                           mo[activeMenuOption]->getYPos());
 }

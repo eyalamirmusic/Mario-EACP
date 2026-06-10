@@ -33,12 +33,12 @@ BulletBill::BulletBill(int xPos, int yPos, bool, int minionStateToUse)
                     ? 303 * 32
                     : CCore::getMap().getMapWidth() * 32; // -- MAX X
 
-    CCFG::getMusic().PlayChunk(CCFG::getMusic().cBULLETBILL);
+    CCFG::getMusic().playChunk(CCFG::getMusic().cBULLETBILL);
 }
 
 /* ******************************************** */
 
-void BulletBill::Update()
+void BulletBill::update()
 {
     if (minionState != -2)
     {
@@ -55,23 +55,23 @@ void BulletBill::Update()
     }
 }
 
-void BulletBill::Draw(SDL_Renderer& renderer, CIMG* img)
+void BulletBill::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos + 2,
                   moveDirection);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos);
     }
 
     if (minionState == 0)
-        CCore::getMap().getBlock(145)->getSprite()->getTexture()->Draw(
+        CCore::getMap().getBlock(145)->getSprite()->getTexture()->draw(
             renderer,
             (int) (currentJumpSpeed * 32 + CCore::getMap().getXPos()),
             (int) (CCFG::GAME_HEIGHT - 16 - currentFallingSpeed * 32) + 32);

@@ -3,7 +3,7 @@
 
 /* ******************************************** */
 
-void Text::Draw(
+void Text::draw(
     SDL_Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse)
 {
     fontSize = fontSizeToUse;
@@ -18,13 +18,13 @@ void Text::Draw(
         rect.y = Y;
         rect.w = fontSizeToUse;
         rect.h = fontSizeToUse;
-        FONT->Draw(renderer, crop, rect);
+        FONT->draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
     }
 }
 
-void Text::Draw(SDL_Renderer& renderer,
+void Text::draw(SDL_Renderer& renderer,
                 std::string text,
                 int X,
                 int Y,
@@ -46,14 +46,14 @@ void Text::Draw(SDL_Renderer& renderer,
         rect.y = Y;
         rect.w = fontSizeToUse;
         rect.h = fontSizeToUse;
-        FONT->Draw(renderer, crop, rect);
+        FONT->draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
         SDL_SetTextureColorMod(FONT->getIMG(), 255, 255, 255);
     }
 }
 
-void Text::DrawCenterX(SDL_Renderer& renderer,
+void Text::drawCenterX(SDL_Renderer& renderer,
                        std::string text,
                        int Y,
                        int fontSize,
@@ -63,10 +63,10 @@ void Text::DrawCenterX(SDL_Renderer& renderer,
 {
     int X = CCFG::GAME_WIDTH / 2 - getTextWidth(text, fontSize) / 2;
 
-    Draw(renderer, text, X, Y, fontSize, r, g, b);
+    draw(renderer, text, X, Y, fontSize, r, g, b);
 }
 
-void Text::Draw(
+void Text::draw(
     SDL_Renderer& renderer, std::string text, int X, int Y, int width, int height)
 {
     for (int i = 0; i < (int) text.size(); i++)
@@ -77,11 +77,11 @@ void Text::Draw(
         rect.y = Y;
         rect.w = width;
         rect.h = height;
-        FONT->Draw(renderer, crop, rect);
+        FONT->draw(renderer, crop, rect);
     }
 }
 
-void Text::DrawWS(SDL_Renderer& renderer,
+void Text::drawWS(SDL_Renderer& renderer,
                   std::string text,
                   int X,
                   int Y,
@@ -103,11 +103,11 @@ void Text::DrawWS(SDL_Renderer& renderer,
         rect.y = Y + 1;
         rect.w = fontSizeToUse;
         rect.h = fontSizeToUse;
-        FONT->Draw(renderer, crop, rect);
+        FONT->draw(renderer, crop, rect);
         SDL_SetTextureColorMod(FONT->getIMG(), 255, 255, 255);
         rect.x = X + fontSizeToUse * i - extraLeft + 1;
         rect.y = Y - 1;
-        FONT->Draw(renderer, crop, rect);
+        FONT->draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
     }

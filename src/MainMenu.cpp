@@ -15,20 +15,20 @@ MainMenu::MainMenu()
 
 /* ******************************************** */
 
-void MainMenu::Update()
+void MainMenu::update()
 {
-    CCFG::getMusic().StopMusic();
+    CCFG::getMusic().stopMusic();
 
-    Menu::Update();
+    Menu::update();
 }
 
-void MainMenu::Draw(SDL_Renderer& renderer)
+void MainMenu::draw(SDL_Renderer& renderer)
 {
-    CCFG::getSMBLOGO().Draw(renderer, 80, 48);
-    Menu::Draw(renderer);
-    CCFG::getText().Draw(
+    CCFG::getSMBLOGO().draw(renderer, 80, 48);
+    Menu::draw(renderer);
+    CCFG::getText().draw(
         renderer, "WWW.LUKASZJAKOWSKI.PL", 4, CCFG::GAME_HEIGHT - 4 - 8, 8, 0, 0, 0);
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          "WWW.LUKASZJAKOWSKI.PL",
                          5,
                          CCFG::GAME_HEIGHT - 5 - 8,
@@ -53,7 +53,7 @@ void MainMenu::Draw(SDL_Renderer& renderer)
         selectWorldRect.h += 2;
         selectWorldRect.w += 2;
 
-        CCFG::getText().Draw(renderer,
+        CCFG::getText().draw(renderer,
                              "SELECT WORLD",
                              selectWorldRect.x + selectWorldRect.w / 2
                                  - CCFG::getText().getTextWidth("SELECT WORLD") / 2,
@@ -67,7 +67,7 @@ void MainMenu::Draw(SDL_Renderer& renderer)
         {
             if (i == activeWorldID)
             {
-                CCFG::getText().Draw(renderer,
+                CCFG::getText().draw(renderer,
                                      std::to_string(i + 1) + "-"
                                          + std::to_string(activeSecondWorldID + 1),
                                      selectWorldRect.x + 16 * (i + 1) + 16 * i
@@ -82,15 +82,15 @@ void MainMenu::Draw(SDL_Renderer& renderer)
 
                 /*for(int j = 0; j < 4; j++) {
 					if(j == activeSecondWorldID) {
-						CCFG::getText().Draw(renderer, std::to_string(j + 1), selectWorldRect.x + 16*(i + 1) + 16*i, selectWorldRect.y + 40 + 24*j, 16, 255, 255, 255);
+						CCFG::getText().draw(renderer, std::to_string(j + 1), selectWorldRect.x + 16*(i + 1) + 16*i, selectWorldRect.y + 40 + 24*j, 16, 255, 255, 255);
 					} else {
-						CCFG::getText().Draw(renderer, std::to_string(j + 1), selectWorldRect.x + 16*(i + 1) + 16*i, selectWorldRect.y + 40 + 24*j, 16, 90, 90, 90);
+						CCFG::getText().draw(renderer, std::to_string(j + 1), selectWorldRect.x + 16*(i + 1) + 16*i, selectWorldRect.y + 40 + 24*j, 16, 90, 90, 90);
 					}
 				}*/
             }
             else
             {
-                CCFG::getText().Draw(renderer,
+                CCFG::getText().draw(renderer,
                                      std::to_string(i + 1),
                                      selectWorldRect.x + 16 * (i + 1) + 16 * i
                                          + extraX,
@@ -139,7 +139,7 @@ void MainMenu::enter()
         case 2:
             CCFG::getMM().getAboutMenu()->updateTime();
             CCFG::getMM().setViewID(CCFG::getMM().eAbout);
-            CCFG::getMusic().PlayMusic(CCFG::getMusic().mOVERWORLD);
+            CCFG::getMusic().playMusic(CCFG::getMusic().mOVERWORLD);
             break;
     }
 }

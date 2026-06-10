@@ -20,7 +20,7 @@ OptionsMenu::OptionsMenu()
 
 /* ******************************************** */
 
-void OptionsMenu::Update()
+void OptionsMenu::update()
 {
     if (resetSetKey)
     {
@@ -29,7 +29,7 @@ void OptionsMenu::Update()
     }
 }
 
-void OptionsMenu::Draw(SDL_Renderer& renderer)
+void OptionsMenu::draw(SDL_Renderer& renderer)
 {
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 235);
@@ -49,7 +49,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
     {
         if (i == activeMenuOption)
         {
-            CCFG::getText().Draw(renderer,
+            CCFG::getText().draw(renderer,
                                  mo[i]->getText(),
                                  mo[i]->getXPos(),
                                  mo[i]->getYPos(),
@@ -60,7 +60,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
         }
         else
         {
-            CCFG::getText().Draw(renderer,
+            CCFG::getText().draw(renderer,
                                  mo[i]->getText(),
                                  mo[i]->getXPos(),
                                  mo[i]->getYPos(),
@@ -92,7 +92,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
         SDL_RenderDrawRect(&renderer, &volumeBG);
     }
 
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          CCFG::getKeyString(CCFG::keyIDA),
                          185,
                          89,
@@ -100,7 +100,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
                          activeMenuOption == 1 ? 255 : 90,
                          activeMenuOption == 1 ? 255 : 90,
                          activeMenuOption == 1 ? 255 : 90);
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          CCFG::getKeyString(CCFG::keyIDS),
                          185,
                          113,
@@ -108,7 +108,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
                          activeMenuOption == 2 ? 255 : 90,
                          activeMenuOption == 2 ? 255 : 90,
                          activeMenuOption == 2 ? 255 : 90);
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          CCFG::getKeyString(CCFG::keyIDD),
                          185,
                          137,
@@ -116,7 +116,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
                          activeMenuOption == 3 ? 255 : 90,
                          activeMenuOption == 3 ? 255 : 90,
                          activeMenuOption == 3 ? 255 : 90);
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          CCFG::getKeyString(CCFG::keyIDSpace),
                          185,
                          161,
@@ -124,7 +124,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
                          activeMenuOption == 4 ? 255 : 90,
                          activeMenuOption == 4 ? 255 : 90,
                          activeMenuOption == 4 ? 255 : 90);
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          CCFG::getKeyString(CCFG::keyIDShift),
                          185,
                          185,
@@ -133,7 +133,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
                          activeMenuOption == 5 ? 255 : 90,
                          activeMenuOption == 5 ? 255 : 90);
 
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer,
                          CCFG::canMoveBackward ? "TRUE" : "FALSE",
                          357,
                          209,
@@ -157,7 +157,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
         setKeyRect.h += 2;
         setKeyRect.w += 2;
 
-        CCFG::getText().Draw(renderer,
+        CCFG::getText().draw(renderer,
                              "PRESS KEY FOR " + mo[activeMenuOption]->getText(),
                              92,
                              setKeyRect.y + 16,
@@ -165,7 +165,7 @@ void OptionsMenu::Draw(SDL_Renderer& renderer)
                              255,
                              255,
                              255);
-        CCFG::getText().Draw(renderer,
+        CCFG::getText().draw(renderer,
                              "PRESS ESC TO CANCEL",
                              92,
                              setKeyRect.y + 40,
@@ -186,7 +186,7 @@ void OptionsMenu::enter()
     switch (activeMenuOption)
     {
         case 0:
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
             break;
         case 1:
         case 2:
@@ -324,7 +324,7 @@ void OptionsMenu::updateActiveButton(int dir)
                 break;
         }
         updateVolumeRect();
-        CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+        CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
     }
     if (!inSetKey)
     {

@@ -123,7 +123,7 @@ void Koppa::minionPhysics()
     }
 }
 
-void Koppa::Update()
+void Koppa::update()
 {
     if (minionState == 0)
     {
@@ -151,18 +151,18 @@ void Koppa::Update()
     }
 }
 
-void Koppa::Draw(SDL_Renderer& renderer, CIMG* img)
+void Koppa::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos + (minionState <= 1 ? -14 : 2),
                   !moveDirection);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
 }
@@ -255,7 +255,7 @@ void Koppa::collisionWithPlayer(bool TOP)
             CCore::getMap().getPlayer().setYPos(
                 (float) CCore::getMap().getPlayer().getYPos() - 4);
             points(100);
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSTOMP);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
         }
         else if (minionState == 1)
         {
@@ -266,7 +266,7 @@ void Koppa::collisionWithPlayer(bool TOP)
             CCore::getMap().getPlayer().setYPos(
                 (float) CCore::getMap().getPlayer().getYPos() - 4);
             points(100);
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSTOMP);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
         }
         else
         {
@@ -297,7 +297,7 @@ void Koppa::collisionWithPlayer(bool TOP)
             CCore::getMap().getPlayer().resetJump();
             CCore::getMap().getPlayer().startJump(1);
             points(100);
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSTOMP);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
         }
     }
     else
@@ -317,7 +317,7 @@ void Koppa::collisionWithPlayer(bool TOP)
                 else
                     xPos += CCore::getMap().getPlayer().getMoveSpeed() + 1;
                 moveSpeed = 6;
-                CCFG::getMusic().PlayChunk(CCFG::getMusic().cSTOMP);
+                CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
             }
             else
             {

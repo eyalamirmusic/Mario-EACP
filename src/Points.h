@@ -9,8 +9,8 @@ public:
     Points(
         int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update();
+    void draw(SDL_Renderer& renderer);
 
     bool getDelete();
 

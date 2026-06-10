@@ -10,8 +10,8 @@ public:
     Texture(std::string fileName);
     ~Texture();
 
-    void Draw();
-    void Draw(int offsetX, int offsetY);
+    void draw();
+    void draw(int offsetX, int offsetY);
 
     SDL_Texture* getTexture();
 

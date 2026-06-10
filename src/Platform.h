@@ -16,8 +16,8 @@ public:
              bool directionToUse,
              int seesawPlatformIDToUse = 0);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update();
+    void draw(SDL_Renderer& renderer);
 
     void moveY();
     void moveYReverse();

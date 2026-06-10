@@ -49,7 +49,7 @@ Cheep::Cheep(
 
 /* ******************************************** */
 
-void Cheep::Update()
+void Cheep::update()
 {
     if (minionState == 0 || minionState == 1)
     {
@@ -215,16 +215,16 @@ void Cheep::Update()
     }
 }
 
-void Cheep::Draw(SDL_Renderer& renderer, CIMG* img)
+void Cheep::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState == -2)
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
     else
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) (xPos + CCore::getMap().getXPos()),
                   (int) yPos,
                   moveDirection);

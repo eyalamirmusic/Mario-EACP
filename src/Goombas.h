@@ -2,17 +2,17 @@
 
 #include "Minion.h"
 
-class Goombas : public Minion
+class Goombas final : public Minion
 {
 private:
     // ----- MinionState, 0 = Alive, 1 = Dead, -1 = Destroy
 public:
     Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
-    void setMinionState(int minionStateToUse);
+    void setMinionState(int minionStateToUse) override;
 };

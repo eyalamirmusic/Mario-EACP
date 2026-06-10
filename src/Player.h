@@ -28,8 +28,8 @@ private:
 public:
     Player(SDL_Renderer& renderer, float xPosToUse, float yPosToUse);
 
-    void Draw(SDL_Renderer& renderer);
-    void Update();
+    void draw(SDL_Renderer& renderer);
+    void update();
 
     void playerPhysics();
 

@@ -2,18 +2,18 @@
 
 #include "Menu.h"
 
-class PauseMenu : public Menu
+class PauseMenu final : public Menu
 {
 public:
     PauseMenu();
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update() override;
+    void draw(SDL_Renderer& renderer) override;
 
     void enter();
     void escape();
 
-    void updateActiveButton(int dir);
+    void updateActiveButton(int dir) override;
 
 private:
     SDL_Rect pause {220, 140, 360, 142};

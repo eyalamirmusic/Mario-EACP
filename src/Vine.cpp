@@ -27,7 +27,7 @@ Vine::Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse)
 
 /* ******************************************** */
 
-void Vine::Update()
+void Vine::update()
 {
     if (minionState == 0)
     {
@@ -49,13 +49,13 @@ void Vine::Update()
     }
 }
 
-void Vine::Draw(SDL_Renderer& renderer, CIMG* img)
+void Vine::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (jumpDistance < 32)
     {
         CCore::getMap()
             .getMinionBlock(blockID - 1)
-            ->Draw(renderer,
+            ->draw(renderer,
                    (int) (x * 32 + CCore::getMap().getXPos()),
                    (int) (CCFG::GAME_HEIGHT - 16 - y * 32 - jumpDistance));
     }
@@ -63,12 +63,12 @@ void Vine::Draw(SDL_Renderer& renderer, CIMG* img)
     {
         CCore::getMap()
             .getMinionBlock(blockID - 1)
-            ->Draw(renderer,
+            ->draw(renderer,
                    (int) (x * 32 + CCore::getMap().getXPos()),
                    (int) (CCFG::GAME_HEIGHT - 16 - y * 32 - jumpDistance));
         for (int i = 0; i < jumpDistance / 32 - 1; i++)
         {
-            img->Draw(
+            img->draw(
                 renderer,
                 (int) (x * 32 + CCore::getMap().getXPos()),
                 (int) (CCFG::GAME_HEIGHT + 16 - y * 32 + i * 32 - jumpDistance),
@@ -79,7 +79,7 @@ void Vine::Draw(SDL_Renderer& renderer, CIMG* img)
         .getBlock(CCore::getMap().getMapBlock((int) x, (int) y)->getBlockID())
         ->getSprite()
         ->getTexture()
-        ->Draw(renderer,
+        ->draw(renderer,
                (int) (x * 32 + CCore::getMap().getXPos()),
                (int) (CCFG::GAME_HEIGHT - y * 32 - 16
                       - CCore::getMap().getMapBlock((int) x, (int) y)->getYPos()));

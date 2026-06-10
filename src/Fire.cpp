@@ -22,7 +22,7 @@ Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
 
 /* ******************************************** */
 
-void Fire::Update()
+void Fire::update()
 {
     xPos -= 2;
 
@@ -41,9 +41,9 @@ void Fire::Update()
     }
 }
 
-void Fire::Draw(SDL_Renderer& renderer, CIMG* img)
+void Fire::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos - 4);
+    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos - 4);
 }
 
 void Fire::minionPhysics() {}

@@ -2,18 +2,18 @@
 
 #include "Menu.h"
 
-class MainMenu : public Menu
+class MainMenu final : public Menu
 {
 public:
     MainMenu();
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update() override;
+    void draw(SDL_Renderer& renderer) override;
 
     void enter();
     void escape();
 
-    void updateActiveButton(int dir);
+    void updateActiveButton(int dir) override;
 
 private:
     bool selectWorld = false;

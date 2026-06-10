@@ -30,7 +30,7 @@ Points::Points(
 
 /* ******************************************** */
 
-void Points::Update()
+void Points::update()
 {
     if (yleft > 0)
     {
@@ -43,9 +43,9 @@ void Points::Update()
     }
 }
 
-void Points::Draw(SDL_Renderer& renderer)
+void Points::draw(SDL_Renderer& renderer)
 {
-    CCFG::getText().Draw(
+    CCFG::getText().draw(
         renderer, text, xPos + (int) CCore::getMap().getXPos(), yPos, w, h);
 }
 

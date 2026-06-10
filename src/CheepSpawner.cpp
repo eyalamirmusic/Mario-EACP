@@ -25,7 +25,7 @@ CheepSpawner::CheepSpawner(int xPos, int xEndToUse)
 
 /* ******************************************** */
 
-void CheepSpawner::Update()
+void CheepSpawner::update()
 {
     if (spawnTime < SDL_GetTicks())
     {

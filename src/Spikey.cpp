@@ -20,7 +20,7 @@ Spikey::Spikey(int xPos, int yPos)
 
 /* ******************************************** */
 
-void Spikey::Update()
+void Spikey::update()
 {
     if (minionState == 0)
     {
@@ -32,18 +32,18 @@ void Spikey::Update()
     }
 }
 
-void Spikey::Draw(SDL_Renderer& renderer, CIMG* img)
+void Spikey::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos - 4,
                   !moveDirection);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
 }

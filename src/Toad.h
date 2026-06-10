@@ -2,17 +2,17 @@
 
 #include "Minion.h"
 
-class Toad : public Minion
+class Toad final : public Minion
 {
 private:
 public:
     Toad(int xPos, int yPos, bool peach);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
-    void collisionWithPlayer(bool TOP);
+    void minionPhysics() override;
+    void collisionWithPlayer(bool TOP) override;
 
-    void setMinionState(int minionState);
+    void setMinionState(int minionState) override;
 };

@@ -2,16 +2,16 @@
 
 #include "Minion.h"
 
-class Spikey : public Minion
+class Spikey final : public Minion
 {
 private:
 public:
     Spikey(int xPos, int yPos);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 };

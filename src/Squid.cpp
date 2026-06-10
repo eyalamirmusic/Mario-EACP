@@ -25,7 +25,7 @@ Squid::Squid(int xPos, int yPos)
 
 /* ******************************************** */
 
-void Squid::Update()
+void Squid::update()
 {
     if (CCore::getMap().getUnderWater())
     {
@@ -78,9 +78,9 @@ void Squid::Update()
     }
 }
 
-void Squid::Draw(SDL_Renderer& renderer, CIMG* img)
+void Squid::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
+    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
 }
 
 void Squid::minionPhysics() {}

@@ -9,13 +9,13 @@ class BlockDebris
 public:
     BlockDebris(int xPos, int yPos);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update();
+    void draw(SDL_Renderer& renderer);
 
     int getDebrisState();
 
 private:
-    // ----- 0 = Animation, -1 = Delete
+    // ----- 0 = animation, -1 = Delete
     int debrisState = 0;
 
     EA::OwningPointer<Vector2> positionL;

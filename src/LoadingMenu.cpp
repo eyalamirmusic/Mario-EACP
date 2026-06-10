@@ -4,7 +4,7 @@
 
 /* ******************************************** */
 
-void LoadingMenu::Update()
+void LoadingMenu::update()
 {
     if (SDL_GetTicks() >= time + 2500 + (loadingType ? 0 : 2750))
     {
@@ -26,35 +26,35 @@ void LoadingMenu::Update()
     }
     else
     {
-        CCFG::getMusic().StopMusic();
+        CCFG::getMusic().stopMusic();
     }
-    CCore::getMap().UpdateBlocks();
+    CCore::getMap().updateBlocks();
 }
 
-void LoadingMenu::Draw(SDL_Renderer& renderer)
+void LoadingMenu::draw(SDL_Renderer& renderer)
 {
     if (loadingType)
     {
-        CCore::getMap().DrawGameLayout(renderer);
-        CCFG::getText().Draw(renderer, "WORLD", 320, 144);
-        CCFG::getText().Draw(renderer, CCore::getMap().getLevelName(), 416, 144);
+        CCore::getMap().drawGameLayout(renderer);
+        CCFG::getText().draw(renderer, "WORLD", 320, 144);
+        CCFG::getText().draw(renderer, CCore::getMap().getLevelName(), 416, 144);
 
-        CCore::getMap().getPlayer().getMarioSprite()->getTexture()->Draw(
+        CCore::getMap().getPlayer().getMarioSprite()->getTexture()->draw(
             renderer, 342, 210 - CCore::getMap().getPlayer().getHitBoxY() / 2);
 
-        CCFG::getText().Draw(renderer, "y", 384, 208);
+        CCFG::getText().draw(renderer, "y", 384, 208);
 
         if (CCore::getMap().getPlayer().getNumOfLives() > 9)
         {
-            CCore::getMap().getBlock(180)->getSprite()->getTexture()->Draw(
+            CCore::getMap().getBlock(180)->getSprite()->getTexture()->draw(
                 renderer, 410, 210);
         }
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer,
             std::to_string(CCore::getMap().getPlayer().getNumOfLives()),
             432,
             208);
-        CCFG::getText().DrawCenterX(renderer,
+        CCFG::getText().drawCenterX(renderer,
                                     "REMEMBER THAT YOU CAN RUN WITH "
                                         + CCFG::getKeyString(CCFG::keyIDShift),
                                     400,
@@ -62,8 +62,8 @@ void LoadingMenu::Draw(SDL_Renderer& renderer)
     }
     else
     {
-        CCore::getMap().DrawGameLayout(renderer);
-        CCFG::getText().DrawCenterX(renderer, "GAME OVER", 240, 16);
+        CCore::getMap().drawGameLayout(renderer);
+        CCFG::getText().drawCenterX(renderer, "GAME OVER", 240, 16);
     }
 }
 

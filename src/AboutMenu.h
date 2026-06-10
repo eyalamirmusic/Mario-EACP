@@ -2,13 +2,13 @@
 
 #include "Menu.h"
 
-class AboutMenu : public Menu
+class AboutMenu final : public Menu
 {
 public:
     AboutMenu();
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update() override;
+    void draw(SDL_Renderer& renderer) override;
 
     void enter();
 

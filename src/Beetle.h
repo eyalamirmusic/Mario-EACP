@@ -2,18 +2,18 @@
 
 #include "Minion.h"
 
-class Beetle : public Minion
+class Beetle final : public Minion
 {
 private:
 public:
     Beetle(int xPos, int yPos, bool moveDirectionToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
-    void collisionEffect();
+    void collisionEffect() override;
 
-    void setMinionState(int minionState);
+    void setMinionState(int minionState) override;
 };

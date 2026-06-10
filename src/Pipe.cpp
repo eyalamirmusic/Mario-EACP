@@ -81,7 +81,7 @@ void Pipe::setEvent()
     CCore::getMap().getPlayer().stopMove();
     CCore::getMap().getPlayer().resetJump();
 
-    CCFG::getMusic().PlayChunk(CCFG::getMusic().cPIPE);
+    CCFG::getMusic().playChunk(CCFG::getMusic().cPIPE);
 
     CCore::getMap().getEvent().eventTypeID = CCore::getMap().getEvent().eNormal;
 

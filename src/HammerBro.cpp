@@ -31,7 +31,7 @@ HammerBro::HammerBro(int xPos, int yPos)
 
 /* ******************************************** */
 
-void HammerBro::Update()
+void HammerBro::update()
 {
     if (minionState != -2)
     {
@@ -161,18 +161,18 @@ void HammerBro::Update()
     }
 }
 
-void HammerBro::Draw(SDL_Renderer& renderer, CIMG* img)
+void HammerBro::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos - 18,
                   moveDirection);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos - 18);
     }
 }

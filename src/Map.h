@@ -154,13 +154,13 @@ private:
     void clearLevelText();
 
     void pipeUse();
-    void EndUse();
-    void EndBoss();
-    void EndBonus();
+    void endUse();
+    void endBoss();
+    void endBonus();
 
-    void TPUse();
-    void TPUse2();
-    void TPUse3();
+    void tpUse();
+    void tpUse2();
+    void tpUse3();
 
     void spawnVine(int nX, int nY, int blockID);
 
@@ -171,19 +171,19 @@ public:
     Map() = default;
     Map(SDL_Renderer& renderer);
 
-    void Update();
+    void update();
 
-    void UpdatePlayer();
-    void UpdateMinions();
-    void UpdateMinionsCollisions();
-    void UpdateBlocks();
-    void UpdateMinionBlokcs();
+    void updatePlayer();
+    void updateMinions();
+    void updateMinionsCollisions();
+    void updateBlocks();
+    void updateMinionBlocks();
 
-    void Draw(SDL_Renderer& renderer);
-    void DrawMap(SDL_Renderer& renderer);
-    void DrawMinions(SDL_Renderer& renderer);
-    void DrawGameLayout(SDL_Renderer& renderer);
-    void DrawLines(SDL_Renderer& renderer);
+    void draw(SDL_Renderer& renderer);
+    void drawMap(SDL_Renderer& renderer);
+    void drawMinions(SDL_Renderer& renderer);
+    void drawGameLayout(SDL_Renderer& renderer);
+    void drawLines(SDL_Renderer& renderer);
 
     void moveMap(int x, int y);
     void setSpawnPoint();
@@ -404,7 +404,7 @@ private:
 
     EA::OwningPointer<Flag> flag;
 
-    bool drawLines = false;
+    bool shouldDrawLines = false;
 
     bool tp = false; // -- TP LOOP
 };

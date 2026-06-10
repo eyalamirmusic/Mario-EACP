@@ -10,8 +10,8 @@ public:
     virtual ~Minion() = default;
 
     // ---------- Methods
-    virtual void Update();
-    virtual void Draw(SDL_Renderer& renderer, CIMG* img);
+    virtual void update();
+    virtual void draw(SDL_Renderer& renderer, CIMG* img);
 
     virtual void updateYPos(int n);
     virtual void updateXPos();
@@ -26,7 +26,7 @@ public:
     void physicsState1();
     void physicsState2();
 
-    void Spawn();
+    void spawn();
     void startJump(int h);
     void resetJump();
 

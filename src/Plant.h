@@ -2,23 +2,23 @@
 
 #include "Minion.h"
 
-class Plant : public Minion
+class Plant final : public Minion
 {
 public:
     Plant(int xPosToUse, int yPosToUse, int blockIDToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
-    void collisionEffect();
+    void collisionEffect() override;
 
-    void lockMinion();
+    void lockMinion() override;
 
-    void setMinionState(int minionStateToUse);
+    void setMinionState(int minionStateToUse) override;
 
 private:
     bool wait = true;

@@ -30,7 +30,7 @@ Hammer::Hammer(int xPos, int yPos, bool moveDirectionToUse)
 
 /* ******************************************** */
 
-void Hammer::Update()
+void Hammer::update()
 {
     if (minionState != -2)
     {
@@ -54,18 +54,18 @@ void Hammer::Update()
     }
 }
 
-void Hammer::Draw(SDL_Renderer& renderer, CIMG* img)
+void Hammer::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos() - 4,
                   (int) yPos - 4,
                   false);
     }
     else
     {
-        img->DrawVert(renderer,
+        img->drawVert(renderer,
                       (int) xPos + (int) CCore::getMap().getXPos() - 4,
                       (int) yPos - 4);
     }

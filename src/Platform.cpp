@@ -36,7 +36,7 @@ Platform::Platform(int sizeToUse,
 
 /* ******************************************** */
 
-void Platform::Update()
+void Platform::update()
 {
     switch (type)
     {
@@ -143,7 +143,7 @@ void Platform::Update()
     }
 }
 
-void Platform::Draw(SDL_Renderer& renderer)
+void Platform::draw(SDL_Renderer& renderer)
 {
     if (type == 6 || type == 7)
     { // -- xStart = YPos 2
@@ -153,7 +153,7 @@ void Platform::Draw(SDL_Renderer& renderer)
                 .getBlock(CCore::getMap().getCurrentLevelID() == 22 ? 165 : 135)
                 ->getSprite()
                 ->getTexture()
-                ->Draw(renderer,
+                ->draw(renderer,
                        (int) (xEnd + (int) CCore::getMap().getXPos() + (size * 8) / 2
                               + 16 - (size / 2 % 2 == 0 ? 8 : 0)),
                        (int) (xStart - 16 * i));
@@ -164,7 +164,7 @@ void Platform::Draw(SDL_Renderer& renderer)
     {
         CCore::getMap()
             .getBlock(type != 4 ? 74 : 126)
-            ->Draw(renderer,
+            ->draw(renderer,
                    (int) xPos + i * 16 + (int) CCore::getMap().getXPos(),
                    (int) yPos);
     }

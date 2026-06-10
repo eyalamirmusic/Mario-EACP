@@ -18,7 +18,7 @@ CIMG::~CIMG()
 
 /* ******************************************** */
 
-void CIMG::Draw(SDL_Renderer& renderer, int xOffset, int yOffset)
+void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset)
 {
     rect.x = xOffset;
     rect.y = yOffset;
@@ -26,7 +26,7 @@ void CIMG::Draw(SDL_Renderer& renderer, int xOffset, int yOffset)
     SDL_RenderCopy(&renderer, img, NULL, &rect);
 }
 
-void CIMG::Draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool rotate)
+void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool rotate)
 {
     rect.x = xOffset;
     rect.y = yOffset;
@@ -42,7 +42,7 @@ void CIMG::Draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool rotate)
     }
 }
 
-void CIMG::DrawVert(SDL_Renderer& renderer, int xOffset, int yOffset)
+void CIMG::drawVert(SDL_Renderer& renderer, int xOffset, int yOffset)
 {
     rect.x = xOffset;
     rect.y = yOffset;
@@ -50,7 +50,7 @@ void CIMG::DrawVert(SDL_Renderer& renderer, int xOffset, int yOffset)
     SDL_RenderCopyEx(&renderer, img, NULL, &rect, 180.0, NULL, SDL_FLIP_HORIZONTAL);
 }
 
-void CIMG::Draw(SDL_Renderer& renderer, SDL_Rect crop, SDL_Rect rect)
+void CIMG::draw(SDL_Renderer& renderer, SDL_Rect crop, SDL_Rect rect)
 {
     SDL_RenderCopy(&renderer, img, &crop, &rect);
 }

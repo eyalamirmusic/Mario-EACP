@@ -2,16 +2,16 @@
 
 #include "Minion.h"
 
-class BulletBill : public Minion
+class BulletBill final : public Minion
 {
 private:
 public:
     BulletBill(int xPos, int yPos, bool moveDirectionToUse, int minionStateToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 };

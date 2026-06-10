@@ -14,7 +14,7 @@ Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
 
 /* ******************************************** */
 
-void Goombas::Update()
+void Goombas::update()
 {
     if (minionState == 0)
     {
@@ -30,18 +30,18 @@ void Goombas::Update()
     }
 }
 
-void Goombas::Draw(SDL_Renderer& renderer, CIMG* img)
+void Goombas::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos + 2,
                   false);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
     }
 }
@@ -68,7 +68,7 @@ void Goombas::collisionWithPlayer(bool TOP)
             CCore::getMap().getPlayer().resetJump();
             CCore::getMap().getPlayer().startJump(1);
             points(100);
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cSTOMP);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
         }
     }
     else

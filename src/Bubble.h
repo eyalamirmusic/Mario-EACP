@@ -8,8 +8,8 @@ class Bubble
 public:
     Bubble(int xPosToUse, int yPosToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update();
+    void draw(SDL_Renderer& renderer, CIMG* img);
 
     int getBlockID();
     bool getDestroy();

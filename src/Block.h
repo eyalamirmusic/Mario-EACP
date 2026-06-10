@@ -17,7 +17,7 @@ public:
           bool useToUse,
           bool visibleToUse);
 
-    void Draw(SDL_Renderer& renderer, int offsetX, int offsetY);
+    void draw(SDL_Renderer& renderer, int offsetX, int offsetY);
 
     /* ----- get & set ----- */
     int getBlockID();

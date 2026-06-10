@@ -32,7 +32,7 @@ Bowser::Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse)
 
 /* ******************************************** */
 
-void Bowser::Update()
+void Bowser::update()
 {
     moveDirection = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
                     < xPos + hitBoxX;
@@ -130,9 +130,9 @@ void Bowser::Update()
     }
 }
 
-void Bowser::Draw(SDL_Renderer& renderer, CIMG* img)
+void Bowser::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer,
+    img->draw(renderer,
               (int) (xPos + CCore::getMap().getXPos()),
               (int) yPos,
               !moveDirection);
@@ -141,7 +141,7 @@ void Bowser::Draw(SDL_Renderer& renderer, CIMG* img)
     {
         if (nextHammerFrameID <= 24 && moveDirection)
         {
-            CCore::getMap().getMinionBlock(61)->getSprite()->getTexture()->Draw(
+            CCore::getMap().getMinionBlock(61)->getSprite()->getTexture()->draw(
                 renderer,
                 (int) (xPos + CCore::getMap().getXPos() + 4),
                 (int) (yPos - 20),
@@ -199,7 +199,7 @@ void Bowser::createFire()
 {
     CCore::getMap().addFire(
         xPos - 40, yPos + 16, yFireStart + 16 * (rand() % 4 + 1) + 6);
-    CCFG::getMusic().PlayChunk(CCFG::getMusic().cFIRE);
+    CCFG::getMusic().playChunk(CCFG::getMusic().cFIRE);
     ++fireID;
 
     if (fireID > 2)

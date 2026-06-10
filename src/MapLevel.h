@@ -34,11 +34,11 @@ private:
     bool spawnStar = false;
     int numOfUse = 0;
 
-    // ----- Animation -----
+    // ----- animation -----
 
     bool blockAnimation = false;
     int yPos = 0;
     bool yDirection = true; // ----- true TOP, false BOTTOM
 
-    // ----- Animation -----
+    // ----- animation -----
 };

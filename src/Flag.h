@@ -9,10 +9,10 @@ private:
 public:
     Flag(int xPosToUse, int yPosToUse);
 
-    void Update();
-    void UpdateCastleFlag();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
-    void DrawCastleFlag(SDL_Renderer& renderer, CIMG* img);
+    void update();
+    void updateCastleFlag();
+    void draw(SDL_Renderer& renderer, CIMG* img);
+    void drawCastleFlag(SDL_Renderer& renderer, CIMG* img);
 
     int xPos, yPos;
     int blockID;

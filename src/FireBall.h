@@ -2,20 +2,20 @@
 
 #include "Minion.h"
 
-class FireBall : public Minion
+class FireBall final : public Minion
 {
 public:
     FireBall(
         int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse);
 
-    void Draw(SDL_Renderer& renderer, CIMG* img);
-    void Update();
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
+    void update() override;
 
-    void updateXPos();
+    void updateXPos() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
 private:
     int radius; // -- r

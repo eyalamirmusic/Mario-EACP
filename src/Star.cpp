@@ -27,7 +27,7 @@ Star::Star(int xPos, int yPos, int xToUse, int yToUse)
 
 /* ******************************************** */
 
-void Star::Update()
+void Star::update()
 {
     if (inSpawnState)
     {
@@ -101,9 +101,9 @@ void Star::minionPhysics()
     }
 }
 
-void Star::Draw(SDL_Renderer& renderer, CIMG* img)
+void Star::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer,
+    img->draw(renderer,
               (int) xPos + (int) CCore::getMap().getXPos(),
               (int) yPos + 2,
               false);
@@ -116,7 +116,7 @@ void Star::Draw(SDL_Renderer& renderer, CIMG* img)
                           : 56)
             ->getSprite()
             ->getTexture()
-            ->Draw(renderer,
+            ->draw(renderer,
                    (int) xPos + (int) CCore::getMap().getXPos() - 2,
                    (int) yPos + (32 - inSpawnY)
                        - CCore::getMap().getMapBlock(x, y)->getYPos(),

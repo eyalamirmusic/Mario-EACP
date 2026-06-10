@@ -2,13 +2,13 @@
 
 #include "Minion.h"
 
-class CheepSpawner : public Minion
+class CheepSpawner final : public Minion
 {
 public:
     CheepSpawner(int xPos, int xEndToUse);
 
-    void Update();
-    void minionPhysics();
+    void update() override;
+    void minionPhysics() override;
 
     void spawnCheep();
     void nextCheep();

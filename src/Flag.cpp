@@ -18,25 +18,25 @@ Flag::Flag(int xPosToUse, int yPosToUse)
 
 /* ******************************************** */
 
-void Flag::Update()
+void Flag::update()
 {
     yPos += 4;
     yTextPos -= 4;
 }
 
-void Flag::UpdateCastleFlag()
+void Flag::updateCastleFlag()
 {
     if (castleFlagY <= 56)
         castleFlagY += 2;
 }
 
-void Flag::Draw(SDL_Renderer& renderer, CIMG* img)
+void Flag::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
+    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
 
     if (points > 0)
     {
-        CCFG::getText().Draw(renderer,
+        CCFG::getText().draw(renderer,
                              std::to_string(points),
                              (int) (xPos + CCore::getMap().getXPos() + 42),
                              yTextPos - 22,
@@ -45,9 +45,9 @@ void Flag::Draw(SDL_Renderer& renderer, CIMG* img)
     }
 }
 
-void Flag::DrawCastleFlag(SDL_Renderer& renderer, CIMG* img)
+void Flag::drawCastleFlag(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(
+    img->draw(
         renderer,
         (int) (xPos + CCore::getMap().getXPos() + castleFlagExtraXPos + 7 * 32 - 14),
         CCFG::GAME_HEIGHT + 14 - 6 * 32 - castleFlagY);

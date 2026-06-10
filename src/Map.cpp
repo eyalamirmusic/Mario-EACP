@@ -22,19 +22,19 @@ Map::Map(SDL_Renderer& renderer)
 
 /* ******************************************** */
 
-void Map::Update()
+void Map::update()
 {
-    UpdateBlocks();
+    updateBlocks();
 
     if (!player->getInLevelAnimation())
     {
-        UpdateMinionBlokcs();
+        updateMinionBlocks();
 
-        UpdateMinions();
+        updateMinions();
 
         if (!inEvent)
         {
-            UpdatePlayer();
+            updatePlayer();
 
             ++frameID;
             if (frameID > 32)
@@ -45,8 +45,8 @@ void Map::Update()
                     --mapTime;
                     if (mapTime == 90)
                     {
-                        CCFG::getMusic().StopMusic();
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cLOWTIME);
+                        CCFG::getMusic().stopMusic();
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cLOWTIME);
                     }
                     else if (mapTime == 86)
                     {
@@ -62,12 +62,12 @@ void Map::Update()
         }
         else
         {
-            event->Animation();
+            event->animation();
         }
 
         for (auto& p: platform)
         {
-            p->Update();
+            p->update();
         }
     }
     else
@@ -79,7 +79,7 @@ void Map::Update()
     {
         if (blockDebris[i]->getDebrisState() != -1)
         {
-            blockDebris[i]->Update();
+            blockDebris[i]->update();
         }
         else
         {
@@ -91,7 +91,7 @@ void Map::Update()
     {
         if (!points[i]->getDelete())
         {
-            points[i]->Update();
+            points[i]->update();
         }
         else
         {
@@ -103,7 +103,7 @@ void Map::Update()
     {
         if (!coin[i]->getDelete())
         {
-            coin[i]->Update();
+            coin[i]->update();
         }
         else
         {
@@ -113,13 +113,13 @@ void Map::Update()
     }
 }
 
-void Map::UpdatePlayer()
+void Map::updatePlayer()
 {
-    player->Update();
+    player->update();
     checkSpawnPoint();
 }
 
-void Map::UpdateMinions()
+void Map::updateMinions()
 {
     for (int i = 0; i < minionListSize; i++)
     {
@@ -127,7 +127,7 @@ void Map::UpdateMinions()
         {
             if (minion[i][j]->updateMinion())
             {
-                minion[i][j]->Update();
+                minion[i][j]->update();
             }
         }
     }
@@ -159,7 +159,7 @@ void Map::UpdateMinions()
 
     for (int i = 0; i < bubble.size(); i++)
     {
-        bubble[i]->Update();
+        bubble[i]->update();
 
         if (bubble[i]->getDestroy())
         {
@@ -168,7 +168,7 @@ void Map::UpdateMinions()
     }
 }
 
-void Map::UpdateMinionsCollisions()
+void Map::updateMinionsCollisions()
 {
     // ----- COLLISIONS
     for (int i = 0; i < minionListSize; i++)
@@ -516,114 +516,114 @@ void Map::UpdateMinionsCollisions()
     }
 }
 
-void Map::UpdateBlocks()
+void Map::updateBlocks()
 {
-    block[2]->getSprite()->Update();
-    block[8]->getSprite()->Update();
-    block[29]->getSprite()->Update();
-    block[55]->getSprite()->Update();
-    block[57]->getSprite()->Update();
-    block[70]->getSprite()->Update();
-    block[71]->getSprite()->Update();
-    block[72]->getSprite()->Update();
-    block[73]->getSprite()->Update();
-    block[82]->getSprite()->Update();
+    block[2]->getSprite()->update();
+    block[8]->getSprite()->update();
+    block[29]->getSprite()->update();
+    block[55]->getSprite()->update();
+    block[57]->getSprite()->update();
+    block[70]->getSprite()->update();
+    block[71]->getSprite()->update();
+    block[72]->getSprite()->update();
+    block[73]->getSprite()->update();
+    block[82]->getSprite()->update();
 }
 
-void Map::UpdateMinionBlokcs()
+void Map::updateMinionBlocks()
 {
-    minionBlocks[0]->getSprite()->Update();
-    minionBlocks[4]->getSprite()->Update();
-    minionBlocks[6]->getSprite()->Update();
-    minionBlocks[7]->getSprite()->Update();
-    minionBlocks[8]->getSprite()->Update();
-    minionBlocks[10]->getSprite()->Update();
-    minionBlocks[12]->getSprite()->Update();
-    minionBlocks[14]->getSprite()->Update();
-    minionBlocks[15]->getSprite()->Update();
-    minionBlocks[17]->getSprite()->Update();
-    minionBlocks[18]->getSprite()->Update();
-    minionBlocks[19]->getSprite()->Update();
-    minionBlocks[20]->getSprite()->Update();
-    minionBlocks[21]->getSprite()->Update();
-    minionBlocks[22]->getSprite()->Update();
-    minionBlocks[23]->getSprite()->Update();
-    minionBlocks[24]->getSprite()->Update();
-    minionBlocks[30]->getSprite()->Update();
-    minionBlocks[31]->getSprite()->Update();
-    minionBlocks[43]->getSprite()->Update();
-    minionBlocks[44]->getSprite()->Update();
-    minionBlocks[45]->getSprite()->Update();
-    minionBlocks[46]->getSprite()->Update();
-    minionBlocks[47]->getSprite()->Update();
-    minionBlocks[48]->getSprite()->Update();
-    minionBlocks[51]->getSprite()->Update();
-    minionBlocks[52]->getSprite()->Update();
-    minionBlocks[53]->getSprite()->Update();
-    minionBlocks[55]->getSprite()->Update();
-    minionBlocks[57]->getSprite()->Update();
-    minionBlocks[62]->getSprite()->Update();
+    minionBlocks[0]->getSprite()->update();
+    minionBlocks[4]->getSprite()->update();
+    minionBlocks[6]->getSprite()->update();
+    minionBlocks[7]->getSprite()->update();
+    minionBlocks[8]->getSprite()->update();
+    minionBlocks[10]->getSprite()->update();
+    minionBlocks[12]->getSprite()->update();
+    minionBlocks[14]->getSprite()->update();
+    minionBlocks[15]->getSprite()->update();
+    minionBlocks[17]->getSprite()->update();
+    minionBlocks[18]->getSprite()->update();
+    minionBlocks[19]->getSprite()->update();
+    minionBlocks[20]->getSprite()->update();
+    minionBlocks[21]->getSprite()->update();
+    minionBlocks[22]->getSprite()->update();
+    minionBlocks[23]->getSprite()->update();
+    minionBlocks[24]->getSprite()->update();
+    minionBlocks[30]->getSprite()->update();
+    minionBlocks[31]->getSprite()->update();
+    minionBlocks[43]->getSprite()->update();
+    minionBlocks[44]->getSprite()->update();
+    minionBlocks[45]->getSprite()->update();
+    minionBlocks[46]->getSprite()->update();
+    minionBlocks[47]->getSprite()->update();
+    minionBlocks[48]->getSprite()->update();
+    minionBlocks[51]->getSprite()->update();
+    minionBlocks[52]->getSprite()->update();
+    minionBlocks[53]->getSprite()->update();
+    minionBlocks[55]->getSprite()->update();
+    minionBlocks[57]->getSprite()->update();
+    minionBlocks[62]->getSprite()->update();
 }
 
 /* ******************************************** */
 
-void Map::Draw(SDL_Renderer& renderer)
+void Map::draw(SDL_Renderer& renderer)
 {
-    DrawMap(renderer);
+    drawMap(renderer);
 
     for (auto& p: platform)
     {
-        p->Draw(renderer);
+        p->draw(renderer);
     }
 
-    DrawMinions(renderer);
+    drawMinions(renderer);
 
     for (auto& p: points)
     {
-        p->Draw(renderer);
+        p->draw(renderer);
     }
 
     for (auto& c: coin)
     {
-        c->Draw(renderer);
+        c->draw(renderer);
     }
 
     for (auto& d: blockDebris)
     {
-        d->Draw(renderer);
+        d->draw(renderer);
     }
 
     for (auto& t: levelText)
     {
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer, t->getText(), t->getXPos() + (int) xPos, t->getYPos());
     }
     /*
-	if(drawLines) {
-		aa->Draw(renderer, (int)xPos, -16);
-		DrawLines(renderer);
+	if(shouldDrawLines) {
+		aa->draw(renderer, (int)xPos, -16);
+		drawLines(renderer);
 	}*/
 
     for (auto& b: bubble)
     {
-        b->Draw(renderer, block[b->getBlockID()]->getSprite()->getTexture());
+        b->draw(renderer, block[b->getBlockID()]->getSprite()->getTexture());
     }
 
-    player->Draw(renderer);
+    player->draw(renderer);
 
     if (inEvent)
     {
-        event->Draw(renderer);
+        event->draw(renderer);
     }
 
-    DrawGameLayout(renderer);
+    drawGameLayout(renderer);
 }
 
-void Map::DrawMap(SDL_Renderer& renderer)
+void Map::drawMap(SDL_Renderer& renderer)
 {
     if (flag != NULL)
     {
-        flag->DrawCastleFlag(renderer, block[51]->getSprite()->getTexture());
+        flag->drawCastleFlag(renderer, block[51]->getSprite()->getTexture());
     }
 
     for (int i = getStartBlock(), end = getEndBlock(); i < end && i < mapWidth; i++)
@@ -632,7 +632,7 @@ void Map::DrawMap(SDL_Renderer& renderer)
         {
             if (map[i][j]->getBlockID() != 0)
             {
-                block[map[i][j]->getBlockID()]->Draw(renderer,
+                block[map[i][j]->getBlockID()]->draw(renderer,
                                                      32 * i + (int) xPos,
                                                      CCFG::GAME_HEIGHT - 32 * j - 16
                                                          - map[i][j]->updateYPos());
@@ -642,91 +642,91 @@ void Map::DrawMap(SDL_Renderer& renderer)
 
     if (flag != NULL)
     {
-        flag->Draw(renderer, block[flag->blockID]->getSprite()->getTexture());
+        flag->draw(renderer, block[flag->blockID]->getSprite()->getTexture());
     }
 }
 
-void Map::DrawMinions(SDL_Renderer& renderer)
+void Map::drawMinions(SDL_Renderer& renderer)
 {
     for (int i = 0; i < minionListSize; i++)
     {
         for (int j = 0, jSize = minion[i].size(); j < jSize; j++)
         {
-            minion[i][j]->Draw(renderer,
+            minion[i][j]->draw(renderer,
                                minionBlocks[minion[i][j]->getBloockID()]
                                    ->getSprite()
                                    ->getTexture());
-            //CCFG::getText().DrawWS(renderer, std::to_string(i), minion[i][j]->getXPos() + (int)xPos, minion[i][j]->getYPos(), 0, 0, 0, 8);
+            //CCFG::getText().drawWS(renderer, std::to_string(i), minion[i][j]->getXPos() + (int)xPos, minion[i][j]->getYPos(), 0, 0, 0, 8);
         }
     }
 }
 
-void Map::DrawGameLayout(SDL_Renderer& renderer)
+void Map::drawGameLayout(SDL_Renderer& renderer)
 {
-    CCFG::getText().Draw(renderer, "MARIO", 54, 16);
+    CCFG::getText().draw(renderer, "MARIO", 54, 16);
 
     if (player->getScore() < 100)
     {
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer, "00000" + std::to_string(player->getScore()), 54, 32);
     }
     else if (player->getScore() < 1000)
     {
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer, "000" + std::to_string(player->getScore()), 54, 32);
     }
     else if (player->getScore() < 10000)
     {
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer, "00" + std::to_string(player->getScore()), 54, 32);
     }
     else if (player->getScore() < 100000)
     {
-        CCFG::getText().Draw(
+        CCFG::getText().draw(
             renderer, "0" + std::to_string(player->getScore()), 54, 32);
     }
     else
     {
-        CCFG::getText().Draw(renderer, std::to_string(player->getScore()), 54, 32);
+        CCFG::getText().draw(renderer, std::to_string(player->getScore()), 54, 32);
     }
 
-    CCFG::getText().Draw(renderer, "WORLD", 462, 16);
-    CCFG::getText().Draw(renderer, getLevelName(), 480, 32);
+    CCFG::getText().draw(renderer, "WORLD", 462, 16);
+    CCFG::getText().draw(renderer, getLevelName(), 480, 32);
 
     if (levelType != 1)
     {
-        block[2]->Draw(renderer, 268, 32);
+        block[2]->draw(renderer, 268, 32);
     }
     else
     {
-        block[57]->Draw(renderer, 268, 32);
+        block[57]->draw(renderer, 268, 32);
     }
-    CCFG::getText().Draw(renderer, "y", 286, 32);
-    CCFG::getText().Draw(renderer,
+    CCFG::getText().draw(renderer, "y", 286, 32);
+    CCFG::getText().draw(renderer,
                          (player->getCoins() < 10 ? "0" : "")
                              + std::to_string(player->getCoins()),
                          302,
                          32);
 
-    CCFG::getText().Draw(renderer, "TIME", 672, 16);
+    CCFG::getText().draw(renderer, "TIME", 672, 16);
     if (CCFG::getMM().getViewID() == CCFG::getMM().eGame)
     {
         if (mapTime > 100)
         {
-            CCFG::getText().Draw(renderer, std::to_string(mapTime), 680, 32);
+            CCFG::getText().draw(renderer, std::to_string(mapTime), 680, 32);
         }
         else if (mapTime > 10)
         {
-            CCFG::getText().Draw(renderer, "0" + std::to_string(mapTime), 680, 32);
+            CCFG::getText().draw(renderer, "0" + std::to_string(mapTime), 680, 32);
         }
         else
         {
-            CCFG::getText().Draw(renderer, "00" + std::to_string(mapTime), 680, 32);
+            CCFG::getText().draw(renderer, "00" + std::to_string(mapTime), 680, 32);
         }
     }
 }
 
-void Map::DrawLines(SDL_Renderer& renderer)
+void Map::drawLines(SDL_Renderer& renderer)
 {
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND); // APLHA ON !
     SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
@@ -753,7 +753,7 @@ void Map::DrawLines(SDL_Renderer& renderer)
     {
         for (int j = 0; j < CCFG::GAME_HEIGHT / 32; j++)
         {
-            CCFG::getText().Draw(
+            CCFG::getText().draw(
                 renderer,
                 std::to_string(i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
                 32 * i + 16 - (-(int) xPos) % 32
@@ -764,7 +764,7 @@ void Map::DrawLines(SDL_Renderer& renderer)
                           / 2,
                 CCFG::GAME_HEIGHT - 9 - 32 * j,
                 8);
-            CCFG::getText().Draw(
+            CCFG::getText().draw(
                 renderer,
                 std::to_string(j),
                 32 * i + 16 - (-(int) xPos) % 32
@@ -897,7 +897,7 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
         case 73: // COIN
             map[nX][nY + 1]->setBlockID(0);
             coin.add(new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
             player->setCoins(player->getCoins() + 1);
             return;
             break;
@@ -1064,7 +1064,7 @@ void Map::addVine(int X, int Y, int minionState, int blockID)
     minion[getListID(X)].add(new Vine(X, Y, minionState, blockID));
     if (minionState == 0)
     {
-        CCFG::getMusic().PlayChunk(CCFG::getMusic().cVINE);
+        CCFG::getMusic().playChunk(CCFG::getMusic().cVINE);
     }
 }
 
@@ -10331,14 +10331,14 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                                          nX,
                                          nY));
                     }
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else
                 {
                     coin.add(
                         new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
                     player->setScore(player->getScore() + 200);
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
                     player->setCoins(player->getCoins() + 1);
                 }
 
@@ -10368,7 +10368,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                     minion[getListID(32 * nX)].add(
                         new Star(32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
                     map[nX][nY]->startBlockAnimation();
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else if (map[nX][nY]->getSpawnMushroom())
                 {
@@ -10402,7 +10402,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                                          nY));
                     }
                     map[nX][nY]->startBlockAnimation();
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else if (map[nX][nY]->getNumOfUse() > 0)
                 {
@@ -10419,7 +10419,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                                                                  : 80);
                     }
 
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
 
                     map[nX][nY]->startBlockAnimation();
                 }
@@ -10430,12 +10430,12 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                         map[nX][nY]->setBlockID(0);
                         blockDebris.add(new BlockDebris(
                             nX * 32, CCFG::GAME_HEIGHT - 48 - nY * 32));
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKBREAK);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKBREAK);
                     }
                     else
                     {
                         map[nX][nY]->startBlockAnimation();
-                        CCFG::getMusic().PlayChunk(CCFG::getMusic().cBLOCKHIT);
+                        CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
                     }
                 }
 
@@ -10470,7 +10470,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                                          nX,
                                          nY));
                     }
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else
                 {
@@ -10478,7 +10478,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                         new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
                     player->setCoins(player->getCoins() + 1);
                     player->setScore(player->getScore() + 200);
-                    CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+                    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
 
                     map[nX][nY]->startBlockAnimation();
                 }
@@ -10521,10 +10521,10 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
             case 123:
             case 124:
             case 182: // End
-                EndUse();
+                endUse();
                 break;
             case 82:
-                EndBoss();
+                endBoss();
                 break;
             default:
                 break;
@@ -10539,7 +10539,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
         case 73: // COIN
             map[nX][nY]->setBlockID(levelType == 2 ? 94 : 0);
             player->addCoin();
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCOIN);
+            CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
             return false;
             break;
         case 36:
@@ -10553,16 +10553,16 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
             pipeUse();
             break;
         case 127: // BONUS END
-            EndBonus();
+            endBonus();
             break;
         case 169:
-            TPUse();
+            tpUse();
             break;
         case 170:
-            TPUse2();
+            tpUse2();
             break;
         case 171:
-            TPUse3();
+            tpUse3();
             break;
         default:
             break;
@@ -10579,7 +10579,7 @@ void Map::pipeUse()
     }
 }
 
-void Map::EndUse()
+void Map::endUse()
 {
     inEvent = true;
 
@@ -10589,8 +10589,8 @@ void Map::EndUse()
 
     event->newUnderWater = false;
 
-    CCFG::getMusic().StopMusic();
-    CCFG::getMusic().PlayChunk(CCFG::getMusic().cLEVELEND);
+    CCFG::getMusic().stopMusic();
+    CCFG::getMusic().playChunk(CCFG::getMusic().cLEVELEND);
 
     event->eventTypeID = event->eEnd;
 
@@ -11294,7 +11294,7 @@ void Map::EndUse()
     event->oldLength.add(128);
 }
 
-void Map::EndBoss()
+void Map::endBoss()
 {
     inEvent = true;
 
@@ -11310,8 +11310,8 @@ void Map::EndBoss()
             event->endGame = true;
             break;
         default:
-            CCFG::getMusic().StopMusic();
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cCASTLEEND);
+            CCFG::getMusic().stopMusic();
+            CCFG::getMusic().playChunk(CCFG::getMusic().cCASTLEEND);
             break;
     }
 
@@ -11397,8 +11397,8 @@ void Map::EndBoss()
 
     if (currentLevelID == 31)
     {
-        CCFG::getMusic().StopMusic();
-        CCFG::getMusic().PlayChunk(CCFG::getMusic().cPRINCESSMUSIC);
+        CCFG::getMusic().stopMusic();
+        CCFG::getMusic().playChunk(CCFG::getMusic().cPRINCESSMUSIC);
     }
 
     event->oldDir.add(event->eBOTRIGHTBOSS);
@@ -11465,7 +11465,7 @@ void Map::EndBoss()
     }
 }
 
-void Map::EndBonus()
+void Map::endBonus()
 {
     inEvent = true;
 
@@ -11576,8 +11576,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
-            CCFG::getMusic().StopMusic();
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cDEATH);
+            CCFG::getMusic().stopMusic();
+            CCFG::getMusic().playChunk(CCFG::getMusic().cDEATH);
         }
         else
         {
@@ -11586,8 +11586,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
-            CCFG::getMusic().StopMusic();
-            CCFG::getMusic().PlayChunk(CCFG::getMusic().cDEATH);
+            CCFG::getMusic().stopMusic();
+            CCFG::getMusic().playChunk(CCFG::getMusic().cDEATH);
         }
     }
     else if (!player->getUnkillAble())
@@ -11788,7 +11788,7 @@ void Map::spawnVine(int nX, int nY, int)
     }
 }
 
-void Map::TPUse()
+void Map::tpUse()
 {
     switch (currentLevelID)
     {
@@ -11815,7 +11815,7 @@ void Map::TPUse()
     }
 }
 
-void Map::TPUse2()
+void Map::tpUse2()
 {
     switch (currentLevelID)
     {
@@ -11829,7 +11829,7 @@ void Map::TPUse2()
     }
 }
 
-void Map::TPUse3()
+void Map::tpUse3()
 {
     switch (currentLevelID)
     {
@@ -12517,12 +12517,12 @@ void Map::setMoveMap(bool moveMapToUse)
 
 bool Map::getDrawLines()
 {
-    return drawLines;
+    return shouldDrawLines;
 }
 
 void Map::setDrawLines(bool drawLinesToUse)
 {
-    drawLines = drawLinesToUse;
+    shouldDrawLines = drawLinesToUse;
 }
 
 /* ******************************************** */

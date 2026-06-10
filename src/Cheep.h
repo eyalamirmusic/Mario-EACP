@@ -2,7 +2,7 @@
 
 #include "Minion.h"
 
-class Cheep : public Minion
+class Cheep final : public Minion
 {
 public:
     Cheep(int xPos,
@@ -11,11 +11,11 @@ public:
           int moveSpeedToUse,
           bool moveDirectionToUse = false);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
-    void collisionWithPlayer(bool TOP);
+    void minionPhysics() override;
+    void collisionWithPlayer(bool TOP) override;
 
 private:
     bool moveY = false, moveYDIR;

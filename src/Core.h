@@ -8,10 +8,10 @@ class CCore
 private:
     // ----- Methods
 
-    void Input();
-    void MouseInput();
-    void InputPlayer();
-    void InputMenu();
+    void input();
+    void mouseInput();
+    void inputPlayer();
+    void inputMenu();
 
 public:
     CCore();
@@ -19,8 +19,8 @@ public:
 
     void mainLoop();
 
-    void Update();
-    void Draw();
+    void update();
+    void draw();
 
     void resetMove();
     static void resetKeys();

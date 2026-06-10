@@ -17,7 +17,7 @@ Coin::Coin(int xPosToUse, int yPosToUse)
 
 /* ******************************************** */
 
-void Coin::Update()
+void Coin::update()
 {
     if (left > 0)
     {
@@ -46,9 +46,9 @@ void Coin::Update()
     }
 }
 
-void Coin::Draw(SDL_Renderer& renderer)
+void Coin::draw(SDL_Renderer& renderer)
 {
-    CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->Draw(
+    CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->draw(
         renderer, xPos + (int) CCore::getMap().getXPos(), yPos);
 }
 

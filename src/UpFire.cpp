@@ -24,7 +24,7 @@ UpFire::UpFire(int xPos, int yJumpToUse)
 
 /* ******************************************** */
 
-void UpFire::Update()
+void UpFire::update()
 {
     if (nextJumpFrameID <= 0)
     {
@@ -94,18 +94,18 @@ void UpFire::Update()
     }
 }
 
-void UpFire::Draw(SDL_Renderer& renderer, CIMG* img)
+void UpFire::draw(SDL_Renderer& renderer, CIMG* img)
 {
     if (moveDirection)
     {
-        img->Draw(renderer,
+        img->draw(renderer,
                   (int) xPos + (int) CCore::getMap().getXPos(),
                   (int) yPos,
                   false);
     }
     else
     {
-        img->DrawVert(
+        img->drawVert(
             renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos);
     }
 }

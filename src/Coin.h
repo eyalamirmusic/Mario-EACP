@@ -7,8 +7,8 @@ class Coin
 public:
     Coin(int xPosToUse, int yPosToUse);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer);
+    void update();
+    void draw(SDL_Renderer& renderer);
 
     int getXPos();
     int getYPos();

@@ -47,16 +47,16 @@ public:
         eBossEnd,
     };
 
-    void Normal();
+    void normal();
     void end();
 
     void resetData();
 
     // ----- Methods
 
-    void Draw(SDL_Renderer& renderer);
+    void draw(SDL_Renderer& renderer);
 
-    void Animation();
+    void animation();
     void newLevel();
 
     void resetRedraw();

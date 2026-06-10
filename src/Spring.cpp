@@ -21,7 +21,7 @@ Spring::Spring(int xPos, int yPos)
 
 /* ******************************************** */
 
-void Spring::Update()
+void Spring::update()
 {
     if (inAnimation)
     {
@@ -82,9 +82,9 @@ void Spring::Update()
     }
 }
 
-void Spring::Draw(SDL_Renderer& renderer, CIMG* img)
+void Spring::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    img->Draw(
+    img->draw(
         renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos, false);
 }
 

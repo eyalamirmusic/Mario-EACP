@@ -2,22 +2,22 @@
 
 #include "Minion.h"
 
-class Bowser : public Minion
+class Bowser final : public Minion
 {
 public:
     Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse = false);
 
-    void Update();
-    void Draw(SDL_Renderer& renderer, CIMG* img);
+    void update() override;
+    void draw(SDL_Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics();
+    void minionPhysics() override;
 
-    void collisionWithPlayer(bool TOP);
+    void collisionWithPlayer(bool TOP) override;
 
     void createFire();
 
 private:
-    // -- minionState, 0 = Normal, 1 = Shot, -1 = Dead
+    // -- minionState, 0 = normal, 1 = Shot, -1 = Dead
 
     int nextJumpFrameID = 128;
 

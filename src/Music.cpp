@@ -83,7 +83,7 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
         if (CCore::getMap().getInEvent() && CCore::getMap().getEvent().inEvent)
         {
             eNew = mNOTHING;
-            PlayChunk(cINTERMISSION);
+            playChunk(cINTERMISSION);
         }
         else
         {
@@ -107,7 +107,7 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
                     break;
                 case 100:
                     eNew = mNOTHING;
-                    PlayChunk(cINTERMISSION);
+                    playChunk(cINTERMISSION);
                     CCore::getMap().setLevelType(0);
                     break;
                 default:
@@ -119,13 +119,13 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
 
     if (currentMusic != eNew || forceChange)
     {
-        StopMusic();
+        stopMusic();
         currentMusic = eNew;
-        PlayMusic();
+        playMusic();
     }
 }
 
-void Music::PlayMusic()
+void Music::playMusic()
 {
     if (currentMusic != mNOTHING)
     {
@@ -134,11 +134,11 @@ void Music::PlayMusic()
     }
     else
     {
-        StopMusic();
+        stopMusic();
     }
 }
 
-void Music::PlayMusic(eMusic musicID)
+void Music::playMusic(eMusic musicID)
 {
     if (musicID != mNOTHING)
     {
@@ -148,12 +148,12 @@ void Music::PlayMusic(eMusic musicID)
     }
     else
     {
-        StopMusic();
+        stopMusic();
         currentMusic = mNOTHING;
     }
 }
 
-void Music::StopMusic()
+void Music::stopMusic()
 {
     if (!musicStopped)
     {
@@ -162,7 +162,7 @@ void Music::StopMusic()
     }
 }
 
-void Music::PauseMusic()
+void Music::pauseMusic()
 {
     if (Mix_PausedMusic() == 1)
     {
@@ -178,10 +178,10 @@ void Music::PauseMusic()
 
 /* ******************************************** */
 
-void Music::PlayChunk(eChunk chunkID)
+void Music::playChunk(eChunk chunkID)
 {
-    Mix_VolumeChunk(chunk[chunkID], volume);
-    Mix_PlayChannel(-1, chunk[chunkID], 0);
+    Mix_VolumeChunk(chunk[(int) chunkID], volume);
+    Mix_PlayChannel(-1, chunk[(int) chunkID], 0);
 }
 
 /* ******************************************** */
