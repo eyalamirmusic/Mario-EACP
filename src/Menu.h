@@ -2,6 +2,7 @@
 
 #define MENU_h
 
+#include "Geometry.h"
 #include "header.h"
 #include "MenuOption.h"
 #include <ea_data_structures/Structures/OwnedVector.h>
@@ -21,7 +22,7 @@ protected:
     void addOption(std::string text, int x, int y);
 
     // ----- Fills the rect and draws a white border inset by one pixel
-    void drawFramedRect(SDL_Renderer& renderer, SDL_Rect rect, SDL_Color fillColor);
+    void drawFramedRect(SDL_Renderer& renderer, Rect rect, Color fillColor);
 
     // ----- Draws all options, highlighting the active one
     void drawHighlightedOptions(SDL_Renderer& renderer, bool centerX);

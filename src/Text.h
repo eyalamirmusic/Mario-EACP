@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Geometry.h"
 #include "header.h"
 #include "IMG.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
@@ -55,8 +56,8 @@ public:
 private:
     EA::OwningPointer<CIMG> FONT;
 
-    SDL_Rect crop {0, 0, 8, 8};
-    SDL_Rect rect {0, 0, 16, 16};
+    Rect crop {0, 0, 8, 8};
+    Rect rect {0, 0, 16, 16};
 
     int fontSize = 16;
     int extraLeft = 0, nextExtraLeft = 0;

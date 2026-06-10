@@ -1,4 +1,5 @@
 #include "IMG.h"
+#include "SDLCompat.h"
 #include "SDL_image.h"
 #include <ResEmbed/ResEmbed.h>
 
@@ -19,7 +20,8 @@ void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset)
     rect.x = xOffset;
     rect.y = yOffset;
 
-    SDL_RenderCopy(&renderer, img, NULL, &rect);
+    auto dst = toSDL(rect);
+    SDL_RenderCopy(&renderer, img, NULL, &dst);
 }
 
 void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool rotate)
@@ -27,14 +29,16 @@ void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool rotate)
     rect.x = xOffset;
     rect.y = yOffset;
 
+    auto dst = toSDL(rect);
+
     if (!rotate)
     {
-        SDL_RenderCopy(&renderer, img, NULL, &rect);
+        SDL_RenderCopy(&renderer, img, NULL, &dst);
     }
     else
     {
         SDL_RenderCopyEx(
-            &renderer, img, NULL, &rect, 180.0, NULL, SDL_FLIP_VERTICAL);
+            &renderer, img, NULL, &dst, 180.0, NULL, SDL_FLIP_VERTICAL);
     }
 }
 
@@ -43,12 +47,15 @@ void CIMG::drawVert(SDL_Renderer& renderer, int xOffset, int yOffset)
     rect.x = xOffset;
     rect.y = yOffset;
 
-    SDL_RenderCopyEx(&renderer, img, NULL, &rect, 180.0, NULL, SDL_FLIP_HORIZONTAL);
+    auto dst = toSDL(rect);
+    SDL_RenderCopyEx(&renderer, img, NULL, &dst, 180.0, NULL, SDL_FLIP_HORIZONTAL);
 }
 
-void CIMG::draw(SDL_Renderer& renderer, SDL_Rect crop, SDL_Rect rect)
+void CIMG::draw(SDL_Renderer& renderer, Rect crop, Rect rect)
 {
-    SDL_RenderCopy(&renderer, img, &crop, &rect);
+    auto src = toSDL(crop);
+    auto dst = toSDL(rect);
+    SDL_RenderCopy(&renderer, img, &src, &dst);
 }
 
 void CIMG::setIMG(std::string fileName, SDL_Renderer& renderer)
@@ -74,9 +81,4 @@ void CIMG::setIMG(std::string fileName, SDL_Renderer& renderer)
 SDL_Texture* CIMG::getIMG()
 {
     return img;
-}
-
-SDL_Rect CIMG::getRect()
-{
-    return rect;
 }

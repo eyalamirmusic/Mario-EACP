@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Geometry.h"
 #include "header.h"
 #include <ea_data_structures/Structures/Vector.h>
 
@@ -12,7 +13,7 @@ public:
     void print(std::string text);
 
 private:
-    SDL_Rect rect {5, 5, 175, 105};
+    Rect rect {5, 5, 175, 105};
 
     EA::Vector<std::string> lines;
 

@@ -1,6 +1,7 @@
 #include "LevelEditor.h"
 #include "CFG.h"
 #include "Core.h"
+#include "SDLCompat.h"
 
 void LevelEditor::update()
 {
@@ -36,15 +37,17 @@ void LevelEditor::draw(SDL_Renderer& renderer)
     {
         drawStruct(renderer);
 
+        auto sdlDrag = toSDL(drag);
         SDL_SetRenderDrawColor(&renderer, 242, 242, 242, 78);
-        SDL_RenderFillRect(&renderer, &drag);
+        SDL_RenderFillRect(&renderer, &sdlDrag);
         SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 235);
-        SDL_RenderDrawRect(&renderer, &drag);
+        SDL_RenderDrawRect(&renderer, &sdlDrag);
     }
     else
     {
         texture->draw(renderer, block.x, block.y);
-        SDL_RenderDrawRect(&renderer, &block);
+        auto sdlBlock = toSDL(block);
+        SDL_RenderDrawRect(&renderer, &sdlBlock);
     }
 
     SDL_SetTextureAlphaMod(texture->getIMG(), 255);

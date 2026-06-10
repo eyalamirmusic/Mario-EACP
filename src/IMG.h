@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Geometry.h"
 #include "header.h"
 
 class CIMG
@@ -12,14 +13,13 @@ public:
     void draw(SDL_Renderer& renderer, int xOffset, int yOffset);
     void draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool roate);
     void drawVert(SDL_Renderer& renderer, int xOffset, int yOffset);
-    void draw(SDL_Renderer& renderer, SDL_Rect crop, SDL_Rect rect);
+    void draw(SDL_Renderer& renderer, Rect crop, Rect rect);
 
     /* ----- get & set ----- */
     SDL_Texture* getIMG();
     void setIMG(std::string fileName, SDL_Renderer& renderer);
-    SDL_Rect getRect();
 
 private:
     SDL_Texture* img;
-    SDL_Rect rect;
+    Rect rect;
 };

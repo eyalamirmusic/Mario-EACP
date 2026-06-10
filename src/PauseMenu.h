@@ -16,5 +16,5 @@ public:
     void updateActiveButton(int dir) override;
 
 private:
-    SDL_Rect pause {220, 140, 360, 142};
+    Rect pause {220, 140, 360, 142};
 };

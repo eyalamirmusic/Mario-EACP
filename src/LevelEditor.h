@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Geometry.h"
 #include "header.h"
 
 class LevelEditor
@@ -15,9 +16,9 @@ public:
     void drawStruct(SDL_Renderer& renderer);
 
 private:
-    SDL_Rect block {0, 0, 32, 32};
+    Rect block {0, 0, 32, 32};
 
-    SDL_Rect drag;
+    Rect drag;
 
     int currentBlockID = 0;
 };

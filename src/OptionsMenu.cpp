@@ -1,6 +1,7 @@
 #include "OptionsMenu.h"
 #include "CFG.h"
 #include "Core.h"
+#include "SDLCompat.h"
 
 OptionsMenu::OptionsMenu()
 {
@@ -30,25 +31,28 @@ void OptionsMenu::draw(SDL_Renderer& renderer)
 
     drawHighlightedOptions(renderer, false);
 
+    auto sdlVolumeBG = toSDL(volumeBG);
+    auto sdlVolume = toSDL(volume);
+
     SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 245);
-    SDL_RenderFillRect(&renderer, &volumeBG);
+    SDL_RenderFillRect(&renderer, &sdlVolumeBG);
 
     SDL_SetRenderDrawColor(&renderer,
                            activeMenuOption == 0 ? 150 : 90,
                            activeMenuOption == 0 ? 150 : 90,
                            activeMenuOption == 0 ? 150 : 90,
                            255);
-    SDL_RenderFillRect(&renderer, &volume);
+    SDL_RenderFillRect(&renderer, &sdlVolume);
 
     if (activeMenuOption == 0)
     {
         SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-        SDL_RenderDrawRect(&renderer, &volumeBG);
+        SDL_RenderDrawRect(&renderer, &sdlVolumeBG);
     }
     else
     {
         SDL_SetRenderDrawColor(&renderer, 160, 160, 160, 55);
-        SDL_RenderDrawRect(&renderer, &volumeBG);
+        SDL_RenderDrawRect(&renderer, &sdlVolumeBG);
     }
 
     CCFG::getText().draw(renderer,
