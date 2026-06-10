@@ -1,4 +1,6 @@
 #include "IMG.h"
+#include "SDL_image.h"
+#include <ResEmbed/ResEmbed.h>
 
 /* ******************************************** */
 
@@ -46,8 +48,8 @@ void CIMG::Draw(SDL_Renderer* rR, SDL_Rect rCrop, SDL_Rect rRect) {
 /* ******************************************** */
 
 void CIMG::setIMG(std::string fileName, SDL_Renderer* rR) {
-	fileName = "assets/images/" + fileName + ".bmp";
-	SDL_Surface* loadedSurface = SDL_LoadBMP(fileName.c_str());
+	auto res = ResEmbed::get(fileName + ".png", "Images");
+	SDL_Surface* loadedSurface = IMG_Load_RW(SDL_RWFromConstMem(res.asRaw(), res.getSize()), 1);
 	SDL_SetColorKey(loadedSurface, SDL_TRUE, SDL_MapRGB(loadedSurface->format, 255, 0, 255));
 
 	tIMG = SDL_CreateTextureFromSurface(rR, loadedSurface);

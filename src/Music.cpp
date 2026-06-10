@@ -1,6 +1,7 @@
 #include "Music.h"
 #include "Core.h"
 #include "SDL_mixer.h"
+#include <ResEmbed/ResEmbed.h>
 
 /* ******************************************** */
 
@@ -157,13 +158,13 @@ void Music::PlayChunk(eChunk chunkID) {
 /* ******************************************** */
 
 Mix_Music* Music::loadMusic(std::string fileName) {
-	fileName = "assets/sounds/" + fileName + ".wav";
-	return Mix_LoadMUS(fileName.c_str());
+	auto res = ResEmbed::get(fileName + ".wav", "Sounds");
+	return Mix_LoadMUS_RW(SDL_RWFromConstMem(res.asRaw(), res.getSize()), 1);
 }
 
 Mix_Chunk* Music::loadChunk(std::string fileName) {
-	fileName = "assets/sounds/" + fileName + ".wav";
-	return Mix_LoadWAV(fileName.c_str());
+	auto res = ResEmbed::get(fileName + ".wav", "Sounds");
+	return Mix_LoadWAV_RW(SDL_RWFromConstMem(res.asRaw(), res.getSize()), 1);
 }
 
 int Music::getVolume() {

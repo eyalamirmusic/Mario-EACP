@@ -1,6 +1,12 @@
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.31)
 
-project(uMario LANGUAGES CXX)
+project(uMario LANGUAGES C CXX)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
+
+include(CPM)
+
+find_package(eacp REQUIRED)
 
 find_package(SDL2 CONFIG REQUIRED)
 find_package(SDL2_image CONFIG REQUIRED)
@@ -9,7 +15,18 @@ find_package(SDL2_mixer CONFIG REQUIRED)
 file(GLOB uMario_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
 add_executable(uMario ${uMario_SOURCES})
 
-target_compile_features(uMario PRIVATE cxx_std_17)
+target_compile_features(uMario PRIVATE cxx_std_20)
+
+res_embed_add(uMario
+        DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/images"
+        BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/images"
+        NAMESPACE Images
+        CATEGORY Images)
+
+res_embed_add(uMario
+        DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/sounds"
+        NAMESPACE Sounds
+        CATEGORY Sounds)
 
 target_link_libraries(uMario PRIVATE
     SDL2::SDL2
@@ -24,15 +41,4 @@ if(MSVC)
     target_compile_options(uMario PRIVATE /W4)
 else()
     target_compile_options(uMario PRIVATE -Wall -Wextra)
-endif()
-
-# Make assets reachable from the build dir without duplicating them.
-# Symlinks need elevated privileges on Windows, so copy there instead.
-set(assets_link ${CMAKE_CURRENT_BINARY_DIR}/assets)
-if(NOT EXISTS ${assets_link})
-    if(CMAKE_HOST_WIN32)
-        file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/assets DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
-    else()
-        file(CREATE_LINK ${CMAKE_CURRENT_SOURCE_DIR}/assets ${assets_link} SYMBOLIC)
-    endif()
 endif()
