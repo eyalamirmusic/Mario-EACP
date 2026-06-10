@@ -1,7 +1,7 @@
 #include "LevelEditor.h"
 #include "CFG.h"
 #include "Core.h"
-#include "SDLCompat.h"
+#include "Renderer.h"
 
 void LevelEditor::update()
 {
@@ -29,30 +29,20 @@ void LevelEditor::draw(SDL_Renderer& renderer)
     CIMG* texture =
         CCore::getMap().getBlock(currentBlockID)->getSprite()->getTexture();
 
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
-    SDL_SetTextureAlphaMod(texture->getIMG(), 225);
+    auto r = Renderer {renderer};
 
     if (CCore::mouseRightPressed)
     {
         drawStruct(renderer);
 
-        auto sdlDrag = toSDL(drag);
-        SDL_SetRenderDrawColor(&renderer, 242, 242, 242, 78);
-        SDL_RenderFillRect(&renderer, &sdlDrag);
-        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 235);
-        SDL_RenderDrawRect(&renderer, &sdlDrag);
+        r.fillRect(drag, {242, 242, 242, 78});
+        r.drawRect(drag, {255, 255, 255, 235});
     }
     else
     {
-        texture->draw(renderer, block.x, block.y);
-        auto sdlBlock = toSDL(block);
-        SDL_RenderDrawRect(&renderer, &sdlBlock);
+        texture->draw(renderer, block.x, block.y, {255, 255, 255, 225});
+        r.drawRect(block, {255, 255, 255, 128});
     }
-
-    SDL_SetTextureAlphaMod(texture->getIMG(), 255);
-    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
 }
 
 void LevelEditor::mouseWheel(int Y)
@@ -101,7 +91,7 @@ void LevelEditor::drawStruct(SDL_Renderer& renderer)
     {
         for (int j = 0, m = 0; m < (H > 0 ? H : -H); m += 32, j += H > 0 ? 32 : -32)
         {
-            texture->draw(renderer, block.x + i, block.y + j);
+            texture->draw(renderer, block.x + i, block.y + j, {255, 255, 255, 225});
         }
     }
 }

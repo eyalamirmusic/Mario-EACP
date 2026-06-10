@@ -1,18 +1,14 @@
 #include "Console.h"
 #include "CFG.h"
-#include "SDLCompat.h"
+#include "Renderer.h"
 
 void Console::draw(SDL_Renderer& renderer)
 {
     if (lines.size() > 0)
     {
-        auto sdlRect = toSDL(rect);
-        SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 128);
-        SDL_RenderFillRect(&renderer, &sdlRect);
-        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
-        SDL_RenderDrawRect(&renderer, &sdlRect);
-        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
+        auto r = Renderer {renderer};
+        r.fillRect(rect, {4, 4, 4, 128});
+        r.drawRect(rect, {255, 255, 255, 128});
 
         for (int i = lines.size() - 1, j = 0; i >= 0; i--, j++)
         {
@@ -23,8 +19,6 @@ void Console::draw(SDL_Renderer& renderer)
                                  rect.y + rect.h - 5 - 8 * (j + 1) - 4 * j,
                                  8);
         }
-
-        SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
     }
 }
 

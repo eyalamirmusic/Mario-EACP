@@ -33,7 +33,6 @@ void MainMenu::draw(SDL_Renderer& renderer)
 
     if (selectWorld)
     {
-        SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
         drawFramedRect(renderer, selectWorldRect, {4, 4, 4, 235});
 
         CCFG::getText().draw(renderer,
@@ -78,8 +77,6 @@ void MainMenu::draw(SDL_Renderer& renderer)
             }
         }
 
-        SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
-        CCore::getMap().setBackgroundColor(renderer);
     }
 }
 

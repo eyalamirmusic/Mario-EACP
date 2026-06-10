@@ -246,9 +246,9 @@ int AboutMenu::getColorStep(int oldValue, int newValue)
                                   : (newValue - oldValue) * colorStepID / 30);
 }
 
-void AboutMenu::setBackgroundColor(SDL_Renderer& renderer)
+Color AboutMenu::getBackgroundColor()
 {
-    SDL_SetRenderDrawColor(&renderer, cR, cG, cB, 255);
+    return {cR, cG, cB, 255};
 }
 
 void AboutMenu::updateTime()

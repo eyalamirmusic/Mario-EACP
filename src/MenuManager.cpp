@@ -78,24 +78,16 @@ void MenuManager::draw(SDL_Renderer& renderer)
     }
 }
 
-void MenuManager::setBackgroundColor(SDL_Renderer& renderer)
+Color MenuManager::getBackgroundColor()
 {
     switch (currentGameState)
     {
-        case eMainMenu:
-            CCore::getMap().setBackgroundColor(renderer);
-            break;
         case eGameLoading:
-            SDL_SetRenderDrawColor(&renderer, 0, 0, 0, 255);
-            break;
-        case eGame:
-            CCore::getMap().setBackgroundColor(renderer);
-            break;
+            return {0, 0, 0, 255};
         case eAbout:
-            aboutMenu->setBackgroundColor(renderer);
-            break;
+            return aboutMenu->getBackgroundColor();
         default:
-            break;
+            return CCore::getMap().getBackgroundColor();
     }
 }
 

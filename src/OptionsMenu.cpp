@@ -1,7 +1,7 @@
 #include "OptionsMenu.h"
 #include "CFG.h"
 #include "Core.h"
-#include "SDLCompat.h"
+#include "Renderer.h"
 
 OptionsMenu::OptionsMenu()
 {
@@ -26,33 +26,24 @@ void OptionsMenu::update()
 
 void OptionsMenu::draw(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
     drawFramedRect(renderer, rect, {4, 4, 4, 235});
 
     drawHighlightedOptions(renderer, false);
 
-    auto sdlVolumeBG = toSDL(volumeBG);
-    auto sdlVolume = toSDL(volume);
+    auto r = Renderer {renderer};
 
-    SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 245);
-    SDL_RenderFillRect(&renderer, &sdlVolumeBG);
+    r.fillRect(volumeBG, {4, 4, 4, 245});
 
-    SDL_SetRenderDrawColor(&renderer,
-                           activeMenuOption == 0 ? 150 : 90,
-                           activeMenuOption == 0 ? 150 : 90,
-                           activeMenuOption == 0 ? 150 : 90,
-                           255);
-    SDL_RenderFillRect(&renderer, &sdlVolume);
+    const int volumeShade = activeMenuOption == 0 ? 150 : 90;
+    r.fillRect(volume, {volumeShade, volumeShade, volumeShade, 255});
 
     if (activeMenuOption == 0)
     {
-        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-        SDL_RenderDrawRect(&renderer, &sdlVolumeBG);
+        r.drawRect(volumeBG, {255, 255, 255, 255});
     }
     else
     {
-        SDL_SetRenderDrawColor(&renderer, 160, 160, 160, 55);
-        SDL_RenderDrawRect(&renderer, &sdlVolumeBG);
+        r.drawRect(volumeBG, {160, 160, 160, 55});
     }
 
     CCFG::getText().draw(renderer,
@@ -127,8 +118,6 @@ void OptionsMenu::draw(SDL_Renderer& renderer)
                              255);
     }
 
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
-    CCore::getMap().setBackgroundColor(renderer);
 }
 
 void OptionsMenu::enter()

@@ -15,13 +15,9 @@ void PauseMenu::update() {}
 
 void PauseMenu::draw(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
     drawFramedRect(renderer, pause, {4, 4, 4, 235});
 
     drawHighlightedOptions(renderer, true);
-
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
-    CCore::getMap().setBackgroundColor(renderer);
 }
 
 void PauseMenu::enter()

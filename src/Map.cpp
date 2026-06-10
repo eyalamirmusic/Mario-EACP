@@ -1,5 +1,6 @@
 #include "Map.h"
 #include "CFG.h"
+#include "Renderer.h"
 #include "math.h"
 #include "stdlib.h"
 #include "time.h"
@@ -708,25 +709,17 @@ void Map::drawGameLayout(SDL_Renderer& renderer)
 
 void Map::drawLines(SDL_Renderer& renderer)
 {
-    SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND); // APLHA ON !
-    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
+    auto r = Renderer {renderer};
+    const auto lineColor = Color {255, 255, 255, 128};
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
     {
-        SDL_RenderDrawLine(&renderer,
-                           32 * i - (-(int) xPos) % 32,
-                           0,
-                           32 * i - (-(int) xPos) % 32,
-                           CCFG::GAME_HEIGHT);
+        r.drawLineV(32 * i - (-(int) xPos) % 32, 0, CCFG::GAME_HEIGHT, lineColor);
     }
 
     for (int i = 0; i < CCFG::GAME_HEIGHT / 32 + 1; i++)
     {
-        SDL_RenderDrawLine(&renderer,
-                           0,
-                           32 * i - 16 + (int) yPos,
-                           CCFG::GAME_WIDTH,
-                           32 * i - 16 + (int) yPos);
+        r.drawLineH(0, 32 * i - 16 + (int) yPos, CCFG::GAME_WIDTH, lineColor);
     }
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
@@ -3022,22 +3015,16 @@ void Map::clearBubbles()
     bubble.clear();
 }
 
-void Map::setBackgroundColor(SDL_Renderer& renderer)
+Color Map::getBackgroundColor()
 {
     switch (levelType)
     {
-        case 0:
-        case 2:
-            SDL_SetRenderDrawColor(&renderer, 93, 148, 252, 255);
-            break;
         case 1:
         case 3:
         case 4:
-            SDL_SetRenderDrawColor(&renderer, 0, 0, 0, 255);
-            break;
+            return {0, 0, 0, 255};
         default:
-            SDL_SetRenderDrawColor(&renderer, 93, 148, 252, 255);
-            break;
+            return {93, 148, 252, 255};
     }
 }
 

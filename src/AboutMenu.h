@@ -18,7 +18,7 @@ public:
     void nextColor();
     int getColorStep(int oldValue, int newValue);
 
-    void setBackgroundColor(SDL_Renderer& renderer);
+    Color getBackgroundColor();
     void updateTime();
 
 private:

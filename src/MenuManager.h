@@ -29,7 +29,7 @@ public:
     void update();
     void draw(SDL_Renderer& renderer);
 
-    void setBackgroundColor(SDL_Renderer& renderer);
+    Color getBackgroundColor();
 
     void enter();
     void escape();

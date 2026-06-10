@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "IMG.h"
 #include "CFG.h"
+#include "Renderer.h"
 #include "Text.h"
 #include "SDL_mixer.h"
 #include "SDL_image.h"
@@ -92,8 +93,9 @@ void CCore::mainLoop()
         SDL_PollEvent(mainEvent);
         SDL_RenderClear(renderer);
 
-        CCFG::getMM().setBackgroundColor(*renderer);
-        SDL_RenderFillRect(renderer, NULL);
+        auto r = Renderer {*renderer};
+        r.fillRect({0, 0, CCFG::GAME_WIDTH, CCFG::GAME_HEIGHT},
+                   CCFG::getMM().getBackgroundColor());
 
         input();
         mouseInput();

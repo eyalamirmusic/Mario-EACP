@@ -254,7 +254,7 @@ public:
     // ----- LOAD
     void resetGameData();
     void loadLVL();
-    void setBackgroundColor(SDL_Renderer& renderer);
+    Color getBackgroundColor();
     std::string getLevelName();
 
     void startLevelAnimation();

@@ -1,6 +1,6 @@
 #include "Menu.h"
 #include "CFG.h"
-#include "SDLCompat.h"
+#include "Renderer.h"
 
 void Menu::update() {}
 
@@ -25,17 +25,13 @@ void Menu::addOption(std::string text, int x, int y)
 
 void Menu::drawFramedRect(SDL_Renderer& renderer, Rect rect, Color fillColor)
 {
-    SDL_SetRenderDrawColor(
-        &renderer, fillColor.r, fillColor.g, fillColor.b, fillColor.a);
-    auto fill = toSDL(rect);
-    SDL_RenderFillRect(&renderer, &fill);
-    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
+    auto r = Renderer {renderer};
+    r.fillRect(rect, fillColor);
     rect.x += 1;
     rect.y += 1;
     rect.h -= 2;
     rect.w -= 2;
-    auto frame = toSDL(rect);
-    SDL_RenderDrawRect(&renderer, &frame);
+    r.drawRect(rect, {255, 255, 255, 255});
 }
 
 void Menu::drawHighlightedOptions(SDL_Renderer& renderer, bool centerX)

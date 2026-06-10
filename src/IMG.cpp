@@ -15,11 +15,18 @@ CIMG::~CIMG()
     SDL_DestroyTexture(img);
 }
 
-void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset)
+void CIMG::applyTint(const Color& tint)
+{
+    SDL_SetTextureColorMod(img, tint.r, tint.g, tint.b);
+    SDL_SetTextureAlphaMod(img, tint.a);
+}
+
+void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset, const Color& tint)
 {
     rect.x = xOffset;
     rect.y = yOffset;
 
+    applyTint(tint);
     auto dst = toSDL(rect);
     SDL_RenderCopy(&renderer, img, NULL, &dst);
 }
@@ -29,6 +36,7 @@ void CIMG::draw(SDL_Renderer& renderer, int xOffset, int yOffset, bool rotate)
     rect.x = xOffset;
     rect.y = yOffset;
 
+    applyTint({});
     auto dst = toSDL(rect);
 
     if (!rotate)
@@ -47,12 +55,14 @@ void CIMG::drawVert(SDL_Renderer& renderer, int xOffset, int yOffset)
     rect.x = xOffset;
     rect.y = yOffset;
 
+    applyTint({});
     auto dst = toSDL(rect);
     SDL_RenderCopyEx(&renderer, img, NULL, &dst, 180.0, NULL, SDL_FLIP_HORIZONTAL);
 }
 
-void CIMG::draw(SDL_Renderer& renderer, Rect crop, Rect rect)
+void CIMG::draw(SDL_Renderer& renderer, Rect crop, Rect rect, const Color& tint)
 {
+    applyTint(tint);
     auto src = toSDL(crop);
     auto dst = toSDL(rect);
     SDL_RenderCopy(&renderer, img, &src, &dst);
@@ -76,9 +86,4 @@ void CIMG::setIMG(std::string fileName, SDL_Renderer& renderer)
     rect.w = width;
     rect.h = height;
     SDL_FreeSurface(loadedSurface);
-}
-
-SDL_Texture* CIMG::getIMG()
-{
-    return img;
 }
