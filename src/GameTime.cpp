@@ -1,9 +1,16 @@
 #include "GameTime.h"
-#include <SDL.h>
+
+namespace
+{
+unsigned int currentTicks = 0;
+}
 
 unsigned int GameTime::ticks()
 {
-    return SDL_GetTicks();
+    return currentTicks;
 }
 
-void GameTime::advance(unsigned int) {}
+void GameTime::advance(unsigned int ms)
+{
+    currentTicks += ms;
+}

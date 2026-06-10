@@ -2,15 +2,16 @@
 
 #include "Geometry.h"
 
-struct SDL_Renderer;
+class GameTexture;
+class SpriteRenderer;
 
-// Mario-owned drawing seam: all primitive drawing goes through here so the
-// backend can be swapped without touching game code. Blending is implied by
-// the color's alpha.
+// Mario-owned drawing seam: all drawing goes through here so game code stays
+// independent of the backend (EACP GPU via SpriteRenderer). Blending is
+// implied by the color's alpha.
 class Renderer
 {
 public:
-    explicit Renderer(SDL_Renderer& backend);
+    explicit Renderer(SpriteRenderer& backend);
 
     void fillRect(const Rect& rect, const Color& color);
 
@@ -20,10 +21,16 @@ public:
     void drawLineH(int x, int y, int length, const Color& color);
     void drawLineV(int x, int y, int length, const Color& color);
 
-    SDL_Renderer& getSDL();
+    void drawTexture(const GameTexture& texture,
+                     const Rect& dst,
+                     bool flipX,
+                     bool flipY,
+                     const Color& tint = {});
+    void drawTexture(const GameTexture& texture,
+                     const Rect& src,
+                     const Rect& dst,
+                     const Color& tint = {});
 
 private:
-    void setColor(const Color& color);
-
-    SDL_Renderer* sdl = nullptr;
+    SpriteRenderer* sprites = nullptr;
 };

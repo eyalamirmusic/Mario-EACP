@@ -2,11 +2,10 @@
 #include "Core.h"
 #include "IMG.h"
 #include "CFG.h"
+#include "GameTime.h"
 #include "Keys.h"
 #include "Renderer.h"
 #include "Text.h"
-#include "SDL_image.h"
-#include <ResEmbed/ResEmbed.h>
 
 EA::OwningPointer<Map> CCore::map = new Map();
 bool CCore::mouseLeftPressed = false;
@@ -25,43 +24,13 @@ bool CCore::keyShift = false;
 bool CCore::keyAPressed = false;
 bool CCore::keyDPressed = false;
 
-CCore::CCore()
+CCore::CCore(Renderer& renderer)
 {
     quitGame = false;
 
-    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER);
-
-    window = SDL_CreateWindow("uMario - www.LukaszJakowski.pl",
-                              SDL_WINDOWPOS_CENTERED,
-                              SDL_WINDOWPOS_CENTERED,
-                              CCFG::GAME_WIDTH,
-                              CCFG::GAME_HEIGHT,
-                              SDL_WINDOW_SHOWN);
-
-    if (window == NULL)
-    {
-        quitGame = true;
-    }
-
-    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
-    drawRenderer = new Renderer(*renderer);
-
-    // ----- ICO
-    auto res = ResEmbed::get("ico.png", "Images");
-    SDL_Surface* loadedSurface =
-        IMG_Load_RW(SDL_RWFromConstMem(res.asRaw(), res.getSize()), 1);
-    SDL_SetColorKey(
-        loadedSurface, SDL_TRUE, SDL_MapRGB(loadedSurface->format, 255, 0, 255));
-
-    SDL_SetWindowIcon(window, loadedSurface);
-    SDL_FreeSurface(loadedSurface);
-
-    mainEvent = new SDL_Event();
-    // ----- ICO
-
-    map = new Map(*drawRenderer);
-    CCFG::getMM().setActiveOption(*drawRenderer);
-    CCFG::getSMBLOGO().setIMG("super_mario_bros", *drawRenderer);
+    map = new Map(renderer);
+    CCFG::getMM().setActiveOption(renderer);
+    CCFG::getSMBLOGO().setIMG("super_mario_bros", renderer);
 
     CCFG::getMusic().playMusic();
 
@@ -78,34 +47,11 @@ CCore::CCore()
     CCFG::keyIDShift = GameKey::LShift;
 }
 
-CCore::~CCore()
+void CCore::tick()
 {
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-}
-
-void CCore::mainLoop()
-{
-    while (!quitGame)
-    {
-        frameTime = SDL_GetTicks();
-        pollEvents();
-        SDL_RenderClear(renderer);
-
-        drawRenderer->fillRect({0, 0, CCFG::GAME_WIDTH, CCFG::GAME_HEIGHT},
-                               CCFG::getMM().getBackgroundColor());
-
-        applyMovement();
-        update();
-        draw();
-
-        SDL_RenderPresent(renderer);
-
-        if (SDL_GetTicks() - frameTime < MIN_FRAME_TIME)
-        {
-            SDL_Delay(MIN_FRAME_TIME - (SDL_GetTicks() - frameTime));
-        }
-    }
+    applyMovement();
+    update();
+    GameTime::advance(TICK_MS);
 }
 
 bool CCore::inGameplayView()
@@ -167,81 +113,6 @@ void CCore::onMouseButton(int button, bool down)
     else if (button == 1)
     {
         mouseRightPressed = down;
-    }
-}
-
-// Boundary between SDL keycodes and Mario-owned GameKey values; the only
-// place SDLK constants remain until the EACP cutover.
-static int translateKey(SDL_Keycode sym)
-{
-    switch (sym)
-    {
-        case SDLK_RETURN:
-        case SDLK_KP_ENTER:
-            return GameKey::Return;
-        case SDLK_ESCAPE:
-            return GameKey::Escape;
-        case SDLK_LSHIFT:
-            return GameKey::LShift;
-        case SDLK_RSHIFT:
-            return GameKey::RShift;
-        case SDLK_LCTRL:
-            return GameKey::LCtrl;
-        case SDLK_RCTRL:
-            return GameKey::RCtrl;
-        case SDLK_UP:
-            return GameKey::Up;
-        case SDLK_DOWN:
-            return GameKey::Down;
-        case SDLK_LEFT:
-            return GameKey::Left;
-        case SDLK_RIGHT:
-            return GameKey::Right;
-        default:
-            if (sym >= 32 && sym < 127)
-            {
-                return (int) sym;
-            }
-            return GameKey::None;
-    }
-}
-
-void CCore::pollEvents()
-{
-    while (SDL_PollEvent(mainEvent))
-    {
-        switch (mainEvent->type)
-        {
-            case SDL_QUIT:
-                quitGame = true;
-                break;
-            case SDL_WINDOWEVENT:
-                if (mainEvent->window.event == SDL_WINDOWEVENT_FOCUS_LOST)
-                {
-                    onFocusLost();
-                }
-                break;
-            case SDL_KEYDOWN:
-                onKeyDown(translateKey(mainEvent->key.keysym.sym));
-                break;
-            case SDL_KEYUP:
-                onKeyUp(translateKey(mainEvent->key.keysym.sym));
-                break;
-            case SDL_MOUSEBUTTONDOWN:
-            case SDL_MOUSEBUTTONUP:
-                if (mainEvent->button.button == SDL_BUTTON_LEFT)
-                {
-                    onMouseButton(0, mainEvent->type == SDL_MOUSEBUTTONDOWN);
-                }
-                else if (mainEvent->button.button == SDL_BUTTON_RIGHT)
-                {
-                    onMouseButton(1, mainEvent->type == SDL_MOUSEBUTTONDOWN);
-                }
-                break;
-            case SDL_MOUSEMOTION:
-                onMouseMove(mainEvent->motion.x, mainEvent->motion.y);
-                break;
-        }
     }
 }
 
@@ -508,9 +379,9 @@ void CCore::update()
     CCFG::getMM().update();
 }
 
-void CCore::draw()
+void CCore::draw(Renderer& renderer)
 {
-    CCFG::getMM().draw(*drawRenderer);
+    CCFG::getMM().draw(renderer);
 }
 
 void CCore::resetMove()

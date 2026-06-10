@@ -2,8 +2,9 @@
 
 #include "Geometry.h"
 #include "header.h"
+#include <ea_data_structures/Pointers/OwningPointer.h>
 
-struct SDL_Texture;
+class GameTexture;
 
 class CIMG
 {
@@ -23,8 +24,6 @@ public:
     void setIMG(std::string fileName, Renderer& renderer);
 
 private:
-    void applyTint(const Color& tint);
-
-    SDL_Texture* img;
+    EA::OwningPointer<GameTexture> img;
     Rect rect;
 };

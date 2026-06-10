@@ -4,17 +4,10 @@
 #include "Renderer.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
 
-struct SDL_Window;
-union SDL_Event;
-
 class CCore
 {
 private:
     // ----- Methods
-
-    // SDL pump: translates and dispatches to the handlers below.
-    // Dies at the EACP cutover, where View callbacks feed them instead.
-    void pollEvents();
 
     void menuKeyDown(int key);
     void menuKeyUp(int key);
@@ -26,10 +19,8 @@ private:
     void pauseGame();
 
 public:
-    CCore();
-    ~CCore();
-
-    void mainLoop();
+    // Loads the game's textures through the renderer
+    explicit CCore(Renderer& renderer);
 
     // ----- Input handlers (keys are GameKey values)
     void onKeyDown(int key);
@@ -38,11 +29,14 @@ public:
     void onMouseButton(int button, bool down);
     void onFocusLost();
 
-    // Per-tick A/D movement resolution; runs every logic tick, not per event.
-    void applyMovement();
+    // One fixed 60Hz logic step: movement, game update, game clock
+    void tick();
 
     void update();
-    void draw();
+    void draw(Renderer& renderer);
+
+    // Per-tick A/D movement resolution; runs every logic tick, not per event.
+    void applyMovement();
 
     void resetMove();
     static void resetKeys();
@@ -51,17 +45,7 @@ public:
     static Map& getMap();
 
 private:
-    SDL_Window* window;
-    SDL_Renderer* renderer;
-    EA::OwningPointer<Renderer> drawRenderer;
-    EA::OwningPointer<SDL_Event> mainEvent;
-
-    // ----- FPS -----
-
-    long frameTime;
-    static const int MIN_FRAME_TIME = 16;
-
-    // ----- FPS -----
+    static const int TICK_MS = 16;
 
     // ----- INPUT
     static bool movePressed, keyMenuPressed, keyS, keyW, keyA, keyD, keyShift;

@@ -1,42 +1,41 @@
 #include "Renderer.h"
-#include "SDLCompat.h"
+#include "Gpu/SpriteRenderer.h"
 
-Renderer::Renderer(SDL_Renderer& backend): sdl(&backend) {}
-
-void Renderer::setColor(const Color& color)
-{
-    SDL_SetRenderDrawBlendMode(
-        sdl, color.a < 255 ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
-    SDL_SetRenderDrawColor(sdl, color.r, color.g, color.b, color.a);
-}
+Renderer::Renderer(SpriteRenderer& backend): sprites(&backend) {}
 
 void Renderer::fillRect(const Rect& rect, const Color& color)
 {
-    setColor(color);
-    auto sdlRect = toSDL(rect);
-    SDL_RenderFillRect(sdl, &sdlRect);
+    sprites->fillRect(rect, color);
 }
 
 void Renderer::drawRect(const Rect& rect, const Color& color)
 {
-    setColor(color);
-    auto sdlRect = toSDL(rect);
-    SDL_RenderDrawRect(sdl, &sdlRect);
+    sprites->drawRect(rect, color);
 }
 
 void Renderer::drawLineH(int x, int y, int length, const Color& color)
 {
-    setColor(color);
-    SDL_RenderDrawLine(sdl, x, y, x + length, y);
+    sprites->drawLineH(x, y, length, color);
 }
 
 void Renderer::drawLineV(int x, int y, int length, const Color& color)
 {
-    setColor(color);
-    SDL_RenderDrawLine(sdl, x, y, x, y + length);
+    sprites->drawLineV(x, y, length, color);
 }
 
-SDL_Renderer& Renderer::getSDL()
+void Renderer::drawTexture(const GameTexture& texture,
+                           const Rect& dst,
+                           bool flipX,
+                           bool flipY,
+                           const Color& tint)
 {
-    return *sdl;
+    sprites->drawTexture(texture, dst, flipX, flipY, tint);
+}
+
+void Renderer::drawTexture(const GameTexture& texture,
+                           const Rect& src,
+                           const Rect& dst,
+                           const Color& tint)
+{
+    sprites->drawTexture(texture, src, dst, tint);
 }
