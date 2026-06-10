@@ -32,18 +32,7 @@ void Goombas::update()
 
 void Goombas::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    if (minionState != -2)
-    {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos + 2,
-                  false);
-    }
-    else
-    {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
-    }
+    drawAliveOrDead(renderer, img, 0, 2, false);
 }
 
 /* ******************************************** */
@@ -59,11 +48,7 @@ void Goombas::collisionWithPlayer(bool TOP)
         if (minionState == 0)
         {
             minionState = 1;
-            blockID = CCore::getMap().getLevelType() == 0
-                              || CCore::getMap().getLevelType() == 4
-                          ? 1
-                      : CCore::getMap().getLevelType() == 1 ? 9
-                                                            : 11;
+            blockID = CCore::getMap().getThemedBlockID(1, 9, 11);
             deadTime = SDL_GetTicks();
             CCore::getMap().getPlayer().resetJump();
             CCore::getMap().getPlayer().startJump(1);

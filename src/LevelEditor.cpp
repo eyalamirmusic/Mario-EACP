@@ -27,14 +27,12 @@ void LevelEditor::update()
 
 void LevelEditor::draw(SDL_Renderer& renderer)
 {
+    CIMG* texture =
+        CCore::getMap().getBlock(currentBlockID)->getSprite()->getTexture();
+
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 128);
-    SDL_SetTextureAlphaMod(CCore::getMap()
-                               .getBlock(currentBlockID)
-                               ->getSprite()
-                               ->getTexture()
-                               ->getIMG(),
-                           225);
+    SDL_SetTextureAlphaMod(texture->getIMG(), 225);
 
     if (CCore::mouseRightPressed)
     {
@@ -47,20 +45,11 @@ void LevelEditor::draw(SDL_Renderer& renderer)
     }
     else
     {
-        CCore::getMap()
-            .getBlock(currentBlockID)
-            ->getSprite()
-            ->getTexture()
-            ->draw(renderer, block.x, block.y);
+        texture->draw(renderer, block.x, block.y);
         SDL_RenderDrawRect(&renderer, &block);
     }
 
-    SDL_SetTextureAlphaMod(CCore::getMap()
-                               .getBlock(currentBlockID)
-                               ->getSprite()
-                               ->getTexture()
-                               ->getIMG(),
-                           255);
+    SDL_SetTextureAlphaMod(texture->getIMG(), 255);
     SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
 }
@@ -108,15 +97,14 @@ void LevelEditor::drawStruct(SDL_Renderer& renderer)
     W += W > 0 ? 32 : 0;
     H += H > 0 ? 32 : -32;
 
+    CIMG* texture =
+        CCore::getMap().getBlock(currentBlockID)->getSprite()->getTexture();
+
     for (int i = 0, k = 0; k < (W > 0 ? W : -W); k += 32, i += W > 0 ? 32 : -32)
     {
         for (int j = 0, m = 0; m < (H > 0 ? H : -H); m += 32, j += H > 0 ? 32 : -32)
         {
-            CCore::getMap()
-                .getBlock(currentBlockID)
-                ->getSprite()
-                ->getTexture()
-                ->draw(renderer, block.x + i, block.y + j);
+            texture->draw(renderer, block.x + i, block.y + j);
         }
     }
 }

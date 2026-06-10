@@ -12457,6 +12457,18 @@ void Map::setLevelType(int levelTypeToUse)
     levelType = levelTypeToUse;
 }
 
+int Map::getThemedBlockID(int overworldID, int otherID)
+{
+    return levelType == 0 || levelType == 4 ? overworldID : otherID;
+}
+
+int Map::getThemedBlockID(int overworldID, int undergroundID, int otherID)
+{
+    return levelType == 0 || levelType == 4 ? overworldID
+           : levelType == 1                 ? undergroundID
+                                            : otherID;
+}
+
 int Map::getCurrentLevelID()
 {
     return currentLevelID;

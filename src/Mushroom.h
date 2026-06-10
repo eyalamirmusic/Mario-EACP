@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Minion.h"
+#include "PowerUp.h"
 
-class Mushroom final : public Minion
+class Mushroom final : public PowerUp
 {
 public:
     Mushroom(int xPos, int yPos, bool powerUPToUse, int xToUse, int yToUse);
@@ -17,8 +17,5 @@ public:
     void setMinionState(int minionState) override;
 
 private:
-    bool inSpawnState = true;
-    int inSpawnY = 30;
     bool powerUP;
-    int x, y; // inSpawnState draw Block
 };

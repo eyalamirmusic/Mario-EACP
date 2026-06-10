@@ -13,6 +13,8 @@ private:
     void inputPlayer();
     void inputMenu();
 
+    void pauseGame();
+
 public:
     CCore();
     ~CCore();

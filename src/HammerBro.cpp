@@ -17,10 +17,7 @@ HammerBro::HammerBro(int xPos, int yPos)
     hitBoxX = 32;
     hitBoxY = 48;
 
-    blockID =
-        CCore::getMap().getLevelType() == 0 || CCore::getMap().getLevelType() == 4
-            ? 43
-            : 45;
+    blockID = CCore::getMap().getThemedBlockID(43, 45);
 
     srand((unsigned) time(NULL));
 
@@ -122,17 +119,11 @@ void HammerBro::update()
 
         if (nextHammerFrameID < 15)
         {
-            blockID = CCore::getMap().getLevelType() == 0
-                              || CCore::getMap().getLevelType() == 4
-                          ? 44
-                          : 46;
+            blockID = CCore::getMap().getThemedBlockID(44, 46);
         }
         else
         {
-            blockID = CCore::getMap().getLevelType() == 0
-                              || CCore::getMap().getLevelType() == 4
-                          ? 43
-                          : 45;
+            blockID = CCore::getMap().getThemedBlockID(43, 45);
         }
 
         if (nextHammerFrameID < 0)
@@ -163,18 +154,7 @@ void HammerBro::update()
 
 void HammerBro::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    if (minionState != -2)
-    {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos - 18,
-                  moveDirection);
-    }
-    else
-    {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos - 18);
-    }
+    drawAliveOrDead(renderer, img, 0, -18, moveDirection);
 }
 
 void HammerBro::minionPhysics()

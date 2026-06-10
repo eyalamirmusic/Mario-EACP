@@ -45,12 +45,7 @@ CIMG& CCFG::getSMBLOGO()
 
 std::string CCFG::getKeyString(int keyID)
 {
-    if (keyID >= 97 && keyID <= 122)
-    {
-        return std::string(1, '0' + (keyID - 32) - 48);
-    }
-
-    if (keyID >= 48 && keyID <= 57)
+    if ((keyID >= 97 && keyID <= 122) || (keyID >= 48 && keyID <= 57))
     {
         return std::string(1, '0' + (keyID - 32) - 48);
     }

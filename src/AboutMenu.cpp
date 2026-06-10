@@ -8,9 +8,7 @@
 
 AboutMenu::AboutMenu()
 {
-    mo.createNew("MAIN MENU", 150, 340);
-
-    numOfMenuOptions = mo.size();
+    addOption("MAIN MENU", 150, 340);
 
     srand((unsigned) ::time(NULL));
 }

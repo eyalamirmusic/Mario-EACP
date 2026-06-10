@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Minion.h"
+#include "PowerUp.h"
 
-class Star final : public Minion
+class Star final : public PowerUp
 {
 public:
     Star(int xPos, int yPos, int xToUse, int yToUse);
@@ -17,9 +17,4 @@ public:
     void collisionWithPlayer(bool TOP) override;
 
     void setMinionState(int minionState) override;
-
-private:
-    bool inSpawnState = true;
-    int inSpawnY = 30;
-    int x, y; // inSpawnState draw Block
 };

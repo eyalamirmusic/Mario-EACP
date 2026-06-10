@@ -6,13 +6,11 @@
 
 PauseMenu::PauseMenu()
 {
-    mo.createNew("RESUME", 0, 156);
-    mo.createNew("OPTIONS", 0, 180);
+    addOption("RESUME", 0, 156);
+    addOption("OPTIONS", 0, 180);
 
-    mo.createNew("QUIT TO MENU", 0, 228);
-    mo.createNew("QUIT TO DESKTOP", 0, 252);
-
-    numOfMenuOptions = mo.size();
+    addOption("QUIT TO MENU", 0, 228);
+    addOption("QUIT TO DESKTOP", 0, 252);
 }
 
 /* ******************************************** */
@@ -22,32 +20,9 @@ void PauseMenu::update() {}
 void PauseMenu::draw(SDL_Renderer& renderer)
 {
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 235);
-    SDL_RenderFillRect(&renderer, &pause);
-    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-    pause.x += 1;
-    pause.y += 1;
-    pause.h -= 2;
-    pause.w -= 2;
-    SDL_RenderDrawRect(&renderer, &pause);
-    pause.x -= 1;
-    pause.y -= 1;
-    pause.h += 2;
-    pause.w += 2;
+    drawFramedRect(renderer, pause, {4, 4, 4, 235});
 
-    for (int i = 0; i < mo.size(); i++)
-    {
-        if (i == activeMenuOption)
-        {
-            CCFG::getText().drawCenterX(
-                renderer, mo[i]->getText(), mo[i]->getYPos(), 16, 255, 255, 255);
-        }
-        else
-        {
-            CCFG::getText().drawCenterX(
-                renderer, mo[i]->getText(), mo[i]->getYPos(), 16, 90, 90, 90);
-        }
-    }
+    drawHighlightedOptions(renderer, true);
 
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_NONE);
     CCore::getMap().setBackgroundColor(renderer);

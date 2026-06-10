@@ -11,10 +11,7 @@ Spring::Spring(int xPos, int yPos)
     hitBoxX = 32;
     hitBoxY = 72;
 
-    blockID =
-        CCore::getMap().getLevelType() == 0 || CCore::getMap().getLevelType() == 4
-            ? 37
-            : 40;
+    blockID = CCore::getMap().getThemedBlockID(37, 40);
 
     minionState = 0;
 }

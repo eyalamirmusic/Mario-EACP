@@ -28,23 +28,7 @@ void Mushroom::update()
 {
     if (inSpawnState)
     {
-        if (inSpawnY <= 0)
-        {
-            inSpawnState = false;
-        }
-        else
-        {
-            if (yPos > -5)
-            {
-                inSpawnY -= 2;
-                yPos -= 2;
-            }
-            else
-            {
-                inSpawnY -= 1;
-                yPos -= 1;
-            }
-        }
+        updateSpawnAnimation();
     }
     else
     {
@@ -72,18 +56,7 @@ void Mushroom::draw(SDL_Renderer& renderer, CIMG* img)
                   false);
         if (inSpawnState)
         {
-            CCore::getMap()
-                .getBlock(CCore::getMap().getLevelType() == 0
-                                  || CCore::getMap().getLevelType() == 4
-                              ? 9
-                              : 56)
-                ->getSprite()
-                ->getTexture()
-                ->draw(renderer,
-                       (int) xPos + (int) CCore::getMap().getXPos(),
-                       (int) yPos + (32 - inSpawnY)
-                           - CCore::getMap().getMapBlock(x, y)->getYPos() + 2,
-                       false);
+            drawSpawnBlock(renderer, 0, 2);
         }
     }
 }

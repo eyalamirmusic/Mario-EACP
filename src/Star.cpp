@@ -31,23 +31,7 @@ void Star::update()
 {
     if (inSpawnState)
     {
-        if (inSpawnY <= 0)
-        {
-            inSpawnState = false;
-        }
-        else
-        {
-            if (yPos > -5)
-            {
-                inSpawnY -= 2;
-                yPos -= 2;
-            }
-            else
-            {
-                inSpawnY -= 1;
-                yPos -= 1;
-            }
-        }
+        updateSpawnAnimation();
     }
     else
     {
@@ -109,18 +93,7 @@ void Star::draw(SDL_Renderer& renderer, CIMG* img)
               false);
     if (inSpawnState)
     {
-        CCore::getMap()
-            .getBlock(CCore::getMap().getLevelType() == 0
-                              || CCore::getMap().getLevelType() == 4
-                          ? 9
-                          : 56)
-            ->getSprite()
-            ->getTexture()
-            ->draw(renderer,
-                   (int) xPos + (int) CCore::getMap().getXPos() - 2,
-                   (int) yPos + (32 - inSpawnY)
-                       - CCore::getMap().getMapBlock(x, y)->getYPos(),
-                   false);
+        drawSpawnBlock(renderer, -2, 0);
     }
 }
 

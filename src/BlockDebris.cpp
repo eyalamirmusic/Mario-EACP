@@ -59,54 +59,19 @@ void BlockDebris::update()
 
 void BlockDebris::draw(SDL_Renderer& renderer)
 {
-    CCore::getMap()
-        .getBlock(CCore::getMap().getLevelType() == 0
-                          || CCore::getMap().getLevelType() == 4
-                      ? 64
-                  : CCore::getMap().getLevelType() == 1 ? 65
-                                                        : 66)
-        ->getSprite()
-        ->getTexture()
-        ->draw(renderer,
-               positionL->getX() + (int) CCore::getMap().getXPos(),
-               positionL->getY(),
-               rotate);
-    CCore::getMap()
-        .getBlock(CCore::getMap().getLevelType() == 0
-                          || CCore::getMap().getLevelType() == 4
-                      ? 64
-                  : CCore::getMap().getLevelType() == 1 ? 65
-                                                        : 66)
-        ->getSprite()
-        ->getTexture()
-        ->draw(renderer,
-               positionR->getX() + (int) CCore::getMap().getXPos(),
-               positionR->getY(),
-               rotate);
-    CCore::getMap()
-        .getBlock(CCore::getMap().getLevelType() == 0
-                          || CCore::getMap().getLevelType() == 4
-                      ? 64
-                  : CCore::getMap().getLevelType() == 1 ? 65
-                                                        : 66)
-        ->getSprite()
-        ->getTexture()
-        ->draw(renderer,
-               positionL2->getX() + (int) CCore::getMap().getXPos(),
-               positionL2->getY(),
-               rotate);
-    CCore::getMap()
-        .getBlock(CCore::getMap().getLevelType() == 0
-                          || CCore::getMap().getLevelType() == 4
-                      ? 64
-                  : CCore::getMap().getLevelType() == 1 ? 65
-                                                        : 66)
-        ->getSprite()
-        ->getTexture()
-        ->draw(renderer,
-               positionR2->getX() + (int) CCore::getMap().getXPos(),
-               positionR2->getY(),
-               rotate);
+    CIMG* texture = CCore::getMap()
+                        .getBlock(CCore::getMap().getThemedBlockID(64, 65, 66))
+                        ->getSprite()
+                        ->getTexture();
+
+    for (Vector2* position:
+         {positionL.get(), positionR.get(), positionL2.get(), positionR2.get()})
+    {
+        texture->draw(renderer,
+                      position->getX() + (int) CCore::getMap().getXPos(),
+                      position->getY(),
+                      rotate);
+    }
 }
 
 /* ******************************************** */

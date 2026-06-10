@@ -6,11 +6,9 @@
 
 MainMenu::MainMenu()
 {
-    mo.createNew("1 PLAYER GAME", 178, 276);
-    mo.createNew("OPTIONS", 222, 308);
-    mo.createNew("ABOUT", 237, 340);
-
-    numOfMenuOptions = mo.size();
+    addOption("1 PLAYER GAME", 178, 276);
+    addOption("OPTIONS", 222, 308);
+    addOption("ABOUT", 237, 340);
 }
 
 /* ******************************************** */
@@ -40,18 +38,7 @@ void MainMenu::draw(SDL_Renderer& renderer)
     if (selectWorld)
     {
         SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
-        SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 235);
-        SDL_RenderFillRect(&renderer, &selectWorldRect);
-        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-        selectWorldRect.x += 1;
-        selectWorldRect.y += 1;
-        selectWorldRect.h -= 2;
-        selectWorldRect.w -= 2;
-        SDL_RenderDrawRect(&renderer, &selectWorldRect);
-        selectWorldRect.x -= 1;
-        selectWorldRect.y -= 1;
-        selectWorldRect.h += 2;
-        selectWorldRect.w += 2;
+        drawFramedRect(renderer, selectWorldRect, {4, 4, 4, 235});
 
         CCFG::getText().draw(renderer,
                              "SELECT WORLD",

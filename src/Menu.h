@@ -17,6 +17,16 @@ public:
     // ----- 0 = TOP, 1 = RIGHT, 2 = BOTTOM, 3 = LEFT
     virtual void updateActiveButton(int dir);
 
+protected:
+    void addOption(std::string text, int x, int y);
+
+    // ----- Fills the rect and draws a white border inset by one pixel
+    void drawFramedRect(SDL_Renderer& renderer, SDL_Rect rect, SDL_Color fillColor);
+
+    // ----- Draws all options, highlighting the active one
+    void drawHighlightedOptions(SDL_Renderer& renderer, bool centerX);
+
+public:
     EA::OwnedVector<MenuOption> mo;
 
     // ----- ID aktywnego buttona

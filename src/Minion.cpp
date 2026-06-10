@@ -6,6 +6,24 @@
 void Minion::update() {}
 void Minion::draw(SDL_Renderer&, CIMG*) {}
 
+void Minion::drawAliveOrDead(
+    SDL_Renderer& renderer, CIMG* img, int xOffset, int yOffset, bool flip)
+{
+    if (minionState != -2)
+    {
+        img->draw(renderer,
+                  (int) xPos + (int) CCore::getMap().getXPos() + xOffset,
+                  (int) yPos + yOffset,
+                  flip);
+    }
+    else
+    {
+        img->drawVert(renderer,
+                      (int) xPos + (int) CCore::getMap().getXPos() + xOffset,
+                      (int) yPos + yOffset);
+    }
+}
+
 bool Minion::updateMinion()
 {
     if (!minionSpawned)

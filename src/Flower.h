@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Minion.h"
+#include "PowerUp.h"
 
-class Flower final : public Minion
+class Flower final : public PowerUp
 {
 public:
     Flower(int xPos, int yPos, int xToUse, int yToUse);
@@ -15,9 +15,4 @@ public:
     void collisionWithPlayer(bool TOP) override;
 
     void setMinionState(int minionState) override;
-
-private:
-    bool inSpawnState = true;
-    int inSpawnY = 32;
-    int x, y; // inSpawnState draw Block
 };

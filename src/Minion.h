@@ -13,6 +13,10 @@ public:
     virtual void update();
     virtual void draw(SDL_Renderer& renderer, CIMG* img);
 
+    // ----- Draws the minion, flipped vertically while in the death animation
+    void drawAliveOrDead(
+        SDL_Renderer& renderer, CIMG* img, int xOffset, int yOffset, bool flip);
+
     virtual void updateYPos(int n);
     virtual void updateXPos();
 

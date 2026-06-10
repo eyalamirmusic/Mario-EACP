@@ -215,6 +215,14 @@ void CCore::inputMenu()
     }
 }
 
+void CCore::pauseGame()
+{
+    CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
+    CCFG::getMM().setViewID(CCFG::getMM().ePasue);
+    CCFG::getMusic().playChunk(CCFG::getMusic().cPASUE);
+    CCFG::getMusic().pauseMusic();
+}
+
 void CCore::inputPlayer()
 {
     if (mainEvent->type == SDL_WINDOWEVENT)
@@ -222,10 +230,7 @@ void CCore::inputPlayer()
         switch (mainEvent->window.event)
         {
             case SDL_WINDOWEVENT_FOCUS_LOST:
-                CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
-                CCFG::getMM().setViewID(CCFG::getMM().ePasue);
-                CCFG::getMusic().playChunk(CCFG::getMusic().cPASUE);
-                CCFG::getMusic().pauseMusic();
+                pauseGame();
                 break;
         }
     }
@@ -342,10 +347,7 @@ void CCore::inputPlayer()
                 if (!keyMenuPressed
                     && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
                 {
-                    CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
-                    CCFG::getMM().setViewID(CCFG::getMM().ePasue);
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cPASUE);
-                    CCFG::getMusic().pauseMusic();
+                    pauseGame();
                     keyMenuPressed = true;
                 }
                 break;

@@ -9,11 +9,7 @@ Beetle::Beetle(int xPos, int yPos, bool moveDirectionToUse)
     yPos = (float) yPos;
 
     minionState = 0;
-    blockID =
-        CCore::getMap().getLevelType() == 0 || CCore::getMap().getLevelType() == 4
-            ? 53
-        : CCore::getMap().getLevelType() == 1 ? 55
-                                              : 57;
+    blockID = CCore::getMap().getThemedBlockID(53, 55, 57);
     moveDirection = moveDirectionToUse;
     moveSpeed = 1;
 }
@@ -34,18 +30,7 @@ void Beetle::update()
 
 void Beetle::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    if (minionState != -2)
-    {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos,
-                  !moveDirection);
-    }
-    else
-    {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos);
-    }
+    drawAliveOrDead(renderer, img, 0, 0, !moveDirection);
 }
 
 /* ******************************************** */

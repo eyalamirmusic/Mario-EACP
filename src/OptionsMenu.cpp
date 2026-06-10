@@ -6,16 +6,14 @@
 
 OptionsMenu::OptionsMenu()
 {
-    mo.createNew("VOLUME", 73, 65);
-    mo.createNew("LEFT", 73, 89);
-    mo.createNew("DOWN", 73, 113);
-    mo.createNew("RIGHT", 73, 137);
-    mo.createNew("JUMP", 73, 161);
-    mo.createNew("RUN", 73, 185);
-    mo.createNew("CAN MOVE BACKWARD", 73, 209);
-    mo.createNew("MAIN MENU", 73, 257);
-
-    numOfMenuOptions = mo.size();
+    addOption("VOLUME", 73, 65);
+    addOption("LEFT", 73, 89);
+    addOption("DOWN", 73, 113);
+    addOption("RIGHT", 73, 137);
+    addOption("JUMP", 73, 161);
+    addOption("RUN", 73, 185);
+    addOption("CAN MOVE BACKWARD", 73, 209);
+    addOption("MAIN MENU", 73, 257);
 }
 
 /* ******************************************** */
@@ -32,44 +30,9 @@ void OptionsMenu::update()
 void OptionsMenu::draw(SDL_Renderer& renderer)
 {
     SDL_SetRenderDrawBlendMode(&renderer, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 235);
-    SDL_RenderFillRect(&renderer, &rect);
-    SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-    rect.x += 1;
-    rect.y += 1;
-    rect.h -= 2;
-    rect.w -= 2;
-    SDL_RenderDrawRect(&renderer, &rect);
-    rect.x -= 1;
-    rect.y -= 1;
-    rect.h += 2;
-    rect.w += 2;
+    drawFramedRect(renderer, rect, {4, 4, 4, 235});
 
-    for (int i = 0; i < mo.size(); i++)
-    {
-        if (i == activeMenuOption)
-        {
-            CCFG::getText().draw(renderer,
-                                 mo[i]->getText(),
-                                 mo[i]->getXPos(),
-                                 mo[i]->getYPos(),
-                                 16,
-                                 255,
-                                 255,
-                                 255);
-        }
-        else
-        {
-            CCFG::getText().draw(renderer,
-                                 mo[i]->getText(),
-                                 mo[i]->getXPos(),
-                                 mo[i]->getYPos(),
-                                 16,
-                                 90,
-                                 90,
-                                 90);
-        }
-    }
+    drawHighlightedOptions(renderer, false);
 
     SDL_SetRenderDrawColor(&renderer, 4, 4, 4, 245);
     SDL_RenderFillRect(&renderer, &volumeBG);
@@ -144,18 +107,7 @@ void OptionsMenu::draw(SDL_Renderer& renderer)
 
     if (inSetKey)
     {
-        SDL_SetRenderDrawColor(&renderer, 20, 20, 20, 245);
-        SDL_RenderFillRect(&renderer, &setKeyRect);
-        SDL_SetRenderDrawColor(&renderer, 255, 255, 255, 255);
-        setKeyRect.x += 1;
-        setKeyRect.y += 1;
-        setKeyRect.h -= 2;
-        setKeyRect.w -= 2;
-        SDL_RenderDrawRect(&renderer, &setKeyRect);
-        setKeyRect.x -= 1;
-        setKeyRect.y -= 1;
-        setKeyRect.h += 2;
-        setKeyRect.w += 2;
+        drawFramedRect(renderer, setKeyRect, {20, 20, 20, 245});
 
         CCFG::getText().draw(renderer,
                              "PRESS KEY FOR " + mo[activeMenuOption]->getText(),
@@ -225,6 +177,25 @@ void OptionsMenu::escape()
     }
 }
 
+static void setKeyBinding(int& targetKey, int keyID)
+{
+    int* allKeys[] = {&CCFG::keyIDA,
+                      &CCFG::keyIDS,
+                      &CCFG::keyIDD,
+                      &CCFG::keyIDSpace,
+                      &CCFG::keyIDShift};
+
+    for (int* key: allKeys)
+    {
+        if (*key == keyID)
+        {
+            *key = 0;
+        }
+    }
+
+    targetKey = keyID;
+}
+
 void OptionsMenu::setKey(int keyID)
 {
     if (inSetKey && keyID != SDLK_KP_ENTER && keyID != SDLK_RETURN
@@ -233,59 +204,19 @@ void OptionsMenu::setKey(int keyID)
         switch (activeMenuOption)
         {
             case 1:
-                CCFG::keyIDA = keyID;
-                if (CCFG::keyIDD == keyID)
-                    CCFG::keyIDD = 0;
-                if (CCFG::keyIDS == keyID)
-                    CCFG::keyIDS = 0;
-                if (CCFG::keyIDSpace == keyID)
-                    CCFG::keyIDSpace = 0;
-                if (CCFG::keyIDShift == keyID)
-                    CCFG::keyIDShift = 0;
+                setKeyBinding(CCFG::keyIDA, keyID);
                 break;
             case 2:
-                CCFG::keyIDS = keyID;
-                if (CCFG::keyIDA == keyID)
-                    CCFG::keyIDA = 0;
-                if (CCFG::keyIDD == keyID)
-                    CCFG::keyIDD = 0;
-                if (CCFG::keyIDSpace == keyID)
-                    CCFG::keyIDSpace = 0;
-                if (CCFG::keyIDShift == keyID)
-                    CCFG::keyIDShift = 0;
+                setKeyBinding(CCFG::keyIDS, keyID);
                 break;
             case 3:
-                CCFG::keyIDD = keyID;
-                if (CCFG::keyIDA == keyID)
-                    CCFG::keyIDA = 0;
-                if (CCFG::keyIDS == keyID)
-                    CCFG::keyIDS = 0;
-                if (CCFG::keyIDSpace == keyID)
-                    CCFG::keyIDSpace = 0;
-                if (CCFG::keyIDShift == keyID)
-                    CCFG::keyIDShift = 0;
+                setKeyBinding(CCFG::keyIDD, keyID);
                 break;
             case 4:
-                CCFG::keyIDSpace = keyID;
-                if (CCFG::keyIDA == keyID)
-                    CCFG::keyIDA = 0;
-                if (CCFG::keyIDS == keyID)
-                    CCFG::keyIDS = 0;
-                if (CCFG::keyIDD == keyID)
-                    CCFG::keyIDD = 0;
-                if (CCFG::keyIDShift == keyID)
-                    CCFG::keyIDShift = 0;
+                setKeyBinding(CCFG::keyIDSpace, keyID);
                 break;
             case 5:
-                CCFG::keyIDShift = keyID;
-                if (CCFG::keyIDA == keyID)
-                    CCFG::keyIDA = 0;
-                if (CCFG::keyIDS == keyID)
-                    CCFG::keyIDS = 0;
-                if (CCFG::keyIDD == keyID)
-                    CCFG::keyIDD = 0;
-                if (CCFG::keyIDSpace == keyID)
-                    CCFG::keyIDSpace = 0;
+                setKeyBinding(CCFG::keyIDShift, keyID);
                 break;
         }
         resetSetKey = true;

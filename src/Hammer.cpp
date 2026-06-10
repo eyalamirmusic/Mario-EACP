@@ -8,10 +8,7 @@ Hammer::Hammer(int xPos, int yPos, bool moveDirectionToUse)
     xPos = (float) xPos + 4;
     yPos = (float) yPos + 4;
 
-    blockID =
-        CCore::getMap().getLevelType() == 0 || CCore::getMap().getLevelType() == 4
-            ? 47
-            : 48;
+    blockID = CCore::getMap().getThemedBlockID(47, 48);
 
     hitBoxX = 24;
     hitBoxY = 24;
@@ -56,19 +53,7 @@ void Hammer::update()
 
 void Hammer::draw(SDL_Renderer& renderer, CIMG* img)
 {
-    if (minionState != -2)
-    {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos() - 4,
-                  (int) yPos - 4,
-                  false);
-    }
-    else
-    {
-        img->drawVert(renderer,
-                      (int) xPos + (int) CCore::getMap().getXPos() - 4,
-                      (int) yPos - 4);
-    }
+    drawAliveOrDead(renderer, img, -4, -4, false);
 }
 
 void Hammer::minionPhysics()

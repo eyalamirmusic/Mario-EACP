@@ -315,6 +315,10 @@ public:
     int getLevelType();
     void setLevelType(int levelTypeToUse);
 
+    // ----- Picks a block ID based on the level theme
+    int getThemedBlockID(int overworldID, int otherID);
+    int getThemedBlockID(int overworldID, int undergroundID, int otherID);
+
     int getCurrentLevelID();
     void setCurrentLevelID(int currentLevelIDToUse);
 

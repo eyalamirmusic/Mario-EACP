@@ -9,48 +9,38 @@ Music::Music()
 {
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
-    music.add(loadMusic("overworld"));
-    music.add(loadMusic("overworld-fast"));
-    music.add(loadMusic("underground"));
-    music.add(loadMusic("underground-fast"));
-    music.add(loadMusic("underwater"));
-    music.add(loadMusic("underwater-fast"));
-    music.add(loadMusic("castle"));
-    music.add(loadMusic("castle-fast"));
-    music.add(loadMusic("lowtime"));
-    music.add(loadMusic("starmusic"));
-    music.add(loadMusic("starmusic-fast"));
-    music.add(loadMusic("scorering"));
+    // ----- Order must match the eMusic enum (skipping mNOTHING)
+    static const char* const musicFiles[] = {"overworld",
+                                             "overworld-fast",
+                                             "underground",
+                                             "underground-fast",
+                                             "underwater",
+                                             "underwater-fast",
+                                             "castle",
+                                             "castle-fast",
+                                             "lowtime",
+                                             "starmusic",
+                                             "starmusic-fast",
+                                             "scorering"};
 
-    chunk.add(loadChunk("coin"));
-    chunk.add(loadChunk("blockbreak"));
-    chunk.add(loadChunk("blockhit"));
-    chunk.add(loadChunk("boom"));
-    chunk.add(loadChunk("bowserfall"));
-    chunk.add(loadChunk("bridgebreak"));
-    chunk.add(loadChunk("bulletbill"));
-    chunk.add(loadChunk("death"));
-    chunk.add(loadChunk("fire"));
-    chunk.add(loadChunk("fireball"));
-    chunk.add(loadChunk("gameover"));
-    chunk.add(loadChunk("intermission"));
-    chunk.add(loadChunk("jump"));
-    chunk.add(loadChunk("jumpbig"));
-    chunk.add(loadChunk("levelend"));
-    chunk.add(loadChunk("lowtime"));
-    chunk.add(loadChunk("mushroomappear"));
-    chunk.add(loadChunk("mushroomeat"));
-    chunk.add(loadChunk("oneup"));
-    chunk.add(loadChunk("pause"));
-    chunk.add(loadChunk("shrink"));
-    chunk.add(loadChunk("rainboom"));
-    chunk.add(loadChunk("shot"));
-    chunk.add(loadChunk("shrink"));
-    chunk.add(loadChunk("stomp"));
-    chunk.add(loadChunk("swim"));
-    chunk.add(loadChunk("vine"));
-    chunk.add(loadChunk("castleend"));
-    chunk.add(loadChunk("princessmusic"));
+    for (const char* fileName: musicFiles)
+    {
+        music.add(loadMusic(fileName));
+    }
+
+    // ----- Order must match the eChunk enum ("shrink" doubles as cPIPE)
+    static const char* const chunkFiles[] = {
+        "coin",        "blockbreak",     "blockhit",    "boom",         "bowserfall",
+        "bridgebreak", "bulletbill",     "death",       "fire",         "fireball",
+        "gameover",    "intermission",   "jump",        "jumpbig",      "levelend",
+        "lowtime",     "mushroomappear", "mushroomeat", "oneup",        "pause",
+        "shrink",      "rainboom",       "shot",        "shrink",       "stomp",
+        "swim",        "vine",           "castleend",   "princessmusic"};
+
+    for (const char* fileName: chunkFiles)
+    {
+        chunk.add(loadChunk(fileName));
+    }
 
     setVolume(100);
 }

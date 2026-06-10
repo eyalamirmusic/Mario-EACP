@@ -6,22 +6,7 @@
 void Text::draw(
     SDL_Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse)
 {
-    fontSize = fontSizeToUse;
-    extraLeft = 0;
-    nextExtraLeft = 0;
-
-    for (int i = 0; i < (int) text.size(); i++)
-    {
-        crop.x = getPos(text.at(i));
-
-        rect.x = X + fontSizeToUse * i - extraLeft;
-        rect.y = Y;
-        rect.w = fontSizeToUse;
-        rect.h = fontSizeToUse;
-        FONT->draw(renderer, crop, rect);
-        extraLeft += nextExtraLeft;
-        nextExtraLeft = 0;
-    }
+    draw(renderer, text, X, Y, fontSizeToUse, 255, 255, 255);
 }
 
 void Text::draw(SDL_Renderer& renderer,
@@ -37,9 +22,10 @@ void Text::draw(SDL_Renderer& renderer,
     extraLeft = 0;
     nextExtraLeft = 0;
 
+    SDL_SetTextureColorMod(FONT->getIMG(), r, g, b);
+
     for (int i = 0; i < (int) text.size(); i++)
     {
-        SDL_SetTextureColorMod(FONT->getIMG(), r, g, b);
         crop.x = getPos(text.at(i));
 
         rect.x = X + fontSizeToUse * i - extraLeft;
@@ -49,8 +35,9 @@ void Text::draw(SDL_Renderer& renderer,
         FONT->draw(renderer, crop, rect);
         extraLeft += nextExtraLeft;
         nextExtraLeft = 0;
-        SDL_SetTextureColorMod(FONT->getIMG(), 255, 255, 255);
     }
+
+    SDL_SetTextureColorMod(FONT->getIMG(), 255, 255, 255);
 }
 
 void Text::drawCenterX(SDL_Renderer& renderer,
