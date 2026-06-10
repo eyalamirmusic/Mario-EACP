@@ -3,11 +3,11 @@
 #include "Core.h"
 
 BlockDebris::BlockDebris(int xPos, int yPos)
+    : positionL(xPos, yPos),
+      positionR(xPos + 16, yPos),
+      positionL2(xPos, yPos + 16),
+      positionR2(xPos + 16, yPos + 16)
 {
-    positionL = new Vector2(xPos, yPos);
-    positionR = new Vector2(xPos + 16, yPos);
-    positionL2 = new Vector2(xPos, yPos + 16);
-    positionR2 = new Vector2(xPos + 16, yPos + 16);
 }
 
 void BlockDebris::update()
@@ -20,34 +20,34 @@ void BlockDebris::update()
         frameID = 0;
     }
 
-    positionL->setX((int) (positionL->getX() - speedX));
-    positionL->setY((int) (positionL->getY() + (speedY - 3.0f)
-                           + (speedY < 3      ? speedY < 2.5f ? -3 : -1.5f
-                              : speedY < 3.5f ? 1.5f
-                                              : 3)));
+    positionL.x = (int) (positionL.x - speedX);
+    positionL.y = (int) (positionL.y + (speedY - 3.0f)
+                         + (speedY < 3      ? speedY < 2.5f ? -3 : -1.5f
+                            : speedY < 3.5f ? 1.5f
+                                            : 3));
 
-    positionR->setX((int) (positionR->getX() + speedX));
-    positionR->setY((int) (positionR->getY() + (speedY - 3.0f)
-                           + (speedY < 3      ? speedY < 2.5f ? -3 : -1.5f
-                              : speedY < 3.5f ? 1.5f
-                                              : 3)));
+    positionR.x = (int) (positionR.x + speedX);
+    positionR.y = (int) (positionR.y + (speedY - 3.0f)
+                         + (speedY < 3      ? speedY < 2.5f ? -3 : -1.5f
+                            : speedY < 3.5f ? 1.5f
+                                            : 3));
 
-    positionL2->setX((int) (positionL2->getX() - (speedX - 1.1f)));
-    positionL2->setY((int) (positionL2->getY() + (speedY - 1.5f)
-                            + (speedY < 1.5    ? speedY < 1.3f ? -3 : -1
-                               : speedY < 1.8f ? 1
-                                               : 3)));
+    positionL2.x = (int) (positionL2.x - (speedX - 1.1f));
+    positionL2.y = (int) (positionL2.y + (speedY - 1.5f)
+                          + (speedY < 1.5    ? speedY < 1.3f ? -3 : -1
+                             : speedY < 1.8f ? 1
+                                             : 3));
 
-    positionR2->setX((int) (positionR2->getX() + (speedX - 1.1f)));
-    positionR2->setY((int) (positionR2->getY() + (speedY - 1.5f)
-                            + (speedY < 1.5    ? speedY < 1.3f ? -3 : -1
-                               : speedY < 1.8f ? 1
-                                               : 3)));
+    positionR2.x = (int) (positionR2.x + (speedX - 1.1f));
+    positionR2.y = (int) (positionR2.y + (speedY - 1.5f)
+                          + (speedY < 1.5    ? speedY < 1.3f ? -3 : -1
+                             : speedY < 1.8f ? 1
+                                             : 3));
 
     speedY *= 1.09f;
     speedX *= 1.005f;
 
-    if (positionL->getY() >= CCFG::GAME_HEIGHT)
+    if (positionL.y >= CCFG::GAME_HEIGHT)
     {
         debrisState = -1;
     }
@@ -60,12 +60,11 @@ void BlockDebris::draw(Renderer& renderer)
                         ->getSprite()
                         ->getTexture();
 
-    for (Vector2* position:
-         {positionL.get(), positionR.get(), positionL2.get(), positionR2.get()})
+    for (Vector2 position: {positionL, positionR, positionL2, positionR2})
     {
         texture->draw(renderer,
-                      position->getX() + (int) CCore::getMap().getXPos(),
-                      position->getY(),
+                      position.x + (int) CCore::getMap().getXPos(),
+                      position.y,
                       rotate);
     }
 }

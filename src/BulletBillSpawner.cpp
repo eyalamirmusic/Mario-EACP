@@ -30,14 +30,8 @@ void BulletBillSpawner::update()
                 && xPos < -CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 64
                               + hitBoxX)
             {
-                if (!(CCore::getMap().getPlayer().getXPos()
-                              - CCore::getMap().getXPos()
-                              + CCore::getMap().getPlayer().getHitBoxX() / 2
-                          > xPos - 96
-                      && CCore::getMap().getPlayer().getXPos()
-                                 - CCore::getMap().getXPos()
-                                 + CCore::getMap().getPlayer().getHitBoxX() / 2
-                             < xPos + 96))
+                if (!(CCore::getMap().getPlayerCenterX() > xPos - 96
+                      && CCore::getMap().getPlayerCenterX() < xPos + 96))
                 {
                     CCore::getMap().addBulletBill(
                         (int) xPos, (int) yPos - 14, true, minionState);
@@ -57,12 +51,8 @@ void BulletBillSpawner::update()
     }
     else
     {
-        if (!(CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                      + CCore::getMap().getPlayer().getHitBoxX() / 2
-                  > xPos - 96
-              && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                         + CCore::getMap().getPlayer().getHitBoxX() / 2
-                     < xPos + 96))
+        if (!(CCore::getMap().getPlayerCenterX() > xPos - 96
+              && CCore::getMap().getPlayerCenterX() < xPos + 96))
         {
             --nextBulletBillFrameID;
         }

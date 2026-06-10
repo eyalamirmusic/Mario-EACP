@@ -10,24 +10,24 @@ struct SpriteVertex
     float corner[2];
 };
 
+using namespace eacp::GPU;
 // The sprite shader: a unit quad stretched to a destination rect in game
 // pixels, sampling a sub-rect of the bound texture, multiplied by a tint.
-class SpriteShader final : public eacp::GPU::ShaderProgram
+struct SpriteShader final : ShaderProgram
 {
-public:
-    eacp::GPU::Uniform<eacp::GPU::Float2> screenSize;
-    eacp::GPU::Uniform<eacp::GPU::Float2> dstPos;
-    eacp::GPU::Uniform<eacp::GPU::Float2> dstSize;
-    eacp::GPU::Uniform<eacp::GPU::Float2> uv0;
-    eacp::GPU::Uniform<eacp::GPU::Float2> uv1;
-    eacp::GPU::Uniform<eacp::GPU::Float4> tint;
-    eacp::GPU::Uniform<eacp::GPU::Texture2D> image;
-
-    EACP_SHADER(screenSize, dstPos, dstSize, uv0, uv1, tint, image)
-
     SpriteShader() { compile(); }
 
     void define() override;
+
+    Uniform<Float2> screenSize;
+    Uniform<Float2> dstPos;
+    Uniform<Float2> dstSize;
+    Uniform<Float2> uv0;
+    Uniform<Float2> uv1;
+    Uniform<Float4> tint;
+    Uniform<Texture2D> image;
+
+    EACP_SHADER(screenSize, dstPos, dstSize, uv0, uv1, tint, image)
 };
 
 // 2D renderer for the game: textured quads and untextured primitives (drawn
@@ -40,7 +40,7 @@ public:
     SpriteRenderer(int gameWidth, int gameHeight, int sampleCount);
 
     // Call once per frame with the pass, before any draw call.
-    void begin(eacp::GPU::RenderPass& passToUse);
+    void begin(RenderPass& passToUse);
 
     void drawTexture(const GameTexture& texture,
                      const Rect& dst,
@@ -62,7 +62,7 @@ public:
     void drawLineV(int x, int y, int length, const Color& color);
 
 private:
-    void drawQuad(const eacp::GPU::Texture& texture,
+    void drawQuad(const Texture& texture,
                   const Rect& dst,
                   float u0,
                   float v0,
@@ -71,8 +71,8 @@ private:
                   const Color& tint);
 
     SpriteShader shader;
-    eacp::GPU::ShaderLibrary library;
-    eacp::GPU::RenderPipeline pipeline;
+    ShaderLibrary library;
+    RenderPipeline pipeline;
     GameTexture white;
-    eacp::GPU::RenderPass* pass = nullptr;
+    RenderPass* pass = nullptr;
 };

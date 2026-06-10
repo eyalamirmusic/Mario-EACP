@@ -55,6 +55,8 @@ public:
     int getYPos();
     void setYPos(int yPosToUse);
 
+    Rect getHitBox();
+
     int minionState = 0;
 
     bool killOtherUnits = false;

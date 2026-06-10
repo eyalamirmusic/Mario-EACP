@@ -302,10 +302,7 @@ void Koppa::collisionWithPlayer(bool TOP)
             if (moveSpeed == 0)
             {
                 moveDirection =
-                    (xPos + hitBoxX / 2
-                     < CCore::getMap().getPlayer().getXPos()
-                           - CCore::getMap().getXPos()
-                           + CCore::getMap().getPlayer().getHitBoxX() / 2);
+                    (xPos + hitBoxX / 2 < CCore::getMap().getPlayerCenterX());
                 if (moveDirection)
                     xPos -= CCore::getMap().getPlayer().getMoveSpeed() + 1;
                 else

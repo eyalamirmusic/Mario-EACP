@@ -65,6 +65,7 @@ public:
 
     int getHitBoxX();
     int getHitBoxY();
+    Rect getHitBox();
 
     // ----- get & set -----
 

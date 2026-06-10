@@ -165,6 +165,45 @@ void Map::updateMinions()
     }
 }
 
+void Map::resolveMinionCollisionPair(Minion* a, Minion* b)
+{
+    Rect aBox = a->getHitBox();
+    Rect bBox = b->getHitBox();
+    const Rect& leftBox = aBox.x < bBox.x ? aBox : bBox;
+    const Rect& rightBox = aBox.x < bBox.x ? bBox : aBox;
+
+    if (!rightBox.containsX(leftBox.right()) || !aBox.overlapsY(bBox))
+    {
+        return;
+    }
+
+    if (a->killOtherUnits && a->moveSpeed > 0 && b->minionSpawned)
+    {
+        b->setMinionState(-2);
+        a->collisionWithAnotherUnit();
+    }
+
+    if (b->killOtherUnits && b->moveSpeed > 0 && a->minionSpawned)
+    {
+        a->setMinionState(-2);
+        b->collisionWithAnotherUnit();
+    }
+
+    if (abs(bBox.bottom() - aBox.top()) <= 4)
+    {
+        b->onAnotherMinion = true;
+    }
+    else if (abs(aBox.bottom() - bBox.top()) <= 4)
+    {
+        a->onAnotherMinion = true;
+    }
+    else
+    {
+        a->collisionEffect();
+        b->collisionEffect();
+    }
+}
+
 void Map::updateMinionsCollisions()
 {
     // ----- COLLISIONS
@@ -172,143 +211,16 @@ void Map::updateMinionsCollisions()
     {
         for (int j = 0; j < minion[i].size(); j++)
         {
-            if (!minion[i][j]
-                     ->collisionOnlyWithPlayer /*&& minion[i][j]->minionSpawned*/
+            if (!minion[i][j]->collisionOnlyWithPlayer
                 && minion[i][j]->deadTime < 0)
             {
                 // ----- WITH MINIONS IN SAME LIST
                 for (int k = j + 1; k < minion[i].size(); k++)
                 {
-                    if (!minion[i][k]
-                             ->collisionOnlyWithPlayer /*&& minion[i][k]->minionSpawned*/
+                    if (!minion[i][k]->collisionOnlyWithPlayer
                         && minion[i][k]->deadTime < 0)
                     {
-                        if (minion[i][j]->getXPos() < minion[i][k]->getXPos())
-                        {
-                            if (minion[i][j]->getXPos() + minion[i][j]->hitBoxX
-                                    >= minion[i][k]->getXPos()
-                                && minion[i][j]->getXPos() + minion[i][j]->hitBoxX
-                                       <= minion[i][k]->getXPos()
-                                              + minion[i][k]->hitBoxX
-                                && ((minion[i][j]->getYPos()
-                                         <= minion[i][k]->getYPos()
-                                                + minion[i][k]->hitBoxY
-                                     && minion[i][j]->getYPos()
-                                                + minion[i][j]->hitBoxY
-                                            >= minion[i][k]->getYPos()
-                                                   + minion[i][k]->hitBoxY)
-                                    || (minion[i][k]->getYPos()
-                                            <= minion[i][j]->getYPos()
-                                                   + minion[i][j]->hitBoxY
-                                        && minion[i][k]->getYPos()
-                                                   + minion[i][k]->hitBoxY
-                                               >= minion[i][j]->getYPos()
-                                                      + minion[i][j]->hitBoxY)))
-                            {
-                                if (minion[i][j]->killOtherUnits
-                                    && minion[i][j]->moveSpeed > 0
-                                    && minion[i][k]->minionSpawned)
-                                {
-                                    minion[i][k]->setMinionState(-2);
-                                    minion[i][j]->collisionWithAnotherUnit();
-                                }
-
-                                if (minion[i][k]->killOtherUnits
-                                    && minion[i][k]->moveSpeed > 0
-                                    && minion[i][j]->minionSpawned)
-                                {
-                                    minion[i][j]->setMinionState(-2);
-                                    minion[i][k]->collisionWithAnotherUnit();
-                                }
-
-                                if (minion[i][j]->getYPos() - 4
-                                        <= minion[i][k]->getYPos()
-                                               + minion[i][k]->hitBoxY
-                                    && minion[i][j]->getYPos() + 4
-                                           >= minion[i][k]->getYPos()
-                                                  + minion[i][k]->hitBoxY)
-                                {
-                                    minion[i][k]->onAnotherMinion = true;
-                                }
-                                else if (minion[i][k]->getYPos() - 4
-                                             <= minion[i][j]->getYPos()
-                                                    + minion[i][j]->hitBoxY
-                                         && minion[i][k]->getYPos() + 4
-                                                >= minion[i][j]->getYPos()
-                                                       + minion[i][j]->hitBoxY)
-                                {
-                                    minion[i][j]->onAnotherMinion = true;
-                                }
-                                else
-                                {
-                                    minion[i][j]->collisionEffect();
-                                    minion[i][k]->collisionEffect();
-                                }
-                            }
-                        }
-                        else
-                        {
-                            if (minion[i][k]->getXPos() + minion[i][k]->hitBoxX
-                                    >= minion[i][j]->getXPos()
-                                && minion[i][k]->getXPos() + minion[i][k]->hitBoxX
-                                       <= minion[i][j]->getXPos()
-                                              + minion[i][j]->hitBoxX
-                                && ((minion[i][j]->getYPos()
-                                         <= minion[i][k]->getYPos()
-                                                + minion[i][k]->hitBoxY
-                                     && minion[i][j]->getYPos()
-                                                + minion[i][j]->hitBoxY
-                                            >= minion[i][k]->getYPos()
-                                                   + minion[i][k]->hitBoxY)
-                                    || (minion[i][k]->getYPos()
-                                            <= minion[i][j]->getYPos()
-                                                   + minion[i][j]->hitBoxY
-                                        && minion[i][k]->getYPos()
-                                                   + minion[i][k]->hitBoxY
-                                               >= minion[i][j]->getYPos()
-                                                      + minion[i][j]->hitBoxY)))
-                            {
-                                if (minion[i][j]->killOtherUnits
-                                    && minion[i][j]->moveSpeed > 0
-                                    && minion[i][k]->minionSpawned)
-                                {
-                                    minion[i][k]->setMinionState(-2);
-                                    minion[i][j]->collisionWithAnotherUnit();
-                                }
-
-                                if (minion[i][k]->killOtherUnits
-                                    && minion[i][k]->moveSpeed > 0
-                                    && minion[i][j]->minionSpawned)
-                                {
-                                    minion[i][j]->setMinionState(-2);
-                                    minion[i][k]->collisionWithAnotherUnit();
-                                }
-
-                                if (minion[i][j]->getYPos() - 4
-                                        <= minion[i][k]->getYPos()
-                                               + minion[i][k]->hitBoxY
-                                    && minion[i][j]->getYPos() + 4
-                                           >= minion[i][k]->getYPos()
-                                                  + minion[i][k]->hitBoxY)
-                                {
-                                    minion[i][k]->onAnotherMinion = true;
-                                }
-                                else if (minion[i][k]->getYPos() - 4
-                                             <= minion[i][j]->getYPos()
-                                                    + minion[i][j]->hitBoxY
-                                         && minion[i][k]->getYPos() + 4
-                                                >= minion[i][j]->getYPos()
-                                                       + minion[i][j]->hitBoxY)
-                                {
-                                    minion[i][j]->onAnotherMinion = true;
-                                }
-                                else
-                                {
-                                    minion[i][j]->collisionEffect();
-                                    minion[i][k]->collisionEffect();
-                                }
-                            }
-                        }
+                        resolveMinionCollisionPair(minion[i][j], minion[i][k]);
                     }
                 }
 
@@ -317,140 +229,11 @@ void Map::updateMinionsCollisions()
                 {
                     for (int k = 0; k < minion[i + 1].size(); k++)
                     {
-                        if (!minion[i + 1][k]
-                                 ->collisionOnlyWithPlayer /*&& minion[i + 1][k]->minionSpawned*/
+                        if (!minion[i + 1][k]->collisionOnlyWithPlayer
                             && minion[i + 1][k]->deadTime < 0)
                         {
-                            if (minion[i][j]->getXPos()
-                                < minion[i + 1][k]->getXPos())
-                            {
-                                if (minion[i][j]->getXPos() + minion[i][j]->hitBoxX
-                                        >= minion[i + 1][k]->getXPos()
-                                    && minion[i][j]->getXPos()
-                                               + minion[i][j]->hitBoxX
-                                           <= minion[i + 1][k]->getXPos()
-                                                  + minion[i + 1][k]->hitBoxX
-                                    && ((minion[i][j]->getYPos()
-                                             <= minion[i + 1][k]->getYPos()
-                                                    + minion[i + 1][k]->hitBoxY
-                                         && minion[i][j]->getYPos()
-                                                    + minion[i][j]->hitBoxY
-                                                >= minion[i + 1][k]->getYPos()
-                                                       + minion[i + 1][k]->hitBoxY)
-                                        || (minion[i + 1][k]->getYPos()
-                                                <= minion[i][j]->getYPos()
-                                                       + minion[i][j]->hitBoxY
-                                            && minion[i + 1][k]->getYPos()
-                                                       + minion[i + 1][k]->hitBoxY
-                                                   >= minion[i][j]->getYPos()
-                                                          + minion[i][j]->hitBoxY)))
-                                {
-                                    if (minion[i][j]->killOtherUnits
-                                        && minion[i][j]->moveSpeed > 0
-                                        && minion[i + 1][k]->minionSpawned)
-                                    {
-                                        minion[i + 1][k]->setMinionState(-2);
-                                        minion[i][j]->collisionWithAnotherUnit();
-                                    }
-
-                                    if (minion[i + 1][k]->killOtherUnits
-                                        && minion[i + 1][k]->moveSpeed > 0
-                                        && minion[i][j]->minionSpawned)
-                                    {
-                                        minion[i][j]->setMinionState(-2);
-                                        minion[i + 1][k]->collisionWithAnotherUnit();
-                                    }
-
-                                    if (minion[i][j]->getYPos() - 4
-                                            <= minion[i + 1][k]->getYPos()
-                                                   + minion[i + 1][k]->hitBoxY
-                                        && minion[i][j]->getYPos() + 4
-                                               >= minion[i + 1][k]->getYPos()
-                                                      + minion[i + 1][k]->hitBoxY)
-                                    {
-                                        minion[i + 1][k]->onAnotherMinion = true;
-                                    }
-                                    else if (minion[i + 1][k]->getYPos() - 4
-                                                 <= minion[i][j]->getYPos()
-                                                        + minion[i][j]->hitBoxY
-                                             && minion[i + 1][k]->getYPos() + 4
-                                                    >= minion[i][j]->getYPos()
-                                                           + minion[i][j]->hitBoxY)
-                                    {
-                                        minion[i][j]->onAnotherMinion = true;
-                                    }
-                                    else
-                                    {
-                                        minion[i][j]->collisionEffect();
-                                        minion[i + 1][k]->collisionEffect();
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                if (minion[i + 1][k]->getXPos()
-                                            + minion[i + 1][k]->hitBoxX
-                                        >= minion[i][j]->getXPos()
-                                    && minion[i + 1][k]->getXPos()
-                                               + minion[i + 1][k]->hitBoxX
-                                           < minion[i][j]->getXPos()
-                                                 + minion[i][j]->hitBoxX
-                                    && ((minion[i][j]->getYPos()
-                                             <= minion[i + 1][k]->getYPos()
-                                                    + minion[i + 1][k]->hitBoxY
-                                         && minion[i][j]->getYPos()
-                                                    + minion[i][j]->hitBoxY
-                                                >= minion[i + 1][k]->getYPos()
-                                                       + minion[i + 1][k]->hitBoxY)
-                                        || (minion[i + 1][k]->getYPos()
-                                                <= minion[i][j]->getYPos()
-                                                       + minion[i][j]->hitBoxY
-                                            && minion[i + 1][k]->getYPos()
-                                                       + minion[i + 1][k]->hitBoxY
-                                                   >= minion[i][j]->getYPos()
-                                                          + minion[i][j]->hitBoxY)))
-                                {
-                                    if (minion[i][j]->killOtherUnits
-                                        && minion[i][j]->moveSpeed > 0
-                                        && minion[i + 1][k]->minionSpawned)
-                                    {
-                                        minion[i + 1][k]->setMinionState(-2);
-                                        minion[i][j]->collisionWithAnotherUnit();
-                                    }
-
-                                    if (minion[i + 1][k]->killOtherUnits
-                                        && minion[i + 1][k]->moveSpeed > 0
-                                        && minion[i][j]->minionSpawned)
-                                    {
-                                        minion[i][j]->setMinionState(-2);
-                                        minion[i + 1][k]->collisionWithAnotherUnit();
-                                    }
-
-                                    if (minion[i][j]->getYPos() - 4
-                                            <= minion[i + 1][k]->getYPos()
-                                                   + minion[i + 1][k]->hitBoxY
-                                        && minion[i][j]->getYPos() + 4
-                                               >= minion[i + 1][k]->getYPos()
-                                                      + minion[i + 1][k]->hitBoxY)
-                                    {
-                                        minion[i + 1][k]->onAnotherMinion = true;
-                                    }
-                                    else if (minion[i + 1][k]->getYPos() - 4
-                                                 <= minion[i][j]->getYPos()
-                                                        + minion[i][j]->hitBoxY
-                                             && minion[i + 1][k]->getYPos() + 4
-                                                    >= minion[i][j]->getYPos()
-                                                           + minion[i][j]->hitBoxY)
-                                    {
-                                        minion[i][j]->onAnotherMinion = true;
-                                    }
-                                    else
-                                    {
-                                        minion[i][j]->collisionEffect();
-                                        minion[i + 1][k]->collisionEffect();
-                                    }
-                                }
-                            }
+                            resolveMinionCollisionPair(minion[i][j],
+                                                       minion[i + 1][k]);
                         }
                     }
                 }
@@ -461,9 +244,9 @@ void Map::updateMinionsCollisions()
     if (!inEvent && !player->getInLevelAnimation())
     {
         // ----- COLLISION WITH PLAYER
-        for (int i = getListID(-(int) xPos + player->getXPos())
-                     - (getListID(-(int) xPos + player->getXPos()) > 0 ? 1 : 0),
-                 size = i + 2;
+        int playerListID = getListID(player->getXPos() - (int) xPos);
+
+        for (int i = playerListID - (playerListID > 0 ? 1 : 0), size = i + 2;
              i < size;
              i++)
         {
@@ -471,30 +254,22 @@ void Map::updateMinionsCollisions()
             {
                 if (minion[i][j]->deadTime < 0)
                 {
-                    if ((player->getXPos() - xPos >= minion[i][j]->getXPos()
-                         && player->getXPos() - xPos
-                                <= minion[i][j]->getXPos() + minion[i][j]->hitBoxX)
-                        || (player->getXPos() - xPos + player->getHitBoxX()
-                                >= minion[i][j]->getXPos()
-                            && player->getXPos() - xPos + player->getHitBoxX()
-                                   <= minion[i][j]->getXPos()
-                                          + minion[i][j]->hitBoxX))
+                    // ----- Recomputed per minion: collisionWithPlayer can
+                    // move the player
+                    Rect playerBox =
+                        player->getHitBox().translated(-(int) xPos, 0);
+                    Rect minionBox = minion[i][j]->getHitBox();
+
+                    if (minionBox.containsX(playerBox.left())
+                        || minionBox.containsX(playerBox.right()))
                     {
-                        if (minion[i][j]->getYPos() - 2
-                                <= player->getYPos() + player->getHitBoxY()
-                            && minion[i][j]->getYPos() + 16
-                                   >= player->getYPos() + player->getHitBoxY())
+                        if (playerBox.bottom() >= minionBox.top() - 2
+                            && playerBox.bottom() <= minionBox.top() + 16)
                         {
                             minion[i][j]->collisionWithPlayer(true);
                         }
-                        else if ((minion[i][j]->getYPos()
-                                      <= player->getYPos() + player->getHitBoxY()
-                                  && minion[i][j]->getYPos() + minion[i][j]->hitBoxY
-                                         >= player->getYPos() + player->getHitBoxY())
-                                 || (minion[i][j]->getYPos() <= player->getYPos()
-                                     && minion[i][j]->getYPos()
-                                                + minion[i][j]->hitBoxY
-                                            >= player->getYPos()))
+                        else if (minionBox.containsY(playerBox.bottom())
+                                 || minionBox.containsY(playerBox.top()))
                         {
                             minion[i][j]->collisionWithPlayer(false);
                         }
@@ -829,16 +604,19 @@ bool Map::checkCollisionRT(int nX, int nY, int nHitBoxX, bool checkVisible)
 
 int Map::checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY)
 {
+    Rect entityBox = Rect{nX, nY, hitBoxX, hitBoxY}.translated(-(int) xPos, 0);
+
     for (int i = 0; i < platform.size(); i++)
     {
-        if (-xPos + nX + hitBoxX >= platform[i]->getXPos()
-            && -xPos + nX <= platform[i]->getXPos() + platform[i]->getSize() * 16)
+        Rect platformBox{platform[i]->getXPos(),
+                         platform[i]->getYPos(),
+                         platform[i]->getSize() * 16,
+                         16};
+
+        if (platformBox.overlapsX(entityBox)
+            && platformBox.containsY(entityBox.bottom()))
         {
-            if (nY + hitBoxY >= platform[i]->getYPos()
-                && nY + hitBoxY <= platform[i]->getYPos() + 16)
-            {
-                return i;
-            }
+            return i;
         }
     }
 
@@ -848,10 +626,9 @@ int Map::checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY)
 bool Map::checkCollision(Vector2 nV, bool checkVisible)
 {
     bool output =
-        block[map[nV.getX()][nV.getY()]->getBlockID()]->getCollision()
-        && (checkVisible
-                ? block[map[nV.getX()][nV.getY()]->getBlockID()]->getVisible()
-                : true);
+        block[map[nV.x][nV.y]->getBlockID()]->getCollision()
+        && (checkVisible ? block[map[nV.x][nV.y]->getBlockID()]->getVisible()
+                         : true);
     return output;
 }
 
@@ -871,21 +648,22 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
             break;
     }
 
+    // ----- The region a minion's feet occupy while standing on the hit block
+    Rect blockTopBox{nX * 32, CCFG::GAME_HEIGHT - 24 - nY * 32, 32, 40};
+
     for (int i = (nX - nX % 5) / 5, end = i + 3; i < end && i < minionListSize; i++)
     {
         for (auto& m: minion[i])
         {
+            Rect minionBox = m->getHitBox();
+
             if (!m->collisionOnlyWithPlayer && m->getMinionState() >= 0
-                && ((m->getXPos() >= nX * 32 && m->getXPos() <= nX * 32 + 32)
-                    || (m->getXPos() + m->hitBoxX >= nX * 32
-                        && m->getXPos() + m->hitBoxX <= nX * 32 + 32)))
+                && (blockTopBox.containsX(minionBox.left())
+                    || blockTopBox.containsX(minionBox.right()))
+                && blockTopBox.containsY(minionBox.bottom()))
             {
-                if (m->getYPos() + m->hitBoxY >= CCFG::GAME_HEIGHT - 24 - nY * 32
-                    && m->getYPos() + m->hitBoxY <= CCFG::GAME_HEIGHT - nY * 32 + 16)
-                {
-                    m->moveDirection = !m->moveDirection;
-                    m->setMinionState(-2);
-                }
+                m->moveDirection = !m->moveDirection;
+                m->setMinionState(-2);
             }
         }
     }
@@ -11295,7 +11073,7 @@ void Map::endBoss()
 
     bool addOne = false;
 
-    if (map[getBlockIDX((int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))]
+    if (map[getBlockIDX((int) getPlayerCenterX())]
            [6]
                ->getBlockID()
         == 82)
@@ -11363,7 +11141,7 @@ void Map::endBoss()
             event->oldDir.add(event->eENDGAMEBOSSTEXT1);
             event->oldLength.add(
                 getBlockIDX(
-                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
+                    (int) getPlayerCenterX())
                     * 32
                 + 7 * 32 + (addOne ? 32 : 0));
             break;
@@ -11371,7 +11149,7 @@ void Map::endBoss()
             event->oldDir.add(event->eBOSSTEXT1);
             event->oldLength.add(
                 getBlockIDX(
-                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
+                    (int) getPlayerCenterX())
                     * 32
                 + 7 * 32 + (addOne ? 32 : 0));
             break;
@@ -11392,7 +11170,7 @@ void Map::endBoss()
             event->oldDir.add(event->eENDGAMEBOSSTEXT2);
             event->oldLength.add(
                 getBlockIDX(
-                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
+                    (int) getPlayerCenterX())
                     * 32
                 + 5 * 32 + (addOne ? 32 : 0) + 28);
             break;
@@ -11400,7 +11178,7 @@ void Map::endBoss()
             event->oldDir.add(event->eBOSSTEXT2);
             event->oldLength.add(
                 getBlockIDX(
-                    (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
+                    (int) getPlayerCenterX())
                     * 32
                 + 5 * 32 + (addOne ? 32 : 0));
             break;
@@ -12377,6 +12155,11 @@ Platform* Map::getPlatform(int id)
 float Map::getXPos()
 {
     return xPos;
+}
+
+float Map::getPlayerCenterX()
+{
+    return (float) player->getHitBox().centerX() - xPos;
 }
 
 void Map::setXPos(float xPosToUse)

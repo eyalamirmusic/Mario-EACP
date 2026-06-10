@@ -53,17 +53,14 @@ void Lakito::update()
             xPos = -CCore::getMap().getXPos() - 32;
         }
 
-        if (xPos <= CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                        + CCore::getMap().getPlayer().getHitBoxX() / 2
+        if (xPos <= CCore::getMap().getPlayerCenterX()
                         + 32 * CCore::getMap().getPlayer().getMoveSpeed()
             && CCore::getMap().getPlayer().getMove()
             && CCore::getMap().getPlayer().getMoveDirection())
         {
             moveSpeed =
                 CCore::getMap().getPlayer().getMoveSpeed()
-                + (xPos < CCore::getMap().getPlayer().getXPos()
-                              - CCore::getMap().getXPos()
-                              + CCore::getMap().getPlayer().getHitBoxX() / 2
+                + (xPos < CCore::getMap().getPlayerCenterX()
                               + 32 * CCore::getMap().getPlayer().getMoveSpeed());
             xPos += moveSpeed;
             followPlayer = true;
@@ -89,10 +86,7 @@ void Lakito::update()
                 {
                     xPos -= 1;
 
-                    if (xPos < CCore::getMap().getPlayer().getXPos()
-                                   - CCore::getMap().getXPos()
-                                   + CCore::getMap().getPlayer().getHitBoxX() / 2
-                                   - 128)
+                    if (xPos < CCore::getMap().getPlayerCenterX() - 128)
                     {
                         moveDirection = true;
                     }
@@ -100,10 +94,7 @@ void Lakito::update()
                 else
                 {
                     xPos += 1;
-                    if (xPos > CCore::getMap().getPlayer().getXPos()
-                                   - CCore::getMap().getXPos()
-                                   + CCore::getMap().getPlayer().getHitBoxX() / 2
-                                   + 128)
+                    if (xPos > CCore::getMap().getPlayerCenterX() + 128)
                     {
                         moveDirection = false;
                     }

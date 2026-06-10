@@ -1,16 +1,40 @@
 #pragma once
 
-class Vector2
+struct Vector2
 {
-public:
-    Vector2() = default;
-    Vector2(int XToUse, int YToUse);
+    int x = 0, y = 0;
 
-    int getX();
-    void setX(int XToUse);
-    int getY();
-    void setY(int YToUse);
+    constexpr Vector2() = default;
+    constexpr Vector2(int xToUse, int yToUse) : x(xToUse), y(yToUse) {}
 
-private:
-    int X, Y;
+    constexpr Vector2 operator+(Vector2 other) const
+    {
+        return {x + other.x, y + other.y};
+    }
+
+    constexpr Vector2 operator-(Vector2 other) const
+    {
+        return {x - other.x, y - other.y};
+    }
+
+    constexpr Vector2& operator+=(Vector2 other)
+    {
+        x += other.x;
+        y += other.y;
+        return *this;
+    }
+
+    constexpr Vector2& operator-=(Vector2 other)
+    {
+        x -= other.x;
+        y -= other.y;
+        return *this;
+    }
+
+    constexpr bool operator==(Vector2 other) const
+    {
+        return x == other.x && y == other.y;
+    }
+
+    constexpr bool operator!=(Vector2 other) const { return !(*this == other); }
 };

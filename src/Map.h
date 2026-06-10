@@ -174,6 +174,7 @@ public:
     void updatePlayer();
     void updateMinions();
     void updateMinionsCollisions();
+    void resolveMinionCollisionPair(Minion* a, Minion* b);
     void updateBlocks();
     void updateMinionBlocks();
 
@@ -306,6 +307,9 @@ public:
 
     // ----- get & set -----
     float getXPos();
+
+    // ----- Player's horizontal center in map (world) coordinates
+    float getPlayerCenterX();
     void setXPos(float xPosToUse);
     float getYPos();
     void setYPos(float yPosToUse);

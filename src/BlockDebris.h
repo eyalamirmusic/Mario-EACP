@@ -2,7 +2,6 @@
 
 #include "header.h"
 #include "Vector2.h"
-#include <ea_data_structures/Pointers/OwningPointer.h>
 
 class BlockDebris
 {
@@ -18,10 +17,10 @@ private:
     // ----- 0 = animation, -1 = Delete
     int debrisState = 0;
 
-    EA::OwningPointer<Vector2> positionL;
-    EA::OwningPointer<Vector2> positionR;
-    EA::OwningPointer<Vector2> positionL2;
-    EA::OwningPointer<Vector2> positionR2;
+    Vector2 positionL;
+    Vector2 positionR;
+    Vector2 positionL2;
+    Vector2 positionR2;
 
     int frameID;
 

@@ -29,9 +29,7 @@ void HammerBro::update()
     if (minionState != -2)
     {
         moveDirection =
-            !(CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                  + CCore::getMap().getPlayer().getHitBoxX() / 2
-              > xPos + hitBoxX / 2);
+            !(CCore::getMap().getPlayerCenterX() > xPos + hitBoxX / 2);
 
         if (moveDistance > 0)
         {

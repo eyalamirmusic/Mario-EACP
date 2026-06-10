@@ -1035,15 +1035,15 @@ void Player::updateYPos(int n)
 
                     if (!CCore::getMap()
                              .getBlock(CCore::getMap()
-                                           .getMapBlock(rt.getX(), rt.getY())
+                                           .getMapBlock(rt.x, rt.y)
                                            ->getBlockID())
                              ->getVisible())
                     {
                         if (CCore::getMap().blockUse(
-                                rt.getX(),
-                                rt.getY(),
+                                rt.x,
+                                rt.y,
                                 CCore::getMap()
-                                    .getMapBlock(rt.getX(), rt.getY())
+                                    .getMapBlock(rt.x, rt.y)
                                     ->getBlockID(),
                                 0))
                         {
@@ -1064,15 +1064,15 @@ void Player::updateYPos(int n)
                     }
                     else if (CCore::getMap()
                                  .getBlock(CCore::getMap()
-                                               .getMapBlock(rt.getX(), rt.getY())
+                                               .getMapBlock(rt.x, rt.y)
                                                ->getBlockID())
                                  ->getUse())
                     {
                         if (CCore::getMap().blockUse(
-                                rt.getX(),
-                                rt.getY(),
+                                rt.x,
+                                rt.y,
                                 CCore::getMap()
-                                    .getMapBlock(rt.getX(), rt.getY())
+                                    .getMapBlock(rt.x, rt.y)
                                     ->getBlockID(),
                                 0))
                         {
@@ -1094,15 +1094,15 @@ void Player::updateYPos(int n)
                         getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
                     if (!CCore::getMap()
                              .getBlock(CCore::getMap()
-                                           .getMapBlock(lt.getX(), lt.getY())
+                                           .getMapBlock(lt.x, lt.y)
                                            ->getBlockID())
                              ->getVisible())
                     {
                         if (CCore::getMap().blockUse(
-                                lt.getX(),
-                                lt.getY(),
+                                lt.x,
+                                lt.y,
                                 CCore::getMap()
-                                    .getMapBlock(lt.getX(), lt.getY())
+                                    .getMapBlock(lt.x, lt.y)
                                     ->getBlockID(),
                                 0))
                         {
@@ -1121,15 +1121,15 @@ void Player::updateYPos(int n)
                     }
                     else if (CCore::getMap()
                                  .getBlock(CCore::getMap()
-                                               .getMapBlock(lt.getX(), lt.getY())
+                                               .getMapBlock(lt.x, lt.y)
                                                ->getBlockID())
                                  ->getUse())
                     {
                         if (CCore::getMap().blockUse(
-                                lt.getX(),
-                                lt.getY(),
+                                lt.x,
+                                lt.y,
                                 CCore::getMap()
-                                    .getMapBlock(lt.getX(), lt.getY())
+                                    .getMapBlock(lt.x, lt.y)
                                     ->getBlockID(),
                                 0))
                         {
@@ -1155,15 +1155,15 @@ void Player::updateYPos(int n)
 
                         if (CCore::getMap()
                                 .getBlock(CCore::getMap()
-                                              .getMapBlock(rt.getX(), rt.getY())
+                                              .getMapBlock(rt.x, rt.y)
                                               ->getBlockID())
                                 ->getUse())
                         {
                             if (CCore::getMap().blockUse(
-                                    rt.getX(),
-                                    rt.getY(),
+                                    rt.x,
+                                    rt.y,
                                     CCore::getMap()
-                                        .getMapBlock(rt.getX(), rt.getY())
+                                        .getMapBlock(rt.x, rt.y)
                                         ->getBlockID(),
                                     0))
                             {
@@ -1182,15 +1182,15 @@ void Player::updateYPos(int n)
 
                         if (CCore::getMap()
                                 .getBlock(CCore::getMap()
-                                              .getMapBlock(lt.getX(), lt.getY())
+                                              .getMapBlock(lt.x, lt.y)
                                               ->getBlockID())
                                 ->getUse())
                         {
                             if (CCore::getMap().blockUse(
-                                    lt.getX(),
-                                    lt.getY(),
+                                    lt.x,
+                                    lt.y,
                                     CCore::getMap()
-                                        .getMapBlock(lt.getX(), lt.getY())
+                                        .getMapBlock(lt.x, lt.y)
                                         ->getBlockID(),
                                     0))
                             {
@@ -1227,13 +1227,13 @@ bool Player::checkCollisionBot(int nX, int nY)
 
     if (CCore::getMap()
             .getBlock(
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
             ->getUse())
     {
         CCore::getMap().blockUse(
-            lt.getX(),
-            lt.getY(),
-            CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+            lt.x,
+            lt.y,
+            CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
             1);
     }
 
@@ -1241,13 +1241,13 @@ bool Player::checkCollisionBot(int nX, int nY)
 
     if (CCore::getMap()
             .getBlock(
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
             ->getUse())
     {
         CCore::getMap().blockUse(
-            lt.getX(),
-            lt.getY(),
-            CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+            lt.x,
+            lt.y,
+            CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
             1);
     }
 
@@ -1262,13 +1262,13 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
         if (CCore::getMap()
                 .getBlock(
-                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
                 ->getUse())
         {
             CCore::getMap().blockUse(
-                lt.getX(),
-                lt.getY(),
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+                lt.x,
+                lt.y,
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
                 2);
         }
 
@@ -1276,13 +1276,13 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
         if (CCore::getMap()
                 .getBlock(
-                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
                 ->getUse())
         {
             CCore::getMap().blockUse(
-                lt.getX(),
-                lt.getY(),
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+                lt.x,
+                lt.y,
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
                 2);
         }
     }
@@ -1293,13 +1293,13 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
         if (CCore::getMap()
                 .getBlock(
-                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
                 ->getUse())
         {
             CCore::getMap().blockUse(
-                lt.getX(),
-                lt.getY(),
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+                lt.x,
+                lt.y,
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
                 2);
         }
 
@@ -1308,13 +1308,13 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
         if (CCore::getMap()
                 .getBlock(
-                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
                 ->getUse())
         {
             CCore::getMap().blockUse(
-                lt.getX(),
-                lt.getY(),
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+                lt.x,
+                lt.y,
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
                 2);
         }
 
@@ -1323,13 +1323,13 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
         if (CCore::getMap()
                 .getBlock(
-                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
                 ->getUse())
         {
             CCore::getMap().blockUse(
-                lt.getX(),
-                lt.getY(),
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+                lt.x,
+                lt.y,
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
                 2);
         }
 
@@ -1338,13 +1338,13 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
         if (CCore::getMap()
                 .getBlock(
-                    CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID())
+                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
                 ->getUse())
         {
             CCore::getMap().blockUse(
-                lt.getX(),
-                lt.getY(),
-                CCore::getMap().getMapBlock(lt.getX(), lt.getY())->getBlockID(),
+                lt.x,
+                lt.y,
+                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
                 2);
         }
     }
@@ -1489,6 +1489,11 @@ int Player::getHitBoxY()
     return powerLVL == 0 ? smallY : squat ? 44 : bigY;
 }
 
+Rect Player::getHitBox()
+{
+    return {getXPos(), getYPos(), getHitBoxX(), getHitBoxY()};
+}
+
 void Player::addCoin()
 {
     ++coins;
@@ -1550,7 +1555,7 @@ void Player::setPowerLVL(int powerLVLToUse)
             CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMMEAT);
             setScore(getScore() + 1000);
             CCore::getMap().addPoints(
-                (int) (xPos - CCore::getMap().getXPos() + getHitBoxX() / 2),
+                (int) CCore::getMap().getPlayerCenterX(),
                 (int) yPos + 16,
                 "1000",
                 8,
@@ -1576,7 +1581,7 @@ void Player::setPowerLVL(int powerLVLToUse)
     {
         ++numOfLives;
         CCore::getMap().addPoints(
-            (int) (xPos - CCore::getMap().getXPos() + getHitBoxX() / 2),
+            (int) CCore::getMap().getPlayerCenterX(),
             (int) yPos + 16,
             "1UP",
             10,

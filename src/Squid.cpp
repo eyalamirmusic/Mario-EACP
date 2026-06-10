@@ -40,11 +40,7 @@ void Squid::update()
             {
                 if (yPos + 52 > CCore::getMap().getPlayer().getYPos())
                 {
-                    moveDirection =
-                        CCore::getMap().getPlayer().getXPos()
-                            - CCore::getMap().getXPos()
-                            + CCore::getMap().getPlayer().getHitBoxX() / 2
-                        > xPos;
+                    moveDirection = CCore::getMap().getPlayerCenterX() > xPos;
                     moveXDistance = 96 + rand() % 32;
                     changeBlockID();
                 }

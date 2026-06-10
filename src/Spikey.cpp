@@ -68,10 +68,8 @@ void Spikey::minionPhysics()
             if (blockID == 52)
             {
                 blockID = 51;
-                moveDirection = xPos + hitBoxX / 2
-                                > CCore::getMap().getPlayer().getXPos()
-                                      - CCore::getMap().getXPos()
-                                      + CCore::getMap().getPlayer().getHitBoxX() / 2;
+                moveDirection =
+                    xPos + hitBoxX / 2 > CCore::getMap().getPlayerCenterX();
                 moveSpeed = 1;
             }
         }

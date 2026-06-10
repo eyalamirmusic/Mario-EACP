@@ -281,6 +281,11 @@ void Minion::setYPos(int yPosToUse)
     yPos = (float) yPosToUse;
 }
 
+Rect Minion::getHitBox()
+{
+    return {getXPos(), getYPos(), hitBoxX, hitBoxY};
+}
+
 int Minion::getMinionState()
 {
     return minionState;
