@@ -90,7 +90,7 @@ void Mushroom::Draw(SDL_Renderer& renderer, CIMG* img)
 
 /* ******************************************** */
 
-void Mushroom::collisionWithPlayer(bool TOP)
+void Mushroom::collisionWithPlayer(bool)
 {
     if (!inSpawnState && minionState == 0)
     {
@@ -110,4 +110,4 @@ void Mushroom::collisionWithPlayer(bool TOP)
     }
 }
 
-void Mushroom::setMinionState(int minionState) {}
+void Mushroom::setMinionState(int) {}

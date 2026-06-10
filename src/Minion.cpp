@@ -4,7 +4,7 @@
 /* ******************************************** */
 
 void Minion::Update() {}
-void Minion::Draw(SDL_Renderer& renderer, CIMG* img) {}
+void Minion::Draw(SDL_Renderer&, CIMG*) {}
 
 bool Minion::updateMinion()
 {
@@ -179,7 +179,7 @@ void Minion::collisionEffect()
         moveDirection = !moveDirection;
 }
 
-void Minion::collisionWithPlayer(bool TOP) {}
+void Minion::collisionWithPlayer(bool) {}
 
 void Minion::collisionWithAnotherUnit() {};
 

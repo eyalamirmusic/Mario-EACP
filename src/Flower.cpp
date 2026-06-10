@@ -77,7 +77,7 @@ void Flower::Draw(SDL_Renderer& renderer, CIMG* img)
 
 /* ******************************************** */
 
-void Flower::collisionWithPlayer(bool TOP)
+void Flower::collisionWithPlayer(bool)
 {
     if (!inSpawnState && minionState >= 0)
     {
@@ -87,4 +87,4 @@ void Flower::collisionWithPlayer(bool TOP)
     }
 }
 
-void Flower::setMinionState(int minionState) {}
+void Flower::setMinionState(int) {}

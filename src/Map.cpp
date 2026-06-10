@@ -65,9 +65,9 @@ void Map::Update()
             event->Animation();
         }
 
-        for (int i = 0; i < platform.size(); i++)
+        for (auto& p: platform)
         {
-            platform[i]->Update();
+            p->Update();
         }
     }
     else
@@ -571,34 +571,32 @@ void Map::Draw(SDL_Renderer& renderer)
 {
     DrawMap(renderer);
 
-    for (int i = 0; i < platform.size(); i++)
+    for (auto& p: platform)
     {
-        platform[i]->Draw(renderer);
+        p->Draw(renderer);
     }
 
     DrawMinions(renderer);
 
-    for (int i = 0; i < points.size(); i++)
+    for (auto& p: points)
     {
-        points[i]->Draw(renderer);
+        p->Draw(renderer);
     }
 
-    for (int i = 0; i < coin.size(); i++)
+    for (auto& c: coin)
     {
-        coin[i]->Draw(renderer);
+        c->Draw(renderer);
     }
 
-    for (int i = 0; i < blockDebris.size(); i++)
+    for (auto& d: blockDebris)
     {
-        blockDebris[i]->Draw(renderer);
+        d->Draw(renderer);
     }
 
-    for (int i = 0; i < levelText.size(); i++)
+    for (auto& t: levelText)
     {
-        CCFG::getText().Draw(renderer,
-                             levelText[i]->getText(),
-                             levelText[i]->getXPos() + (int) xPos,
-                             levelText[i]->getYPos());
+        CCFG::getText().Draw(
+            renderer, t->getText(), t->getXPos() + (int) xPos, t->getYPos());
     }
     /*
 	if(drawLines) {
@@ -606,10 +604,9 @@ void Map::Draw(SDL_Renderer& renderer)
 		DrawLines(renderer);
 	}*/
 
-    for (int i = 0; i < bubble.size(); i++)
+    for (auto& b: bubble)
     {
-        bubble[i]->Draw(renderer,
-                        block[bubble[i]->getBlockID()]->getSprite()->getTexture());
+        b->Draw(renderer, block[b->getBlockID()]->getSprite()->getTexture());
     }
 
     player->Draw(renderer);
@@ -782,7 +779,7 @@ void Map::DrawLines(SDL_Renderer& renderer)
 
 /* ******************************************** */
 
-void Map::moveMap(int nX, int nY)
+void Map::moveMap(int nX, int)
 {
     if (xPos + nX > 0)
     {
@@ -908,23 +905,18 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
 
     for (int i = (nX - nX % 5) / 5, end = i + 3; i < end && i < minionListSize; i++)
     {
-        for (int j = 0; j < minion[i].size(); j++)
+        for (auto& m: minion[i])
         {
-            if (!minion[i][j]->collisionOnlyWithPlayer
-                && minion[i][j]->getMinionState() >= 0
-                && ((minion[i][j]->getXPos() >= nX * 32
-                     && minion[i][j]->getXPos() <= nX * 32 + 32)
-                    || (minion[i][j]->getXPos() + minion[i][j]->hitBoxX >= nX * 32
-                        && minion[i][j]->getXPos() + minion[i][j]->hitBoxX
-                               <= nX * 32 + 32)))
+            if (!m->collisionOnlyWithPlayer && m->getMinionState() >= 0
+                && ((m->getXPos() >= nX * 32 && m->getXPos() <= nX * 32 + 32)
+                    || (m->getXPos() + m->hitBoxX >= nX * 32
+                        && m->getXPos() + m->hitBoxX <= nX * 32 + 32)))
             {
-                if (minion[i][j]->getYPos() + minion[i][j]->hitBoxY
-                        >= CCFG::GAME_HEIGHT - 24 - nY * 32
-                    && minion[i][j]->getYPos() + minion[i][j]->hitBoxY
-                           <= CCFG::GAME_HEIGHT - nY * 32 + 16)
+                if (m->getYPos() + m->hitBoxY >= CCFG::GAME_HEIGHT - 24 - nY * 32
+                    && m->getYPos() + m->hitBoxY <= CCFG::GAME_HEIGHT - nY * 32 + 16)
                 {
-                    minion[i][j]->moveDirection = !minion[i][j]->moveDirection;
-                    minion[i][j]->setMinionState(-2);
+                    m->moveDirection = !m->moveDirection;
+                    m->setMinionState(-2);
                 }
             }
         }
@@ -1095,11 +1087,11 @@ void Map::addBulletBill(int X, int Y, bool moveDirection, int minionState)
 
 void Map::lockMinions()
 {
-    for (int i = 0; i < minion.size(); i++)
+    for (auto& minionList: minion)
     {
-        for (int j = 0; j < minion[i].size(); j++)
+        for (auto& m: minionList)
         {
-            minion[i][j]->lockMinion();
+            m->lockMinion();
         }
     }
 }
@@ -1112,9 +1104,9 @@ int Map::getNumOfMinions()
 {
     int output = 0;
 
-    for (int i = 0, size = minion.size(); i < size; i++)
+    for (auto& minionList: minion)
     {
-        output += minion[i].size();
+        output += minionList.size();
     }
 
     return output;
@@ -1127,1344 +1119,1344 @@ int Map::getNumOfMinions()
 
 void Map::loadGameData(SDL_Renderer& renderer)
 {
-    std::vector<std::string> sprite;
-    std::vector<unsigned int> delay;
+    EA::Vector<std::string> sprite;
+    EA::Vector<unsigned int> delay;
 
     // ----- 0 Transparent -----
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         0, new Sprite(renderer, sprite, delay, false), false, true, false, false));
     sprite.clear();
     delay.clear();
     // ----- 1 -----
-    sprite.push_back("gnd_red_1");
-    delay.push_back(0);
+    sprite.add("gnd_red_1");
+    delay.add(0);
     block.add(new Block(
         1, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 2 -----
-    sprite.push_back("coin_0");
-    delay.push_back(300);
-    sprite.push_back("coin_2");
-    delay.push_back(30);
-    sprite.push_back("coin_1");
-    delay.push_back(130);
-    sprite.push_back("coin_2");
-    delay.push_back(140);
+    sprite.add("coin_0");
+    delay.add(300);
+    sprite.add("coin_2");
+    delay.add(30);
+    sprite.add("coin_1");
+    delay.add(130);
+    sprite.add("coin_2");
+    delay.add(140);
     block.add(new Block(
         2, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 3 -----
-    sprite.push_back("bush_center_0");
-    delay.push_back(0);
+    sprite.add("bush_center_0");
+    delay.add(0);
     block.add(new Block(
         3, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 4 -----
-    sprite.push_back("bush_center_1");
-    delay.push_back(0);
+    sprite.add("bush_center_1");
+    delay.add(0);
     block.add(new Block(
         4, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 5 -----
-    sprite.push_back("bush_left");
-    delay.push_back(0);
+    sprite.add("bush_left");
+    delay.add(0);
     block.add(new Block(
         5, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 6 -----
-    sprite.push_back("bush_right");
-    delay.push_back(0);
+    sprite.add("bush_right");
+    delay.add(0);
     block.add(new Block(
         6, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 7 -----
-    sprite.push_back("bush_top");
-    delay.push_back(0);
+    sprite.add("bush_top");
+    delay.add(0);
     block.add(new Block(
         7, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 8 -----
-    sprite.push_back("blockq_0");
-    delay.push_back(300);
-    sprite.push_back("blockq_2");
-    delay.push_back(30);
-    sprite.push_back("blockq_1");
-    delay.push_back(130);
-    sprite.push_back("blockq_2");
-    delay.push_back(140);
+    sprite.add("blockq_0");
+    delay.add(300);
+    sprite.add("blockq_2");
+    delay.add(30);
+    sprite.add("blockq_1");
+    delay.add(130);
+    sprite.add("blockq_2");
+    delay.add(140);
     block.add(new Block(
         8, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 9 -----
-    sprite.push_back("blockq_used");
-    delay.push_back(0);
+    sprite.add("blockq_used");
+    delay.add(0);
     block.add(new Block(
         9, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 10 -----
-    sprite.push_back("grass_left");
-    delay.push_back(0);
+    sprite.add("grass_left");
+    delay.add(0);
     block.add(new Block(
         10, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 11 -----
-    sprite.push_back("grass_center");
-    delay.push_back(0);
+    sprite.add("grass_center");
+    delay.add(0);
     block.add(new Block(
         11, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 12 -----
-    sprite.push_back("grass_right");
-    delay.push_back(0);
+    sprite.add("grass_right");
+    delay.add(0);
     block.add(new Block(
         12, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 13 -----
-    sprite.push_back("brickred");
-    delay.push_back(0);
+    sprite.add("brickred");
+    delay.add(0);
     block.add(new Block(
         13, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 14 -----
-    sprite.push_back("cloud_left_bot");
-    delay.push_back(0);
+    sprite.add("cloud_left_bot");
+    delay.add(0);
     block.add(new Block(
         14, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 15 -----
-    sprite.push_back("cloud_left_top");
-    delay.push_back(0);
+    sprite.add("cloud_left_top");
+    delay.add(0);
     block.add(new Block(
         15, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 16 -----
-    sprite.push_back("cloud_center_bot");
-    delay.push_back(0);
+    sprite.add("cloud_center_bot");
+    delay.add(0);
     block.add(new Block(
         16, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 17 -----
-    sprite.push_back("cloud_center_top");
-    delay.push_back(0);
+    sprite.add("cloud_center_top");
+    delay.add(0);
     block.add(new Block(
         17, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 18 -----
-    sprite.push_back("cloud_right_bot");
-    delay.push_back(0);
+    sprite.add("cloud_right_bot");
+    delay.add(0);
     block.add(new Block(
         18, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 19 -----
-    sprite.push_back("cloud_right_top");
-    delay.push_back(0);
+    sprite.add("cloud_right_top");
+    delay.add(0);
     block.add(new Block(
         19, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 20 -----
-    sprite.push_back("pipe_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe_left_bot");
+    delay.add(0);
     block.add(new Block(
         20, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 21 -----
-    sprite.push_back("pipe_left_top");
-    delay.push_back(0);
+    sprite.add("pipe_left_top");
+    delay.add(0);
     block.add(new Block(
         21, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 22 -----
-    sprite.push_back("pipe_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe_right_bot");
+    delay.add(0);
     block.add(new Block(
         22, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 23 -----
-    sprite.push_back("pipe_right_top");
-    delay.push_back(0);
+    sprite.add("pipe_right_top");
+    delay.add(0);
     block.add(new Block(
         23, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 24 BlockQ2 -----
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         24, new Sprite(renderer, sprite, delay, false), true, false, true, false));
     sprite.clear();
     delay.clear();
     // ----- 25 -----
-    sprite.push_back("gnd_red2");
-    delay.push_back(0);
+    sprite.add("gnd_red2");
+    delay.add(0);
     block.add(new Block(
         25, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 26 -----
-    sprite.push_back("gnd1");
-    delay.push_back(0);
+    sprite.add("gnd1");
+    delay.add(0);
     block.add(new Block(
         26, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 27 -----
-    sprite.push_back("gnd1_2");
-    delay.push_back(0);
+    sprite.add("gnd1_2");
+    delay.add(0);
     block.add(new Block(
         27, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 28 -----
-    sprite.push_back("brick1");
-    delay.push_back(0);
+    sprite.add("brick1");
+    delay.add(0);
     block.add(new Block(
         28, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 29 -----
-    sprite.push_back("coin_use0");
-    delay.push_back(300);
-    sprite.push_back("coin_use2");
-    delay.push_back(30);
-    sprite.push_back("coin_use1");
-    delay.push_back(130);
-    sprite.push_back("coin_use2");
-    delay.push_back(140);
+    sprite.add("coin_use0");
+    delay.add(300);
+    sprite.add("coin_use2");
+    delay.add(30);
+    sprite.add("coin_use1");
+    delay.add(130);
+    sprite.add("coin_use2");
+    delay.add(140);
     block.add(new Block(
         29, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 30 -----
-    sprite.push_back("pipe1_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe1_left_bot");
+    delay.add(0);
     block.add(new Block(
         30, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 31 -----
-    sprite.push_back("pipe1_left_top");
-    delay.push_back(0);
+    sprite.add("pipe1_left_top");
+    delay.add(0);
     block.add(new Block(
         31, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 32 -----
-    sprite.push_back("pipe1_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe1_right_bot");
+    delay.add(0);
     block.add(new Block(
         32, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 33 -----
-    sprite.push_back("pipe1_right_top");
-    delay.push_back(0);
+    sprite.add("pipe1_right_top");
+    delay.add(0);
     block.add(new Block(
         33, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 34 -----
-    sprite.push_back("pipe1_hor_bot_right");
-    delay.push_back(0);
+    sprite.add("pipe1_hor_bot_right");
+    delay.add(0);
     block.add(new Block(
         34, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 35 -----
-    sprite.push_back("pipe1_hor_top_center");
-    delay.push_back(0);
+    sprite.add("pipe1_hor_top_center");
+    delay.add(0);
     block.add(new Block(
         35, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 36 -----
-    sprite.push_back("pipe1_hor_top_left");
-    delay.push_back(0);
+    sprite.add("pipe1_hor_top_left");
+    delay.add(0);
     block.add(new Block(
         36, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 37 -----
-    sprite.push_back("pipe1_hor_bot_center");
-    delay.push_back(0);
+    sprite.add("pipe1_hor_bot_center");
+    delay.add(0);
     block.add(new Block(
         37, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 38 -----
-    sprite.push_back("pipe1_hor_bot_left");
-    delay.push_back(0);
+    sprite.add("pipe1_hor_bot_left");
+    delay.add(0);
     block.add(new Block(
         38, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 39 -----
-    sprite.push_back("pipe1_hor_top_right");
-    delay.push_back(0);
+    sprite.add("pipe1_hor_top_right");
+    delay.add(0);
     block.add(new Block(
         39, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 40 -----
-    sprite.push_back("end0_l");
-    delay.push_back(0);
+    sprite.add("end0_l");
+    delay.add(0);
     block.add(new Block(
         40, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 41 -----
-    sprite.push_back("end0_dot");
-    delay.push_back(0);
+    sprite.add("end0_dot");
+    delay.add(0);
     block.add(new Block(
         41, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 42 -----
-    sprite.push_back("end0_flag");
-    delay.push_back(0);
+    sprite.add("end0_flag");
+    delay.add(0);
     block.add(new Block(
         42, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 43 -----
-    sprite.push_back("castle0_brick");
-    delay.push_back(0);
+    sprite.add("castle0_brick");
+    delay.add(0);
     block.add(new Block(
         43, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 44 -----
-    sprite.push_back("castle0_top0");
-    delay.push_back(0);
+    sprite.add("castle0_top0");
+    delay.add(0);
     block.add(new Block(
         44, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 45 -----
-    sprite.push_back("castle0_top1");
-    delay.push_back(0);
+    sprite.add("castle0_top1");
+    delay.add(0);
     block.add(new Block(
         45, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 46 -----
-    sprite.push_back("castle0_center_center_top");
-    delay.push_back(0);
+    sprite.add("castle0_center_center_top");
+    delay.add(0);
     block.add(new Block(
         46, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 47 -----
-    sprite.push_back("castle0_center_center");
-    delay.push_back(0);
+    sprite.add("castle0_center_center");
+    delay.add(0);
     block.add(new Block(
         47, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 48 -----
-    sprite.push_back("castle0_center_left");
-    delay.push_back(0);
+    sprite.add("castle0_center_left");
+    delay.add(0);
     block.add(new Block(
         48, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 49 -----
-    sprite.push_back("castle0_center_right");
-    delay.push_back(0);
+    sprite.add("castle0_center_right");
+    delay.add(0);
     block.add(new Block(
         49, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 50 -----
-    sprite.push_back("coin_an0");
-    delay.push_back(0);
-    sprite.push_back("coin_an1");
-    delay.push_back(0);
-    sprite.push_back("coin_an2");
-    delay.push_back(0);
-    sprite.push_back("coin_an3");
-    delay.push_back(0);
+    sprite.add("coin_an0");
+    delay.add(0);
+    sprite.add("coin_an1");
+    delay.add(0);
+    sprite.add("coin_an2");
+    delay.add(0);
+    sprite.add("coin_an3");
+    delay.add(0);
     block.add(new Block(
         50, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 51 -----
-    sprite.push_back("castle_flag");
-    delay.push_back(0);
+    sprite.add("castle_flag");
+    delay.add(0);
     block.add(new Block(
         51, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 52 -----
-    sprite.push_back("firework0");
-    delay.push_back(0);
+    sprite.add("firework0");
+    delay.add(0);
     block.add(new Block(
         52, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 53 -----
-    sprite.push_back("firework1");
-    delay.push_back(0);
+    sprite.add("firework1");
+    delay.add(0);
     block.add(new Block(
         53, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 54 -----
-    sprite.push_back("firework2");
-    delay.push_back(0);
+    sprite.add("firework2");
+    delay.add(0);
     block.add(new Block(
         54, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 55 -----
-    sprite.push_back("blockq1_0");
-    delay.push_back(300);
-    sprite.push_back("blockq1_2");
-    delay.push_back(30);
-    sprite.push_back("blockq1_1");
-    delay.push_back(130);
-    sprite.push_back("blockq1_2");
-    delay.push_back(140);
+    sprite.add("blockq1_0");
+    delay.add(300);
+    sprite.add("blockq1_2");
+    delay.add(30);
+    sprite.add("blockq1_1");
+    delay.add(130);
+    sprite.add("blockq1_2");
+    delay.add(140);
     block.add(new Block(
         55, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 56 -----
-    sprite.push_back("blockq1_used");
-    delay.push_back(0);
+    sprite.add("blockq1_used");
+    delay.add(0);
     block.add(new Block(
         56, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 57 -----
-    sprite.push_back("coin1_0");
-    delay.push_back(300);
-    sprite.push_back("coin1_2");
-    delay.push_back(30);
-    sprite.push_back("coin1_1");
-    delay.push_back(130);
-    sprite.push_back("coin1_2");
-    delay.push_back(140);
+    sprite.add("coin1_0");
+    delay.add(300);
+    sprite.add("coin1_2");
+    delay.add(30);
+    sprite.add("coin1_1");
+    delay.add(130);
+    sprite.add("coin1_2");
+    delay.add(140);
     block.add(new Block(
         57, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 58 -----
-    sprite.push_back("pipe_hor_bot_right");
-    delay.push_back(0);
+    sprite.add("pipe_hor_bot_right");
+    delay.add(0);
     block.add(new Block(
         58, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 59 -----
-    sprite.push_back("pipe_hor_top_center");
-    delay.push_back(0);
+    sprite.add("pipe_hor_top_center");
+    delay.add(0);
     block.add(new Block(
         59, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 60 -----
-    sprite.push_back("pipe_hor_top_left");
-    delay.push_back(0);
+    sprite.add("pipe_hor_top_left");
+    delay.add(0);
     block.add(new Block(
         60, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 61 -----
-    sprite.push_back("pipe_hor_bot_center");
-    delay.push_back(0);
+    sprite.add("pipe_hor_bot_center");
+    delay.add(0);
     block.add(new Block(
         61, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 62 -----
-    sprite.push_back("pipe_hor_bot_left");
-    delay.push_back(0);
+    sprite.add("pipe_hor_bot_left");
+    delay.add(0);
     block.add(new Block(
         62, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 63 -----
-    sprite.push_back("pipe_hor_top_right");
-    delay.push_back(0);
+    sprite.add("pipe_hor_top_right");
+    delay.add(0);
     block.add(new Block(
         63, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 64 -----
-    sprite.push_back("block_debris0");
-    delay.push_back(0);
+    sprite.add("block_debris0");
+    delay.add(0);
     block.add(new Block(
         64, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 65 -----
-    sprite.push_back("block_debris1");
-    delay.push_back(0);
+    sprite.add("block_debris1");
+    delay.add(0);
     block.add(new Block(
         65, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 66 -----
-    sprite.push_back("block_debris2");
-    delay.push_back(0);
+    sprite.add("block_debris2");
+    delay.add(0);
     block.add(new Block(
         66, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 67 -----
-    sprite.push_back("t_left");
-    delay.push_back(0);
+    sprite.add("t_left");
+    delay.add(0);
     block.add(new Block(
         67, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 68 -----
-    sprite.push_back("t_center");
-    delay.push_back(0);
+    sprite.add("t_center");
+    delay.add(0);
     block.add(new Block(
         68, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 69 -----
-    sprite.push_back("t_right");
-    delay.push_back(0);
+    sprite.add("t_right");
+    delay.add(0);
     block.add(new Block(
         69, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 70 -----
-    sprite.push_back("t_bot");
-    delay.push_back(0);
+    sprite.add("t_bot");
+    delay.add(0);
     block.add(new Block(
         70, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 71 -----
-    sprite.push_back("coin_use00");
-    delay.push_back(300);
-    sprite.push_back("coin_use02");
-    delay.push_back(30);
-    sprite.push_back("coin_use01");
-    delay.push_back(130);
-    sprite.push_back("coin_use02");
-    delay.push_back(140);
+    sprite.add("coin_use00");
+    delay.add(300);
+    sprite.add("coin_use02");
+    delay.add(30);
+    sprite.add("coin_use01");
+    delay.add(130);
+    sprite.add("coin_use02");
+    delay.add(140);
     block.add(new Block(
         71, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 72 -----
-    sprite.push_back("coin_use20");
-    delay.push_back(300);
-    sprite.push_back("coin_use22");
-    delay.push_back(30);
-    sprite.push_back("coin_use21");
-    delay.push_back(130);
-    sprite.push_back("coin_use22");
-    delay.push_back(140);
+    sprite.add("coin_use20");
+    delay.add(300);
+    sprite.add("coin_use22");
+    delay.add(30);
+    sprite.add("coin_use21");
+    delay.add(130);
+    sprite.add("coin_use22");
+    delay.add(140);
     block.add(new Block(
         72, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 73 -----
-    sprite.push_back("coin_use30");
-    delay.push_back(300);
-    sprite.push_back("coin_use32");
-    delay.push_back(30);
-    sprite.push_back("coin_use31");
-    delay.push_back(130);
-    sprite.push_back("coin_use32");
-    delay.push_back(140);
+    sprite.add("coin_use30");
+    delay.add(300);
+    sprite.add("coin_use32");
+    delay.add(30);
+    sprite.add("coin_use31");
+    delay.add(130);
+    sprite.add("coin_use32");
+    delay.add(140);
     block.add(new Block(
         73, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 74 -----
-    sprite.push_back("platform");
-    delay.push_back(0);
+    sprite.add("platform");
+    delay.add(0);
     block.add(new Block(
         74, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 75 -----
-    sprite.push_back("gnd_4");
-    delay.push_back(0);
+    sprite.add("gnd_4");
+    delay.add(0);
     block.add(new Block(
         75, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 76 -----
-    sprite.push_back("bridge_0");
-    delay.push_back(0);
+    sprite.add("bridge_0");
+    delay.add(0);
     block.add(new Block(
         76, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 77 -----
-    sprite.push_back("lava_0");
-    delay.push_back(0);
+    sprite.add("lava_0");
+    delay.add(0);
     block.add(new Block(
         77, new Sprite(renderer, sprite, delay, false), false, true, false, true));
     sprite.clear();
     delay.clear();
     // ----- 78 -----
-    sprite.push_back("lava_1");
-    delay.push_back(0);
+    sprite.add("lava_1");
+    delay.add(0);
     block.add(new Block(
         78, new Sprite(renderer, sprite, delay, false), false, true, false, true));
     sprite.clear();
     delay.clear();
     // ----- 79 -----
-    sprite.push_back("bridge_1");
-    delay.push_back(0);
+    sprite.add("bridge_1");
+    delay.add(0);
     block.add(new Block(
         78, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 80 -----
-    sprite.push_back("blockq2_used");
-    delay.push_back(0);
+    sprite.add("blockq2_used");
+    delay.add(0);
     block.add(new Block(
         80, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 81 -----
-    sprite.push_back("brick2");
-    delay.push_back(0);
+    sprite.add("brick2");
+    delay.add(0);
     block.add(new Block(
         81, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 82 -----
-    sprite.push_back("axe_0");
-    delay.push_back(225);
-    sprite.push_back("axe_1");
-    delay.push_back(225);
-    sprite.push_back("axe_2");
-    delay.push_back(200);
+    sprite.add("axe_0");
+    delay.add(225);
+    sprite.add("axe_1");
+    delay.add(225);
+    sprite.add("axe_2");
+    delay.add(200);
     block.add(new Block(
         82, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 83 ----- END BRIDGE
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         83, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 84 -----
-    sprite.push_back("tree_1");
-    delay.push_back(0);
+    sprite.add("tree_1");
+    delay.add(0);
     block.add(new Block(
         84, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 85 -----
-    sprite.push_back("tree_2");
-    delay.push_back(0);
+    sprite.add("tree_2");
+    delay.add(0);
     block.add(new Block(
         85, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 86 -----
-    sprite.push_back("tree_3");
-    delay.push_back(0);
+    sprite.add("tree_3");
+    delay.add(0);
     block.add(new Block(
         86, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 87 -----
-    sprite.push_back("tree1_1");
-    delay.push_back(0);
+    sprite.add("tree1_1");
+    delay.add(0);
     block.add(new Block(
         87, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 88 -----
-    sprite.push_back("tree1_2");
-    delay.push_back(0);
+    sprite.add("tree1_2");
+    delay.add(0);
     block.add(new Block(
         88, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 89 -----
-    sprite.push_back("tree1_3");
-    delay.push_back(0);
+    sprite.add("tree1_3");
+    delay.add(0);
     block.add(new Block(
         89, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 90 -----
-    sprite.push_back("fence");
-    delay.push_back(0);
+    sprite.add("fence");
+    delay.add(0);
     block.add(new Block(
         90, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 91 -----
-    sprite.push_back("tree_0");
-    delay.push_back(0);
+    sprite.add("tree_0");
+    delay.add(0);
     block.add(new Block(
         91, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 92 -----
-    sprite.push_back("uw_0");
-    delay.push_back(0);
+    sprite.add("uw_0");
+    delay.add(0);
     block.add(new Block(
         92, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 93 -----
-    sprite.push_back("uw_1");
-    delay.push_back(0);
+    sprite.add("uw_1");
+    delay.add(0);
     block.add(new Block(
         93, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 94 -----
-    sprite.push_back("water_0");
-    delay.push_back(0);
+    sprite.add("water_0");
+    delay.add(0);
     block.add(new Block(
         94, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 95 -----
-    sprite.push_back("water_1");
-    delay.push_back(0);
+    sprite.add("water_1");
+    delay.add(0);
     block.add(new Block(
         95, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 96 -----
-    sprite.push_back("bubble");
-    delay.push_back(0);
+    sprite.add("bubble");
+    delay.add(0);
     block.add(new Block(
         96, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 97 -----
-    sprite.push_back("pipe2_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe2_left_bot");
+    delay.add(0);
     block.add(new Block(
         97, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 98 -----
-    sprite.push_back("pipe2_left_top");
-    delay.push_back(0);
+    sprite.add("pipe2_left_top");
+    delay.add(0);
     block.add(new Block(
         98, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 99 -----
-    sprite.push_back("pipe2_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe2_right_bot");
+    delay.add(0);
     block.add(new Block(
         99, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 100 -----
-    sprite.push_back("pipe2_right_top");
-    delay.push_back(0);
+    sprite.add("pipe2_right_top");
+    delay.add(0);
     block.add(new Block(
         100, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 101 -----
-    sprite.push_back("pipe2_hor_bot_right");
-    delay.push_back(0);
+    sprite.add("pipe2_hor_bot_right");
+    delay.add(0);
     block.add(new Block(
         101, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 102 -----
-    sprite.push_back("pipe2_hor_top_center");
-    delay.push_back(0);
+    sprite.add("pipe2_hor_top_center");
+    delay.add(0);
     block.add(new Block(
         102, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 103 -----
-    sprite.push_back("pipe2_hor_top_left");
-    delay.push_back(0);
+    sprite.add("pipe2_hor_top_left");
+    delay.add(0);
     block.add(new Block(
         103, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 104 -----
-    sprite.push_back("pipe2_hor_bot_center");
-    delay.push_back(0);
+    sprite.add("pipe2_hor_bot_center");
+    delay.add(0);
     block.add(new Block(
         104, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 105 -----
-    sprite.push_back("pipe2_hor_bot_left");
-    delay.push_back(0);
+    sprite.add("pipe2_hor_bot_left");
+    delay.add(0);
     block.add(new Block(
         105, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 106 -----
-    sprite.push_back("pipe2_hor_top_right");
-    delay.push_back(0);
+    sprite.add("pipe2_hor_top_right");
+    delay.add(0);
     block.add(new Block(
         106, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 107 -----
-    sprite.push_back("bridge2");
-    delay.push_back(0);
+    sprite.add("bridge2");
+    delay.add(0);
     block.add(new Block(
         107, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 108 -----
-    sprite.push_back("bridge3");
-    delay.push_back(0);
+    sprite.add("bridge3");
+    delay.add(0);
     block.add(new Block(
         108, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 109 -----
-    sprite.push_back("platform1");
-    delay.push_back(0);
+    sprite.add("platform1");
+    delay.add(0);
     block.add(new Block(
         109, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 110 -----
-    sprite.push_back("water_2");
-    delay.push_back(0);
+    sprite.add("water_2");
+    delay.add(0);
     block.add(new Block(
         110, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 111 -----
-    sprite.push_back("water_3");
-    delay.push_back(0);
+    sprite.add("water_3");
+    delay.add(0);
     block.add(new Block(
         111, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 112 -----
-    sprite.push_back("pipe3_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe3_left_bot");
+    delay.add(0);
     block.add(new Block(
         112, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 113 -----
-    sprite.push_back("pipe3_left_top");
-    delay.push_back(0);
+    sprite.add("pipe3_left_top");
+    delay.add(0);
     block.add(new Block(
         113, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 114 -----
-    sprite.push_back("pipe3_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe3_right_bot");
+    delay.add(0);
     block.add(new Block(
         114, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 115 -----
-    sprite.push_back("pipe3_right_top");
-    delay.push_back(0);
+    sprite.add("pipe3_right_top");
+    delay.add(0);
     block.add(new Block(
         115, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 116 -----
-    sprite.push_back("pipe3_hor_bot_right");
-    delay.push_back(0);
+    sprite.add("pipe3_hor_bot_right");
+    delay.add(0);
     block.add(new Block(
         116, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 117 -----
-    sprite.push_back("pipe3_hor_top_center");
-    delay.push_back(0);
+    sprite.add("pipe3_hor_top_center");
+    delay.add(0);
     block.add(new Block(
         117, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 118 -----
-    sprite.push_back("pipe3_hor_top_left");
-    delay.push_back(0);
+    sprite.add("pipe3_hor_top_left");
+    delay.add(0);
     block.add(new Block(
         118, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 119 -----
-    sprite.push_back("pipe3_hor_bot_center");
-    delay.push_back(0);
+    sprite.add("pipe3_hor_bot_center");
+    delay.add(0);
     block.add(new Block(
         119, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 120 -----
-    sprite.push_back("pipe3_hor_bot_left");
-    delay.push_back(0);
+    sprite.add("pipe3_hor_bot_left");
+    delay.add(0);
     block.add(new Block(
         120, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 121 -----
-    sprite.push_back("pipe3_hor_top_right");
-    delay.push_back(0);
+    sprite.add("pipe3_hor_top_right");
+    delay.add(0);
     block.add(new Block(
         121, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 122 -----
-    sprite.push_back("bridge4");
-    delay.push_back(0);
+    sprite.add("bridge4");
+    delay.add(0);
     block.add(new Block(
         122, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 123 -----
-    sprite.push_back("end1_l");
-    delay.push_back(0);
+    sprite.add("end1_l");
+    delay.add(0);
     block.add(new Block(
         123, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 124 -----
-    sprite.push_back("end1_dot");
-    delay.push_back(0);
+    sprite.add("end1_dot");
+    delay.add(0);
     block.add(new Block(
         124, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 125 -----
-    sprite.push_back("bonus");
-    delay.push_back(0);
+    sprite.add("bonus");
+    delay.add(0);
     block.add(new Block(
         125, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 126 -----
-    sprite.push_back("platformbonus");
-    delay.push_back(0);
+    sprite.add("platformbonus");
+    delay.add(0);
     block.add(new Block(
         126, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 127 ----- // -- BONUS END
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         127, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 128 ----- // -- SPAWN VINE
-    sprite.push_back("brickred");
-    delay.push_back(0);
+    sprite.add("brickred");
+    delay.add(0);
     block.add(new Block(
         128, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 129 ----- // -- SPAWN VINE
-    sprite.push_back("brick1");
-    delay.push_back(0);
+    sprite.add("brick1");
+    delay.add(0);
     block.add(new Block(
         129, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 130 -----
-    sprite.push_back("vine");
-    delay.push_back(0);
+    sprite.add("vine");
+    delay.add(0);
     block.add(new Block(
         130, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 131 -----
-    sprite.push_back("vine1");
-    delay.push_back(0);
+    sprite.add("vine1");
+    delay.add(0);
     block.add(new Block(
         131, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 132 -----
-    sprite.push_back("seesaw_0");
-    delay.push_back(0);
+    sprite.add("seesaw_0");
+    delay.add(0);
     block.add(new Block(
         132, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 133 -----
-    sprite.push_back("seesaw_1");
-    delay.push_back(0);
+    sprite.add("seesaw_1");
+    delay.add(0);
     block.add(new Block(
         133, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 134 -----
-    sprite.push_back("seesaw_2");
-    delay.push_back(0);
+    sprite.add("seesaw_2");
+    delay.add(0);
     block.add(new Block(
         134, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 135 -----
-    sprite.push_back("seesaw_3");
-    delay.push_back(0);
+    sprite.add("seesaw_3");
+    delay.add(0);
     block.add(new Block(
         135, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 136 -----
-    sprite.push_back("pipe4_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe4_left_bot");
+    delay.add(0);
     block.add(new Block(
         136, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 137 -----
-    sprite.push_back("pipe4_left_top");
-    delay.push_back(0);
+    sprite.add("pipe4_left_top");
+    delay.add(0);
     block.add(new Block(
         137, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 138 -----
-    sprite.push_back("pipe4_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe4_right_bot");
+    delay.add(0);
     block.add(new Block(
         138, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 139 -----
-    sprite.push_back("pipe4_right_top");
-    delay.push_back(0);
+    sprite.add("pipe4_right_top");
+    delay.add(0);
     block.add(new Block(
         139, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 140 -----
-    sprite.push_back("t_left1");
-    delay.push_back(0);
+    sprite.add("t_left1");
+    delay.add(0);
     block.add(new Block(
         140, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 141 -----
-    sprite.push_back("t_center1");
-    delay.push_back(0);
+    sprite.add("t_center1");
+    delay.add(0);
     block.add(new Block(
         141, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 142 -----
-    sprite.push_back("t_right1");
-    delay.push_back(0);
+    sprite.add("t_right1");
+    delay.add(0);
     block.add(new Block(
         142, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 143 -----
-    sprite.push_back("t_bot0");
-    delay.push_back(0);
+    sprite.add("t_bot0");
+    delay.add(0);
     block.add(new Block(
         143, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 144 -----
-    sprite.push_back("t_bot1");
-    delay.push_back(0);
+    sprite.add("t_bot1");
+    delay.add(0);
     block.add(new Block(
         144, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 145 -----
-    sprite.push_back("b_top");
-    delay.push_back(0);
+    sprite.add("b_top");
+    delay.add(0);
     block.add(new Block(
         145, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 146 -----
-    sprite.push_back("b_top1");
-    delay.push_back(0);
+    sprite.add("b_top1");
+    delay.add(0);
     block.add(new Block(
         146, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 147 -----
-    sprite.push_back("b_bot");
-    delay.push_back(0);
+    sprite.add("b_bot");
+    delay.add(0);
     block.add(new Block(
         147, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 148 -----
-    sprite.push_back("cloud_left_bot1");
-    delay.push_back(0);
+    sprite.add("cloud_left_bot1");
+    delay.add(0);
     block.add(new Block(
         148, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 149 -----
-    sprite.push_back("cloud_center_bot1");
-    delay.push_back(0);
+    sprite.add("cloud_center_bot1");
+    delay.add(0);
     block.add(new Block(
         149, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 150 -----
-    sprite.push_back("cloud_center_top1");
-    delay.push_back(0);
+    sprite.add("cloud_center_top1");
+    delay.add(0);
     block.add(new Block(
         150, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 151 -----
-    sprite.push_back("t_left2");
-    delay.push_back(0);
+    sprite.add("t_left2");
+    delay.add(0);
     block.add(new Block(
         151, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 152 -----
-    sprite.push_back("t_center2");
-    delay.push_back(0);
+    sprite.add("t_center2");
+    delay.add(0);
     block.add(new Block(
         152, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 153 -----
-    sprite.push_back("t_right2");
-    delay.push_back(0);
+    sprite.add("t_right2");
+    delay.add(0);
     block.add(new Block(
         153, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 154 -----
-    sprite.push_back("t_bot2");
-    delay.push_back(0);
+    sprite.add("t_bot2");
+    delay.add(0);
     block.add(new Block(
         154, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 155 -----
-    sprite.push_back("castle1_brick");
-    delay.push_back(0);
+    sprite.add("castle1_brick");
+    delay.add(0);
     block.add(new Block(
         155, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 156 -----
-    sprite.push_back("castle1_top0");
-    delay.push_back(0);
+    sprite.add("castle1_top0");
+    delay.add(0);
     block.add(new Block(
         156, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 157 -----
-    sprite.push_back("castle1_top1");
-    delay.push_back(0);
+    sprite.add("castle1_top1");
+    delay.add(0);
     block.add(new Block(
         157, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 158 -----
-    sprite.push_back("castle1_center_center_top");
-    delay.push_back(0);
+    sprite.add("castle1_center_center_top");
+    delay.add(0);
     block.add(new Block(
         158, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 159 -----
-    sprite.push_back("castle1_center_center");
-    delay.push_back(0);
+    sprite.add("castle1_center_center");
+    delay.add(0);
     block.add(new Block(
         159, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 160 -----
-    sprite.push_back("castle1_center_left");
-    delay.push_back(0);
+    sprite.add("castle1_center_left");
+    delay.add(0);
     block.add(new Block(
         160, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 161 -----
-    sprite.push_back("castle1_center_right");
-    delay.push_back(0);
+    sprite.add("castle1_center_right");
+    delay.add(0);
     block.add(new Block(
         161, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 162 -----
-    sprite.push_back("seesaw1_0");
-    delay.push_back(0);
+    sprite.add("seesaw1_0");
+    delay.add(0);
     block.add(new Block(
         162, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 163 -----
-    sprite.push_back("seesaw1_1");
-    delay.push_back(0);
+    sprite.add("seesaw1_1");
+    delay.add(0);
     block.add(new Block(
         163, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 164 -----
-    sprite.push_back("seesaw1_2");
-    delay.push_back(0);
+    sprite.add("seesaw1_2");
+    delay.add(0);
     block.add(new Block(
         164, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 165 -----
-    sprite.push_back("seesaw1_3");
-    delay.push_back(0);
+    sprite.add("seesaw1_3");
+    delay.add(0);
     block.add(new Block(
         165, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 166 -----
-    sprite.push_back("gnd2");
-    delay.push_back(0);
+    sprite.add("gnd2");
+    delay.add(0);
     block.add(new Block(
         166, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 167 -----
-    sprite.push_back("gnd2_2");
-    delay.push_back(0);
+    sprite.add("gnd2_2");
+    delay.add(0);
     block.add(new Block(
         167, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 168 -----
-    sprite.push_back("end1_flag");
-    delay.push_back(0);
+    sprite.add("end1_flag");
+    delay.add(0);
     block.add(new Block(
         168, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 169 ----- TP
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         169, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 170 ----- TP2
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         170, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 171 ----- TP3 - tp
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         171, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 172 -----
-    sprite.push_back("pipe5_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe5_left_bot");
+    delay.add(0);
     block.add(new Block(
         172, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 173 -----
-    sprite.push_back("pipe5_left_top");
-    delay.push_back(0);
+    sprite.add("pipe5_left_top");
+    delay.add(0);
     block.add(new Block(
         173, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 174 -----
-    sprite.push_back("pipe5_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe5_right_bot");
+    delay.add(0);
     block.add(new Block(
         174, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 175 -----
-    sprite.push_back("pipe5_right_top");
-    delay.push_back(0);
+    sprite.add("pipe5_right_top");
+    delay.add(0);
     block.add(new Block(
         175, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 176 -----
-    sprite.push_back("pipe6_left_bot");
-    delay.push_back(0);
+    sprite.add("pipe6_left_bot");
+    delay.add(0);
     block.add(new Block(
         176, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 177 -----
-    sprite.push_back("pipe6_left_top");
-    delay.push_back(0);
+    sprite.add("pipe6_left_top");
+    delay.add(0);
     block.add(new Block(
         177, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 178 -----
-    sprite.push_back("pipe6_right_bot");
-    delay.push_back(0);
+    sprite.add("pipe6_right_bot");
+    delay.add(0);
     block.add(new Block(
         178, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 179 -----
-    sprite.push_back("pipe6_right_top");
-    delay.push_back(0);
+    sprite.add("pipe6_right_top");
+    delay.add(0);
     block.add(new Block(
         179, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 180 -----
-    sprite.push_back("crown");
-    delay.push_back(0);
+    sprite.add("crown");
+    delay.add(0);
     block.add(new Block(
         180, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 181 -----
-    sprite.push_back("gnd_5");
-    delay.push_back(0);
+    sprite.add("gnd_5");
+    delay.add(0);
     block.add(new Block(
         166, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 182 ----- ENDUSE
-    sprite.push_back("transp");
-    delay.push_back(0);
+    sprite.add("transp");
+    delay.add(0);
     block.add(new Block(
         182, new Sprite(renderer, sprite, delay, false), false, false, true, true));
     sprite.clear();
@@ -2473,549 +2465,549 @@ void Map::loadGameData(SDL_Renderer& renderer)
     // --------------- MINION ---------------
 
     // ----- 0 -----
-    sprite.push_back("goombas_0");
-    delay.push_back(200);
-    sprite.push_back("goombas_1");
-    delay.push_back(200);
+    sprite.add("goombas_0");
+    delay.add(200);
+    sprite.add("goombas_1");
+    delay.add(200);
     minionBlocks.add(new Block(
         0, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 1 -----
-    sprite.push_back("goombas_ded");
-    delay.push_back(0);
+    sprite.add("goombas_ded");
+    delay.add(0);
     minionBlocks.add(new Block(
         1, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 2 -----
-    sprite.push_back("mushroom");
-    delay.push_back(0);
+    sprite.add("mushroom");
+    delay.add(0);
     minionBlocks.add(new Block(
         2, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 3 -----
-    sprite.push_back("mushroom_1up");
-    delay.push_back(0);
+    sprite.add("mushroom_1up");
+    delay.add(0);
     minionBlocks.add(new Block(
         3, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 4 -----
-    sprite.push_back("koopa_0");
-    delay.push_back(200);
-    sprite.push_back("koopa_1");
-    delay.push_back(200);
+    sprite.add("koopa_0");
+    delay.add(200);
+    sprite.add("koopa_1");
+    delay.add(200);
     minionBlocks.add(new Block(
         4, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 5 -----
-    sprite.push_back("koopa_ded");
-    delay.push_back(0);
+    sprite.add("koopa_ded");
+    delay.add(0);
     minionBlocks.add(new Block(
         5, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 6 -----
-    sprite.push_back("flower0");
-    delay.push_back(50);
-    sprite.push_back("flower1");
-    delay.push_back(50);
-    sprite.push_back("flower2");
-    delay.push_back(50);
-    sprite.push_back("flower3");
-    delay.push_back(50);
+    sprite.add("flower0");
+    delay.add(50);
+    sprite.add("flower1");
+    delay.add(50);
+    sprite.add("flower2");
+    delay.add(50);
+    sprite.add("flower3");
+    delay.add(50);
     minionBlocks.add(new Block(
         6, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 7 -----
-    sprite.push_back("koopa_2");
-    delay.push_back(200);
-    sprite.push_back("koopa_3");
-    delay.push_back(200);
+    sprite.add("koopa_2");
+    delay.add(200);
+    sprite.add("koopa_3");
+    delay.add(200);
     minionBlocks.add(new Block(
         7, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 8 -----
-    sprite.push_back("goombas1_0");
-    delay.push_back(200);
-    sprite.push_back("goombas1_1");
-    delay.push_back(200);
+    sprite.add("goombas1_0");
+    delay.add(200);
+    sprite.add("goombas1_1");
+    delay.add(200);
     minionBlocks.add(new Block(
         8, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 9 -----
-    sprite.push_back("goombas1_ded");
-    delay.push_back(0);
+    sprite.add("goombas1_ded");
+    delay.add(0);
     minionBlocks.add(new Block(
         9, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 10 -----
-    sprite.push_back("goombas2_0");
-    delay.push_back(200);
-    sprite.push_back("goombas2_1");
-    delay.push_back(200);
+    sprite.add("goombas2_0");
+    delay.add(200);
+    sprite.add("goombas2_1");
+    delay.add(200);
     minionBlocks.add(new Block(
         10, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 11 -----
-    sprite.push_back("goombas2_ded");
-    delay.push_back(0);
+    sprite.add("goombas2_ded");
+    delay.add(0);
     minionBlocks.add(new Block(
         11, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 12 -----
-    sprite.push_back("koopa1_0");
-    delay.push_back(200);
-    sprite.push_back("koopa1_1");
-    delay.push_back(200);
+    sprite.add("koopa1_0");
+    delay.add(200);
+    sprite.add("koopa1_1");
+    delay.add(200);
     minionBlocks.add(new Block(
         12, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 13 -----
-    sprite.push_back("koopa1_ded");
-    delay.push_back(0);
+    sprite.add("koopa1_ded");
+    delay.add(0);
     minionBlocks.add(new Block(
         13, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 14 -----
-    sprite.push_back("koopa1_2");
-    delay.push_back(200);
-    sprite.push_back("koopa1_3");
-    delay.push_back(200);
+    sprite.add("koopa1_2");
+    delay.add(200);
+    sprite.add("koopa1_3");
+    delay.add(200);
     minionBlocks.add(new Block(
         14, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 15 -----
-    sprite.push_back("koopa2_0");
-    delay.push_back(200);
-    sprite.push_back("koopa2_1");
-    delay.push_back(200);
+    sprite.add("koopa2_0");
+    delay.add(200);
+    sprite.add("koopa2_1");
+    delay.add(200);
     minionBlocks.add(new Block(
         15, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 16 -----
-    sprite.push_back("koopa2_ded");
-    delay.push_back(0);
+    sprite.add("koopa2_ded");
+    delay.add(0);
     minionBlocks.add(new Block(
         16, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 17 -----
-    sprite.push_back("koopa2_2");
-    delay.push_back(200);
-    sprite.push_back("koopa2_3");
-    delay.push_back(200);
+    sprite.add("koopa2_2");
+    delay.add(200);
+    sprite.add("koopa2_3");
+    delay.add(200);
     minionBlocks.add(new Block(
         17, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 18 -----
-    sprite.push_back("plant_0");
-    delay.push_back(125);
-    sprite.push_back("plant_1");
-    delay.push_back(125);
+    sprite.add("plant_0");
+    delay.add(125);
+    sprite.add("plant_1");
+    delay.add(125);
     minionBlocks.add(new Block(
         18, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 19 -----
-    sprite.push_back("plant1_0");
-    delay.push_back(125);
-    sprite.push_back("plant1_1");
-    delay.push_back(125);
+    sprite.add("plant1_0");
+    delay.add(125);
+    sprite.add("plant1_1");
+    delay.add(125);
     minionBlocks.add(new Block(
         19, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 20 -----
-    sprite.push_back("bowser0");
-    delay.push_back(285);
-    sprite.push_back("bowser1");
-    delay.push_back(285);
+    sprite.add("bowser0");
+    delay.add(285);
+    sprite.add("bowser1");
+    delay.add(285);
     minionBlocks.add(new Block(
         20, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 21 -----
-    sprite.push_back("bowser2");
-    delay.push_back(285);
-    sprite.push_back("bowser3");
-    delay.push_back(285);
+    sprite.add("bowser2");
+    delay.add(285);
+    sprite.add("bowser3");
+    delay.add(285);
     minionBlocks.add(new Block(
         21, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 22 -----
-    sprite.push_back("fire_0");
-    delay.push_back(35);
-    sprite.push_back("fire_1");
-    delay.push_back(35);
+    sprite.add("fire_0");
+    delay.add(35);
+    sprite.add("fire_1");
+    delay.add(35);
     minionBlocks.add(new Block(
         22, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 23 -----
-    sprite.push_back("fireball_0");
-    delay.push_back(75);
-    sprite.push_back("fireball_1");
-    delay.push_back(75);
-    sprite.push_back("fireball_2");
-    delay.push_back(75);
-    sprite.push_back("fireball_3");
-    delay.push_back(75);
+    sprite.add("fireball_0");
+    delay.add(75);
+    sprite.add("fireball_1");
+    delay.add(75);
+    sprite.add("fireball_2");
+    delay.add(75);
+    sprite.add("fireball_3");
+    delay.add(75);
     minionBlocks.add(new Block(
         23, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 24 -----
-    sprite.push_back("star_0");
-    delay.push_back(75);
-    sprite.push_back("star_1");
-    delay.push_back(75);
-    sprite.push_back("star_2");
-    delay.push_back(75);
-    sprite.push_back("star_3");
-    delay.push_back(75);
+    sprite.add("star_0");
+    delay.add(75);
+    sprite.add("star_1");
+    delay.add(75);
+    sprite.add("star_2");
+    delay.add(75);
+    sprite.add("star_3");
+    delay.add(75);
     minionBlocks.add(new Block(
         24, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 25 -----
-    sprite.push_back("mushroom1_1up");
-    delay.push_back(0);
+    sprite.add("mushroom1_1up");
+    delay.add(0);
     minionBlocks.add(new Block(
         25, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 26 -----
-    sprite.push_back("toad");
-    delay.push_back(0);
+    sprite.add("toad");
+    delay.add(0);
     minionBlocks.add(new Block(
         26, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 27 -----
-    sprite.push_back("peach");
-    delay.push_back(0);
+    sprite.add("peach");
+    delay.add(0);
     minionBlocks.add(new Block(
         27, new Sprite(renderer, sprite, delay, false), false, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 28 -----
-    sprite.push_back("squid0");
-    delay.push_back(0);
+    sprite.add("squid0");
+    delay.add(0);
     minionBlocks.add(new Block(
         28, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 29 -----
-    sprite.push_back("squid1");
-    delay.push_back(0);
+    sprite.add("squid1");
+    delay.add(0);
     minionBlocks.add(new Block(
         29, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 30 -----
-    sprite.push_back("cheep0");
-    delay.push_back(120);
-    sprite.push_back("cheep1");
-    delay.push_back(120);
+    sprite.add("cheep0");
+    delay.add(120);
+    sprite.add("cheep1");
+    delay.add(120);
     minionBlocks.add(new Block(
         30, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 31 -----
-    sprite.push_back("cheep2");
-    delay.push_back(110);
-    sprite.push_back("cheep3");
-    delay.push_back(110);
+    sprite.add("cheep2");
+    delay.add(110);
+    sprite.add("cheep3");
+    delay.add(110);
     minionBlocks.add(new Block(
         31, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 32 -----
-    sprite.push_back("upfire");
-    delay.push_back(0);
+    sprite.add("upfire");
+    delay.add(0);
     minionBlocks.add(new Block(
         32, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 33 -----
-    sprite.push_back("vine_top");
-    delay.push_back(0);
+    sprite.add("vine_top");
+    delay.add(0);
     minionBlocks.add(new Block(
         33, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 34 -----
-    sprite.push_back("vine");
-    delay.push_back(0);
+    sprite.add("vine");
+    delay.add(0);
     minionBlocks.add(new Block(
         34, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 35 -----
-    sprite.push_back("vine1_top");
-    delay.push_back(0);
+    sprite.add("vine1_top");
+    delay.add(0);
     minionBlocks.add(new Block(
         35, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 36 -----
-    sprite.push_back("vine1");
-    delay.push_back(0);
+    sprite.add("vine1");
+    delay.add(0);
     minionBlocks.add(new Block(
         36, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 37 -----
-    sprite.push_back("spring_0");
-    delay.push_back(0);
+    sprite.add("spring_0");
+    delay.add(0);
     minionBlocks.add(new Block(
         37, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 38 -----
-    sprite.push_back("spring_1");
-    delay.push_back(0);
+    sprite.add("spring_1");
+    delay.add(0);
     minionBlocks.add(new Block(
         38, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 39 -----
-    sprite.push_back("spring_2");
-    delay.push_back(0);
+    sprite.add("spring_2");
+    delay.add(0);
     minionBlocks.add(new Block(
         39, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 40 -----
-    sprite.push_back("spring1_0");
-    delay.push_back(0);
+    sprite.add("spring1_0");
+    delay.add(0);
     minionBlocks.add(new Block(
         40, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 41 -----
-    sprite.push_back("spring1_1");
-    delay.push_back(0);
+    sprite.add("spring1_1");
+    delay.add(0);
     minionBlocks.add(new Block(
         41, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 42 -----
-    sprite.push_back("spring1_2");
-    delay.push_back(0);
+    sprite.add("spring1_2");
+    delay.add(0);
     minionBlocks.add(new Block(
         42, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 43 -----
-    sprite.push_back("hammerbro_0");
-    delay.push_back(175);
-    sprite.push_back("hammerbro_1");
-    delay.push_back(175);
+    sprite.add("hammerbro_0");
+    delay.add(175);
+    sprite.add("hammerbro_1");
+    delay.add(175);
     minionBlocks.add(new Block(
         43, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 44 -----
-    sprite.push_back("hammerbro_2");
-    delay.push_back(155);
-    sprite.push_back("hammerbro_3");
-    delay.push_back(155);
+    sprite.add("hammerbro_2");
+    delay.add(155);
+    sprite.add("hammerbro_3");
+    delay.add(155);
     minionBlocks.add(new Block(
         44, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 45 -----
-    sprite.push_back("hammerbro1_0");
-    delay.push_back(175);
-    sprite.push_back("hammerbro1_1");
-    delay.push_back(175);
+    sprite.add("hammerbro1_0");
+    delay.add(175);
+    sprite.add("hammerbro1_1");
+    delay.add(175);
     minionBlocks.add(new Block(
         45, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 46 -----
-    sprite.push_back("hammerbro1_2");
-    delay.push_back(155);
-    sprite.push_back("hammerbro1_3");
-    delay.push_back(155);
+    sprite.add("hammerbro1_2");
+    delay.add(155);
+    sprite.add("hammerbro1_3");
+    delay.add(155);
     minionBlocks.add(new Block(
         46, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 47 -----
-    sprite.push_back("hammer_0");
-    delay.push_back(95);
-    sprite.push_back("hammer_1");
-    delay.push_back(95);
-    sprite.push_back("hammer_2");
-    delay.push_back(95);
-    sprite.push_back("hammer_3");
-    delay.push_back(95);
+    sprite.add("hammer_0");
+    delay.add(95);
+    sprite.add("hammer_1");
+    delay.add(95);
+    sprite.add("hammer_2");
+    delay.add(95);
+    sprite.add("hammer_3");
+    delay.add(95);
     minionBlocks.add(new Block(
         47, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 48 -----
-    sprite.push_back("hammer1_0");
-    delay.push_back(95);
-    sprite.push_back("hammer1_1");
-    delay.push_back(95);
-    sprite.push_back("hammer1_2");
-    delay.push_back(95);
-    sprite.push_back("hammer1_3");
-    delay.push_back(95);
+    sprite.add("hammer1_0");
+    delay.add(95);
+    sprite.add("hammer1_1");
+    delay.add(95);
+    sprite.add("hammer1_2");
+    delay.add(95);
+    sprite.add("hammer1_3");
+    delay.add(95);
     minionBlocks.add(new Block(
         48, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 49 -----
-    sprite.push_back("lakito_0");
-    delay.push_back(0);
+    sprite.add("lakito_0");
+    delay.add(0);
     minionBlocks.add(new Block(
         49, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 50 -----
-    sprite.push_back("lakito_1");
-    delay.push_back(0);
+    sprite.add("lakito_1");
+    delay.add(0);
     minionBlocks.add(new Block(
         50, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 51 -----
-    sprite.push_back("spikey0_0");
-    delay.push_back(135);
-    sprite.push_back("spikey0_1");
-    delay.push_back(135);
+    sprite.add("spikey0_0");
+    delay.add(135);
+    sprite.add("spikey0_1");
+    delay.add(135);
     minionBlocks.add(new Block(
         51, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 52 -----
-    sprite.push_back("spikey1_0");
-    delay.push_back(75);
-    sprite.push_back("spikey1_1");
-    delay.push_back(75);
+    sprite.add("spikey1_0");
+    delay.add(75);
+    sprite.add("spikey1_1");
+    delay.add(75);
     minionBlocks.add(new Block(
         52, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 53 -----
-    sprite.push_back("beetle_0");
-    delay.push_back(155);
-    sprite.push_back("beetle_1");
-    delay.push_back(155);
+    sprite.add("beetle_0");
+    delay.add(155);
+    sprite.add("beetle_1");
+    delay.add(155);
     minionBlocks.add(new Block(
         53, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 54 -----
-    sprite.push_back("beetle_2");
-    delay.push_back(0);
+    sprite.add("beetle_2");
+    delay.add(0);
     minionBlocks.add(new Block(
         54, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 55 -----
-    sprite.push_back("beetle1_0");
-    delay.push_back(155);
-    sprite.push_back("beetle1_1");
-    delay.push_back(155);
+    sprite.add("beetle1_0");
+    delay.add(155);
+    sprite.add("beetle1_1");
+    delay.add(155);
     minionBlocks.add(new Block(
         55, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 56 -----
-    sprite.push_back("beetle1_2");
-    delay.push_back(0);
+    sprite.add("beetle1_2");
+    delay.add(0);
     minionBlocks.add(new Block(
         56, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 57 -----
-    sprite.push_back("beetle2_0");
-    delay.push_back(155);
-    sprite.push_back("beetle2_1");
-    delay.push_back(155);
+    sprite.add("beetle2_0");
+    delay.add(155);
+    sprite.add("beetle2_1");
+    delay.add(155);
     minionBlocks.add(new Block(
         57, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 58 -----
-    sprite.push_back("beetle2_2");
-    delay.push_back(0);
+    sprite.add("beetle2_2");
+    delay.add(0);
     minionBlocks.add(new Block(
         58, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 59 -----
-    sprite.push_back("bulletbill");
-    delay.push_back(0);
+    sprite.add("bulletbill");
+    delay.add(0);
     minionBlocks.add(new Block(
         59, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 60 -----
-    sprite.push_back("bulletbill1");
-    delay.push_back(0);
+    sprite.add("bulletbill1");
+    delay.add(0);
     minionBlocks.add(new Block(
         60, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 61 -----
-    sprite.push_back("hammer1_0");
-    delay.push_back(0);
+    sprite.add("hammer1_0");
+    delay.add(0);
     minionBlocks.add(new Block(
         61, new Sprite(renderer, sprite, delay, false), true, false, true, true));
     sprite.clear();
     delay.clear();
     // ----- 62 -----
-    sprite.push_back("fireball_0");
-    delay.push_back(155);
-    sprite.push_back("fireball_1");
-    delay.push_back(155);
-    sprite.push_back("fireball_2");
-    delay.push_back(155);
-    sprite.push_back("fireball_3");
-    delay.push_back(155);
+    sprite.add("fireball_0");
+    delay.add(155);
+    sprite.add("fireball_1");
+    delay.add(155);
+    sprite.add("fireball_2");
+    delay.add(155);
+    sprite.add("fireball_3");
+    delay.add(155);
     minionBlocks.add(new Block(
         62, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 63 -----
-    sprite.push_back("firework0");
-    delay.push_back(0);
+    sprite.add("firework0");
+    delay.add(0);
     minionBlocks.add(new Block(
         63, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 64 -----
-    sprite.push_back("firework1");
-    delay.push_back(0);
+    sprite.add("firework1");
+    delay.add(0);
     minionBlocks.add(new Block(
         64, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
     delay.clear();
     // ----- 65 -----
-    sprite.push_back("firework1");
-    delay.push_back(0);
+    sprite.add("firework1");
+    delay.add(0);
     minionBlocks.add(new Block(
         65, new Sprite(renderer, sprite, delay, false), true, false, false, true));
     sprite.clear();
@@ -10581,9 +10573,9 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
 
 void Map::pipeUse()
 {
-    for (int i = 0; i < pipe.size(); i++)
+    for (auto& p: pipe)
     {
-        pipe[i]->checkUse();
+        p->checkUse();
     }
 }
 
@@ -10623,25 +10615,25 @@ void Map::EndUse()
         flag->points = 100;
     }
 
-    event->oldDir.push_back(event->eRIGHTEND);
-    event->oldLength.push_back(player->getHitBoxX());
+    event->oldDir.add(event->eRIGHTEND);
+    event->oldLength.add(player->getHitBoxX());
 
-    event->oldDir.push_back(event->eENDBOT1);
-    event->oldLength.push_back((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
-                               - player->getHitBoxY() - 2);
+    event->oldDir.add(event->eENDBOT1);
+    event->oldLength.add((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
+                         - player->getHitBoxY() - 2);
 
-    event->oldDir.push_back(event->eENDBOT2);
-    event->oldLength.push_back((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
-                               - player->getHitBoxY() - 2);
+    event->oldDir.add(event->eENDBOT2);
+    event->oldLength.add((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
+                         - player->getHitBoxY() - 2);
 
-    event->oldDir.push_back(event->eRIGHTEND);
-    event->oldLength.push_back(player->getHitBoxX());
+    event->oldDir.add(event->eRIGHTEND);
+    event->oldLength.add(player->getHitBoxX());
 
-    event->oldDir.push_back(event->eBOTRIGHTEND);
-    event->oldLength.push_back(32);
+    event->oldDir.add(event->eBOTRIGHTEND);
+    event->oldLength.add(32);
 
-    event->oldDir.push_back(event->eRIGHTEND);
-    event->oldLength.push_back(132);
+    event->oldDir.add(event->eRIGHTEND);
+    event->oldLength.add(132);
 
     event->speed = 3;
 
@@ -10662,14 +10654,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(204);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(204);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(205);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(205);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(204);
+            event->reDrawY.add(2);
+            event->reDrawX.add(204);
+            event->reDrawY.add(3);
+            event->reDrawX.add(205);
+            event->reDrawY.add(2);
+            event->reDrawX.add(205);
+            event->reDrawY.add(3);
             break;
         }
         case 1:
@@ -10687,14 +10679,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(309);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(309);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(310);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(310);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(309);
+            event->reDrawY.add(2);
+            event->reDrawX.add(309);
+            event->reDrawY.add(3);
+            event->reDrawX.add(310);
+            event->reDrawY.add(2);
+            event->reDrawX.add(310);
+            event->reDrawY.add(3);
             break;
         }
         case 2:
@@ -10712,19 +10704,19 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
-            event->reDrawX.push_back(159);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(159);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(160);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(160);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(159);
+            event->reDrawY.add(2);
+            event->reDrawX.add(159);
+            event->reDrawY.add(3);
+            event->reDrawX.add(160);
+            event->reDrawY.add(2);
+            event->reDrawX.add(160);
+            event->reDrawY.add(3);
             break;
         }
         case 4:
@@ -10742,14 +10734,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(206);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(206);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(207);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(207);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(206);
+            event->reDrawY.add(2);
+            event->reDrawX.add(206);
+            event->reDrawY.add(3);
+            event->reDrawX.add(207);
+            event->reDrawY.add(2);
+            event->reDrawX.add(207);
+            event->reDrawY.add(3);
             break;
         }
         case 5:
@@ -10767,19 +10759,19 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
-            event->reDrawX.push_back(299);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(299);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(300);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(300);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(299);
+            event->reDrawY.add(2);
+            event->reDrawX.add(299);
+            event->reDrawY.add(3);
+            event->reDrawX.add(300);
+            event->reDrawY.add(2);
+            event->reDrawX.add(300);
+            event->reDrawY.add(3);
             break;
         }
         case 6:
@@ -10796,19 +10788,19 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
-            event->reDrawX.push_back(232);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(232);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(234);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(234);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(232);
+            event->reDrawY.add(2);
+            event->reDrawX.add(232);
+            event->reDrawY.add(3);
+            event->reDrawX.add(234);
+            event->reDrawY.add(2);
+            event->reDrawX.add(234);
+            event->reDrawY.add(3);
             break;
         case 8:
             event->newLevelType = 4;
@@ -10824,14 +10816,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(206);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(206);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(207);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(207);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(206);
+            event->reDrawY.add(2);
+            event->reDrawX.add(206);
+            event->reDrawY.add(3);
+            event->reDrawX.add(207);
+            event->reDrawY.add(2);
+            event->reDrawX.add(207);
+            event->reDrawY.add(3);
             break;
         case 9:
             event->newLevelType = 4;
@@ -10847,14 +10839,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(215);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(215);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(216);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(216);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(215);
+            event->reDrawY.add(2);
+            event->reDrawX.add(215);
+            event->reDrawY.add(3);
+            event->reDrawX.add(216);
+            event->reDrawY.add(2);
+            event->reDrawX.add(216);
+            event->reDrawY.add(3);
             break;
         case 10:
             event->newLevelType = 3;
@@ -10868,21 +10860,21 @@ void Map::EndUse()
             event->newPlayerYPos = 150;
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(158);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(158);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(159);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(159);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(158);
+            event->reDrawY.add(2);
+            event->reDrawX.add(158);
+            event->reDrawY.add(3);
+            event->reDrawX.add(159);
+            event->reDrawY.add(2);
+            event->reDrawX.add(159);
+            event->reDrawY.add(3);
             break;
         case 12:
         {
@@ -10899,14 +10891,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(231);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(231);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(232);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(232);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(231);
+            event->reDrawY.add(2);
+            event->reDrawX.add(231);
+            event->reDrawY.add(3);
+            event->reDrawX.add(232);
+            event->reDrawY.add(2);
+            event->reDrawX.add(232);
+            event->reDrawY.add(3);
             break;
             case 13:
                 event->newLevelType = 0;
@@ -10922,14 +10914,14 @@ void Map::EndUse()
 
                 player->setMoveDirection(true);
 
-                event->reDrawX.push_back(419);
-                event->reDrawY.push_back(2);
-                event->reDrawX.push_back(419);
-                event->reDrawY.push_back(3);
-                event->reDrawX.push_back(420);
-                event->reDrawY.push_back(2);
-                event->reDrawX.push_back(420);
-                event->reDrawY.push_back(3);
+                event->reDrawX.add(419);
+                event->reDrawY.add(2);
+                event->reDrawX.add(419);
+                event->reDrawY.add(3);
+                event->reDrawX.add(420);
+                event->reDrawY.add(2);
+                event->reDrawX.add(420);
+                event->reDrawY.add(3);
                 break;
             case 14:
                 event->newLevelType = 3;
@@ -10943,21 +10935,21 @@ void Map::EndUse()
                 event->newPlayerYPos = 150;
                 event->newMoveMap = true;
 
-                event->oldDir.push_back(event->eRIGHT);
-                event->oldLength.push_back(32);
+                event->oldDir.add(event->eRIGHT);
+                event->oldLength.add(32);
 
                 flag->castleFlagExtraXPos = 32;
 
                 player->setMoveDirection(true);
 
-                event->reDrawX.push_back(154);
-                event->reDrawY.push_back(2);
-                event->reDrawX.push_back(154);
-                event->reDrawY.push_back(3);
-                event->reDrawX.push_back(155);
-                event->reDrawY.push_back(2);
-                event->reDrawX.push_back(155);
-                event->reDrawY.push_back(3);
+                event->reDrawX.add(154);
+                event->reDrawY.add(2);
+                event->reDrawX.add(154);
+                event->reDrawY.add(3);
+                event->reDrawX.add(155);
+                event->reDrawY.add(2);
+                event->reDrawX.add(155);
+                event->reDrawY.add(3);
                 break;
         }
         case 16:
@@ -10975,14 +10967,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(205);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(205);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(206);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(206);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(205);
+            event->reDrawY.add(2);
+            event->reDrawX.add(205);
+            event->reDrawY.add(3);
+            event->reDrawX.add(206);
+            event->reDrawY.add(2);
+            event->reDrawX.add(206);
+            event->reDrawY.add(3);
             break;
         }
         case 17:
@@ -11000,14 +10992,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(286);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(286);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(287);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(287);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(286);
+            event->reDrawY.add(2);
+            event->reDrawX.add(286);
+            event->reDrawY.add(3);
+            event->reDrawX.add(287);
+            event->reDrawY.add(2);
+            event->reDrawX.add(287);
+            event->reDrawY.add(3);
             break;
         }
         case 18:
@@ -11023,21 +11015,21 @@ void Map::EndUse()
             event->newPlayerYPos = 150;
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(159);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(159);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(160);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(160);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(159);
+            event->reDrawY.add(2);
+            event->reDrawX.add(159);
+            event->reDrawY.add(3);
+            event->reDrawX.add(160);
+            event->reDrawY.add(2);
+            event->reDrawX.add(160);
+            event->reDrawY.add(3);
             break;
         }
         case 20:
@@ -11053,21 +11045,21 @@ void Map::EndUse()
             event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(96);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(96);
 
             flag->castleFlagExtraXPos = 96;
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(194);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(194);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(195);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(195);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(194);
+            event->reDrawY.add(2);
+            event->reDrawX.add(194);
+            event->reDrawY.add(3);
+            event->reDrawX.add(195);
+            event->reDrawY.add(2);
+            event->reDrawX.add(195);
+            event->reDrawY.add(3);
             break;
         }
         case 21:
@@ -11083,21 +11075,21 @@ void Map::EndUse()
             event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(307);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(307);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(308);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(308);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(307);
+            event->reDrawY.add(2);
+            event->reDrawX.add(307);
+            event->reDrawY.add(3);
+            event->reDrawX.add(308);
+            event->reDrawY.add(2);
+            event->reDrawX.add(308);
+            event->reDrawY.add(3);
             break;
         }
         case 22:
@@ -11113,21 +11105,21 @@ void Map::EndUse()
             event->newPlayerYPos = 150;
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(174);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(174);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(175);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(175);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(174);
+            event->reDrawY.add(2);
+            event->reDrawX.add(174);
+            event->reDrawY.add(3);
+            event->reDrawX.add(175);
+            event->reDrawY.add(2);
+            event->reDrawX.add(175);
+            event->reDrawY.add(3);
             break;
         }
         case 24:
@@ -11145,14 +11137,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(185);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(185);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(186);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(186);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(185);
+            event->reDrawY.add(2);
+            event->reDrawX.add(185);
+            event->reDrawY.add(3);
+            event->reDrawX.add(186);
+            event->reDrawY.add(2);
+            event->reDrawX.add(186);
+            event->reDrawY.add(3);
             break;
         }
         case 25:
@@ -11170,19 +11162,19 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
-            event->reDrawX.push_back(299);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(299);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(300);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(300);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(299);
+            event->reDrawY.add(2);
+            event->reDrawX.add(299);
+            event->reDrawY.add(3);
+            event->reDrawX.add(300);
+            event->reDrawY.add(2);
+            event->reDrawX.add(300);
+            event->reDrawY.add(3);
             break;
         }
         case 26:
@@ -11199,19 +11191,19 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(32);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
 
-            event->reDrawX.push_back(232);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(232);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(233);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(233);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(232);
+            event->reDrawY.add(2);
+            event->reDrawX.add(232);
+            event->reDrawY.add(3);
+            event->reDrawX.add(233);
+            event->reDrawY.add(2);
+            event->reDrawX.add(233);
+            event->reDrawY.add(3);
             break;
         case 28:
         {
@@ -11228,14 +11220,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(382);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(382);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(383);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(383);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(382);
+            event->reDrawY.add(2);
+            event->reDrawX.add(382);
+            event->reDrawY.add(3);
+            event->reDrawX.add(383);
+            event->reDrawY.add(2);
+            event->reDrawX.add(383);
+            event->reDrawY.add(3);
             break;
         }
         case 29:
@@ -11253,14 +11245,14 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->reDrawX.push_back(222);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(222);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(223);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(223);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(222);
+            event->reDrawY.add(2);
+            event->reDrawX.add(222);
+            event->reDrawY.add(3);
+            event->reDrawX.add(223);
+            event->reDrawY.add(2);
+            event->reDrawX.add(223);
+            event->reDrawY.add(3);
             break;
         }
         case 30:
@@ -11278,28 +11270,28 @@ void Map::EndUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(128);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(128);
 
             flag->castleFlagExtraXPos = 128;
 
-            event->reDrawX.push_back(224);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(224);
-            event->reDrawY.push_back(3);
-            event->reDrawX.push_back(225);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(225);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(224);
+            event->reDrawY.add(2);
+            event->reDrawX.add(224);
+            event->reDrawY.add(3);
+            event->reDrawX.add(225);
+            event->reDrawY.add(2);
+            event->reDrawX.add(225);
+            event->reDrawY.add(3);
             break;
         }
     }
 
-    event->oldDir.push_back(event->eENDPOINTS);
-    event->oldLength.push_back(mapTime);
+    event->oldDir.add(event->eENDPOINTS);
+    event->oldLength.add(mapTime);
 
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(128);
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(128);
 }
 
 void Map::EndBoss()
@@ -11355,53 +11347,53 @@ void Map::EndBoss()
                ->getBlockID()
         == 82)
     {
-        event->oldDir.push_back(event->eBOT);
-        event->oldLength.push_back(CCFG::GAME_HEIGHT - 16 - 5 * 32
-                                   - (player->getYPos() + player->getHitBoxY()));
+        event->oldDir.add(event->eBOT);
+        event->oldLength.add(CCFG::GAME_HEIGHT - 16 - 5 * 32
+                             - (player->getYPos() + player->getHitBoxY()));
     }
     else
     {
-        event->oldDir.push_back(event->eBOTRIGHTEND);
-        event->oldLength.push_back(CCFG::GAME_HEIGHT - 16 - 5 * 32
-                                   - (player->getYPos() + player->getHitBoxY()));
+        event->oldDir.add(event->eBOTRIGHTEND);
+        event->oldLength.add(CCFG::GAME_HEIGHT - 16 - 5 * 32
+                             - (player->getYPos() + player->getHitBoxY()));
 
-        event->oldDir.push_back(event->eRIGHT);
-        event->oldLength.push_back(32 - CCFG::GAME_HEIGHT - 16 - 5 * 32
-                                   - (player->getYPos() + player->getHitBoxY()));
+        event->oldDir.add(event->eRIGHT);
+        event->oldLength.add(32 - CCFG::GAME_HEIGHT - 16 - 5 * 32
+                             - (player->getYPos() + player->getHitBoxY()));
         addOne = true;
     }
 
-    event->oldDir.push_back(event->eBOSSEND1);
-    event->oldLength.push_back(1);
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(10);
+    event->oldDir.add(event->eBOSSEND1);
+    event->oldLength.add(1);
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(10);
 
-    event->oldDir.push_back(event->eBOSSEND2);
-    event->oldLength.push_back(1);
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(3);
+    event->oldDir.add(event->eBOSSEND2);
+    event->oldLength.add(1);
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(3);
 
     for (int i = 0; i < 6; i++)
     {
-        event->oldDir.push_back(event->eBOSSEND3);
-        event->oldLength.push_back(2 + i);
-        event->oldDir.push_back(event->eNOTHING);
-        event->oldLength.push_back(3);
+        event->oldDir.add(event->eBOSSEND3);
+        event->oldLength.add(2 + i);
+        event->oldDir.add(event->eNOTHING);
+        event->oldLength.add(3);
     }
 
-    event->oldDir.push_back(event->eBOSSEND4);
-    event->oldLength.push_back(1);
+    event->oldDir.add(event->eBOSSEND4);
+    event->oldLength.add(1);
 
     for (int i = 6; i < 12; i++)
     {
-        event->oldDir.push_back(event->eBOSSEND3);
-        event->oldLength.push_back(2 + i);
-        event->oldDir.push_back(event->eNOTHING);
-        event->oldLength.push_back(3);
+        event->oldDir.add(event->eBOSSEND3);
+        event->oldLength.add(2 + i);
+        event->oldDir.add(event->eNOTHING);
+        event->oldLength.add(3);
     }
 
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(90);
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(90);
 
     if (currentLevelID == 31)
     {
@@ -11409,22 +11401,22 @@ void Map::EndBoss()
         CCFG::getMusic().PlayChunk(CCFG::getMusic().cPRINCESSMUSIC);
     }
 
-    event->oldDir.push_back(event->eBOTRIGHTBOSS);
-    event->oldLength.push_back(8 * 32);
+    event->oldDir.add(event->eBOTRIGHTBOSS);
+    event->oldLength.add(8 * 32);
 
     switch (currentLevelID)
     {
         case 31:
-            event->oldDir.push_back(event->eENDGAMEBOSSTEXT1);
-            event->oldLength.push_back(
+            event->oldDir.add(event->eENDGAMEBOSSTEXT1);
+            event->oldLength.add(
                 getBlockIDX(
                     (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
                 + 7 * 32 + (addOne ? 32 : 0));
             break;
         default:
-            event->oldDir.push_back(event->eBOSSTEXT1);
-            event->oldLength.push_back(
+            event->oldDir.add(event->eBOSSTEXT1);
+            event->oldLength.add(
                 getBlockIDX(
                     (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
@@ -11432,28 +11424,28 @@ void Map::EndBoss()
             break;
     }
 
-    event->oldDir.push_back(event->eRIGHT);
-    event->oldLength.push_back(2 * 32 + 16);
+    event->oldDir.add(event->eRIGHT);
+    event->oldLength.add(2 * 32 + 16);
 
-    event->oldDir.push_back(event->eMARIOSPRITE1);
-    event->oldLength.push_back(1);
+    event->oldDir.add(event->eMARIOSPRITE1);
+    event->oldLength.add(1);
 
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(90);
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(90);
 
     switch (currentLevelID)
     {
         case 31:
-            event->oldDir.push_back(event->eENDGAMEBOSSTEXT2);
-            event->oldLength.push_back(
+            event->oldDir.add(event->eENDGAMEBOSSTEXT2);
+            event->oldLength.add(
                 getBlockIDX(
                     (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
                 + 5 * 32 + (addOne ? 32 : 0) + 28);
             break;
         default:
-            event->oldDir.push_back(event->eBOSSTEXT2);
-            event->oldLength.push_back(
+            event->oldDir.add(event->eBOSSTEXT2);
+            event->oldLength.add(
                 getBlockIDX(
                     (int) (player->getXPos() + player->getHitBoxX() / 2 - xPos))
                     * 32
@@ -11461,14 +11453,14 @@ void Map::EndBoss()
             break;
     }
 
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(300 + (currentLevelID == 31 ? 100 : 0));
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(300 + (currentLevelID == 31 ? 100 : 0));
 
     switch (currentLevelID)
     {
         case 31:
-            event->oldDir.push_back(event->eNOTHING);
-            event->oldLength.push_back(90);
+            event->oldDir.add(event->eNOTHING);
+            event->oldLength.add(90);
             break;
     }
 }
@@ -11526,8 +11518,8 @@ void Map::EndBonus()
         }
     }
 
-    event->oldDir.push_back(event->eNOTHING);
-    event->oldLength.push_back(1);
+    event->oldDir.add(event->eNOTHING);
+    event->oldLength.add(1);
 }
 
 void Map::playerDeath(bool animation, bool instantDeath)
@@ -11556,31 +11548,31 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
             player->setYPos(player->getYPos() + 4.0f);
 
-            event->oldDir.push_back(event->eDEATHNOTHING);
-            event->oldLength.push_back(30);
+            event->oldDir.add(event->eDEATHNOTHING);
+            event->oldLength.add(30);
 
-            event->oldDir.push_back(event->eDEATHTOP);
-            event->oldLength.push_back(64);
+            event->oldDir.add(event->eDEATHTOP);
+            event->oldLength.add(64);
 
-            event->oldDir.push_back(event->eDEATHBOT);
-            event->oldLength.push_back(CCFG::GAME_HEIGHT - player->getYPos() + 128);
+            event->oldDir.add(event->eDEATHBOT);
+            event->oldLength.add(CCFG::GAME_HEIGHT - player->getYPos() + 128);
         }
         else
         {
             event->speed = 4;
             event->newLevelType = levelType;
 
-            event->oldDir.push_back(event->eDEATHTOP);
-            event->oldLength.push_back(1);
+            event->oldDir.add(event->eDEATHTOP);
+            event->oldLength.add(1);
         }
 
-        event->oldDir.push_back(event->eNOTHING);
-        event->oldLength.push_back(64);
+        event->oldDir.add(event->eNOTHING);
+        event->oldLength.add(64);
 
         if (player->getNumOfLives() > 1)
         {
-            event->oldDir.push_back(event->eLOADINGMENU);
-            event->oldLength.push_back(90);
+            event->oldDir.add(event->eLOADINGMENU);
+            event->oldLength.add(90);
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
@@ -11589,8 +11581,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
         }
         else
         {
-            event->oldDir.push_back(event->eGAMEOVER);
-            event->oldLength.push_back(90);
+            event->oldDir.add(event->eGAMEOVER);
+            event->oldLength.add(90);
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
@@ -11629,22 +11621,22 @@ void Map::startLevelAnimation()
             event->newPlayerYPos = 64;
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(7 * 32 + 4);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.push_back(event->ePLAYPIPERIGHT);
-            event->oldLength.push_back(1);
+            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldLength.add(1);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(1 * 32 - 2);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.push_back(event->eNOTHING);
-            event->oldLength.push_back(75);
+            event->oldDir.add(event->eNOTHING);
+            event->oldLength.add(75);
 
-            event->reDrawX.push_back(220);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(220);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(220);
+            event->reDrawY.add(2);
+            event->reDrawX.add(220);
+            event->reDrawY.add(3);
             break;
         case 5:
             event->resetData();
@@ -11663,22 +11655,22 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
             event->newUnderWater = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(7 * 32 + 4);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.push_back(event->ePLAYPIPERIGHT);
-            event->oldLength.push_back(1);
+            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldLength.add(1);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(1 * 32 - 2);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.push_back(event->eNOTHING);
-            event->oldLength.push_back(75);
+            event->oldDir.add(event->eNOTHING);
+            event->oldLength.add(75);
 
-            event->reDrawX.push_back(230);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(230);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(230);
+            event->reDrawY.add(2);
+            event->reDrawX.add(230);
+            event->reDrawY.add(3);
             break;
         case 13:
             event->resetData();
@@ -11696,22 +11688,22 @@ void Map::startLevelAnimation()
             event->newPlayerYPos = 64;
             event->newMoveMap = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(7 * 32 + 4);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.push_back(event->ePLAYPIPERIGHT);
-            event->oldLength.push_back(1);
+            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldLength.add(1);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(1 * 32 - 2);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.push_back(event->eNOTHING);
-            event->oldLength.push_back(75);
+            event->oldDir.add(event->eNOTHING);
+            event->oldLength.add(75);
 
-            event->reDrawX.push_back(250);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(250);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(250);
+            event->reDrawY.add(2);
+            event->reDrawX.add(250);
+            event->reDrawY.add(3);
             break;
         case 25:
             event->resetData();
@@ -11730,22 +11722,22 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
             event->newUnderWater = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(7 * 32 + 4);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.push_back(event->ePLAYPIPERIGHT);
-            event->oldLength.push_back(1);
+            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldLength.add(1);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(1 * 32 - 2);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.push_back(event->eNOTHING);
-            event->oldLength.push_back(75);
+            event->oldDir.add(event->eNOTHING);
+            event->oldLength.add(75);
 
-            event->reDrawX.push_back(230);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(230);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(230);
+            event->reDrawY.add(2);
+            event->reDrawX.add(230);
+            event->reDrawY.add(3);
             break;
         case 26:
             event->resetData();
@@ -11764,27 +11756,27 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
             event->newUnderWater = true;
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(7 * 32 + 4);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.push_back(event->ePLAYPIPERIGHT);
-            event->oldLength.push_back(1);
+            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldLength.add(1);
 
-            event->oldDir.push_back(event->eRIGHT);
-            event->oldLength.push_back(1 * 32 - 2);
+            event->oldDir.add(event->eRIGHT);
+            event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.push_back(event->eNOTHING);
-            event->oldLength.push_back(75);
+            event->oldDir.add(event->eNOTHING);
+            event->oldLength.add(75);
 
-            event->reDrawX.push_back(230);
-            event->reDrawY.push_back(2);
-            event->reDrawX.push_back(230);
-            event->reDrawY.push_back(3);
+            event->reDrawX.add(230);
+            event->reDrawY.add(2);
+            event->reDrawX.add(230);
+            event->reDrawY.add(3);
             break;
     }
 }
 
-void Map::spawnVine(int nX, int nY, int blockID)
+void Map::spawnVine(int nX, int nY, int)
 {
     if (levelType == 0 || levelType == 4)
     {

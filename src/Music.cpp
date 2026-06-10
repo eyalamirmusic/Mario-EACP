@@ -9,64 +9,64 @@ Music::Music()
 {
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
 
-    music.push_back(loadMusic("overworld"));
-    music.push_back(loadMusic("overworld-fast"));
-    music.push_back(loadMusic("underground"));
-    music.push_back(loadMusic("underground-fast"));
-    music.push_back(loadMusic("underwater"));
-    music.push_back(loadMusic("underwater-fast"));
-    music.push_back(loadMusic("castle"));
-    music.push_back(loadMusic("castle-fast"));
-    music.push_back(loadMusic("lowtime"));
-    music.push_back(loadMusic("starmusic"));
-    music.push_back(loadMusic("starmusic-fast"));
-    music.push_back(loadMusic("scorering"));
+    music.add(loadMusic("overworld"));
+    music.add(loadMusic("overworld-fast"));
+    music.add(loadMusic("underground"));
+    music.add(loadMusic("underground-fast"));
+    music.add(loadMusic("underwater"));
+    music.add(loadMusic("underwater-fast"));
+    music.add(loadMusic("castle"));
+    music.add(loadMusic("castle-fast"));
+    music.add(loadMusic("lowtime"));
+    music.add(loadMusic("starmusic"));
+    music.add(loadMusic("starmusic-fast"));
+    music.add(loadMusic("scorering"));
 
-    chunk.push_back(loadChunk("coin"));
-    chunk.push_back(loadChunk("blockbreak"));
-    chunk.push_back(loadChunk("blockhit"));
-    chunk.push_back(loadChunk("boom"));
-    chunk.push_back(loadChunk("bowserfall"));
-    chunk.push_back(loadChunk("bridgebreak"));
-    chunk.push_back(loadChunk("bulletbill"));
-    chunk.push_back(loadChunk("death"));
-    chunk.push_back(loadChunk("fire"));
-    chunk.push_back(loadChunk("fireball"));
-    chunk.push_back(loadChunk("gameover"));
-    chunk.push_back(loadChunk("intermission"));
-    chunk.push_back(loadChunk("jump"));
-    chunk.push_back(loadChunk("jumpbig"));
-    chunk.push_back(loadChunk("levelend"));
-    chunk.push_back(loadChunk("lowtime"));
-    chunk.push_back(loadChunk("mushroomappear"));
-    chunk.push_back(loadChunk("mushroomeat"));
-    chunk.push_back(loadChunk("oneup"));
-    chunk.push_back(loadChunk("pause"));
-    chunk.push_back(loadChunk("shrink"));
-    chunk.push_back(loadChunk("rainboom"));
-    chunk.push_back(loadChunk("shot"));
-    chunk.push_back(loadChunk("shrink"));
-    chunk.push_back(loadChunk("stomp"));
-    chunk.push_back(loadChunk("swim"));
-    chunk.push_back(loadChunk("vine"));
-    chunk.push_back(loadChunk("castleend"));
-    chunk.push_back(loadChunk("princessmusic"));
+    chunk.add(loadChunk("coin"));
+    chunk.add(loadChunk("blockbreak"));
+    chunk.add(loadChunk("blockhit"));
+    chunk.add(loadChunk("boom"));
+    chunk.add(loadChunk("bowserfall"));
+    chunk.add(loadChunk("bridgebreak"));
+    chunk.add(loadChunk("bulletbill"));
+    chunk.add(loadChunk("death"));
+    chunk.add(loadChunk("fire"));
+    chunk.add(loadChunk("fireball"));
+    chunk.add(loadChunk("gameover"));
+    chunk.add(loadChunk("intermission"));
+    chunk.add(loadChunk("jump"));
+    chunk.add(loadChunk("jumpbig"));
+    chunk.add(loadChunk("levelend"));
+    chunk.add(loadChunk("lowtime"));
+    chunk.add(loadChunk("mushroomappear"));
+    chunk.add(loadChunk("mushroomeat"));
+    chunk.add(loadChunk("oneup"));
+    chunk.add(loadChunk("pause"));
+    chunk.add(loadChunk("shrink"));
+    chunk.add(loadChunk("rainboom"));
+    chunk.add(loadChunk("shot"));
+    chunk.add(loadChunk("shrink"));
+    chunk.add(loadChunk("stomp"));
+    chunk.add(loadChunk("swim"));
+    chunk.add(loadChunk("vine"));
+    chunk.add(loadChunk("castleend"));
+    chunk.add(loadChunk("princessmusic"));
 
     setVolume(100);
 }
 
 Music::~Music()
 {
-    for (unsigned int i = 0; i < music.size(); i++)
+    for (Mix_Music* m: music)
     {
-        Mix_FreeMusic(music[i]);
+        Mix_FreeMusic(m);
     }
 
     music.clear();
 
-    for (unsigned int i = 0; i < chunk.size(); i++)
+    for (Mix_Chunk* c: chunk)
     {
-        Mix_FreeChunk(chunk[i]);
+        Mix_FreeChunk(c);
     }
 
     chunk.clear();

@@ -33,6 +33,6 @@ void Toad::Draw(SDL_Renderer& renderer, CIMG* img)
 
 /* ******************************************** */
 
-void Toad::collisionWithPlayer(bool TOP) {}
+void Toad::collisionWithPlayer(bool) {}
 
-void Toad::setMinionState(int minionState) {}
+void Toad::setMinionState(int) {}

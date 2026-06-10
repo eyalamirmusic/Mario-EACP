@@ -29,6 +29,4 @@ private:
 
     // ----- true = RIGHT, false = LEFT
     bool moveDirection = true;
-
-    int numOfUnits = 0;
 };

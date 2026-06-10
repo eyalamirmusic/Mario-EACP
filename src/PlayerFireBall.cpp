@@ -167,7 +167,7 @@ void PlayerFireBall::minionPhysics()
 
 /* ******************************************** */
 
-void PlayerFireBall::collisionWithPlayer(bool TOP) {}
+void PlayerFireBall::collisionWithPlayer(bool) {}
 
 void PlayerFireBall::collisionWithAnotherUnit()
 {
@@ -177,4 +177,4 @@ void PlayerFireBall::collisionWithAnotherUnit()
 
 void PlayerFireBall::collisionEffect() {}
 
-void PlayerFireBall::setMinionState(int minionState) {}
+void PlayerFireBall::setMinionState(int) {}

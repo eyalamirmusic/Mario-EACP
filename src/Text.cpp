@@ -10,7 +10,7 @@ void Text::Draw(
     extraLeft = 0;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < text.size(); i++)
+    for (int i = 0; i < (int) text.size(); i++)
     {
         crop.x = getPos(text.at(i));
 
@@ -37,7 +37,7 @@ void Text::Draw(SDL_Renderer& renderer,
     extraLeft = 0;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < text.size(); i++)
+    for (int i = 0; i < (int) text.size(); i++)
     {
         SDL_SetTextureColorMod(FONT->getIMG(), r, g, b);
         crop.x = getPos(text.at(i));
@@ -69,7 +69,7 @@ void Text::DrawCenterX(SDL_Renderer& renderer,
 void Text::Draw(
     SDL_Renderer& renderer, std::string text, int X, int Y, int width, int height)
 {
-    for (unsigned int i = 0; i < text.size(); i++)
+    for (int i = 0; i < (int) text.size(); i++)
     {
         crop.x = getPos(text.at(i));
 
@@ -85,16 +85,16 @@ void Text::DrawWS(SDL_Renderer& renderer,
                   std::string text,
                   int X,
                   int Y,
-                  int r,
-                  int g,
-                  int b,
+                  int,
+                  int,
+                  int,
                   int fontSizeToUse)
 {
     fontSize = fontSizeToUse;
     extraLeft = 0;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < text.size(); i++)
+    for (int i = 0; i < (int) text.size(); i++)
     {
         SDL_SetTextureColorMod(FONT->getIMG(), 0, 0, 0);
         crop.x = getPos(text.at(i));
@@ -120,9 +120,9 @@ int Text::getTextWidth(std::string text, int fontSize)
     int output = text.size() * fontSize;
     nextExtraLeft = 0;
 
-    for (unsigned int i = 0; i < text.size(); i++)
+    for (char c: text)
     {
-        checkExtra(text.at(i));
+        checkExtra(c);
     }
 
     output -= nextExtraLeft;

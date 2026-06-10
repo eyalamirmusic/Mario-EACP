@@ -114,6 +114,8 @@ void MenuManager::setBackgroundColor(SDL_Renderer& renderer)
         case eAbout:
             aboutMenu->setBackgroundColor(renderer);
             break;
+        default:
+            break;
     }
 }
 
@@ -138,6 +140,8 @@ void MenuManager::enter()
         case ePasue:
             pauseMenu->enter();
             break;
+        default:
+            break;
     }
 }
 
@@ -160,6 +164,8 @@ void MenuManager::escape()
         case eMainMenu:
             mainMenu->escape();
             break;
+        default:
+            break;
     }
 }
 
@@ -169,6 +175,8 @@ void MenuManager::setKey(int keyID)
     {
         case eOptions:
             optionsMenu->setKey(keyID);
+            break;
+        default:
             break;
     }
 }
@@ -186,6 +194,8 @@ void MenuManager::keyPressed(int dir)
         case ePasue:
             pauseMenu->updateActiveButton(dir);
             break;
+        default:
+            break;
     }
 }
 
@@ -201,6 +211,8 @@ void MenuManager::resetActiveOptionID(gameState ID)
             break;
         case ePasue:
             pauseMenu->activeMenuOption = 0;
+            break;
+        default:
             break;
     }
 }

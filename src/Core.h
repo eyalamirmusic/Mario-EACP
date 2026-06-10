@@ -38,9 +38,6 @@ private:
     long frameTime;
     static const int MIN_FRAME_TIME = 16;
 
-    unsigned long fpsTime = 0;
-    int numOfFPS = 0, fps = 0;
-
     // ----- FPS -----
 
     // ----- INPUT

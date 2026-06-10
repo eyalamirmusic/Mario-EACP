@@ -126,7 +126,7 @@ void Star::Draw(SDL_Renderer& renderer, CIMG* img)
 
 /* ******************************************** */
 
-void Star::collisionWithPlayer(bool TOP)
+void Star::collisionWithPlayer(bool)
 {
     if (!inSpawnState)
     {
@@ -135,4 +135,4 @@ void Star::collisionWithPlayer(bool TOP)
     }
 }
 
-void Star::setMinionState(int minionState) {}
+void Star::setMinionState(int) {}

@@ -90,8 +90,6 @@ CCore::~CCore()
 
 void CCore::mainLoop()
 {
-    fpsTime = SDL_GetTicks();
-
     while (!quitGame && mainEvent->type != SDL_QUIT)
     {
         frameTime = SDL_GetTicks();
@@ -105,16 +103,6 @@ void CCore::mainLoop()
         MouseInput();
         Update();
         Draw();
-
-        /*CCFG::getText().Draw(renderer, "FPS:" + std::to_string(numOfFPS), CCFG::GAME_WIDTH - CCFG::getText().getTextWidth("FPS:" + std::to_string(numOfFPS), 8) - 8, 5, 8);
-
-		if(SDL_GetTicks() - 1000 >= fpsTime) {
-			fpsTime = SDL_GetTicks();
-			numOfFPS = fps;
-			fps = 0;
-		}
-
-		++fps;*/
 
         SDL_RenderPresent(renderer);
 

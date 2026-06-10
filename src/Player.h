@@ -143,7 +143,6 @@ private:
     int powerLVL = 0;
     // -- LEVEL CHANGE ANIMATION
     bool inLevelAnimation = false;
-    bool inLevelAnimationType = false; // -- true = UP, false = DOWN
 
     int inLevelAnimationFrameID;
 

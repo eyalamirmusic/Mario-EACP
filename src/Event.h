@@ -1,7 +1,7 @@
 #pragma once
 
 #include "header.h"
-#include <vector>
+#include <ea_data_structures/Structures/Vector.h>
 
 class Event
 {
@@ -63,17 +63,17 @@ public:
 
 private:
     bool state = true; // true = OLD, false = NEW
-    unsigned int stepID = 0;
+    int stepID = 0;
 
 public:
-    std::vector<animationType> oldDir;
-    std::vector<int> oldLength;
+    EA::Vector<animationType> oldDir;
+    EA::Vector<int> oldLength;
 
-    std::vector<animationType> newDir;
-    std::vector<int> newLength;
+    EA::Vector<animationType> newDir;
+    EA::Vector<int> newLength;
 
-    std::vector<int> reDrawX;
-    std::vector<int> reDrawY;
+    EA::Vector<int> reDrawX;
+    EA::Vector<int> reDrawY;
 
     eventType eventTypeID;
 

@@ -2,7 +2,7 @@
 
 #include "IMG.h"
 #include <string>
-#include <vector>
+#include <ea_data_structures/Structures/Vector.h>
 #include <ea_data_structures/Structures/OwnedVector.h>
 
 class Sprite
@@ -10,8 +10,8 @@ class Sprite
 public:
     Sprite();
     Sprite(SDL_Renderer& renderer,
-           std::vector<std::string> spriteNames,
-           std::vector<unsigned int> delayToUse,
+           EA::Vector<std::string> spriteNames,
+           EA::Vector<unsigned int> delayToUse,
            bool rotateToUse);
 
     void Update();
@@ -22,12 +22,11 @@ public:
 
 private:
     EA::OwnedVector<CIMG> sprite;
-    std::vector<unsigned int> delay;
+    EA::Vector<unsigned int> delay;
 
     bool rotate;
 
     int currentFrame = 0;
-    int startFrame = 0;
     int endFrame;
 
     unsigned long timePassed = 0;

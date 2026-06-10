@@ -114,7 +114,7 @@ void UpFire::minionPhysics() {}
 
 /* ******************************************** */
 
-void UpFire::collisionWithPlayer(bool TOP)
+void UpFire::collisionWithPlayer(bool)
 {
     CCore::getMap().playerDeath(true, false);
 }

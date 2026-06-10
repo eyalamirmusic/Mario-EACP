@@ -38,15 +38,15 @@ void Console::print(int value)
 void Console::print(std::string text)
 {
     std::string nPrint;
-    for (unsigned int i = 0; i < text.size(); i++)
+    for (char c: text)
     {
-        if (text[i] >= 97 && text[i] < 123)
+        if (c >= 97 && c < 123)
         {
-            nPrint += text[i] - 32;
+            nPrint += c - 32;
         }
         else
         {
-            nPrint += text[i];
+            nPrint += c;
         }
     }
 
@@ -55,5 +55,5 @@ void Console::print(std::string text)
         lines.erase(lines.begin());
     }
 
-    lines.push_back(nPrint);
+    lines.add(nPrint);
 }

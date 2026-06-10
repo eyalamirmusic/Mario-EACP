@@ -106,20 +106,19 @@ void Pipe::setEvent()
     { // VERTICAL -> NONE
         CCore::getMap().getEvent().newPlayerYPos -=
             CCore::getMap().getPlayer().getPowerLVL() > 0 ? 32 : 0;
-        CCore::getMap().getEvent().oldDir.push_back(CCore::getMap().getEvent().eBOT);
-        CCore::getMap().getEvent().oldLength.push_back(
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eBOT);
+        CCore::getMap().getEvent().oldLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
 
-        CCore::getMap().getEvent().oldDir.push_back(
-            CCore::getMap().getEvent().eNOTHING);
-        CCore::getMap().getEvent().oldLength.push_back(35);
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldLength.add(35);
 
         for (int i = 0; i < 3; i++)
         {
-            CCore::getMap().getEvent().reDrawX.push_back(lx);
-            CCore::getMap().getEvent().reDrawY.push_back(ly - i);
-            CCore::getMap().getEvent().reDrawX.push_back(rx);
-            CCore::getMap().getEvent().reDrawY.push_back(ry - i);
+            CCore::getMap().getEvent().reDrawX.add(lx);
+            CCore::getMap().getEvent().reDrawY.add(ly - i);
+            CCore::getMap().getEvent().reDrawX.add(rx);
+            CCore::getMap().getEvent().reDrawY.add(ry - i);
         }
     }
     else if (type == 1)
@@ -127,44 +126,41 @@ void Pipe::setEvent()
         CCore::getMap().getEvent().newPlayerXPos +=
             32 - CCore::getMap().getPlayer().getHitBoxX() / 2;
 
-        CCore::getMap().getEvent().oldDir.push_back(
-            CCore::getMap().getEvent().eRIGHT);
-        CCore::getMap().getEvent().oldLength.push_back(
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eRIGHT);
+        CCore::getMap().getEvent().oldLength.add(
             CCore::getMap().getPlayer().getHitBoxX());
 
-        CCore::getMap().getEvent().oldDir.push_back(
-            CCore::getMap().getEvent().eNOTHING);
-        CCore::getMap().getEvent().oldLength.push_back(35);
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldLength.add(35);
 
-        CCore::getMap().getEvent().newDir.push_back(
+        CCore::getMap().getEvent().newDir.add(
             CCore::getMap().getEvent().ePLAYPIPETOP);
-        CCore::getMap().getEvent().newLength.push_back(1);
+        CCore::getMap().getEvent().newLength.add(1);
 
-        CCore::getMap().getEvent().newDir.push_back(
-            CCore::getMap().getEvent().eNOTHING);
-        CCore::getMap().getEvent().newLength.push_back(35);
+        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().newLength.add(35);
 
-        CCore::getMap().getEvent().newDir.push_back(CCore::getMap().getEvent().eTOP);
-        CCore::getMap().getEvent().newLength.push_back(
+        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eTOP);
+        CCore::getMap().getEvent().newLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
 
         for (int i = 0; i < 3; i++)
         {
-            CCore::getMap().getEvent().reDrawX.push_back(lx + i);
-            CCore::getMap().getEvent().reDrawY.push_back(ly);
-            CCore::getMap().getEvent().reDrawX.push_back(rx + i);
-            CCore::getMap().getEvent().reDrawY.push_back(ry);
+            CCore::getMap().getEvent().reDrawX.add(lx + i);
+            CCore::getMap().getEvent().reDrawY.add(ly);
+            CCore::getMap().getEvent().reDrawX.add(rx + i);
+            CCore::getMap().getEvent().reDrawY.add(ry);
 
-            CCore::getMap().getEvent().reDrawX.push_back(CCore::getMap().getBlockIDX(
+            CCore::getMap().getEvent().reDrawX.add(CCore::getMap().getBlockIDX(
                 CCore::getMap().getEvent().newPlayerXPos
                 - CCore::getMap().getEvent().newMapXPos));
-            CCore::getMap().getEvent().reDrawY.push_back(
+            CCore::getMap().getEvent().reDrawY.add(
                 CCore::getMap().getBlockIDY(newPlayerPosY) - 1 - i);
-            CCore::getMap().getEvent().reDrawX.push_back(
+            CCore::getMap().getEvent().reDrawX.add(
                 CCore::getMap().getBlockIDX(CCore::getMap().getEvent().newPlayerXPos
                                             - CCore::getMap().getEvent().newMapXPos)
                 + 1);
-            CCore::getMap().getEvent().reDrawY.push_back(
+            CCore::getMap().getEvent().reDrawY.add(
                 CCore::getMap().getBlockIDY(newPlayerPosY) - 1 - i);
         }
     }
@@ -174,44 +170,42 @@ void Pipe::setEvent()
             CCore::getMap().getPlayer().getPowerLVL() > 0
                 ? 32
                 : 0 - CCore::getMap().getPlayer().getHitBoxX() / 2;
-        CCore::getMap().getEvent().oldDir.push_back(CCore::getMap().getEvent().eBOT);
-        CCore::getMap().getEvent().oldLength.push_back(
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eBOT);
+        CCore::getMap().getEvent().oldLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
 
-        CCore::getMap().getEvent().oldDir.push_back(
-            CCore::getMap().getEvent().eNOTHING);
-        CCore::getMap().getEvent().oldLength.push_back(55);
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldLength.add(55);
 
         for (int i = 0; i < 3; i++)
         {
-            CCore::getMap().getEvent().reDrawX.push_back(lx);
-            CCore::getMap().getEvent().reDrawY.push_back(ly - i);
-            CCore::getMap().getEvent().reDrawX.push_back(rx);
-            CCore::getMap().getEvent().reDrawY.push_back(ry - i);
+            CCore::getMap().getEvent().reDrawX.add(lx);
+            CCore::getMap().getEvent().reDrawY.add(ly - i);
+            CCore::getMap().getEvent().reDrawX.add(rx);
+            CCore::getMap().getEvent().reDrawY.add(ry - i);
 
-            CCore::getMap().getEvent().reDrawX.push_back(CCore::getMap().getBlockIDX(
+            CCore::getMap().getEvent().reDrawX.add(CCore::getMap().getBlockIDX(
                 CCore::getMap().getEvent().newPlayerXPos
                 - CCore::getMap().getEvent().newMapXPos));
-            CCore::getMap().getEvent().reDrawY.push_back(
+            CCore::getMap().getEvent().reDrawY.add(
                 CCore::getMap().getBlockIDY(newPlayerPosY) - 1 - i);
-            CCore::getMap().getEvent().reDrawX.push_back(
+            CCore::getMap().getEvent().reDrawX.add(
                 CCore::getMap().getBlockIDX(CCore::getMap().getEvent().newPlayerXPos
                                             - CCore::getMap().getEvent().newMapXPos)
                 + 1);
-            CCore::getMap().getEvent().reDrawY.push_back(
+            CCore::getMap().getEvent().reDrawY.add(
                 CCore::getMap().getBlockIDY(newPlayerPosY) - 1 - i);
         }
 
-        CCore::getMap().getEvent().newDir.push_back(
+        CCore::getMap().getEvent().newDir.add(
             CCore::getMap().getEvent().ePLAYPIPETOP);
-        CCore::getMap().getEvent().newLength.push_back(1);
+        CCore::getMap().getEvent().newLength.add(1);
 
-        CCore::getMap().getEvent().newDir.push_back(
-            CCore::getMap().getEvent().eNOTHING);
-        CCore::getMap().getEvent().newLength.push_back(35);
+        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().newLength.add(35);
 
-        CCore::getMap().getEvent().newDir.push_back(CCore::getMap().getEvent().eTOP);
-        CCore::getMap().getEvent().newLength.push_back(
+        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eTOP);
+        CCore::getMap().getEvent().newLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
     }
 

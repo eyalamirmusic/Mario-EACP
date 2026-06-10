@@ -1,7 +1,7 @@
 #pragma once
 
 #include "header.h"
-#include <vector>
+#include <ea_data_structures/Structures/Vector.h>
 
 class Console
 {
@@ -14,7 +14,7 @@ public:
 private:
     SDL_Rect rect {5, 5, 175, 105};
 
-    std::vector<std::string> lines;
+    EA::Vector<std::string> lines;
 
-    unsigned int max = (rect.h - rect.y) / 12;
+    int max = (rect.h - rect.y) / 12;
 };

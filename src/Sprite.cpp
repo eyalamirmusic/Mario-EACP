@@ -5,8 +5,8 @@
 Sprite::Sprite() {}
 
 Sprite::Sprite(SDL_Renderer& renderer,
-               std::vector<std::string> spriteNames,
-               std::vector<unsigned int> delayToUse,
+               EA::Vector<std::string> spriteNames,
+               EA::Vector<unsigned int> delayToUse,
                bool rotateToUse)
 {
     delay = delayToUse;
@@ -14,9 +14,9 @@ Sprite::Sprite(SDL_Renderer& renderer,
 
     endFrame = spriteNames.size() - 1;
 
-    for (int i = 0; i < endFrame + 1; i++)
+    for (const std::string& spriteName: spriteNames)
     {
-        sprite.createNew(spriteNames[i], renderer);
+        sprite.createNew(spriteName, renderer);
     }
 }
 

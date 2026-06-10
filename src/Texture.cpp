@@ -5,7 +5,7 @@ using namespace std;
 
 /* ******************************************** */
 
-Texture::Texture(string fileName)
+Texture::Texture(string)
 {
     //IMG_LoadTexture(&renderer, fileName.c_str());
 }
@@ -22,7 +22,7 @@ void Texture::Draw()
     Texture::Draw(0, 0);
 }
 
-void Texture::Draw(int offsetX, int offsetY) {}
+void Texture::Draw(int, int) {}
 
 /* ******************************************** */
 

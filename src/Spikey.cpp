@@ -84,7 +84,7 @@ void Spikey::minionPhysics()
 
 /* ******************************************** */
 
-void Spikey::collisionWithPlayer(bool TOP)
+void Spikey::collisionWithPlayer(bool)
 {
     if (CCore::getMap().getPlayer().getStarEffect())
     {

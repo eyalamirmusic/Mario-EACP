@@ -2,7 +2,7 @@
 
 #include "SDL_mixer.h"
 #include <string>
-#include <vector>
+#include <ea_data_structures/Structures/Vector.h>
 
 class Music
 {
@@ -78,8 +78,8 @@ public:
     void setVolume(int volumeToUse);
 
 private:
-    std::vector<Mix_Music*> music;
-    std::vector<Mix_Chunk*> chunk;
+    EA::Vector<Mix_Music*> music;
+    EA::Vector<Mix_Chunk*> chunk;
 
     int volume;
 

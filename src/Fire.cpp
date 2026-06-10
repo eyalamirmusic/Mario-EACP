@@ -50,7 +50,7 @@ void Fire::minionPhysics() {}
 
 /* ******************************************** */
 
-void Fire::collisionWithPlayer(bool TOP)
+void Fire::collisionWithPlayer(bool)
 {
     CCore::getMap().playerDeath(true, false);
 }

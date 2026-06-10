@@ -5,7 +5,7 @@
 
 void Event::Draw(SDL_Renderer& renderer)
 {
-    for (unsigned int i = 0; i < reDrawX.size(); i++)
+    for (int i = 0; i < reDrawX.size(); i++)
     {
         if (reDrawX[i] < CCore::getMap().getMapWidth())
             CCore::getMap()
@@ -297,6 +297,8 @@ void Event::Normal()
                             newLevelType == 0 || newLevelType == 4 ? 34 : 36);
                         oldLength[stepID] = 0;
                         break;
+                    default:
+                        break;
                 }
             }
             else
@@ -387,6 +389,8 @@ void Event::Normal()
                             (float) CCore::getMap().getPlayer().getYPos() - speed);
                         newLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(11);
+                        break;
+                    default:
                         break;
                 }
             }

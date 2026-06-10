@@ -86,8 +86,6 @@ void AboutMenu::Update()
                                         rand() % 2 == 0);
         }
 
-        //numOfUnits += 2;
-
         time = SDL_GetTicks();
     }
 
@@ -119,8 +117,6 @@ void AboutMenu::Draw(SDL_Renderer& renderer)
     CCFG::getText().DrawWS(renderer, "MAJ 2014", 150, 224, 0, 0, 0);
 
     CCFG::getText().DrawWS(renderer, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
-
-    //CCFG::getText().DrawWS(renderer, std::to_string(numOfUnits), 5, CCFG::GAME_HEIGHT - 21, 0, 0, 0);
 
     for (int i = 0; i < mo.size(); i++)
     {

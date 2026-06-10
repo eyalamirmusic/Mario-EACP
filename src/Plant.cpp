@@ -99,7 +99,7 @@ void Plant::minionPhysics() {}
 
 /* ******************************************** */
 
-void Plant::collisionWithPlayer(bool onTOP)
+void Plant::collisionWithPlayer(bool)
 {
     if (CCore::getMap().getPlayer().getStarEffect())
     {

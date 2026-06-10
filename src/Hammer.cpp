@@ -97,7 +97,7 @@ void Hammer::minionPhysics()
 
 /* ******************************************** */
 
-void Hammer::collisionWithPlayer(bool TOP)
+void Hammer::collisionWithPlayer(bool)
 {
     if (CCore::getMap().getPlayer().getStarEffect())
     {

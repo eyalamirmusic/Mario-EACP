@@ -10,8 +10,8 @@
 
 void MusicManager::PlayMusic()
 {
-    music.push_back(Mix_LoadMUS("files/sounds/overworld.wav"));
-    music.push_back(Mix_LoadMUS("files/sounds/overworld.wav"));
+    music.add(Mix_LoadMUS("files/sounds/overworld.wav"));
+    music.add(Mix_LoadMUS("files/sounds/overworld.wav"));
     Mix_VolumeMusic(100);
     Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
     Mix_PlayMusic(music[0], -1);

@@ -89,7 +89,7 @@ void Vine::minionPhysics() {}
 
 /* ******************************************** */
 
-void Vine::collisionWithPlayer(bool TOP)
+void Vine::collisionWithPlayer(bool)
 {
     if (minionState == 0)
     {
@@ -116,16 +116,14 @@ void Vine::collisionWithPlayer(bool TOP)
         if (xPos + hitBoxX / 2
             > CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos())
         {
-            CCore::getMap().getEvent().oldDir.push_back(
-                CCore::getMap().getEvent().eRIGHT);
-            CCore::getMap().getEvent().oldLength.push_back(
+            CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eRIGHT);
+            CCore::getMap().getEvent().oldLength.add(
                 CCore::getMap().getPlayer().getHitBoxX() - 4);
         }
         else
         {
-            CCore::getMap().getEvent().oldDir.push_back(
-                CCore::getMap().getEvent().eLEFT);
-            CCore::getMap().getEvent().oldLength.push_back(
+            CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eLEFT);
+            CCore::getMap().getEvent().oldLength.add(
                 CCore::getMap().getPlayer().getHitBoxX() - 4);
         }
 
@@ -133,12 +131,10 @@ void Vine::collisionWithPlayer(bool TOP)
                                 + CCore::getMap().getPlayer().getHitBoxY();
              i += 32)
         {
-            CCore::getMap().getEvent().oldDir.push_back(
-                CCore::getMap().getEvent().eVINE1);
-            CCore::getMap().getEvent().oldLength.push_back(16);
-            CCore::getMap().getEvent().oldDir.push_back(
-                CCore::getMap().getEvent().eVINE2);
-            CCore::getMap().getEvent().oldLength.push_back(16);
+            CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eVINE1);
+            CCore::getMap().getEvent().oldLength.add(16);
+            CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eVINE2);
+            CCore::getMap().getEvent().oldLength.add(16);
         }
 
         switch (CCore::getMap().getCurrentLevelID())
@@ -149,9 +145,9 @@ void Vine::collisionWithPlayer(bool TOP)
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
-                CCore::getMap().getEvent().oldDir.push_back(
+                CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
-                CCore::getMap().getEvent().oldLength.push_back(274);
+                CCore::getMap().getEvent().oldLength.add(274);
 
                 break;
             }
@@ -161,9 +157,9 @@ void Vine::collisionWithPlayer(bool TOP)
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
-                CCore::getMap().getEvent().oldDir.push_back(
+                CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
-                CCore::getMap().getEvent().oldLength.push_back(274);
+                CCore::getMap().getEvent().oldLength.add(274);
 
                 break;
             }
@@ -175,9 +171,9 @@ void Vine::collisionWithPlayer(bool TOP)
                     CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().newLevelType = 0;
 
-                CCore::getMap().getEvent().oldDir.push_back(
+                CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
-                CCore::getMap().getEvent().oldLength.push_back(314);
+                CCore::getMap().getEvent().oldLength.add(314);
                 break;
             }
             case 17:
@@ -188,9 +184,9 @@ void Vine::collisionWithPlayer(bool TOP)
                     CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().newLevelType = 0;
 
-                CCore::getMap().getEvent().oldDir.push_back(
+                CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
-                CCore::getMap().getEvent().oldLength.push_back(329);
+                CCore::getMap().getEvent().oldLength.add(329);
                 break;
             }
             case 21:
@@ -201,25 +197,22 @@ void Vine::collisionWithPlayer(bool TOP)
                     CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().newLevelType = 4;
 
-                CCore::getMap().getEvent().oldDir.push_back(
+                CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
-                CCore::getMap().getEvent().oldLength.push_back(394);
+                CCore::getMap().getEvent().oldLength.add(394);
                 break;
             }
         }
 
-        CCore::getMap().getEvent().oldDir.push_back(
-            CCore::getMap().getEvent().eNOTHING);
-        CCore::getMap().getEvent().oldLength.push_back(60);
+        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldLength.add(60);
 
         for (int i = 0; i < 64; i += 32)
         {
-            CCore::getMap().getEvent().newDir.push_back(
-                CCore::getMap().getEvent().eVINE1);
-            CCore::getMap().getEvent().newLength.push_back(16);
-            CCore::getMap().getEvent().newDir.push_back(
-                CCore::getMap().getEvent().eVINE2);
-            CCore::getMap().getEvent().newLength.push_back(16);
+            CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eVINE1);
+            CCore::getMap().getEvent().newLength.add(16);
+            CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eVINE2);
+            CCore::getMap().getEvent().newLength.add(16);
         }
     }
     else

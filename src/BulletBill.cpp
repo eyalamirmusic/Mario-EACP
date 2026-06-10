@@ -3,10 +3,7 @@
 
 /* ******************************************** */
 
-BulletBill::BulletBill(int xPos,
-                       int yPos,
-                       bool moveDirectionToUse,
-                       int minionStateToUse)
+BulletBill::BulletBill(int xPos, int yPos, bool, int minionStateToUse)
 {
     xPos = (float) xPos;
     yPos = (float) yPos - 2;

@@ -211,7 +211,7 @@ void Bowser::createFire()
 
 /* ******************************************** */
 
-void Bowser::collisionWithPlayer(bool TOP)
+void Bowser::collisionWithPlayer(bool)
 {
     CCore::getMap().playerDeath(true, false);
 }

@@ -87,7 +87,7 @@ void Squid::minionPhysics() {}
 
 /* ******************************************** */
 
-void Squid::collisionWithPlayer(bool TOP)
+void Squid::collisionWithPlayer(bool)
 {
     CCore::getMap().playerDeath(true, false);
 }
