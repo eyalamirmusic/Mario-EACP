@@ -1,6 +1,7 @@
 #include "OptionsMenu.h"
 #include "CFG.h"
 #include "Core.h"
+#include "Keys.h"
 #include "Renderer.h"
 
 OptionsMenu::OptionsMenu()
@@ -183,8 +184,7 @@ static void setKeyBinding(int& targetKey, int keyID)
 
 void OptionsMenu::setKey(int keyID)
 {
-    if (inSetKey && keyID != SDLK_KP_ENTER && keyID != SDLK_RETURN
-        && keyID != SDLK_ESCAPE)
+    if (inSetKey && keyID != GameKey::Return && keyID != GameKey::Escape)
     {
         switch (activeMenuOption)
         {
@@ -206,7 +206,7 @@ void OptionsMenu::setKey(int keyID)
         }
         resetSetKey = true;
     }
-    else if (keyID == SDLK_ESCAPE)
+    else if (keyID == GameKey::Escape)
     {
         resetSetKey = true;
     }

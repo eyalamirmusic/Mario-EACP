@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "IMG.h"
 #include "CFG.h"
+#include "Keys.h"
 #include "Renderer.h"
 #include "Text.h"
 #include "SDL_mixer.h"
@@ -73,11 +74,11 @@ CCore::CCore()
 
     mouseX = mouseY = 0;
 
-    CCFG::keyIDA = SDLK_a;
-    CCFG::keyIDS = SDLK_s;
-    CCFG::keyIDD = SDLK_d;
-    CCFG::keyIDSpace = SDLK_SPACE;
-    CCFG::keyIDShift = SDLK_LSHIFT;
+    CCFG::keyIDA = 'a';
+    CCFG::keyIDS = 's';
+    CCFG::keyIDD = 'd';
+    CCFG::keyIDSpace = GameKey::Space;
+    CCFG::keyIDShift = GameKey::LShift;
 }
 
 CCore::~CCore()
@@ -132,55 +133,91 @@ void CCore::input()
     }
 }
 
+// Boundary between SDL keycodes and Mario-owned GameKey values; the only
+// place SDLK constants remain until the EACP cutover.
+static int translateKey(SDL_Keycode sym)
+{
+    switch (sym)
+    {
+        case SDLK_RETURN:
+        case SDLK_KP_ENTER:
+            return GameKey::Return;
+        case SDLK_ESCAPE:
+            return GameKey::Escape;
+        case SDLK_LSHIFT:
+            return GameKey::LShift;
+        case SDLK_RSHIFT:
+            return GameKey::RShift;
+        case SDLK_LCTRL:
+            return GameKey::LCtrl;
+        case SDLK_RCTRL:
+            return GameKey::RCtrl;
+        case SDLK_UP:
+            return GameKey::Up;
+        case SDLK_DOWN:
+            return GameKey::Down;
+        case SDLK_LEFT:
+            return GameKey::Left;
+        case SDLK_RIGHT:
+            return GameKey::Right;
+        default:
+            if (sym >= 32 && sym < 127)
+            {
+                return (int) sym;
+            }
+            return GameKey::None;
+    }
+}
+
 void CCore::inputMenu()
 {
     if (mainEvent->type == SDL_KEYDOWN)
     {
-        CCFG::getMM().setKey(mainEvent->key.keysym.sym);
+        const int key = translateKey(mainEvent->key.keysym.sym);
+        CCFG::getMM().setKey(key);
 
-        switch (mainEvent->key.keysym.sym)
+        switch (key)
         {
-            case SDLK_s:
-            case SDLK_DOWN:
+            case 's':
+            case GameKey::Down:
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().keyPressed(2);
                     keyMenuPressed = true;
                 }
                 break;
-            case SDLK_w:
-            case SDLK_UP:
+            case 'w':
+            case GameKey::Up:
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().keyPressed(0);
                     keyMenuPressed = true;
                 }
                 break;
-            case SDLK_KP_ENTER:
-            case SDLK_RETURN:
+            case GameKey::Return:
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().enter();
                     keyMenuPressed = true;
                 }
                 break;
-            case SDLK_ESCAPE:
+            case GameKey::Escape:
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().escape();
                     keyMenuPressed = true;
                 }
                 break;
-            case SDLK_LEFT:
-            case SDLK_d:
+            case GameKey::Left:
+            case 'd':
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().keyPressed(3);
                     keyMenuPressed = true;
                 }
                 break;
-            case SDLK_RIGHT:
-            case SDLK_a:
+            case GameKey::Right:
+            case 'a':
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().keyPressed(1);
@@ -192,19 +229,18 @@ void CCore::inputMenu()
 
     if (mainEvent->type == SDL_KEYUP)
     {
-        switch (mainEvent->key.keysym.sym)
+        switch (translateKey(mainEvent->key.keysym.sym))
         {
-            case SDLK_s:
-            case SDLK_DOWN:
-            case SDLK_w:
-            case SDLK_UP:
-            case SDLK_KP_ENTER:
-            case SDLK_RETURN:
-            case SDLK_ESCAPE:
-            case SDLK_a:
-            case SDLK_RIGHT:
-            case SDLK_LEFT:
-            case SDLK_d:
+            case 's':
+            case GameKey::Down:
+            case 'w':
+            case GameKey::Up:
+            case GameKey::Return:
+            case GameKey::Escape:
+            case 'a':
+            case GameKey::Right:
+            case GameKey::Left:
+            case 'd':
                 keyMenuPressed = false;
                 break;
             default:
@@ -235,7 +271,9 @@ void CCore::inputPlayer()
 
     if (mainEvent->type == SDL_KEYUP)
     {
-        if (mainEvent->key.keysym.sym == CCFG::keyIDD)
+        const int key = translateKey(mainEvent->key.keysym.sym);
+
+        if (key == CCFG::keyIDD)
         {
             if (firstDir)
             {
@@ -245,13 +283,13 @@ void CCore::inputPlayer()
             keyDPressed = false;
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDS)
+        if (key == CCFG::keyIDS)
         {
             map->getPlayer().setSquat(false);
             keyS = false;
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDA)
+        if (key == CCFG::keyIDA)
         {
             if (!firstDir)
             {
@@ -261,12 +299,12 @@ void CCore::inputPlayer()
             keyAPressed = false;
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDSpace)
+        if (key == CCFG::keyIDSpace)
         {
             CCFG::keySpace = false;
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDShift)
+        if (key == CCFG::keyIDShift)
         {
             if (keyShift)
             {
@@ -274,11 +312,10 @@ void CCore::inputPlayer()
                 keyShift = false;
             }
         }
-        switch (mainEvent->key.keysym.sym)
+        switch (key)
         {
-            case SDLK_KP_ENTER:
-            case SDLK_RETURN:
-            case SDLK_ESCAPE:
+            case GameKey::Return:
+            case GameKey::Escape:
                 keyMenuPressed = false;
                 break;
         }
@@ -286,7 +323,9 @@ void CCore::inputPlayer()
 
     if (mainEvent->type == SDL_KEYDOWN)
     {
-        if (mainEvent->key.keysym.sym == CCFG::keyIDD)
+        const int key = translateKey(mainEvent->key.keysym.sym);
+
+        if (key == CCFG::keyIDD)
         {
             keyDPressed = true;
             if (!keyAPressed)
@@ -295,7 +334,7 @@ void CCore::inputPlayer()
             }
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDS)
+        if (key == CCFG::keyIDS)
         {
             if (!keyS)
             {
@@ -305,7 +344,7 @@ void CCore::inputPlayer()
             }
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDA)
+        if (key == CCFG::keyIDA)
         {
             keyAPressed = true;
             if (!keyDPressed)
@@ -314,7 +353,7 @@ void CCore::inputPlayer()
             }
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDSpace)
+        if (key == CCFG::keyIDSpace)
         {
             if (!CCFG::keySpace)
             {
@@ -323,7 +362,7 @@ void CCore::inputPlayer()
             }
         }
 
-        if (mainEvent->key.keysym.sym == CCFG::keyIDShift)
+        if (key == CCFG::keyIDShift)
         {
             if (!keyShift)
             {
@@ -332,16 +371,15 @@ void CCore::inputPlayer()
             }
         }
 
-        switch (mainEvent->key.keysym.sym)
+        switch (key)
         {
-            case SDLK_KP_ENTER:
-            case SDLK_RETURN:
+            case GameKey::Return:
                 if (!keyMenuPressed)
                 {
                     CCFG::getMM().enter();
                     keyMenuPressed = true;
                 }
-            case SDLK_ESCAPE:
+            case GameKey::Escape:
                 if (!keyMenuPressed
                     && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
                 {
