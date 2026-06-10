@@ -9,10 +9,16 @@ class CCore
 private:
     // ----- Methods
 
-    void input();
-    void mouseInput();
-    void inputPlayer();
-    void inputMenu();
+    // SDL pump: translates and dispatches to the handlers below.
+    // Dies at the EACP cutover, where View callbacks feed them instead.
+    void pollEvents();
+
+    void menuKeyDown(int key);
+    void menuKeyUp(int key);
+    void playerKeyDown(int key);
+    void playerKeyUp(int key);
+
+    bool inGameplayView();
 
     void pauseGame();
 
@@ -21,6 +27,16 @@ public:
     ~CCore();
 
     void mainLoop();
+
+    // ----- Input handlers (keys are GameKey values)
+    void onKeyDown(int key);
+    void onKeyUp(int key);
+    void onMouseMove(int x, int y);
+    void onMouseButton(int button, bool down);
+    void onFocusLost();
+
+    // Per-tick A/D movement resolution; runs every logic tick, not per event.
+    void applyMovement();
 
     void update();
     void draw();

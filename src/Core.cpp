@@ -89,17 +89,16 @@ CCore::~CCore()
 
 void CCore::mainLoop()
 {
-    while (!quitGame && mainEvent->type != SDL_QUIT)
+    while (!quitGame)
     {
         frameTime = SDL_GetTicks();
-        SDL_PollEvent(mainEvent);
+        pollEvents();
         SDL_RenderClear(renderer);
 
         drawRenderer->fillRect({0, 0, CCFG::GAME_WIDTH, CCFG::GAME_HEIGHT},
                                CCFG::getMM().getBackgroundColor());
 
-        input();
-        mouseInput();
+        applyMovement();
         update();
         draw();
 
@@ -112,24 +111,65 @@ void CCore::mainLoop()
     }
 }
 
-void CCore::input()
+bool CCore::inGameplayView()
 {
-    switch (CCFG::getMM().getViewID())
+    const int viewID = CCFG::getMM().getViewID();
+    return viewID == 2 || viewID == 7;
+}
+
+void CCore::onKeyDown(int key)
+{
+    if (inGameplayView())
     {
-        case 2:
-        case 7:
-            if (!map->getInEvent())
-            {
-                inputPlayer();
-            }
-            else
-            {
-                resetMove();
-            }
-            break;
-        default:
-            inputMenu();
-            break;
+        if (!map->getInEvent())
+        {
+            playerKeyDown(key);
+        }
+    }
+    else
+    {
+        menuKeyDown(key);
+    }
+}
+
+void CCore::onKeyUp(int key)
+{
+    if (inGameplayView())
+    {
+        if (!map->getInEvent())
+        {
+            playerKeyUp(key);
+        }
+    }
+    else
+    {
+        menuKeyUp(key);
+    }
+}
+
+void CCore::onFocusLost()
+{
+    if (inGameplayView() && !map->getInEvent())
+    {
+        pauseGame();
+    }
+}
+
+void CCore::onMouseMove(int x, int y)
+{
+    mouseX = x;
+    mouseY = y;
+}
+
+void CCore::onMouseButton(int button, bool down)
+{
+    if (button == 0)
+    {
+        mouseLeftPressed = down;
+    }
+    else if (button == 1)
+    {
+        mouseRightPressed = down;
     }
 }
 
@@ -169,83 +209,118 @@ static int translateKey(SDL_Keycode sym)
     }
 }
 
-void CCore::inputMenu()
+void CCore::pollEvents()
 {
-    if (mainEvent->type == SDL_KEYDOWN)
+    while (SDL_PollEvent(mainEvent))
     {
-        const int key = translateKey(mainEvent->key.keysym.sym);
-        CCFG::getMM().setKey(key);
-
-        switch (key)
+        switch (mainEvent->type)
         {
-            case 's':
-            case GameKey::Down:
-                if (!keyMenuPressed)
+            case SDL_QUIT:
+                quitGame = true;
+                break;
+            case SDL_WINDOWEVENT:
+                if (mainEvent->window.event == SDL_WINDOWEVENT_FOCUS_LOST)
                 {
-                    CCFG::getMM().keyPressed(2);
-                    keyMenuPressed = true;
+                    onFocusLost();
                 }
                 break;
-            case 'w':
-            case GameKey::Up:
-                if (!keyMenuPressed)
+            case SDL_KEYDOWN:
+                onKeyDown(translateKey(mainEvent->key.keysym.sym));
+                break;
+            case SDL_KEYUP:
+                onKeyUp(translateKey(mainEvent->key.keysym.sym));
+                break;
+            case SDL_MOUSEBUTTONDOWN:
+            case SDL_MOUSEBUTTONUP:
+                if (mainEvent->button.button == SDL_BUTTON_LEFT)
                 {
-                    CCFG::getMM().keyPressed(0);
-                    keyMenuPressed = true;
+                    onMouseButton(0, mainEvent->type == SDL_MOUSEBUTTONDOWN);
+                }
+                else if (mainEvent->button.button == SDL_BUTTON_RIGHT)
+                {
+                    onMouseButton(1, mainEvent->type == SDL_MOUSEBUTTONDOWN);
                 }
                 break;
-            case GameKey::Return:
-                if (!keyMenuPressed)
-                {
-                    CCFG::getMM().enter();
-                    keyMenuPressed = true;
-                }
-                break;
-            case GameKey::Escape:
-                if (!keyMenuPressed)
-                {
-                    CCFG::getMM().escape();
-                    keyMenuPressed = true;
-                }
-                break;
-            case GameKey::Left:
-            case 'd':
-                if (!keyMenuPressed)
-                {
-                    CCFG::getMM().keyPressed(3);
-                    keyMenuPressed = true;
-                }
-                break;
-            case GameKey::Right:
-            case 'a':
-                if (!keyMenuPressed)
-                {
-                    CCFG::getMM().keyPressed(1);
-                    keyMenuPressed = true;
-                }
+            case SDL_MOUSEMOTION:
+                onMouseMove(mainEvent->motion.x, mainEvent->motion.y);
                 break;
         }
     }
+}
 
-    if (mainEvent->type == SDL_KEYUP)
+void CCore::menuKeyDown(int key)
+{
+    CCFG::getMM().setKey(key);
+
+    switch (key)
     {
-        switch (translateKey(mainEvent->key.keysym.sym))
-        {
-            case 's':
-            case GameKey::Down:
-            case 'w':
-            case GameKey::Up:
-            case GameKey::Return:
-            case GameKey::Escape:
-            case 'a':
-            case GameKey::Right:
-            case GameKey::Left:
-            case 'd':
-                keyMenuPressed = false;
-                break;
-            default:
-                break;
-        }
+        case 's':
+        case GameKey::Down:
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().keyPressed(2);
+                keyMenuPressed = true;
+            }
+            break;
+        case 'w':
+        case GameKey::Up:
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().keyPressed(0);
+                keyMenuPressed = true;
+            }
+            break;
+        case GameKey::Return:
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().enter();
+                keyMenuPressed = true;
+            }
+            break;
+        case GameKey::Escape:
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().escape();
+                keyMenuPressed = true;
+            }
+            break;
+        case GameKey::Left:
+        case 'd':
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().keyPressed(3);
+                keyMenuPressed = true;
+            }
+            break;
+        case GameKey::Right:
+        case 'a':
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().keyPressed(1);
+                keyMenuPressed = true;
+            }
+            break;
+    }
+}
+
+void CCore::menuKeyUp(int key)
+{
+    switch (key)
+    {
+        case 's':
+        case GameKey::Down:
+        case 'w':
+        case GameKey::Up:
+        case GameKey::Return:
+        case GameKey::Escape:
+        case 'a':
+        case GameKey::Right:
+        case GameKey::Left:
+        case 'd':
+            keyMenuPressed = false;
+            break;
+        default:
+            break;
     }
 }
 
@@ -257,137 +332,134 @@ void CCore::pauseGame()
     CCFG::getMusic().pauseMusic();
 }
 
-void CCore::inputPlayer()
+void CCore::playerKeyUp(int key)
 {
-    if (mainEvent->type == SDL_WINDOWEVENT)
+    if (key == CCFG::keyIDD)
     {
-        switch (mainEvent->window.event)
+        if (firstDir)
         {
-            case SDL_WINDOWEVENT_FOCUS_LOST:
+            firstDir = false;
+        }
+
+        keyDPressed = false;
+    }
+
+    if (key == CCFG::keyIDS)
+    {
+        map->getPlayer().setSquat(false);
+        keyS = false;
+    }
+
+    if (key == CCFG::keyIDA)
+    {
+        if (!firstDir)
+        {
+            firstDir = true;
+        }
+
+        keyAPressed = false;
+    }
+
+    if (key == CCFG::keyIDSpace)
+    {
+        CCFG::keySpace = false;
+    }
+
+    if (key == CCFG::keyIDShift)
+    {
+        if (keyShift)
+        {
+            map->getPlayer().resetRun();
+            keyShift = false;
+        }
+    }
+
+    switch (key)
+    {
+        case GameKey::Return:
+        case GameKey::Escape:
+            keyMenuPressed = false;
+            break;
+    }
+}
+
+void CCore::playerKeyDown(int key)
+{
+    if (key == CCFG::keyIDD)
+    {
+        keyDPressed = true;
+        if (!keyAPressed)
+        {
+            firstDir = true;
+        }
+    }
+
+    if (key == CCFG::keyIDS)
+    {
+        if (!keyS)
+        {
+            keyS = true;
+            if (!map->getUnderWater() && !map->getPlayer().getInLevelAnimation())
+                map->getPlayer().setSquat(true);
+        }
+    }
+
+    if (key == CCFG::keyIDA)
+    {
+        keyAPressed = true;
+        if (!keyDPressed)
+        {
+            firstDir = false;
+        }
+    }
+
+    if (key == CCFG::keyIDSpace)
+    {
+        if (!CCFG::keySpace)
+        {
+            map->getPlayer().jump();
+            CCFG::keySpace = true;
+        }
+    }
+
+    if (key == CCFG::keyIDShift)
+    {
+        if (!keyShift)
+        {
+            map->getPlayer().startRun();
+            keyShift = true;
+        }
+    }
+
+    switch (key)
+    {
+        case GameKey::Return:
+            if (!keyMenuPressed)
+            {
+                CCFG::getMM().enter();
+                keyMenuPressed = true;
+            }
+        case GameKey::Escape:
+            if (!keyMenuPressed && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
+            {
                 pauseGame();
-                break;
-        }
+                keyMenuPressed = true;
+            }
+            break;
+    }
+}
+
+void CCore::applyMovement()
+{
+    if (!inGameplayView())
+    {
+        return;
     }
 
-    if (mainEvent->type == SDL_KEYUP)
+    if (map->getInEvent())
     {
-        const int key = translateKey(mainEvent->key.keysym.sym);
-
-        if (key == CCFG::keyIDD)
-        {
-            if (firstDir)
-            {
-                firstDir = false;
-            }
-
-            keyDPressed = false;
-        }
-
-        if (key == CCFG::keyIDS)
-        {
-            map->getPlayer().setSquat(false);
-            keyS = false;
-        }
-
-        if (key == CCFG::keyIDA)
-        {
-            if (!firstDir)
-            {
-                firstDir = true;
-            }
-
-            keyAPressed = false;
-        }
-
-        if (key == CCFG::keyIDSpace)
-        {
-            CCFG::keySpace = false;
-        }
-
-        if (key == CCFG::keyIDShift)
-        {
-            if (keyShift)
-            {
-                map->getPlayer().resetRun();
-                keyShift = false;
-            }
-        }
-        switch (key)
-        {
-            case GameKey::Return:
-            case GameKey::Escape:
-                keyMenuPressed = false;
-                break;
-        }
-    }
-
-    if (mainEvent->type == SDL_KEYDOWN)
-    {
-        const int key = translateKey(mainEvent->key.keysym.sym);
-
-        if (key == CCFG::keyIDD)
-        {
-            keyDPressed = true;
-            if (!keyAPressed)
-            {
-                firstDir = true;
-            }
-        }
-
-        if (key == CCFG::keyIDS)
-        {
-            if (!keyS)
-            {
-                keyS = true;
-                if (!map->getUnderWater() && !map->getPlayer().getInLevelAnimation())
-                    map->getPlayer().setSquat(true);
-            }
-        }
-
-        if (key == CCFG::keyIDA)
-        {
-            keyAPressed = true;
-            if (!keyDPressed)
-            {
-                firstDir = false;
-            }
-        }
-
-        if (key == CCFG::keyIDSpace)
-        {
-            if (!CCFG::keySpace)
-            {
-                map->getPlayer().jump();
-                CCFG::keySpace = true;
-            }
-        }
-
-        if (key == CCFG::keyIDShift)
-        {
-            if (!keyShift)
-            {
-                map->getPlayer().startRun();
-                keyShift = true;
-            }
-        }
-
-        switch (key)
-        {
-            case GameKey::Return:
-                if (!keyMenuPressed)
-                {
-                    CCFG::getMM().enter();
-                    keyMenuPressed = true;
-                }
-            case GameKey::Escape:
-                if (!keyMenuPressed
-                    && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
-                {
-                    pauseGame();
-                    keyMenuPressed = true;
-                }
-                break;
-        }
+        resetMove();
+        return;
     }
 
     if (keyAPressed)
@@ -425,46 +497,6 @@ void CCore::inputPlayer()
     if (map->getPlayer().getMove() && !keyAPressed && !keyDPressed)
     {
         map->getPlayer().resetMove();
-    }
-}
-
-void CCore::mouseInput()
-{
-    switch (mainEvent->type)
-    {
-        case SDL_MOUSEBUTTONDOWN:
-        {
-            switch (mainEvent->button.button)
-            {
-                case SDL_BUTTON_LEFT:
-                    mouseLeftPressed = true;
-                    break;
-                case SDL_BUTTON_RIGHT:
-                    mouseRightPressed = true;
-                    break;
-            }
-            break;
-        }
-        case SDL_MOUSEMOTION:
-        {
-            SDL_GetMouseState(&mouseX, &mouseY);
-            break;
-        }
-        case SDL_MOUSEBUTTONUP:
-        {
-            switch (mainEvent->button.button)
-            {
-                case SDL_BUTTON_LEFT:
-                    mouseLeftPressed = false;
-                    break;
-                case SDL_BUTTON_RIGHT:
-                    mouseRightPressed = false;
-                    break;
-            }
-            break;
-        }
-        case SDL_MOUSEWHEEL:
-            break;
     }
 }
 
