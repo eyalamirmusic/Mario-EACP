@@ -1,9 +1,9 @@
 #include "Flower.h"
 #include "Core.h"
 
-Flower::Flower(int xPos, int yPosToUse, int xToUse, int yToUse)
+Flower::Flower(int nX, int yPosToUse, int xToUse, int yToUse)
 {
-    xPos = (float) xPos;
+    xPos = (float) nX;
     yPos = (float) yPosToUse;
 
     blockID = 6;
@@ -35,10 +35,7 @@ void Flower::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos + 2,
-                  false);
+        img->draw(renderer, screenX(), (int) yPos + 2, false);
         if (inSpawnState)
         {
             drawSpawnBlock(renderer, 0, 2);

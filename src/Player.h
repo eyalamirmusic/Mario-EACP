@@ -16,6 +16,12 @@ private:
     bool checkCollisionBot(int nX, int nY);
     bool checkCollisionCenter(int nX, int nY);
 
+    // ----- Both bottom corners on a solid block (map coordinates)
+    bool standingOnBlock();
+
+    // ----- Head bump: use the block, or keep rising if it gave way
+    void bumpBlock(Vector2 t, int n);
+
     Vector2 getBlockLB(float nX, float nY);
     Vector2 getBlockRB(float nX, float nY);
 

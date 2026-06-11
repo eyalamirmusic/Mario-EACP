@@ -34,26 +34,17 @@ void Goombas::draw(Renderer& renderer, CIMG* img)
 
 void Goombas::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect())
+    standardPlayerCollision(TOP);
+}
+
+void Goombas::stomped()
+{
+    if (minionState == 0)
     {
-        setMinionState(-2);
-    }
-    else if (TOP)
-    {
-        if (minionState == 0)
-        {
-            minionState = 1;
-            blockID = CCore::getMap().getThemedBlockID(1, 9, 11);
-            deadTime = GameTime::ticks();
-            CCore::getMap().getPlayer().resetJump();
-            CCore::getMap().getPlayer().startJump(1);
-            points(100);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-        }
-    }
-    else
-    {
-        CCore::getMap().playerDeath(true, false);
+        minionState = 1;
+        blockID = CCore::getMap().getThemedBlockID(1, 9, 11);
+        deadTime = GameTime::ticks();
+        rewardStomp(100, false);
     }
 }
 

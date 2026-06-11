@@ -6,12 +6,13 @@ class Spikey final : public Minion
 {
 private:
 public:
-    Spikey(int xPos, int yPos);
+    Spikey(int x, int y);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;
 
-    void minionPhysics() override;
+    void landed() override;
 
     void collisionWithPlayer(bool TOP) override;
+    void stomped() override;
 };

@@ -3,10 +3,10 @@
 #include "stdlib.h"
 #include "time.h"
 
-Lakito::Lakito(int xPos, int yPos, int maxXPosToUse)
+Lakito::Lakito(int x, int y, int maxXPosToUse)
 {
-    xPos = (float) xPos + 16;
-    yPos = (float) yPos;
+    xPos = (float) x + 16;
+    yPos = (float) y;
 
     maxXPos = maxXPosToUse;
 
@@ -124,15 +124,11 @@ void Lakito::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos - 16,
-                  !moveDirection);
+        img->draw(renderer, screenX(), (int) yPos - 16, !moveDirection);
     }
     else
     {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos - 16);
+        img->drawVert(renderer, screenX(), (int) yPos - 16);
     }
 }
 
@@ -140,12 +136,18 @@ void Lakito::minionPhysics() {}
 
 void Lakito::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect() || TOP)
+    standardPlayerCollision(TOP);
+}
+
+void Lakito::stomped()
+{
+    setMinionState(-2);
+}
+
+void Lakito::sideHit()
+{
+    if (!end)
     {
-        setMinionState(-2);
-    }
-    else if (!end)
-    {
-        CCore::getMap().playerDeath(true, false);
+        Minion::sideHit();
     }
 }

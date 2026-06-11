@@ -1,10 +1,10 @@
 #include "Beetle.h"
 #include "Core.h"
 
-Beetle::Beetle(int xPos, int yPos, bool moveDirectionToUse)
+Beetle::Beetle(int x, int y, bool moveDirectionToUse)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos;
+    xPos = (float) x;
+    yPos = (float) y;
 
     minionState = 0;
     blockID = CCore::getMap().getThemedBlockID(53, 55, 57);
@@ -31,82 +31,34 @@ void Beetle::draw(Renderer& renderer, CIMG* img)
 
 void Beetle::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect())
+    standardPlayerCollision(TOP);
+}
+
+void Beetle::stomped()
+{
+    if (minionState == 0)
     {
-        setMinionState(-2);
-    }
-    else if (TOP)
-    {
-        if (minionState == 0)
-        {
-            minionState = 1;
-
-            ++blockID;
-            CCore::getMap().getPlayer().resetJump();
-            CCore::getMap().getPlayer().startJump(1);
-            CCore::getMap().getPlayer().setYPos(
-                (float) CCore::getMap().getPlayer().getYPos() - 4);
-            points(100);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-            moveSpeed = 0;
-            killOtherUnits = true;
-        }
-        else
-        {
-            if (moveSpeed > 0)
-            {
-                moveSpeed = 0;
-            }
-            else
-            {
-                if ((xPos + hitBoxX) / 2
-                    < (CCore::getMap().getPlayer().getXPos()
-                       - CCore::getMap().getXPos()
-                       + CCore::getMap().getPlayer().getHitBoxX())
-                          / 2)
-                {
-                    moveDirection = true;
-                }
-                else
-                {
-                    moveDirection = false;
-                }
-
-                moveSpeed = 6;
-            }
-
-            CCore::getMap().getPlayer().setYPos(
-                (float) CCore::getMap().getPlayer().getYPos() - 4);
-            CCore::getMap().getPlayer().resetJump();
-            CCore::getMap().getPlayer().startJump(1);
-            points(100);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-        }
+        minionState = 1;
+        ++blockID;
+        rewardStomp(100, true);
+        moveSpeed = 0;
+        killOtherUnits = true;
     }
     else
     {
-        if (minionState == 1)
-        {
-            if (moveSpeed == 0)
-            {
-                moveDirection =
-                    (xPos + hitBoxX / 2 < CCore::getMap().getPlayerCenterX());
-                if (moveDirection)
-                    xPos -= CCore::getMap().getPlayer().getMoveSpeed() + 1;
-                else
-                    xPos += CCore::getMap().getPlayer().getMoveSpeed() + 1;
-                moveSpeed = 6;
-                CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-            }
-            else
-            {
-                CCore::getMap().playerDeath(true, false);
-            }
-        }
-        else
-        {
-            CCore::getMap().playerDeath(true, false);
-        }
+        stompShell();
+    }
+}
+
+void Beetle::sideHit()
+{
+    if (minionState == 1)
+    {
+        sideHitShell();
+    }
+    else
+    {
+        Minion::sideHit();
     }
 }
 

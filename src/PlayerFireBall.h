@@ -10,7 +10,7 @@ public:
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;
 
-    void updateXPos() override;
+    void hitWall() override;
 
     void minionPhysics() override;
 

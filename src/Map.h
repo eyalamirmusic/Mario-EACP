@@ -48,6 +48,9 @@ class Map
 private:
     int getListID(int nXPos);
 
+    // ----- Add a minion to the spawn list covering x (map pixels)
+    void addMinion(int x, Minion* m);
+
     int getNumOfMinions(); // ----- Ilosc minionow w grze.
 
     // ---------- Methods ----------
@@ -156,11 +159,14 @@ private:
     void endBoss();
     void endBonus();
 
-    void tpUse();
-    void tpUse2();
-    void tpUse3();
+    void tpUse(int tpID);
 
     void spawnVine(int nX, int nY, int blockID);
+
+    // ----- Spawn a block's power-up (mushroom, or flower for big Mario)
+    void spawnPowerUp(int nX, int nY);
+    // ----- Pop a coin out of a used block and credit the player
+    void spawnBlockCoin(int nX, int nY);
 
     void clearMap();
     void clearMinions();
@@ -188,6 +194,8 @@ public:
     void setSpawnPoint();
 
     bool blockUse(int nX, int nY, int blockID, int POS);
+    // ----- blockUse with the cell's own block ID
+    bool blockUse(Vector2 t, int POS);
 
     void addPoints(int X, int Y, std::string text, int w, int h);
     void addGoombas(int x, int y, bool moveDirection);
@@ -234,14 +242,20 @@ public:
     // ----- LEFT
     bool checkCollisionLB(int nX, int nY, int nHitBoxY, bool checkVisible);
     bool checkCollisionLT(int nX, int nY, bool checkVisible);
-    // ----- CENTER
-    bool checkCollisionLC(int nX, int nY, int nHitBoxY, bool checkVisible);
-    bool checkCollisionRC(
-        int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
     // ----- RIGHT
     bool checkCollisionRB(
         int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
     bool checkCollisionRT(int nX, int nY, int nHitBoxX, bool checkVisible);
+
+    // ----- Both bottom corners of a hitbox at (nX, nY), inset 2px horizontally
+    bool checkCollisionBottom(
+        int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
+    // ----- Both top corners of a hitbox at (nX, nY), inset 2px horizontally
+    bool checkCollisionTop(int nX, int nY, int nHitBoxX, bool checkVisible);
+    // ----- Both corners of one side wall at x = nX, inset 2px vertically
+    bool checkCollisionLeftWall(int nX, int nY, int nHitBoxY, bool checkVisible);
+    bool checkCollisionRightWall(
+        int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible);
 
     int checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY);
 
@@ -340,6 +354,9 @@ public:
     Block* getBlock(int id);
     Block* getMinionBlock(int id);
     MapLevel* getMapBlock(int x, int y);
+
+    // ----- Block definition of the map cell at (x, y)
+    Block* getBlockAt(int x, int y);
 
     Player& getPlayer();
     Platform* getPlatform(int id);

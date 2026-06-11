@@ -11,8 +11,6 @@ PauseMenu::PauseMenu()
     addOption("QUIT TO DESKTOP", 0, 252);
 }
 
-void PauseMenu::update() {}
-
 void PauseMenu::draw(Renderer& renderer)
 {
     drawFramedRect(renderer, pause, {4, 4, 4, 235});
@@ -48,9 +46,4 @@ void PauseMenu::escape()
 {
     CCFG::getMM().setViewID(CCFG::getMM().eGame);
     CCFG::getMusic().pauseMusic();
-}
-
-void PauseMenu::updateActiveButton(int dir)
-{
-    Menu::updateActiveButton(dir);
 }

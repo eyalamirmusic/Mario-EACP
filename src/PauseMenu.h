@@ -7,13 +7,10 @@ class PauseMenu final : public Menu
 public:
     PauseMenu();
 
-    void update() override;
     void draw(Renderer& renderer) override;
 
     void enter();
     void escape();
-
-    void updateActiveButton(int dir) override;
 
 private:
     Rect pause {220, 140, 360, 142};

@@ -4,12 +4,12 @@
 #include "time.h"
 
 Cheep::Cheep(
-    int xPos, int yPos, int minionType, int moveSpeedToUse, bool moveDirectionToUse)
+    int x, int y, int minionType, int moveSpeedToUse, bool moveDirectionToUse)
 {
     srand((unsigned) time(NULL));
 
-    xPos = (float) xPos;
-    yPos = (float) yPos + rand() % 16;
+    xPos = (float) x;
+    yPos = (float) y + rand() % 16;
 
     moveDirection = false;
 
@@ -215,8 +215,7 @@ void Cheep::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState == -2)
     {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
+        img->drawVert(renderer, screenX(), (int) yPos + 2);
     }
     else
     {

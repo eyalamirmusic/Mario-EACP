@@ -1,13 +1,13 @@
 #include "Vine.h"
 #include "Core.h"
 
-Vine::Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse)
+Vine::Vine(int nX, int nY, int minionStateToUse, int blockIDToUse)
 {
-    xPos = (float) xPos * 32 + 4;
-    yPos = (float) (CCFG::GAME_HEIGHT - 16 - yPos * 32);
+    xPos = (float) nX * 32 + 4;
+    yPos = (float) (CCFG::GAME_HEIGHT - 16 - nY * 32);
 
-    x = xPos;
-    y = yPos;
+    x = nX;
+    y = nY;
 
     minionState = minionStateToUse;
     blockID = blockIDToUse;

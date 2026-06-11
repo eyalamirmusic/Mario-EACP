@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "GameTime.h"
 #include "Core.h"
+#include "JumpPhysics.h"
 #include "stdlib.h"
 #include "time.h"
 
@@ -343,16 +344,8 @@ void Player::playerPhysics()
     {
         if (jumpState == 1)
         {
-            updateYPos(-(int) currentJumpSpeed);
-            currentJumpDistance += (int) currentJumpSpeed;
-
-            currentJumpSpeed *=
-                (currentJumpDistance / jumpDistance > 0.75f ? 0.972f : 0.986f);
-
-            if (currentJumpSpeed < 2.5f)
-            {
-                currentJumpSpeed = 2.5f;
-            }
+            updateYPos(-JumpPhysics::riseStep(
+                currentJumpSpeed, currentJumpDistance, jumpDistance));
 
             if (!CCFG::keySpace && currentJumpDistance > 64 && !springJump)
             {
@@ -374,17 +367,7 @@ void Player::playerPhysics()
                     (int) xPos, (int) yPos, getHitBoxX(), getHitBoxY());
                 if (onPlatformID >= 0)
                 {
-                    if (CCore::getMap().checkCollisionLB(
-                            (int) (xPos - CCore::getMap().getXPos() + 2),
-                            (int) yPos + 2,
-                            getHitBoxY(),
-                            true)
-                        || CCore::getMap().checkCollisionRB(
-                            (int) (xPos - CCore::getMap().getXPos() - 2),
-                            (int) yPos + 2,
-                            getHitBoxX(),
-                            getHitBoxY(),
-                            true))
+                    if (standingOnBlock())
                     {
                         onPlatformID = -1;
                         resetJump();
@@ -408,17 +391,7 @@ void Player::playerPhysics()
 
             if (onPlatformID >= 0)
             {
-                if (CCore::getMap().checkCollisionLB(
-                        (int) (xPos - CCore::getMap().getXPos() + 2),
-                        (int) yPos + 2,
-                        getHitBoxY(),
-                        true)
-                    || CCore::getMap().checkCollisionRB(
-                        (int) (xPos - CCore::getMap().getXPos() - 2),
-                        (int) yPos + 2,
-                        getHitBoxX(),
-                        getHitBoxY(),
-                        true))
+                if (standingOnBlock())
                 {
                     onPlatformID = -1;
                     resetJump();
@@ -434,17 +407,7 @@ void Player::playerPhysics()
                     jumpState = 0;
                 }
             }
-            else if (!CCore::getMap().checkCollisionLB(
-                         (int) (xPos - CCore::getMap().getXPos() + 2),
-                         (int) yPos + 2,
-                         getHitBoxY(),
-                         true)
-                     && !CCore::getMap().checkCollisionRB(
-                         (int) (xPos - CCore::getMap().getXPos() - 2),
-                         (int) yPos + 2,
-                         getHitBoxX(),
-                         getHitBoxY(),
-                         true))
+            else if (!standingOnBlock())
             {
                 if (nextFallFrameID > 0)
                 {
@@ -452,14 +415,8 @@ void Player::playerPhysics()
                 }
                 else
                 {
-                    currentFallingSpeed *= 1.05f;
-
-                    if (currentFallingSpeed > startJumpSpeed)
-                    {
-                        currentFallingSpeed = startJumpSpeed;
-                    }
-
-                    updateYPos((int) currentFallingSpeed);
+                    updateYPos((int) JumpPhysics::fallStep(
+                        currentFallingSpeed, startJumpSpeed, 1.05f));
                 }
 
                 jumpState = 2;
@@ -512,17 +469,7 @@ void Player::playerPhysics()
         }
         else
         {
-            if (!CCore::getMap().checkCollisionLB(
-                    (int) (xPos - CCore::getMap().getXPos() + 2),
-                    (int) yPos + 2,
-                    getHitBoxY(),
-                    true)
-                && !CCore::getMap().checkCollisionRB(
-                    (int) (xPos - CCore::getMap().getXPos() - 2),
-                    (int) yPos + 2,
-                    getHitBoxX(),
-                    getHitBoxY(),
-                    true))
+            if (!standingOnBlock())
             {
                 if (nextFallFrameID > 0)
                 {
@@ -897,19 +844,14 @@ void Player::updateXPos(int n)
     checkCollisionCenter(n, 0);
     if (n > 0)
     {
-        if (!CCore::getMap().checkCollisionRB(
+        if (!CCore::getMap().checkCollisionRightWall(
                 (int) (xPos - CCore::getMap().getXPos() + n),
-                (int) yPos - 2,
+                (int) yPos,
                 getHitBoxX(),
                 getHitBoxY(),
                 true)
-            && !CCore::getMap().checkCollisionRT(
-                (int) (xPos - CCore::getMap().getXPos() + n),
-                (int) yPos + 2,
-                getHitBoxX(),
-                true)
             && (powerLVL == 0 ? true
-                              : (!CCore::getMap().checkCollisionRC(
+                              : (!CCore::getMap().checkCollisionRB(
                                     (int) (xPos - CCore::getMap().getXPos() + n),
                                     (int) yPos,
                                     getHitBoxX(),
@@ -934,15 +876,13 @@ void Player::updateXPos(int n)
     }
     else if (n < 0)
     {
-        if (!CCore::getMap().checkCollisionLB(
+        if (!CCore::getMap().checkCollisionLeftWall(
                 (int) (xPos - CCore::getMap().getXPos() + n),
-                (int) yPos - 2,
+                (int) yPos,
                 getHitBoxY(),
                 true)
-            && !CCore::getMap().checkCollisionLT(
-                (int) (xPos - CCore::getMap().getXPos() + n), (int) yPos + 2, true)
             && (powerLVL == 0 ? true
-                              : (!CCore::getMap().checkCollisionLC(
+                              : (!CCore::getMap().checkCollisionLB(
                                     (int) (xPos - CCore::getMap().getXPos() + n),
                                     (int) yPos,
                                     getHitBoxY() / 2,
@@ -973,23 +913,14 @@ void Player::updateXPos(int n)
 
 void Player::updateYPos(int n)
 {
-    bool left, right;
-
     if (n > 0)
     {
-        left = CCore::getMap().checkCollisionLB(
-            (int) (xPos - CCore::getMap().getXPos() + 2),
-            (int) yPos + n,
-            getHitBoxY(),
-            true);
-        right = CCore::getMap().checkCollisionRB(
-            (int) (xPos - CCore::getMap().getXPos() - 2),
-            (int) yPos + n,
-            getHitBoxX(),
-            getHitBoxY(),
-            true);
-
-        if (!left && !right)
+        if (!CCore::getMap().checkCollisionBottom(
+                (int) (xPos - CCore::getMap().getXPos()),
+                (int) yPos + n,
+                getHitBoxX(),
+                getHitBoxY(),
+                true))
         {
             yPos += n;
         }
@@ -1004,9 +935,9 @@ void Player::updateYPos(int n)
     }
     else if (n < 0)
     {
-        left = CCore::getMap().checkCollisionLT(
+        bool left = CCore::getMap().checkCollisionLT(
             (int) (xPos - CCore::getMap().getXPos() + 2), (int) yPos + n, false);
-        right = CCore::getMap().checkCollisionRT(
+        bool right = CCore::getMap().checkCollisionRT(
             (int) (xPos - CCore::getMap().getXPos() - 2),
             (int) yPos + n,
             getHitBoxX(),
@@ -1028,117 +959,31 @@ void Player::updateYPos(int n)
         {
             if (jumpState == 1)
             {
-                if (!left && right)
-                {
-                    Vector2 rt =
-                        getBlockRT(xPos - CCore::getMap().getXPos(), yPos + n);
+                int leftInset = (int) (xPos - CCore::getMap().getXPos()) % 32;
+                int rightInset =
+                    (int) (xPos + getHitBoxX() - CCore::getMap().getXPos()) % 32;
 
-                    if (!CCore::getMap()
-                             .getBlock(CCore::getMap()
-                                           .getMapBlock(rt.x, rt.y)
-                                           ->getBlockID())
-                             ->getVisible())
-                    {
-                        if (CCore::getMap().blockUse(
-                                rt.x,
-                                rt.y,
-                                CCore::getMap()
-                                    .getMapBlock(rt.x, rt.y)
-                                    ->getBlockID(),
-                                0))
-                        {
-                            jumpState = 2;
-                        }
-                        else
-                        {
-                            yPos += n;
-                        }
-                    }
-                    else if ((int) (xPos + getHitBoxX() - CCore::getMap().getXPos())
-                                 % 32
-                             <= 8)
-                    {
-                        updateXPos((int) -(
-                            (int) (xPos + getHitBoxX() - CCore::getMap().getXPos())
-                            % 32));
-                    }
-                    else if (CCore::getMap()
-                                 .getBlock(CCore::getMap()
-                                               .getMapBlock(rt.x, rt.y)
-                                               ->getBlockID())
-                                 ->getUse())
-                    {
-                        if (CCore::getMap().blockUse(
-                                rt.x,
-                                rt.y,
-                                CCore::getMap()
-                                    .getMapBlock(rt.x, rt.y)
-                                    ->getBlockID(),
-                                0))
-                        {
-                            jumpState = 2;
-                        }
-                        else
-                        {
-                            yPos += n;
-                        }
-                    }
-                    else
-                    {
-                        jumpState = 2;
-                    }
-                }
-                else if (left && !right)
+                if (left != right)
                 {
-                    Vector2 lt =
-                        getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
-                    if (!CCore::getMap()
-                             .getBlock(CCore::getMap()
-                                           .getMapBlock(lt.x, lt.y)
-                                           ->getBlockID())
-                             ->getVisible())
+                    // ----- One corner hit: use that block, unless barely
+                    //       overlapping - then slide off its edge instead
+                    bool hitRight = right;
+                    Vector2 t =
+                        hitRight
+                            ? getBlockRT(xPos - CCore::getMap().getXPos(), yPos + n)
+                            : getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
+
+                    if (!CCore::getMap().getBlockAt(t.x, t.y)->getVisible())
                     {
-                        if (CCore::getMap().blockUse(
-                                lt.x,
-                                lt.y,
-                                CCore::getMap()
-                                    .getMapBlock(lt.x, lt.y)
-                                    ->getBlockID(),
-                                0))
-                        {
-                            jumpState = 2;
-                        }
-                        else
-                        {
-                            yPos += n;
-                        }
+                        bumpBlock(t, n);
                     }
-                    else if ((int) (xPos - CCore::getMap().getXPos()) % 32 >= 24)
+                    else if (hitRight ? rightInset <= 8 : leftInset >= 24)
                     {
-                        updateXPos(
-                            (int) (32
-                                   - (int) (xPos - CCore::getMap().getXPos()) % 32));
+                        updateXPos(hitRight ? -rightInset : 32 - leftInset);
                     }
-                    else if (CCore::getMap()
-                                 .getBlock(CCore::getMap()
-                                               .getMapBlock(lt.x, lt.y)
-                                               ->getBlockID())
-                                 ->getUse())
+                    else if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
                     {
-                        if (CCore::getMap().blockUse(
-                                lt.x,
-                                lt.y,
-                                CCore::getMap()
-                                    .getMapBlock(lt.x, lt.y)
-                                    ->getBlockID(),
-                                0))
-                        {
-                            jumpState = 2;
-                        }
-                        else
-                        {
-                            yPos += n;
-                        }
+                        bumpBlock(t, n);
                     }
                     else
                     {
@@ -1147,60 +992,22 @@ void Player::updateYPos(int n)
                 }
                 else
                 {
-                    if ((int) (xPos + getHitBoxX() - CCore::getMap().getXPos()) % 32
-                        > 32 - (int) (xPos - CCore::getMap().getXPos()) % 32)
-                    {
-                        Vector2 rt =
-                            getBlockRT(xPos - CCore::getMap().getXPos(), yPos + n);
+                    // ----- Both corners hit: use the block with more overlap
+                    Vector2 t =
+                        rightInset > 32 - leftInset
+                            ? getBlockRT(xPos - CCore::getMap().getXPos(), yPos + n)
+                            : getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
 
-                        if (CCore::getMap()
-                                .getBlock(CCore::getMap()
-                                              .getMapBlock(rt.x, rt.y)
-                                              ->getBlockID())
-                                ->getUse())
-                        {
-                            if (CCore::getMap().blockUse(
-                                    rt.x,
-                                    rt.y,
-                                    CCore::getMap()
-                                        .getMapBlock(rt.x, rt.y)
-                                        ->getBlockID(),
-                                    0))
-                            {
-                                jumpState = 2;
-                            }
-                        }
-                        else
+                    if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
+                    {
+                        if (CCore::getMap().blockUse(t, 0))
                         {
                             jumpState = 2;
                         }
                     }
                     else
                     {
-                        Vector2 lt =
-                            getBlockLT(xPos - CCore::getMap().getXPos(), yPos + n);
-
-                        if (CCore::getMap()
-                                .getBlock(CCore::getMap()
-                                              .getMapBlock(lt.x, lt.y)
-                                              ->getBlockID())
-                                ->getUse())
-                        {
-                            if (CCore::getMap().blockUse(
-                                    lt.x,
-                                    lt.y,
-                                    CCore::getMap()
-                                        .getMapBlock(lt.x, lt.y)
-                                        ->getBlockID(),
-                                    0))
-                            {
-                                jumpState = 2;
-                            }
-                        }
-                        else
-                        {
-                            jumpState = 2;
-                        }
+                        jumpState = 2;
                     }
                 }
             }
@@ -1221,34 +1028,38 @@ void Player::updateYPos(int n)
     }
 }
 
+void Player::bumpBlock(Vector2 t, int n)
+{
+    if (CCore::getMap().blockUse(t, 0))
+    {
+        jumpState = 2;
+    }
+    else
+    {
+        yPos += n;
+    }
+}
+
+bool Player::standingOnBlock()
+{
+    return CCore::getMap().checkCollisionBottom(
+        (int) (xPos - CCore::getMap().getXPos()),
+        (int) yPos + 2,
+        getHitBoxX(),
+        getHitBoxY(),
+        true);
+}
+
 bool Player::checkCollisionBot(int nX, int nY)
 {
-    Vector2 lt = getBlockLB(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
+    float baseX = xPos - CCore::getMap().getXPos() + nX;
 
-    if (CCore::getMap()
-            .getBlock(
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-            ->getUse())
+    for (Vector2 t: {getBlockLB(baseX, yPos + nY), getBlockRB(baseX, yPos + nY)})
     {
-        CCore::getMap().blockUse(
-            lt.x,
-            lt.y,
-            CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-            1);
-    }
-
-    lt = getBlockRB(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
-
-    if (CCore::getMap()
-            .getBlock(
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-            ->getUse())
-    {
-        CCore::getMap().blockUse(
-            lt.x,
-            lt.y,
-            CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-            1);
+        if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
+        {
+            CCore::getMap().blockUse(t, 1);
+        }
     }
 
     return true;
@@ -1256,97 +1067,27 @@ bool Player::checkCollisionBot(int nX, int nY)
 
 bool Player::checkCollisionCenter(int nX, int nY)
 {
+    float baseX = xPos - CCore::getMap().getXPos() + nX;
+
+    auto probe = [&](float nYPos)
+    {
+        for (Vector2 t: {getBlockLC(baseX, nYPos), getBlockRC(baseX, nYPos)})
+        {
+            if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
+            {
+                CCore::getMap().blockUse(t, 2);
+            }
+        }
+    };
+
     if (powerLVL == 0)
     {
-        Vector2 lt = getBlockLC(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
-
-        if (CCore::getMap()
-                .getBlock(
-                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-                ->getUse())
-        {
-            CCore::getMap().blockUse(
-                lt.x,
-                lt.y,
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-                2);
-        }
-
-        lt = getBlockRC(xPos - CCore::getMap().getXPos() + nX, yPos + nY);
-
-        if (CCore::getMap()
-                .getBlock(
-                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-                ->getUse())
-        {
-            CCore::getMap().blockUse(
-                lt.x,
-                lt.y,
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-                2);
-        }
+        probe(yPos + nY);
     }
     else
     {
-        Vector2 lt = getBlockLC(xPos - CCore::getMap().getXPos() + nX,
-                                yPos + nY + (powerLVL > 0 ? 16 : 0));
-
-        if (CCore::getMap()
-                .getBlock(
-                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-                ->getUse())
-        {
-            CCore::getMap().blockUse(
-                lt.x,
-                lt.y,
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-                2);
-        }
-
-        lt = getBlockRC(xPos - CCore::getMap().getXPos() + nX,
-                        yPos + nY + (powerLVL > 0 ? 16 : 0));
-
-        if (CCore::getMap()
-                .getBlock(
-                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-                ->getUse())
-        {
-            CCore::getMap().blockUse(
-                lt.x,
-                lt.y,
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-                2);
-        }
-
-        lt = getBlockLC(xPos - CCore::getMap().getXPos() + nX,
-                        yPos + nY - (powerLVL > 0 ? 16 : 0));
-
-        if (CCore::getMap()
-                .getBlock(
-                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-                ->getUse())
-        {
-            CCore::getMap().blockUse(
-                lt.x,
-                lt.y,
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-                2);
-        }
-
-        lt = getBlockRC(xPos - CCore::getMap().getXPos() + nX,
-                        yPos + nY - (powerLVL > 0 ? 16 : 0));
-
-        if (CCore::getMap()
-                .getBlock(
-                    CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID())
-                ->getUse())
-        {
-            CCore::getMap().blockUse(
-                lt.x,
-                lt.y,
-                CCore::getMap().getMapBlock(lt.x, lt.y)->getBlockID(),
-                2);
-        }
+        probe(yPos + nY + 16);
+        probe(yPos + nY - 16);
     }
 
     return true;
@@ -1554,12 +1295,11 @@ void Player::setPowerLVL(int powerLVLToUse)
         {
             CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMMEAT);
             setScore(getScore() + 1000);
-            CCore::getMap().addPoints(
-                (int) CCore::getMap().getPlayerCenterX(),
-                (int) yPos + 16,
-                "1000",
-                8,
-                16);
+            CCore::getMap().addPoints((int) CCore::getMap().getPlayerCenterX(),
+                                      (int) yPos + 16,
+                                      "1000",
+                                      8,
+                                      16);
             inLevelAnimation = true;
             inLevelAnimationFrameID = 0;
             inLevelDownAnimationFrameID = 0;
@@ -1580,12 +1320,11 @@ void Player::setPowerLVL(int powerLVLToUse)
     else
     {
         ++numOfLives;
-        CCore::getMap().addPoints(
-            (int) CCore::getMap().getPlayerCenterX(),
-            (int) yPos + 16,
-            "1UP",
-            10,
-            14);
+        CCore::getMap().addPoints((int) CCore::getMap().getPlayerCenterX(),
+                                  (int) yPos + 16,
+                                  "1UP",
+                                  10,
+                                  14);
         CCFG::getMusic().playChunk(CCFG::getMusic().cONEUP);
     }
 }

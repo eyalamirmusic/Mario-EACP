@@ -169,10 +169,8 @@ void Bowser::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap().checkCollisionLB(
-                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
-            && !CCore::getMap().checkCollisionRB(
-                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true))
+        if (!CCore::getMap().checkCollisionBottom(
+                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true))
         {
             if (currentJumpDistance < 16)
             {

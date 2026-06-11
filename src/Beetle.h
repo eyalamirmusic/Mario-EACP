@@ -12,6 +12,8 @@ public:
     void draw(Renderer& renderer, CIMG* img) override;
 
     void collisionWithPlayer(bool TOP) override;
+    void stomped() override;
+    void sideHit() override;
 
     void collisionEffect() override;
 

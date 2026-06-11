@@ -1,10 +1,11 @@
 #include "Hammer.h"
 #include "Core.h"
+#include "JumpPhysics.h"
 
-Hammer::Hammer(int xPos, int yPos, bool moveDirectionToUse)
+Hammer::Hammer(int x, int y, bool moveDirectionToUse)
 {
-    xPos = (float) xPos + 4;
-    yPos = (float) yPos + 4;
+    xPos = (float) x + 4;
+    yPos = (float) y + 4;
 
     blockID = CCore::getMap().getThemedBlockID(47, 48);
 
@@ -60,14 +61,8 @@ void Hammer::minionPhysics()
     }
     else
     {
-        currentFallingSpeed *= 1.06f;
-
-        if (currentFallingSpeed > startJumpSpeed)
-        {
-            currentFallingSpeed = startJumpSpeed;
-        }
-
-        yPos += currentFallingSpeed;
+        // ----- Hammers fall through blocks, so no collision-checked move
+        yPos += JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, 1.06f);
 
         if (yPos >= CCFG::GAME_HEIGHT)
         {
@@ -76,14 +71,13 @@ void Hammer::minionPhysics()
     }
 }
 
-void Hammer::collisionWithPlayer(bool)
+void Hammer::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect())
-    {
-        setMinionState(-2);
-    }
-    else
-    {
-        CCore::getMap().playerDeath(true, false);
-    }
+    standardPlayerCollision(TOP);
+}
+
+void Hammer::stomped()
+{
+    // ----- Hammers hurt from every side
+    sideHit();
 }

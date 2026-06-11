@@ -3,9 +3,9 @@
 #include "stdlib.h"
 #include "time.h"
 
-UpFire::UpFire(int xPos, int yJumpToUse)
+UpFire::UpFire(int x, int yJumpToUse)
 {
-    xPos = (float) xPos;
+    xPos = (float) x;
     yPos = (float) CCFG::GAME_HEIGHT + 16;
 
     moveDirection = true;
@@ -94,15 +94,11 @@ void UpFire::draw(Renderer& renderer, CIMG* img)
 {
     if (moveDirection)
     {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos,
-                  false);
+        img->draw(renderer, screenX(), (int) yPos, false);
     }
     else
     {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos);
+        img->drawVert(renderer, screenX(), (int) yPos);
     }
 }
 

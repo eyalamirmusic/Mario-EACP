@@ -13,6 +13,7 @@ public:
     void minionPhysics() override;
 
     void collisionWithPlayer(bool TOP) override;
+    void stomped() override;
 
     void collisionEffect() override;
 

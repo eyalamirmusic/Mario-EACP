@@ -20,8 +20,14 @@ public:
     virtual void updateYPos(int n);
     virtual void updateXPos();
 
+    // ----- Called by updateXPos when blocked; default turns around
+    virtual void hitWall();
+
     virtual bool updateMinion();
     virtual void minionPhysics();
+
+    // ----- Called by minionPhysics whenever the minion is standing on ground
+    virtual void landed();
 
     virtual void collisionEffect();
 
@@ -37,6 +43,21 @@ public:
     // ----- COLLISON
 
     virtual void collisionWithPlayer(bool TOP);
+
+    // ----- Standard enemy reaction: the star effect kills the minion, a hit
+    //       from above calls stomped(), any other contact calls sideHit()
+    void standardPlayerCollision(bool TOP);
+    virtual void stomped();
+    virtual void sideHit();
+
+    // ----- Bounce the player off this minion's head and award stomp points
+    void rewardStomp(int stompPoints, bool liftPlayer);
+
+    // ----- Shell handling shared by Koppa and Beetle: a stomp stops or kicks
+    //       the shell, side contact kicks a stopped shell and kills otherwise
+    void stompShell();
+    void sideHitShell();
+
     virtual void points(int points);
 
     virtual void collisionWithAnotherUnit(); // -- PLAYERFIREBALL
@@ -56,6 +77,9 @@ public:
     void setYPos(int yPosToUse);
 
     Rect getHitBox();
+
+    // ----- xPos in screen coordinates (map scroll applied)
+    int screenX() const;
 
     int minionState = 0;
 

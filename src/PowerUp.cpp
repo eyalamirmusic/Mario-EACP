@@ -29,7 +29,7 @@ void PowerUp::drawSpawnBlock(Renderer& renderer, int xOffset, int yOffset)
         ->getSprite()
         ->getTexture()
         ->draw(renderer,
-               (int) xPos + (int) CCore::getMap().getXPos() + xOffset,
+               screenX() + xOffset,
                (int) yPos + (32 - inSpawnY)
                    - CCore::getMap().getMapBlock(x, y)->getYPos() + yOffset,
                false);

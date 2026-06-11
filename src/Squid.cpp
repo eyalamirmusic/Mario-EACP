@@ -3,10 +3,10 @@
 #include "stdlib.h"
 #include "time.h"
 
-Squid::Squid(int xPos, int yPos)
+Squid::Squid(int x, int y)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos;
+    xPos = (float) x;
+    yPos = (float) y;
 
     hitBoxX = 32;
     blockID = 29;

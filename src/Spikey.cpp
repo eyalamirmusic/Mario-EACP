@@ -1,10 +1,10 @@
 #include "Spikey.h"
 #include "Core.h"
 
-Spikey::Spikey(int xPos, int yPos)
+Spikey::Spikey(int x, int y)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos + 6;
+    xPos = (float) x;
+    yPos = (float) y + 6;
 
     hitBoxX = 32;
     hitBoxY = 26;
@@ -32,58 +32,31 @@ void Spikey::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos - 4,
-                  !moveDirection);
+        img->draw(renderer, screenX(), (int) yPos - 4, !moveDirection);
     }
     else
     {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
+        img->drawVert(renderer, screenX(), (int) yPos + 2);
     }
 }
 
-void Spikey::minionPhysics()
+void Spikey::landed()
 {
-    if (jumpState == 1)
+    if (blockID == 52)
     {
-        physicsState1();
-    }
-    else
-    {
-        if (!CCore::getMap().checkCollisionLB(
-                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
-            && !CCore::getMap().checkCollisionRB(
-                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true)
-            && !onAnotherMinion)
-        {
-            physicsState2();
-        }
-        else
-        {
-            jumpState = 0;
-            onAnotherMinion = false;
-
-            if (blockID == 52)
-            {
-                blockID = 51;
-                moveDirection =
-                    xPos + hitBoxX / 2 > CCore::getMap().getPlayerCenterX();
-                moveSpeed = 1;
-            }
-        }
+        blockID = 51;
+        moveDirection = xPos + hitBoxX / 2 > CCore::getMap().getPlayerCenterX();
+        moveSpeed = 1;
     }
 }
 
-void Spikey::collisionWithPlayer(bool)
+void Spikey::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect())
-    {
-        setMinionState(-2);
-    }
-    else
-    {
-        CCore::getMap().playerDeath(true, false);
-    }
+    standardPlayerCollision(TOP);
+}
+
+void Spikey::stomped()
+{
+    // ----- Spikes: a stomp is as deadly as any other contact
+    sideHit();
 }

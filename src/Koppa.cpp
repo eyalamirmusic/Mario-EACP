@@ -90,10 +90,8 @@ void Koppa::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap().checkCollisionLB(
-                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
-            && !CCore::getMap().checkCollisionRB(
-                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true)
+        if (!CCore::getMap().checkCollisionBottom(
+                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true)
             && !onAnotherMinion)
         {
             if (minionState == 0)
@@ -153,77 +151,50 @@ void Koppa::draw(Renderer& renderer, CIMG* img)
     if (minionState != -2)
     {
         img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
+                  screenX(),
                   (int) yPos + (minionState <= 1 ? -14 : 2),
                   !moveDirection);
     }
     else
     {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos + 2);
+        img->drawVert(renderer, screenX(), (int) yPos + 2);
     }
 }
 
 void Koppa::updateXPos()
 {
-    // ----- LEFT
-    if (moveDirection)
+    // ----- moveDirection: true = LEFT, false = RIGHT
+    int dir = moveDirection ? -1 : 1;
+
+    bool hitWall =
+        moveDirection
+            ? CCore::getMap().checkCollisionLeftWall(
+                  (int) xPos - moveSpeed, (int) yPos, hitBoxY, true)
+            : CCore::getMap().checkCollisionRightWall(
+                  (int) xPos + moveSpeed, (int) yPos, hitBoxX, hitBoxY, true);
+
+    if (hitWall)
     {
-        if (CCore::getMap().checkCollisionLB(
-                (int) xPos - moveSpeed, (int) yPos - 2, hitBoxY, true)
-            || CCore::getMap().checkCollisionLT(
-                (int) xPos - moveSpeed, (int) yPos + 2, true))
-        {
-            moveDirection = !moveDirection;
-        }
-        else
-        {
-            bool LB = CCore::getMap().checkCollisionLB(
-                     (int) xPos + hitBoxX / 2, (int) yPos, hitBoxY + 2, false),
-                 RB = CCore::getMap().checkCollisionRB((int) xPos + hitBoxX / 2,
-                                                       (int) yPos,
-                                                       hitBoxX,
-                                                       hitBoxY + 2,
-                                                       false);
-            if ((minionState == 1 && blockID != 4) && ((!LB && RB)))
-            {
-                moveDirection = !moveDirection;
-                xPos += moveSpeed;
-            }
-            else
-            {
-                xPos -= moveSpeed;
-            }
-        }
+        moveDirection = !moveDirection;
     }
-    // ----- RIGHT
     else
     {
-        if (CCore::getMap().checkCollisionRB(
-                (int) xPos + moveSpeed, (int) yPos - 2, hitBoxX, hitBoxY, true)
-            || CCore::getMap().checkCollisionRT(
-                (int) xPos + moveSpeed, (int) yPos + 2, hitBoxX, true))
+        // ----- Walking Koppas turn around at ledges: probe the ground ahead
+        int probeX = (int) xPos + dir * (hitBoxX / 2);
+        bool LB = CCore::getMap().checkCollisionLB(
+                 probeX, (int) yPos, hitBoxY + 2, false),
+             RB = CCore::getMap().checkCollisionRB(
+                 probeX, (int) yPos, hitBoxX, hitBoxY + 2, false);
+        bool ledgeAhead = moveDirection ? (!LB && RB) : (LB && !RB);
+
+        if (minionState == 1 && blockID != 4 && ledgeAhead)
         {
             moveDirection = !moveDirection;
+            xPos -= dir * moveSpeed;
         }
         else
         {
-            bool LB = CCore::getMap().checkCollisionLB(
-                     (int) xPos - hitBoxX / 2, (int) yPos, hitBoxY + 2, false),
-                 RB = CCore::getMap().checkCollisionRB((int) xPos - hitBoxX / 2,
-                                                       (int) yPos,
-                                                       hitBoxX,
-                                                       hitBoxY + 2,
-                                                       false);
-            if ((minionState == 1 && blockID != 4) && ((LB && !RB)))
-            {
-                moveDirection = !moveDirection;
-                xPos -= moveSpeed;
-            }
-            else
-            {
-                xPos += moveSpeed;
-            }
+            xPos += dir * moveSpeed;
         }
     }
 
@@ -235,90 +206,38 @@ void Koppa::updateXPos()
 
 void Koppa::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect())
+    standardPlayerCollision(TOP);
+}
+
+void Koppa::stomped()
+{
+    if (minionState == 0 || minionState == 3)
     {
-        setMinionState(-2);
+        minionState = 1;
+        setMinion();
+        rewardStomp(100, true);
     }
-    else if (TOP)
+    else if (minionState == 1)
     {
-        if (minionState == 0 || minionState == 3)
-        {
-            minionState = 1;
-            setMinion();
-            CCore::getMap().getPlayer().resetJump();
-            CCore::getMap().getPlayer().startJump(1);
-            CCore::getMap().getPlayer().setYPos(
-                (float) CCore::getMap().getPlayer().getYPos() - 4);
-            points(100);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-        }
-        else if (minionState == 1)
-        {
-            minionState = 2;
-            setMinion();
-            CCore::getMap().getPlayer().resetJump();
-            CCore::getMap().getPlayer().startJump(1);
-            CCore::getMap().getPlayer().setYPos(
-                (float) CCore::getMap().getPlayer().getYPos() - 4);
-            points(100);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-        }
-        else
-        {
-            if (moveSpeed > 0)
-            {
-                moveSpeed = 0;
-            }
-            else
-            {
-                if ((xPos + hitBoxX) / 2
-                    < (CCore::getMap().getPlayer().getXPos()
-                       - CCore::getMap().getXPos()
-                       + CCore::getMap().getPlayer().getHitBoxX())
-                          / 2)
-                {
-                    moveDirection = true;
-                }
-                else
-                {
-                    moveDirection = false;
-                }
-
-                moveSpeed = 6;
-            }
-
-            CCore::getMap().getPlayer().setYPos(
-                (float) CCore::getMap().getPlayer().getYPos() - 4);
-            CCore::getMap().getPlayer().resetJump();
-            CCore::getMap().getPlayer().startJump(1);
-            points(100);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-        }
+        minionState = 2;
+        setMinion();
+        rewardStomp(100, true);
     }
     else
     {
-        if (minionState == 2)
-        {
-            if (moveSpeed == 0)
-            {
-                moveDirection =
-                    (xPos + hitBoxX / 2 < CCore::getMap().getPlayerCenterX());
-                if (moveDirection)
-                    xPos -= CCore::getMap().getPlayer().getMoveSpeed() + 1;
-                else
-                    xPos += CCore::getMap().getPlayer().getMoveSpeed() + 1;
-                moveSpeed = 6;
-                CCFG::getMusic().playChunk(CCFG::getMusic().cSTOMP);
-            }
-            else
-            {
-                CCore::getMap().playerDeath(true, false);
-            }
-        }
-        else
-        {
-            CCore::getMap().playerDeath(true, false);
-        }
+        stompShell();
+    }
+}
+
+void Koppa::sideHit()
+{
+    if (minionState == 2)
+    {
+        sideHitShell();
+    }
+    else
+    {
+        Minion::sideHit();
     }
 }
 

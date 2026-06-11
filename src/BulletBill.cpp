@@ -1,10 +1,10 @@
 #include "BulletBill.h"
 #include "Core.h"
 
-BulletBill::BulletBill(int xPos, int yPos, bool, int minionStateToUse)
+BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos - 2;
+    xPos = (float) x;
+    yPos = (float) y - 2;
 
     moveDirection = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
                         + CCore::getMap().getPlayer().getHitBoxX() / 32
@@ -55,15 +55,11 @@ void BulletBill::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos + 2,
-                  moveDirection);
+        img->draw(renderer, screenX(), (int) yPos + 2, moveDirection);
     }
     else
     {
-        img->drawVert(
-            renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos);
+        img->drawVert(renderer, screenX(), (int) yPos);
     }
 
     if (minionState == 0)
@@ -77,12 +73,10 @@ void BulletBill::minionPhysics() {}
 
 void BulletBill::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect() || TOP)
-    {
-        setMinionState(-2);
-    }
-    else
-    {
-        CCore::getMap().playerDeath(true, false);
-    }
+    standardPlayerCollision(TOP);
+}
+
+void BulletBill::stomped()
+{
+    setMinionState(-2);
 }

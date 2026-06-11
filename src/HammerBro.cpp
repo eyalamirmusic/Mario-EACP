@@ -3,10 +3,10 @@
 #include "stdlib.h"
 #include "time.h"
 
-HammerBro::HammerBro(int xPos, int yPos)
+HammerBro::HammerBro(int x, int y)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos + 18;
+    xPos = (float) x;
+    yPos = (float) y + 18;
 
     moveDirection = true;
     moveSpeed = 1;
@@ -28,8 +28,7 @@ void HammerBro::update()
 {
     if (minionState != -2)
     {
-        moveDirection =
-            !(CCore::getMap().getPlayerCenterX() > xPos + hitBoxX / 2);
+        moveDirection = !(CCore::getMap().getPlayerCenterX() > xPos + hitBoxX / 2);
 
         if (moveDistance > 0)
         {
@@ -41,23 +40,16 @@ void HammerBro::update()
             }
             if (moveDIR)
             {
-                if (!CCore::getMap().checkCollisionLB(
-                        (int) xPos - moveSpeed, (int) yPos - 2, hitBoxY, true)
-                    && !CCore::getMap().checkCollisionLT(
-                        (int) xPos - moveSpeed, (int) yPos + 2, true))
+                if (!CCore::getMap().checkCollisionLeftWall(
+                        (int) xPos - moveSpeed, (int) yPos, hitBoxY, true))
                 {
                     xPos += -0.5f;
                 }
             }
             else
             {
-                if (!CCore::getMap().checkCollisionRB((int) xPos + moveSpeed,
-                                                      (int) yPos - 2,
-                                                      hitBoxX,
-                                                      hitBoxY,
-                                                      true)
-                    && !CCore::getMap().checkCollisionRT(
-                        (int) xPos + moveSpeed, (int) yPos + 2, hitBoxX, true))
+                if (!CCore::getMap().checkCollisionRightWall(
+                        (int) xPos + moveSpeed, (int) yPos, hitBoxX, hitBoxY, true))
                 {
                     xPos += 0.5f;
                 }
@@ -158,10 +150,8 @@ void HammerBro::minionPhysics()
     }
     else
     {
-        if (!CCore::getMap().checkCollisionLB(
-                (int) xPos + 2, (int) yPos + 2, hitBoxY, true)
-            && !CCore::getMap().checkCollisionRB(
-                (int) xPos - 2, (int) yPos + 2, hitBoxX, hitBoxY, true))
+        if (!CCore::getMap().checkCollisionBottom(
+                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true))
         {
             Minion::physicsState2();
         }
@@ -174,14 +164,12 @@ void HammerBro::minionPhysics()
 
 void HammerBro::collisionWithPlayer(bool TOP)
 {
-    if (CCore::getMap().getPlayer().getStarEffect() || TOP)
-    {
-        setMinionState(-2);
-    }
-    else
-    {
-        CCore::getMap().playerDeath(true, false);
-    }
+    standardPlayerCollision(TOP);
+}
+
+void HammerBro::stomped()
+{
+    setMinionState(-2);
 }
 
 void HammerBro::collisionEffect() {}

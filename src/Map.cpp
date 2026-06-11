@@ -211,8 +211,7 @@ void Map::updateMinionsCollisions()
     {
         for (int j = 0; j < minion[i].size(); j++)
         {
-            if (!minion[i][j]->collisionOnlyWithPlayer
-                && minion[i][j]->deadTime < 0)
+            if (!minion[i][j]->collisionOnlyWithPlayer && minion[i][j]->deadTime < 0)
             {
                 // ----- WITH MINIONS IN SAME LIST
                 for (int k = j + 1; k < minion[i].size(); k++)
@@ -256,8 +255,7 @@ void Map::updateMinionsCollisions()
                 {
                     // ----- Recomputed per minion: collisionWithPlayer can
                     // move the player
-                    Rect playerBox =
-                        player->getHitBox().translated(-(int) xPos, 0);
+                    Rect playerBox = player->getHitBox().translated(-(int) xPos, 0);
                     Rect minionBox = minion[i][j]->getHitBox();
 
                     if (minionBox.containsX(playerBox.left())
@@ -282,51 +280,24 @@ void Map::updateMinionsCollisions()
 
 void Map::updateBlocks()
 {
-    block[2]->getSprite()->update();
-    block[8]->getSprite()->update();
-    block[29]->getSprite()->update();
-    block[55]->getSprite()->update();
-    block[57]->getSprite()->update();
-    block[70]->getSprite()->update();
-    block[71]->getSprite()->update();
-    block[72]->getSprite()->update();
-    block[73]->getSprite()->update();
-    block[82]->getSprite()->update();
+    static const int animatedBlocks[] = {2, 8, 29, 55, 57, 70, 71, 72, 73, 82};
+
+    for (int id: animatedBlocks)
+    {
+        block[id]->getSprite()->update();
+    }
 }
 
 void Map::updateMinionBlocks()
 {
-    minionBlocks[0]->getSprite()->update();
-    minionBlocks[4]->getSprite()->update();
-    minionBlocks[6]->getSprite()->update();
-    minionBlocks[7]->getSprite()->update();
-    minionBlocks[8]->getSprite()->update();
-    minionBlocks[10]->getSprite()->update();
-    minionBlocks[12]->getSprite()->update();
-    minionBlocks[14]->getSprite()->update();
-    minionBlocks[15]->getSprite()->update();
-    minionBlocks[17]->getSprite()->update();
-    minionBlocks[18]->getSprite()->update();
-    minionBlocks[19]->getSprite()->update();
-    minionBlocks[20]->getSprite()->update();
-    minionBlocks[21]->getSprite()->update();
-    minionBlocks[22]->getSprite()->update();
-    minionBlocks[23]->getSprite()->update();
-    minionBlocks[24]->getSprite()->update();
-    minionBlocks[30]->getSprite()->update();
-    minionBlocks[31]->getSprite()->update();
-    minionBlocks[43]->getSprite()->update();
-    minionBlocks[44]->getSprite()->update();
-    minionBlocks[45]->getSprite()->update();
-    minionBlocks[46]->getSprite()->update();
-    minionBlocks[47]->getSprite()->update();
-    minionBlocks[48]->getSprite()->update();
-    minionBlocks[51]->getSprite()->update();
-    minionBlocks[52]->getSprite()->update();
-    minionBlocks[53]->getSprite()->update();
-    minionBlocks[55]->getSprite()->update();
-    minionBlocks[57]->getSprite()->update();
-    minionBlocks[62]->getSprite()->update();
+    static const int animatedMinionBlocks[] = {
+        0,  4,  6,  7,  8,  10, 12, 14, 15, 17, 18, 19, 20, 21, 22, 23,
+        24, 30, 31, 43, 44, 45, 46, 47, 48, 51, 52, 53, 55, 57, 62};
+
+    for (int id: animatedMinionBlocks)
+    {
+        minionBlocks[id]->getSprite()->update();
+    }
 }
 
 void Map::draw(Renderer& renderer)
@@ -488,14 +459,13 @@ void Map::drawLines(Renderer& renderer)
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
     {
-        renderer.drawLineV(32 * i - (-(int) xPos) % 32, 0, CCFG::GAME_HEIGHT,
-                           lineColor);
+        renderer.drawLineV(
+            32 * i - (-(int) xPos) % 32, 0, CCFG::GAME_HEIGHT, lineColor);
     }
 
     for (int i = 0; i < CCFG::GAME_HEIGHT / 32 + 1; i++)
     {
-        renderer.drawLineH(0, 32 * i - 16 + (int) yPos, CCFG::GAME_WIDTH,
-                           lineColor);
+        renderer.drawLineH(0, 32 * i - 16 + (int) yPos, CCFG::GAME_WIDTH, lineColor);
     }
 
     for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
@@ -522,7 +492,6 @@ void Map::drawLines(Renderer& renderer)
                 8);
         }
     }
-
 }
 
 void Map::moveMap(int nX, int)
@@ -580,17 +549,6 @@ bool Map::checkCollisionLT(int nX, int nY, bool checkVisible)
     return checkCollision(getBlockID(nX, nY), checkVisible);
 }
 
-bool Map::checkCollisionLC(int nX, int nY, int nHitBoxY, bool checkVisible)
-{
-    return checkCollision(getBlockID(nX, nY + nHitBoxY), checkVisible);
-}
-
-bool Map::checkCollisionRC(
-    int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible)
-{
-    return checkCollision(getBlockID(nX + nHitBoxX, nY + nHitBoxY), checkVisible);
-}
-
 bool Map::checkCollisionRB(
     int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible)
 {
@@ -602,16 +560,42 @@ bool Map::checkCollisionRT(int nX, int nY, int nHitBoxX, bool checkVisible)
     return checkCollision(getBlockID(nX + nHitBoxX, nY), checkVisible);
 }
 
+bool Map::checkCollisionBottom(
+    int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible)
+{
+    return checkCollisionLB(nX + 2, nY, nHitBoxY, checkVisible)
+           || checkCollisionRB(nX - 2, nY, nHitBoxX, nHitBoxY, checkVisible);
+}
+
+bool Map::checkCollisionTop(int nX, int nY, int nHitBoxX, bool checkVisible)
+{
+    return checkCollisionLT(nX + 2, nY, checkVisible)
+           || checkCollisionRT(nX - 2, nY, nHitBoxX, checkVisible);
+}
+
+bool Map::checkCollisionLeftWall(int nX, int nY, int nHitBoxY, bool checkVisible)
+{
+    return checkCollisionLB(nX, nY - 2, nHitBoxY, checkVisible)
+           || checkCollisionLT(nX, nY + 2, checkVisible);
+}
+
+bool Map::checkCollisionRightWall(
+    int nX, int nY, int nHitBoxX, int nHitBoxY, bool checkVisible)
+{
+    return checkCollisionRB(nX, nY - 2, nHitBoxX, nHitBoxY, checkVisible)
+           || checkCollisionRT(nX, nY + 2, nHitBoxX, checkVisible);
+}
+
 int Map::checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY)
 {
-    Rect entityBox = Rect{nX, nY, hitBoxX, hitBoxY}.translated(-(int) xPos, 0);
+    Rect entityBox = Rect {nX, nY, hitBoxX, hitBoxY}.translated(-(int) xPos, 0);
 
     for (int i = 0; i < platform.size(); i++)
     {
-        Rect platformBox{platform[i]->getXPos(),
-                         platform[i]->getYPos(),
-                         platform[i]->getSize() * 16,
-                         16};
+        Rect platformBox {platform[i]->getXPos(),
+                          platform[i]->getYPos(),
+                          platform[i]->getSize() * 16,
+                          16};
 
         if (platformBox.overlapsX(entityBox)
             && platformBox.containsY(entityBox.bottom()))
@@ -649,7 +633,7 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
     }
 
     // ----- The region a minion's feet occupy while standing on the hit block
-    Rect blockTopBox{nX * 32, CCFG::GAME_HEIGHT - 24 - nY * 32, 32, 40};
+    Rect blockTopBox {nX * 32, CCFG::GAME_HEIGHT - 24 - nY * 32, 32, 40};
 
     for (int i = (nX - nX % 5) / 5, end = i + 3; i < end && i < minionListSize; i++)
     {
@@ -677,6 +661,11 @@ int Map::getListID(int nX)
     return (int) (nX / 160);
 }
 
+void Map::addMinion(int x, Minion* m)
+{
+    minion[getListID(x)].add(m);
+}
+
 void Map::addPoints(int X, int Y, std::string text, int w, int h)
 {
     points.add(new Points(X, Y, text, w, h));
@@ -684,12 +673,7 @@ void Map::addPoints(int X, int Y, std::string text, int w, int h)
 
 void Map::addGoombas(int x, int y, bool moveDirection)
 {
-    minion[getListID(x)].add(new Goombas(x,
-                                         y,
-                                         levelType == 0 || levelType == 4 ? 0
-                                         : levelType == 1                 ? 8
-                                                                          : 10,
-                                         moveDirection));
+    addMinion(x, new Goombas(x, y, getThemedBlockID(0, 8, 10), moveDirection));
 }
 
 void Map::addKoppa(int x, int y, int minionState, bool moveDirection)
@@ -700,98 +684,90 @@ void Map::addKoppa(int x, int y, int minionState, bool moveDirection)
     {
         case 0:
         case 3:
-            tempBlock = levelType == 0 || levelType == 4 ? 7
-                        : levelType == 1                 ? 14
-                                                         : 17;
+            tempBlock = getThemedBlockID(7, 14, 17);
             break;
         case 1:
-            tempBlock = levelType == 0 || levelType == 4 ? 4
-                        : levelType == 1                 ? 12
-                                                         : 15;
+            tempBlock = getThemedBlockID(4, 12, 15);
             break;
         case 2:
-            tempBlock = levelType == 0 || levelType == 4 ? 5
-                        : levelType == 1                 ? 13
-                                                         : 16;
+            tempBlock = getThemedBlockID(5, 13, 16);
             break;
     }
 
-    minion[getListID(x)].add(new Koppa(x, y, minionState, moveDirection, tempBlock));
+    addMinion(x, new Koppa(x, y, minionState, moveDirection, tempBlock));
 }
 
 void Map::addBeetle(int X, int Y, bool moveDirection)
 {
-    minion[getListID(X)].add(new Beetle(X, Y, moveDirection));
+    addMinion(X, new Beetle(X, Y, moveDirection));
 }
 
 void Map::addPlant(int x, int y)
 {
-    minion[getListID(x)].add(
-        new Plant(x, y, levelType == 0 || levelType == 4 ? 18 : 19));
+    addMinion(x, new Plant(x, y, getThemedBlockID(18, 19)));
 }
 
 void Map::addToad(int X, int Y, bool peach)
 {
-    minion[getListID(X)].add(new Toad(X, Y, peach));
+    addMinion(X, new Toad(X, Y, peach));
 }
 
 void Map::addSquid(int X, int Y)
 {
-    minion[getListID(X)].add(new Squid(X, Y));
+    addMinion(X, new Squid(X, Y));
 }
 
 void Map::addHammer(int X, int Y, bool moveDirection)
 {
-    minion[getListID(X)].add(new Hammer(X, Y, moveDirection));
+    addMinion(X, new Hammer(X, Y, moveDirection));
 }
 
 void Map::addHammerBro(int X, int Y)
 {
-    minion[getListID(X)].add(new HammerBro(X, Y));
+    addMinion(X, new HammerBro(X, Y));
 }
 
 void Map::addFireBall(int X, int Y, int width, int sliceID, bool DIR)
 {
     for (int i = 0; i < width; i++)
     {
-        minion[getListID((int) X)].add(
-            new FireBall(X + 8, Y + 8, 14 * i, sliceID, DIR));
+        addMinion((int) X, new FireBall(X + 8, Y + 8, 14 * i, sliceID, DIR));
     }
 }
 
 void Map::addSpikey(int X, int Y)
 {
-    minion[getListID(X)].add(new Spikey(X, Y));
+    addMinion(X, new Spikey(X, Y));
 }
 
 void Map::addPlayerFireBall(int X, int Y, bool moveDirection)
 {
-    minion[getListID(X)].add(new PlayerFireBall(X, Y, moveDirection));
+    addMinion(X, new PlayerFireBall(X, Y, moveDirection));
 }
 
 void Map::addBowser(int X, int Y, bool spawnHammer)
 {
-    minion[getListID(X)].add(new Bowser((float) X, (float) Y, spawnHammer));
+    addMinion(X, new Bowser((float) X, (float) Y, spawnHammer));
 }
 
 void Map::addUpFire(int X, int yEnd)
 {
-    minion[getListID(X)].add(new UpFire(X, yEnd));
+    addMinion(X, new UpFire(X, yEnd));
 }
 
 void Map::addFire(float x, float y, int toYPos)
 {
-    minion[getListID((int) x)].add(new Fire(x, y, toYPos));
+    addMinion((int) x, new Fire(x, y, toYPos));
 }
 
 void Map::addCheep(int X, int Y, int minionType, int moveSpeed, bool moveDirection)
 {
-    minion[getListID(X)].add(new Cheep(X, Y, minionType, moveSpeed, moveDirection));
+    addMinion(X, new Cheep(X, Y, minionType, moveSpeed, moveDirection));
 }
 
 void Map::addCheepSpawner(int X, int XEnd)
 {
-    minion[getListID(X)].add(new CheepSpawner(X, XEnd));
+    addMinion(X, new CheepSpawner(X, XEnd));
 }
 
 void Map::addBubble(int X, int Y)
@@ -801,12 +777,12 @@ void Map::addBubble(int X, int Y)
 
 void Map::addLakito(int X, int Y, int maxXPos)
 {
-    minion[getListID(X)].add(new Lakito(X, Y, maxXPos));
+    addMinion(X, new Lakito(X, Y, maxXPos));
 }
 
 void Map::addVine(int X, int Y, int minionState, int blockID)
 {
-    minion[getListID(X)].add(new Vine(X, Y, minionState, blockID));
+    addMinion(X, new Vine(X, Y, minionState, blockID));
     if (minionState == 0)
     {
         CCFG::getMusic().playChunk(CCFG::getMusic().cVINE);
@@ -815,18 +791,19 @@ void Map::addVine(int X, int Y, int minionState, int blockID)
 
 void Map::addSpring(int X, int Y)
 {
-    minion[getListID(X)].add(new Spring(X, Y));
+    addMinion(X, new Spring(X, Y));
 }
 
 void Map::addBulletBillSpawner(int X, int Y, int minionState)
 {
-    minion[getListID(X * 32)].add(
+    addMinion(
+        X * 32,
         new BulletBillSpawner(X * 32, CCFG::GAME_HEIGHT - Y * 32, minionState));
 }
 
 void Map::addBulletBill(int X, int Y, bool moveDirection, int minionState)
 {
-    minion[getListID(X)].add(new BulletBill(X, Y, moveDirection, minionState));
+    addMinion(X, new BulletBill(X, Y, moveDirection, minionState));
 }
 
 void Map::lockMinions()
@@ -10026,6 +10003,34 @@ void Map::loadLVL_8_4()
 }
 
 // ----- POS 0 = TOP, 1 = BOT
+void Map::spawnPowerUp(int nX, int nY)
+{
+    if (map[nX][nY]->getPowerUP() && player->getPowerLVL() != 0)
+    {
+        addMinion(32 * nX,
+                  new Flower(32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
+    }
+    else
+    {
+        addMinion(32 * nX,
+                  new Mushroom(32 * nX,
+                               CCFG::GAME_HEIGHT - 16 - 32 * nY,
+                               map[nX][nY]->getPowerUP(),
+                               nX,
+                               nY));
+    }
+
+    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
+}
+
+void Map::spawnBlockCoin(int nX, int nY)
+{
+    coin.add(new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
+    player->setScore(player->getScore() + 200);
+    player->setCoins(player->getCoins() + 1);
+    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
+}
+
 bool Map::blockUse(int nX, int nY, int blockID, int POS)
 {
     if (POS == 0)
@@ -10036,41 +10041,11 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
             case 55: // ----- BlockQ
                 if (map[nX][nY]->getSpawnMushroom())
                 {
-                    if (map[nX][nY]->getPowerUP())
-                    {
-                        if (player->getPowerLVL() == 0)
-                        {
-                            minion[getListID(32 * nX)].add(
-                                new Mushroom(32 * nX,
-                                             CCFG::GAME_HEIGHT - 16 - 32 * nY,
-                                             true,
-                                             nX,
-                                             nY));
-                        }
-                        else
-                        {
-                            minion[getListID(32 * nX)].add(new Flower(
-                                32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
-                        }
-                    }
-                    else
-                    {
-                        minion[getListID(32 * nX)].add(
-                            new Mushroom(32 * nX,
-                                         CCFG::GAME_HEIGHT - 16 - 32 * nY,
-                                         false,
-                                         nX,
-                                         nY));
-                    }
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    spawnPowerUp(nX, nY);
                 }
                 else
                 {
-                    coin.add(
-                        new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-                    player->setScore(player->getScore() + 200);
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
-                    player->setCoins(player->getCoins() + 1);
+                    spawnBlockCoin(nX, nY);
                 }
 
                 if (map[nX][nY]->getNumOfUse() > 1)
@@ -10080,9 +10055,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                 else
                 {
                     map[nX][nY]->setNumOfUse(0);
-                    map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
-                                            : levelType == 1                 ? 56
-                                                                             : 56);
+                    map[nX][nY]->setBlockID(getThemedBlockID(9, 56));
                 }
 
                 map[nX][nY]->startBlockAnimation();
@@ -10093,64 +10066,28 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
             case 81: // ----- Brick
                 if (map[nX][nY]->getSpawnStar())
                 {
-                    map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
-                                            : levelType == 1                 ? 56
-                                                                             : 80);
-                    minion[getListID(32 * nX)].add(
+                    map[nX][nY]->setBlockID(getThemedBlockID(9, 56, 80));
+                    addMinion(
+                        32 * nX,
                         new Star(32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
                     map[nX][nY]->startBlockAnimation();
                     CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else if (map[nX][nY]->getSpawnMushroom())
                 {
-                    map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
-                                            : levelType == 1                 ? 56
-                                                                             : 80);
-                    if (map[nX][nY]->getPowerUP())
-                    {
-                        if (player->getPowerLVL() == 0)
-                        {
-                            minion[getListID(32 * nX)].add(
-                                new Mushroom(32 * nX,
-                                             CCFG::GAME_HEIGHT - 16 - 32 * nY,
-                                             true,
-                                             nX,
-                                             nY));
-                        }
-                        else
-                        {
-                            minion[getListID(32 * nX)].add(new Flower(
-                                32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
-                        }
-                    }
-                    else
-                    {
-                        minion[getListID(32 * nX)].add(
-                            new Mushroom(32 * nX,
-                                         CCFG::GAME_HEIGHT - 16 - 32 * nY,
-                                         false,
-                                         nX,
-                                         nY));
-                    }
+                    map[nX][nY]->setBlockID(getThemedBlockID(9, 56, 80));
+                    spawnPowerUp(nX, nY);
                     map[nX][nY]->startBlockAnimation();
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
                 }
                 else if (map[nX][nY]->getNumOfUse() > 0)
                 {
-                    coin.add(
-                        new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-                    player->setScore(player->getScore() + 200);
-                    player->setCoins(player->getCoins() + 1);
+                    spawnBlockCoin(nX, nY);
 
                     map[nX][nY]->setNumOfUse(map[nX][nY]->getNumOfUse() - 1);
                     if (map[nX][nY]->getNumOfUse() == 0)
                     {
-                        map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
-                                                : levelType == 1 ? 56
-                                                                 : 80);
+                        map[nX][nY]->setBlockID(getThemedBlockID(9, 56, 80));
                     }
-
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
 
                     map[nX][nY]->startBlockAnimation();
                 }
@@ -10175,48 +10112,15 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
             case 24: // ----- BlockQ2
                 if (map[nX][nY]->getSpawnMushroom())
                 {
-                    if (map[nX][nY]->getPowerUP())
-                    {
-                        if (player->getPowerLVL() == 0)
-                        {
-                            minion[getListID(32 * nX)].add(
-                                new Mushroom(32 * nX,
-                                             CCFG::GAME_HEIGHT - 16 - 32 * nY,
-                                             true,
-                                             nX,
-                                             nY));
-                        }
-                        else
-                        {
-                            minion[getListID(32 * nX)].add(new Flower(
-                                32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
-                        }
-                    }
-                    else
-                    {
-                        minion[getListID(32 * nX)].add(
-                            new Mushroom(32 * nX,
-                                         CCFG::GAME_HEIGHT - 16 - 32 * nY,
-                                         false,
-                                         nX,
-                                         nY));
-                    }
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    spawnPowerUp(nX, nY);
                 }
                 else
                 {
-                    coin.add(
-                        new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-                    player->setCoins(player->getCoins() + 1);
-                    player->setScore(player->getScore() + 200);
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
-
+                    spawnBlockCoin(nX, nY);
                     map[nX][nY]->startBlockAnimation();
                 }
 
-                map[nX][nY]->setBlockID(levelType == 0 || levelType == 4 ? 9
-                                        : levelType == 1                 ? 56
-                                                                         : 80);
+                map[nX][nY]->setBlockID(getThemedBlockID(9, 56, 80));
                 checkCollisionOnTopOfTheBlock(nX, nY);
                 break;
             case 128:
@@ -10287,13 +10191,9 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
             endBonus();
             break;
         case 169:
-            tpUse();
-            break;
         case 170:
-            tpUse2();
-            break;
         case 171:
-            tpUse3();
+            tpUse(blockID - 169);
             break;
         default:
             break;
@@ -11073,10 +10973,7 @@ void Map::endBoss()
 
     bool addOne = false;
 
-    if (map[getBlockIDX((int) getPlayerCenterX())]
-           [6]
-               ->getBlockID()
-        == 82)
+    if (map[getBlockIDX((int) getPlayerCenterX())][6]->getBlockID() == 82)
     {
         event->oldDir.add(event->eBOT);
         event->oldLength.add(CCFG::GAME_HEIGHT - 16 - 5 * 32
@@ -11139,19 +11036,13 @@ void Map::endBoss()
     {
         case 31:
             event->oldDir.add(event->eENDGAMEBOSSTEXT1);
-            event->oldLength.add(
-                getBlockIDX(
-                    (int) getPlayerCenterX())
-                    * 32
-                + 7 * 32 + (addOne ? 32 : 0));
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 7 * 32
+                                 + (addOne ? 32 : 0));
             break;
         default:
             event->oldDir.add(event->eBOSSTEXT1);
-            event->oldLength.add(
-                getBlockIDX(
-                    (int) getPlayerCenterX())
-                    * 32
-                + 7 * 32 + (addOne ? 32 : 0));
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 7 * 32
+                                 + (addOne ? 32 : 0));
             break;
     }
 
@@ -11168,19 +11059,13 @@ void Map::endBoss()
     {
         case 31:
             event->oldDir.add(event->eENDGAMEBOSSTEXT2);
-            event->oldLength.add(
-                getBlockIDX(
-                    (int) getPlayerCenterX())
-                    * 32
-                + 5 * 32 + (addOne ? 32 : 0) + 28);
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 5 * 32
+                                 + (addOne ? 32 : 0) + 28);
             break;
         default:
             event->oldDir.add(event->eBOSSTEXT2);
-            event->oldLength.add(
-                getBlockIDX(
-                    (int) getPlayerCenterX())
-                    * 32
-                + 5 * 32 + (addOne ? 32 : 0));
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 5 * 32
+                                 + (addOne ? 32 : 0));
             break;
     }
 
@@ -11519,57 +11404,52 @@ void Map::spawnVine(int nX, int nY, int)
     }
 }
 
-void Map::tpUse()
+void Map::tpUse(int tpID)
 {
-    switch (currentLevelID)
+    if (currentLevelID == 27)
     {
-        case 27:
-            if (tp)
-            {
-                if (!(-xPos > 90 * 32))
+        switch (tpID)
+        {
+            case 0:
+                if (tp)
                 {
-                    xPos -= 64 * 32;
-                    tp = false;
+                    if (!(-xPos > 90 * 32))
+                    {
+                        xPos -= 64 * 32;
+                        tp = false;
+                    }
                 }
-            }
-            else
-            {
-                if (!(-xPos < 90 * 32))
+                else
                 {
-                    xPos += 64 * 32;
+                    if (!(-xPos < 90 * 32))
+                    {
+                        xPos += 64 * 32;
+                    }
                 }
-            }
-            break;
-        case 31:
-            xPos += 75 * 32;
-            break;
+                break;
+            case 1:
+                xPos += 64 * 32;
+                tp = false;
+                break;
+            case 2:
+                tp = true;
+                break;
+        }
     }
-}
-
-void Map::tpUse2()
-{
-    switch (currentLevelID)
+    else if (currentLevelID == 31)
     {
-        case 27:
-            xPos += 64 * 32;
-            tp = false;
-            break;
-        case 31:
-            xPos += 12 * 32;
-            break;
-    }
-}
-
-void Map::tpUse3()
-{
-    switch (currentLevelID)
-    {
-        case 27:
-            tp = true;
-            break;
-        case 31:
-            xPos += 79 * 32;
-            break;
+        switch (tpID)
+        {
+            case 0:
+                xPos += 75 * 32;
+                break;
+            case 1:
+                xPos += 12 * 32;
+                break;
+            case 2:
+                xPos += 79 * 32;
+                break;
+        }
     }
 }
 
@@ -11675,44 +11555,27 @@ void Map::structUW1(int X, int Y, int width, int height)
 // ----- true = LEFT, false = RIGHT -----
 void Map::structGND2(int X, int Y, int size, bool dir)
 {
-    if (dir)
+    int blockID = levelType == 0 || levelType == 4 ? 25 : levelType == 3 ? 167 : 27;
+
+    for (int i = 0, k = 1; i < size; i++)
     {
-        for (int i = 0, k = 1; i < size; i++)
+        for (int j = 0; j < k; j++)
         {
-            for (int j = 0; j < k; j++)
-            {
-                map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 25
-                                              : levelType == 3                 ? 167
-                                                                               : 27);
-            }
-            ++k;
+            map[dir ? X + i : X + size - 1 - i][Y + j]->setBlockID(blockID);
         }
-    }
-    else
-    {
-        for (int i = 0, k = 1; i < size; i++)
-        {
-            for (int j = 0; j < k; j++)
-            {
-                map[X + size - 1 - i][Y + j]->setBlockID(
-                    levelType == 0 || levelType == 4 ? 25
-                    : levelType == 3                 ? 167
-                                                     : 27);
-            }
-            ++k;
-        }
+        ++k;
     }
 }
 
 void Map::structGND2(int X, int Y, int width, int height)
 {
+    int blockID = levelType == 0 || levelType == 4 ? 25 : levelType == 3 ? 167 : 27;
+
     for (int i = 0; i < width; i++)
     {
         for (int j = 0; j < height; j++)
         {
-            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 25
-                                          : levelType == 3                 ? 167
-                                                                           : 27);
+            map[X + i][Y + j]->setBlockID(blockID);
         }
     }
 }
@@ -11818,7 +11681,7 @@ void Map::struckBlockQ(int X, int Y, int width)
 {
     for (int i = 0; i < width; i++)
     {
-        map[X + i][Y]->setBlockID(levelType == 0 || levelType == 4 ? 8 : 55);
+        map[X + i][Y]->setBlockID(getThemedBlockID(8, 55));
     }
 }
 
@@ -12295,6 +12158,16 @@ Block* Map::getMinionBlock(int id)
 MapLevel* Map::getMapBlock(int x, int y)
 {
     return map[x][y];
+}
+
+Block* Map::getBlockAt(int x, int y)
+{
+    return block[map[x][y]->getBlockID()];
+}
+
+bool Map::blockUse(Vector2 t, int POS)
+{
+    return blockUse(t.x, t.y, map[t.x][t.y]->getBlockID(), POS);
 }
 
 Flag* Map::getFlag()

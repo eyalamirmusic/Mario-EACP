@@ -18,6 +18,8 @@ public:
     void updateXPos() override;
 
     void collisionWithPlayer(bool TOP) override;
+    void stomped() override;
+    void sideHit() override;
     void collisionEffect() override;
 
     void setMinionState(int minionStateToUse) override;

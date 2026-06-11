@@ -4,9 +4,9 @@
 #include "stdlib.h"
 #include "time.h"
 
-CheepSpawner::CheepSpawner(int xPos, int xEndToUse)
+CheepSpawner::CheepSpawner(int x, int xEndToUse)
 {
-    xPos = (float) xPos;
+    xPos = (float) x;
     yPos = 0;
     xEnd = xEndToUse;
 

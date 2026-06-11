@@ -1,10 +1,10 @@
 #include "Spring.h"
 #include "Core.h"
 
-Spring::Spring(int xPos, int yPos)
+Spring::Spring(int x, int y)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos + 2;
+    xPos = (float) x;
+    yPos = (float) y + 2;
 
     hitBoxX = 32;
     hitBoxY = 72;
@@ -77,8 +77,7 @@ void Spring::update()
 
 void Spring::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(
-        renderer, (int) xPos + (int) CCore::getMap().getXPos(), (int) yPos, false);
+    img->draw(renderer, screenX(), (int) yPos, false);
 }
 
 void Spring::minionPhysics() {}

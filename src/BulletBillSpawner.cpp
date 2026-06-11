@@ -3,10 +3,10 @@
 #include "stdlib.h"
 #include "time.h"
 
-BulletBillSpawner::BulletBillSpawner(int xPos, int yPos, int minionStateToUse)
+BulletBillSpawner::BulletBillSpawner(int x, int y, int minionStateToUse)
 {
-    xPos = (float) xPos;
-    yPos = (float) yPos;
+    xPos = (float) x;
+    yPos = (float) y;
 
     moveSpeed = 0;
 

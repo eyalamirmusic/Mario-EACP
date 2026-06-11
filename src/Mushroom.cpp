@@ -1,10 +1,9 @@
 #include "Mushroom.h"
 #include "Core.h"
 
-Mushroom::Mushroom(
-    int xPos, int yPosToUse, bool powerUPToUse, int xToUse, int yToUse)
+Mushroom::Mushroom(int nX, int yPosToUse, bool powerUPToUse, int xToUse, int yToUse)
 {
-    xPos = (float) xPos;
+    xPos = (float) nX;
     yPos = (float) yPosToUse - 2;
 
     blockID = powerUPToUse ? 2 : CCore::getMap().getLevelType() == 1 ? 25 : 3;
@@ -46,10 +45,7 @@ void Mushroom::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {
-        img->draw(renderer,
-                  (int) xPos + (int) CCore::getMap().getXPos(),
-                  (int) yPos + 2,
-                  false);
+        img->draw(renderer, screenX(), (int) yPos + 2, false);
         if (inSpawnState)
         {
             drawSpawnBlock(renderer, 0, 2);
