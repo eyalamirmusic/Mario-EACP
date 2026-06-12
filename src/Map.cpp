@@ -862,1899 +862,365 @@ int Map::getNumOfMinions()
 
 void Map::loadGameData(Renderer& renderer)
 {
-    EA::Vector<std::string> sprite;
-    EA::Vector<unsigned int> delay;
+    using enum BlockFlags;
 
-    // ----- 0 Transparent -----
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        0, new Sprite(renderer, sprite, delay, false), false, true, false, false));
-    sprite.clear();
-    delay.clear();
-    // ----- 1 -----
-    sprite.add("gnd_red_1");
-    delay.add(0);
-    block.add(new Block(
-        1, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 2 -----
-    sprite.add("coin_0");
-    delay.add(300);
-    sprite.add("coin_2");
-    delay.add(30);
-    sprite.add("coin_1");
-    delay.add(130);
-    sprite.add("coin_2");
-    delay.add(140);
-    block.add(new Block(
-        2, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 3 -----
-    sprite.add("bush_center_0");
-    delay.add(0);
-    block.add(new Block(
-        3, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 4 -----
-    sprite.add("bush_center_1");
-    delay.add(0);
-    block.add(new Block(
-        4, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 5 -----
-    sprite.add("bush_left");
-    delay.add(0);
-    block.add(new Block(
-        5, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 6 -----
-    sprite.add("bush_right");
-    delay.add(0);
-    block.add(new Block(
-        6, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 7 -----
-    sprite.add("bush_top");
-    delay.add(0);
-    block.add(new Block(
-        7, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 8 -----
-    sprite.add("blockq_0");
-    delay.add(300);
-    sprite.add("blockq_2");
-    delay.add(30);
-    sprite.add("blockq_1");
-    delay.add(130);
-    sprite.add("blockq_2");
-    delay.add(140);
-    block.add(new Block(
-        8, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 9 -----
-    sprite.add("blockq_used");
-    delay.add(0);
-    block.add(new Block(
-        9, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 10 -----
-    sprite.add("grass_left");
-    delay.add(0);
-    block.add(new Block(
-        10, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 11 -----
-    sprite.add("grass_center");
-    delay.add(0);
-    block.add(new Block(
-        11, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 12 -----
-    sprite.add("grass_right");
-    delay.add(0);
-    block.add(new Block(
-        12, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 13 -----
-    sprite.add("brickred");
-    delay.add(0);
-    block.add(new Block(
-        13, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 14 -----
-    sprite.add("cloud_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        14, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 15 -----
-    sprite.add("cloud_left_top");
-    delay.add(0);
-    block.add(new Block(
-        15, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 16 -----
-    sprite.add("cloud_center_bot");
-    delay.add(0);
-    block.add(new Block(
-        16, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 17 -----
-    sprite.add("cloud_center_top");
-    delay.add(0);
-    block.add(new Block(
-        17, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 18 -----
-    sprite.add("cloud_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        18, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 19 -----
-    sprite.add("cloud_right_top");
-    delay.add(0);
-    block.add(new Block(
-        19, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 20 -----
-    sprite.add("pipe_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        20, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 21 -----
-    sprite.add("pipe_left_top");
-    delay.add(0);
-    block.add(new Block(
-        21, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 22 -----
-    sprite.add("pipe_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        22, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 23 -----
-    sprite.add("pipe_right_top");
-    delay.add(0);
-    block.add(new Block(
-        23, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 24 BlockQ2 -----
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        24, new Sprite(renderer, sprite, delay, false), true, false, true, false));
-    sprite.clear();
-    delay.clear();
-    // ----- 25 -----
-    sprite.add("gnd_red2");
-    delay.add(0);
-    block.add(new Block(
-        25, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 26 -----
-    sprite.add("gnd1");
-    delay.add(0);
-    block.add(new Block(
-        26, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 27 -----
-    sprite.add("gnd1_2");
-    delay.add(0);
-    block.add(new Block(
-        27, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 28 -----
-    sprite.add("brick1");
-    delay.add(0);
-    block.add(new Block(
-        28, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 29 -----
-    sprite.add("coin_use0");
-    delay.add(300);
-    sprite.add("coin_use2");
-    delay.add(30);
-    sprite.add("coin_use1");
-    delay.add(130);
-    sprite.add("coin_use2");
-    delay.add(140);
-    block.add(new Block(
-        29, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 30 -----
-    sprite.add("pipe1_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        30, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 31 -----
-    sprite.add("pipe1_left_top");
-    delay.add(0);
-    block.add(new Block(
-        31, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 32 -----
-    sprite.add("pipe1_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        32, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 33 -----
-    sprite.add("pipe1_right_top");
-    delay.add(0);
-    block.add(new Block(
-        33, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 34 -----
-    sprite.add("pipe1_hor_bot_right");
-    delay.add(0);
-    block.add(new Block(
-        34, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 35 -----
-    sprite.add("pipe1_hor_top_center");
-    delay.add(0);
-    block.add(new Block(
-        35, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 36 -----
-    sprite.add("pipe1_hor_top_left");
-    delay.add(0);
-    block.add(new Block(
-        36, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 37 -----
-    sprite.add("pipe1_hor_bot_center");
-    delay.add(0);
-    block.add(new Block(
-        37, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 38 -----
-    sprite.add("pipe1_hor_bot_left");
-    delay.add(0);
-    block.add(new Block(
-        38, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 39 -----
-    sprite.add("pipe1_hor_top_right");
-    delay.add(0);
-    block.add(new Block(
-        39, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 40 -----
-    sprite.add("end0_l");
-    delay.add(0);
-    block.add(new Block(
-        40, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 41 -----
-    sprite.add("end0_dot");
-    delay.add(0);
-    block.add(new Block(
-        41, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 42 -----
-    sprite.add("end0_flag");
-    delay.add(0);
-    block.add(new Block(
-        42, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 43 -----
-    sprite.add("castle0_brick");
-    delay.add(0);
-    block.add(new Block(
-        43, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 44 -----
-    sprite.add("castle0_top0");
-    delay.add(0);
-    block.add(new Block(
-        44, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 45 -----
-    sprite.add("castle0_top1");
-    delay.add(0);
-    block.add(new Block(
-        45, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 46 -----
-    sprite.add("castle0_center_center_top");
-    delay.add(0);
-    block.add(new Block(
-        46, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 47 -----
-    sprite.add("castle0_center_center");
-    delay.add(0);
-    block.add(new Block(
-        47, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 48 -----
-    sprite.add("castle0_center_left");
-    delay.add(0);
-    block.add(new Block(
-        48, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 49 -----
-    sprite.add("castle0_center_right");
-    delay.add(0);
-    block.add(new Block(
-        49, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 50 -----
-    sprite.add("coin_an0");
-    delay.add(0);
-    sprite.add("coin_an1");
-    delay.add(0);
-    sprite.add("coin_an2");
-    delay.add(0);
-    sprite.add("coin_an3");
-    delay.add(0);
-    block.add(new Block(
-        50, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 51 -----
-    sprite.add("castle_flag");
-    delay.add(0);
-    block.add(new Block(
-        51, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 52 -----
-    sprite.add("firework0");
-    delay.add(0);
-    block.add(new Block(
-        52, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 53 -----
-    sprite.add("firework1");
-    delay.add(0);
-    block.add(new Block(
-        53, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 54 -----
-    sprite.add("firework2");
-    delay.add(0);
-    block.add(new Block(
-        54, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 55 -----
-    sprite.add("blockq1_0");
-    delay.add(300);
-    sprite.add("blockq1_2");
-    delay.add(30);
-    sprite.add("blockq1_1");
-    delay.add(130);
-    sprite.add("blockq1_2");
-    delay.add(140);
-    block.add(new Block(
-        55, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 56 -----
-    sprite.add("blockq1_used");
-    delay.add(0);
-    block.add(new Block(
-        56, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 57 -----
-    sprite.add("coin1_0");
-    delay.add(300);
-    sprite.add("coin1_2");
-    delay.add(30);
-    sprite.add("coin1_1");
-    delay.add(130);
-    sprite.add("coin1_2");
-    delay.add(140);
-    block.add(new Block(
-        57, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 58 -----
-    sprite.add("pipe_hor_bot_right");
-    delay.add(0);
-    block.add(new Block(
-        58, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 59 -----
-    sprite.add("pipe_hor_top_center");
-    delay.add(0);
-    block.add(new Block(
-        59, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 60 -----
-    sprite.add("pipe_hor_top_left");
-    delay.add(0);
-    block.add(new Block(
-        60, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 61 -----
-    sprite.add("pipe_hor_bot_center");
-    delay.add(0);
-    block.add(new Block(
-        61, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 62 -----
-    sprite.add("pipe_hor_bot_left");
-    delay.add(0);
-    block.add(new Block(
-        62, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 63 -----
-    sprite.add("pipe_hor_top_right");
-    delay.add(0);
-    block.add(new Block(
-        63, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 64 -----
-    sprite.add("block_debris0");
-    delay.add(0);
-    block.add(new Block(
-        64, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 65 -----
-    sprite.add("block_debris1");
-    delay.add(0);
-    block.add(new Block(
-        65, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 66 -----
-    sprite.add("block_debris2");
-    delay.add(0);
-    block.add(new Block(
-        66, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 67 -----
-    sprite.add("t_left");
-    delay.add(0);
-    block.add(new Block(
-        67, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 68 -----
-    sprite.add("t_center");
-    delay.add(0);
-    block.add(new Block(
-        68, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 69 -----
-    sprite.add("t_right");
-    delay.add(0);
-    block.add(new Block(
-        69, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 70 -----
-    sprite.add("t_bot");
-    delay.add(0);
-    block.add(new Block(
-        70, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 71 -----
-    sprite.add("coin_use00");
-    delay.add(300);
-    sprite.add("coin_use02");
-    delay.add(30);
-    sprite.add("coin_use01");
-    delay.add(130);
-    sprite.add("coin_use02");
-    delay.add(140);
-    block.add(new Block(
-        71, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 72 -----
-    sprite.add("coin_use20");
-    delay.add(300);
-    sprite.add("coin_use22");
-    delay.add(30);
-    sprite.add("coin_use21");
-    delay.add(130);
-    sprite.add("coin_use22");
-    delay.add(140);
-    block.add(new Block(
-        72, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 73 -----
-    sprite.add("coin_use30");
-    delay.add(300);
-    sprite.add("coin_use32");
-    delay.add(30);
-    sprite.add("coin_use31");
-    delay.add(130);
-    sprite.add("coin_use32");
-    delay.add(140);
-    block.add(new Block(
-        73, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 74 -----
-    sprite.add("platform");
-    delay.add(0);
-    block.add(new Block(
-        74, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 75 -----
-    sprite.add("gnd_4");
-    delay.add(0);
-    block.add(new Block(
-        75, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 76 -----
-    sprite.add("bridge_0");
-    delay.add(0);
-    block.add(new Block(
-        76, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 77 -----
-    sprite.add("lava_0");
-    delay.add(0);
-    block.add(new Block(
-        77, new Sprite(renderer, sprite, delay, false), false, true, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 78 -----
-    sprite.add("lava_1");
-    delay.add(0);
-    block.add(new Block(
-        78, new Sprite(renderer, sprite, delay, false), false, true, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 79 -----
-    sprite.add("bridge_1");
-    delay.add(0);
-    block.add(new Block(
-        78, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 80 -----
-    sprite.add("blockq2_used");
-    delay.add(0);
-    block.add(new Block(
-        80, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 81 -----
-    sprite.add("brick2");
-    delay.add(0);
-    block.add(new Block(
-        81, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 82 -----
-    sprite.add("axe_0");
-    delay.add(225);
-    sprite.add("axe_1");
-    delay.add(225);
-    sprite.add("axe_2");
-    delay.add(200);
-    block.add(new Block(
-        82, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 83 ----- END BRIDGE
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        83, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 84 -----
-    sprite.add("tree_1");
-    delay.add(0);
-    block.add(new Block(
-        84, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 85 -----
-    sprite.add("tree_2");
-    delay.add(0);
-    block.add(new Block(
-        85, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 86 -----
-    sprite.add("tree_3");
-    delay.add(0);
-    block.add(new Block(
-        86, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 87 -----
-    sprite.add("tree1_1");
-    delay.add(0);
-    block.add(new Block(
-        87, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 88 -----
-    sprite.add("tree1_2");
-    delay.add(0);
-    block.add(new Block(
-        88, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 89 -----
-    sprite.add("tree1_3");
-    delay.add(0);
-    block.add(new Block(
-        89, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 90 -----
-    sprite.add("fence");
-    delay.add(0);
-    block.add(new Block(
-        90, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 91 -----
-    sprite.add("tree_0");
-    delay.add(0);
-    block.add(new Block(
-        91, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 92 -----
-    sprite.add("uw_0");
-    delay.add(0);
-    block.add(new Block(
-        92, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 93 -----
-    sprite.add("uw_1");
-    delay.add(0);
-    block.add(new Block(
-        93, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 94 -----
-    sprite.add("water_0");
-    delay.add(0);
-    block.add(new Block(
-        94, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 95 -----
-    sprite.add("water_1");
-    delay.add(0);
-    block.add(new Block(
-        95, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 96 -----
-    sprite.add("bubble");
-    delay.add(0);
-    block.add(new Block(
-        96, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 97 -----
-    sprite.add("pipe2_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        97, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 98 -----
-    sprite.add("pipe2_left_top");
-    delay.add(0);
-    block.add(new Block(
-        98, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 99 -----
-    sprite.add("pipe2_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        99, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 100 -----
-    sprite.add("pipe2_right_top");
-    delay.add(0);
-    block.add(new Block(
-        100, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 101 -----
-    sprite.add("pipe2_hor_bot_right");
-    delay.add(0);
-    block.add(new Block(
-        101, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 102 -----
-    sprite.add("pipe2_hor_top_center");
-    delay.add(0);
-    block.add(new Block(
-        102, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 103 -----
-    sprite.add("pipe2_hor_top_left");
-    delay.add(0);
-    block.add(new Block(
-        103, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 104 -----
-    sprite.add("pipe2_hor_bot_center");
-    delay.add(0);
-    block.add(new Block(
-        104, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 105 -----
-    sprite.add("pipe2_hor_bot_left");
-    delay.add(0);
-    block.add(new Block(
-        105, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 106 -----
-    sprite.add("pipe2_hor_top_right");
-    delay.add(0);
-    block.add(new Block(
-        106, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 107 -----
-    sprite.add("bridge2");
-    delay.add(0);
-    block.add(new Block(
-        107, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 108 -----
-    sprite.add("bridge3");
-    delay.add(0);
-    block.add(new Block(
-        108, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 109 -----
-    sprite.add("platform1");
-    delay.add(0);
-    block.add(new Block(
-        109, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 110 -----
-    sprite.add("water_2");
-    delay.add(0);
-    block.add(new Block(
-        110, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 111 -----
-    sprite.add("water_3");
-    delay.add(0);
-    block.add(new Block(
-        111, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 112 -----
-    sprite.add("pipe3_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        112, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 113 -----
-    sprite.add("pipe3_left_top");
-    delay.add(0);
-    block.add(new Block(
-        113, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 114 -----
-    sprite.add("pipe3_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        114, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 115 -----
-    sprite.add("pipe3_right_top");
-    delay.add(0);
-    block.add(new Block(
-        115, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 116 -----
-    sprite.add("pipe3_hor_bot_right");
-    delay.add(0);
-    block.add(new Block(
-        116, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 117 -----
-    sprite.add("pipe3_hor_top_center");
-    delay.add(0);
-    block.add(new Block(
-        117, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 118 -----
-    sprite.add("pipe3_hor_top_left");
-    delay.add(0);
-    block.add(new Block(
-        118, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 119 -----
-    sprite.add("pipe3_hor_bot_center");
-    delay.add(0);
-    block.add(new Block(
-        119, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 120 -----
-    sprite.add("pipe3_hor_bot_left");
-    delay.add(0);
-    block.add(new Block(
-        120, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 121 -----
-    sprite.add("pipe3_hor_top_right");
-    delay.add(0);
-    block.add(new Block(
-        121, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 122 -----
-    sprite.add("bridge4");
-    delay.add(0);
-    block.add(new Block(
-        122, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 123 -----
-    sprite.add("end1_l");
-    delay.add(0);
-    block.add(new Block(
-        123, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 124 -----
-    sprite.add("end1_dot");
-    delay.add(0);
-    block.add(new Block(
-        124, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 125 -----
-    sprite.add("bonus");
-    delay.add(0);
-    block.add(new Block(
-        125, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 126 -----
-    sprite.add("platformbonus");
-    delay.add(0);
-    block.add(new Block(
-        126, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 127 ----- // -- BONUS END
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        127, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 128 ----- // -- SPAWN VINE
-    sprite.add("brickred");
-    delay.add(0);
-    block.add(new Block(
-        128, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 129 ----- // -- SPAWN VINE
-    sprite.add("brick1");
-    delay.add(0);
-    block.add(new Block(
-        129, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 130 -----
-    sprite.add("vine");
-    delay.add(0);
-    block.add(new Block(
-        130, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 131 -----
-    sprite.add("vine1");
-    delay.add(0);
-    block.add(new Block(
-        131, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 132 -----
-    sprite.add("seesaw_0");
-    delay.add(0);
-    block.add(new Block(
-        132, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 133 -----
-    sprite.add("seesaw_1");
-    delay.add(0);
-    block.add(new Block(
-        133, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 134 -----
-    sprite.add("seesaw_2");
-    delay.add(0);
-    block.add(new Block(
-        134, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 135 -----
-    sprite.add("seesaw_3");
-    delay.add(0);
-    block.add(new Block(
-        135, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 136 -----
-    sprite.add("pipe4_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        136, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 137 -----
-    sprite.add("pipe4_left_top");
-    delay.add(0);
-    block.add(new Block(
-        137, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 138 -----
-    sprite.add("pipe4_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        138, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 139 -----
-    sprite.add("pipe4_right_top");
-    delay.add(0);
-    block.add(new Block(
-        139, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 140 -----
-    sprite.add("t_left1");
-    delay.add(0);
-    block.add(new Block(
-        140, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 141 -----
-    sprite.add("t_center1");
-    delay.add(0);
-    block.add(new Block(
-        141, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 142 -----
-    sprite.add("t_right1");
-    delay.add(0);
-    block.add(new Block(
-        142, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 143 -----
-    sprite.add("t_bot0");
-    delay.add(0);
-    block.add(new Block(
-        143, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 144 -----
-    sprite.add("t_bot1");
-    delay.add(0);
-    block.add(new Block(
-        144, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 145 -----
-    sprite.add("b_top");
-    delay.add(0);
-    block.add(new Block(
-        145, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 146 -----
-    sprite.add("b_top1");
-    delay.add(0);
-    block.add(new Block(
-        146, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 147 -----
-    sprite.add("b_bot");
-    delay.add(0);
-    block.add(new Block(
-        147, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 148 -----
-    sprite.add("cloud_left_bot1");
-    delay.add(0);
-    block.add(new Block(
-        148, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 149 -----
-    sprite.add("cloud_center_bot1");
-    delay.add(0);
-    block.add(new Block(
-        149, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 150 -----
-    sprite.add("cloud_center_top1");
-    delay.add(0);
-    block.add(new Block(
-        150, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 151 -----
-    sprite.add("t_left2");
-    delay.add(0);
-    block.add(new Block(
-        151, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 152 -----
-    sprite.add("t_center2");
-    delay.add(0);
-    block.add(new Block(
-        152, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 153 -----
-    sprite.add("t_right2");
-    delay.add(0);
-    block.add(new Block(
-        153, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 154 -----
-    sprite.add("t_bot2");
-    delay.add(0);
-    block.add(new Block(
-        154, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 155 -----
-    sprite.add("castle1_brick");
-    delay.add(0);
-    block.add(new Block(
-        155, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 156 -----
-    sprite.add("castle1_top0");
-    delay.add(0);
-    block.add(new Block(
-        156, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 157 -----
-    sprite.add("castle1_top1");
-    delay.add(0);
-    block.add(new Block(
-        157, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 158 -----
-    sprite.add("castle1_center_center_top");
-    delay.add(0);
-    block.add(new Block(
-        158, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 159 -----
-    sprite.add("castle1_center_center");
-    delay.add(0);
-    block.add(new Block(
-        159, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 160 -----
-    sprite.add("castle1_center_left");
-    delay.add(0);
-    block.add(new Block(
-        160, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 161 -----
-    sprite.add("castle1_center_right");
-    delay.add(0);
-    block.add(new Block(
-        161, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 162 -----
-    sprite.add("seesaw1_0");
-    delay.add(0);
-    block.add(new Block(
-        162, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 163 -----
-    sprite.add("seesaw1_1");
-    delay.add(0);
-    block.add(new Block(
-        163, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 164 -----
-    sprite.add("seesaw1_2");
-    delay.add(0);
-    block.add(new Block(
-        164, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 165 -----
-    sprite.add("seesaw1_3");
-    delay.add(0);
-    block.add(new Block(
-        165, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 166 -----
-    sprite.add("gnd2");
-    delay.add(0);
-    block.add(new Block(
-        166, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 167 -----
-    sprite.add("gnd2_2");
-    delay.add(0);
-    block.add(new Block(
-        167, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 168 -----
-    sprite.add("end1_flag");
-    delay.add(0);
-    block.add(new Block(
-        168, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 169 ----- TP
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        169, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 170 ----- TP2
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        170, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 171 ----- TP3 - tp
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        171, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 172 -----
-    sprite.add("pipe5_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        172, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 173 -----
-    sprite.add("pipe5_left_top");
-    delay.add(0);
-    block.add(new Block(
-        173, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 174 -----
-    sprite.add("pipe5_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        174, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 175 -----
-    sprite.add("pipe5_right_top");
-    delay.add(0);
-    block.add(new Block(
-        175, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 176 -----
-    sprite.add("pipe6_left_bot");
-    delay.add(0);
-    block.add(new Block(
-        176, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 177 -----
-    sprite.add("pipe6_left_top");
-    delay.add(0);
-    block.add(new Block(
-        177, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 178 -----
-    sprite.add("pipe6_right_bot");
-    delay.add(0);
-    block.add(new Block(
-        178, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 179 -----
-    sprite.add("pipe6_right_top");
-    delay.add(0);
-    block.add(new Block(
-        179, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 180 -----
-    sprite.add("crown");
-    delay.add(0);
-    block.add(new Block(
-        180, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 181 -----
-    sprite.add("gnd_5");
-    delay.add(0);
-    block.add(new Block(
-        166, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 182 ----- ENDUSE
-    sprite.add("transp");
-    delay.add(0);
-    block.add(new Block(
-        182, new Sprite(renderer, sprite, delay, false), false, false, true, true));
-    sprite.clear();
-    delay.clear();
+    // ----- One row per block: its animation frames ({sprite, frameDelay}) and
+    //       behaviour flags. Row order defines the block's index in the target
+    //       vector; the leading number is the stored block ID (see getBlockID).
+    //       A couple of rows intentionally repeat an ID to match the original
+    //       hand-written data (e.g. two "lava_1"/"gnd_5" rows share an ID).
+    struct Frame
+    {
+        const char* sprite;
+        unsigned delay;
+    };
+    struct BlockDef
+    {
+        int id;
+        std::vector<Frame> frames;
+        BlockFlags flags;
+    };
 
-    // --------------- MINION ---------------
+    static const std::vector<BlockDef> blockDefs = {
+        {0, {{"transp", 0}}, Death}, // Transparent
+        {1, {{"gnd_red_1", 0}}, Collision | Use | Visible},
+        {2,
+         {{"coin_0", 300}, {"coin_2", 30}, {"coin_1", 130}, {"coin_2", 140}},
+         Collision | Use | Visible},
+        {3, {{"bush_center_0", 0}}, Visible},
+        {4, {{"bush_center_1", 0}}, Visible},
+        {5, {{"bush_left", 0}}, Visible},
+        {6, {{"bush_right", 0}}, Visible},
+        {7, {{"bush_top", 0}}, Visible},
+        {8,
+         {{"blockq_0", 300}, {"blockq_2", 30}, {"blockq_1", 130}, {"blockq_2", 140}},
+         Collision | Use | Visible},
+        {9, {{"blockq_used", 0}}, Collision | Visible},
+        {10, {{"grass_left", 0}}, Visible},
+        {11, {{"grass_center", 0}}, Visible},
+        {12, {{"grass_right", 0}}, Visible},
+        {13, {{"brickred", 0}}, Collision | Use | Visible},
+        {14, {{"cloud_left_bot", 0}}, Visible},
+        {15, {{"cloud_left_top", 0}}, Visible},
+        {16, {{"cloud_center_bot", 0}}, Visible},
+        {17, {{"cloud_center_top", 0}}, Visible},
+        {18, {{"cloud_right_bot", 0}}, Visible},
+        {19, {{"cloud_right_top", 0}}, Visible},
+        {20, {{"pipe_left_bot", 0}}, Collision | Visible},
+        {21, {{"pipe_left_top", 0}}, Collision | Use | Visible},
+        {22, {{"pipe_right_bot", 0}}, Collision | Visible},
+        {23, {{"pipe_right_top", 0}}, Collision | Use | Visible},
+        {24, {{"transp", 0}}, Collision | Use}, // BlockQ2
+        {25, {{"gnd_red2", 0}}, Collision | Visible},
+        {26, {{"gnd1", 0}}, Collision | Visible},
+        {27, {{"gnd1_2", 0}}, Collision | Visible},
+        {28, {{"brick1", 0}}, Collision | Use | Visible},
+        {29,
+         {{"coin_use0", 300},
+          {"coin_use2", 30},
+          {"coin_use1", 130},
+          {"coin_use2", 140}},
+         Use | Visible},
+        {30, {{"pipe1_left_bot", 0}}, Collision | Visible},
+        {31, {{"pipe1_left_top", 0}}, Collision | Use | Visible},
+        {32, {{"pipe1_right_bot", 0}}, Collision | Visible},
+        {33, {{"pipe1_right_top", 0}}, Collision | Use | Visible},
+        {34, {{"pipe1_hor_bot_right", 0}}, Collision | Visible},
+        {35, {{"pipe1_hor_top_center", 0}}, Collision | Visible},
+        {36, {{"pipe1_hor_top_left", 0}}, Collision | Use | Visible},
+        {37, {{"pipe1_hor_bot_center", 0}}, Collision | Visible},
+        {38, {{"pipe1_hor_bot_left", 0}}, Collision | Use | Visible},
+        {39, {{"pipe1_hor_top_right", 0}}, Collision | Visible},
+        {40, {{"end0_l", 0}}, Use | Visible},
+        {41, {{"end0_dot", 0}}, Use | Visible},
+        {42, {{"end0_flag", 0}}, Visible},
+        {43, {{"castle0_brick", 0}}, Visible},
+        {44, {{"castle0_top0", 0}}, Visible},
+        {45, {{"castle0_top1", 0}}, Visible},
+        {46, {{"castle0_center_center_top", 0}}, Visible},
+        {47, {{"castle0_center_center", 0}}, Visible},
+        {48, {{"castle0_center_left", 0}}, Visible},
+        {49, {{"castle0_center_right", 0}}, Visible},
+        {50,
+         {{"coin_an0", 0}, {"coin_an1", 0}, {"coin_an2", 0}, {"coin_an3", 0}},
+         Visible},
+        {51, {{"castle_flag", 0}}, Visible},
+        {52, {{"firework0", 0}}, Visible},
+        {53, {{"firework1", 0}}, Visible},
+        {54, {{"firework2", 0}}, Visible},
+        {55,
+         {{"blockq1_0", 300},
+          {"blockq1_2", 30},
+          {"blockq1_1", 130},
+          {"blockq1_2", 140}},
+         Collision | Use | Visible},
+        {56, {{"blockq1_used", 0}}, Collision | Visible},
+        {57,
+         {{"coin1_0", 300}, {"coin1_2", 30}, {"coin1_1", 130}, {"coin1_2", 140}},
+         Collision | Use | Visible},
+        {58, {{"pipe_hor_bot_right", 0}}, Collision | Visible},
+        {59, {{"pipe_hor_top_center", 0}}, Collision | Visible},
+        {60, {{"pipe_hor_top_left", 0}}, Collision | Use | Visible},
+        {61, {{"pipe_hor_bot_center", 0}}, Collision | Visible},
+        {62, {{"pipe_hor_bot_left", 0}}, Collision | Use | Visible},
+        {63, {{"pipe_hor_top_right", 0}}, Collision | Visible},
+        {64, {{"block_debris0", 0}}, Visible},
+        {65, {{"block_debris1", 0}}, Visible},
+        {66, {{"block_debris2", 0}}, Visible},
+        {67, {{"t_left", 0}}, Collision | Visible},
+        {68, {{"t_center", 0}}, Collision | Visible},
+        {69, {{"t_right", 0}}, Collision | Visible},
+        {70, {{"t_bot", 0}}, Visible},
+        {71,
+         {{"coin_use00", 300},
+          {"coin_use02", 30},
+          {"coin_use01", 130},
+          {"coin_use02", 140}},
+         Use | Visible},
+        {72,
+         {{"coin_use20", 300},
+          {"coin_use22", 30},
+          {"coin_use21", 130},
+          {"coin_use22", 140}},
+         Use | Visible},
+        {73,
+         {{"coin_use30", 300},
+          {"coin_use32", 30},
+          {"coin_use31", 130},
+          {"coin_use32", 140}},
+         Use | Visible},
+        {74, {{"platform", 0}}, Collision | Visible},
+        {75, {{"gnd_4", 0}}, Collision | Use | Visible},
+        {76, {{"bridge_0", 0}}, Collision | Use | Visible},
+        {77, {{"lava_0", 0}}, Death | Visible},
+        {78, {{"lava_1", 0}}, Death | Visible},
+        {78, {{"bridge_1", 0}}, Visible},
+        {80, {{"blockq2_used", 0}}, Collision | Visible},
+        {81, {{"brick2", 0}}, Collision | Use | Visible},
+        {82,
+         {{"axe_0", 225}, {"axe_1", 225}, {"axe_2", 200}},
+         Collision | Use | Visible},
+        {83, {{"transp", 0}}, Collision | Visible},
+        {84, {{"tree_1", 0}}, Visible},
+        {85, {{"tree_2", 0}}, Visible},
+        {86, {{"tree_3", 0}}, Visible},
+        {87, {{"tree1_1", 0}}, Visible},
+        {88, {{"tree1_2", 0}}, Visible},
+        {89, {{"tree1_3", 0}}, Visible},
+        {90, {{"fence", 0}}, Visible},
+        {91, {{"tree_0", 0}}, Visible},
+        {92, {{"uw_0", 0}}, Collision | Use | Visible},
+        {93, {{"uw_1", 0}}, Collision | Use | Visible},
+        {94, {{"water_0", 0}}, Visible},
+        {95, {{"water_1", 0}}, Visible},
+        {96, {{"bubble", 0}}, Visible},
+        {97, {{"pipe2_left_bot", 0}}, Collision | Visible},
+        {98, {{"pipe2_left_top", 0}}, Collision | Use | Visible},
+        {99, {{"pipe2_right_bot", 0}}, Collision | Visible},
+        {100, {{"pipe2_right_top", 0}}, Collision | Use | Visible},
+        {101, {{"pipe2_hor_bot_right", 0}}, Collision | Visible},
+        {102, {{"pipe2_hor_top_center", 0}}, Collision | Visible},
+        {103, {{"pipe2_hor_top_left", 0}}, Collision | Use | Visible},
+        {104, {{"pipe2_hor_bot_center", 0}}, Collision | Visible},
+        {105, {{"pipe2_hor_bot_left", 0}}, Collision | Use | Visible},
+        {106, {{"pipe2_hor_top_right", 0}}, Collision | Visible},
+        {107, {{"bridge2", 0}}, Collision | Visible},
+        {108, {{"bridge3", 0}}, Visible},
+        {109, {{"platform1", 0}}, Visible},
+        {110, {{"water_2", 0}}, Visible},
+        {111, {{"water_3", 0}}, Visible},
+        {112, {{"pipe3_left_bot", 0}}, Collision | Visible},
+        {113, {{"pipe3_left_top", 0}}, Collision | Use | Visible},
+        {114, {{"pipe3_right_bot", 0}}, Collision | Visible},
+        {115, {{"pipe3_right_top", 0}}, Collision | Use | Visible},
+        {116, {{"pipe3_hor_bot_right", 0}}, Collision | Visible},
+        {117, {{"pipe3_hor_top_center", 0}}, Collision | Visible},
+        {118, {{"pipe3_hor_top_left", 0}}, Collision | Use | Visible},
+        {119, {{"pipe3_hor_bot_center", 0}}, Collision | Visible},
+        {120, {{"pipe3_hor_bot_left", 0}}, Collision | Use | Visible},
+        {121, {{"pipe3_hor_top_right", 0}}, Collision | Visible},
+        {122, {{"bridge4", 0}}, Visible},
+        {123, {{"end1_l", 0}}, Use | Visible},
+        {124, {{"end1_dot", 0}}, Use | Visible},
+        {125, {{"bonus", 0}}, Collision | Use | Visible},
+        {126, {{"platformbonus", 0}}, Collision | Visible},
+        {127, {{"transp", 0}}, Collision | Use | Visible},
+        {128, {{"brickred", 0}}, Collision | Use | Visible},
+        {129, {{"brick1", 0}}, Collision | Use | Visible},
+        {130, {{"vine", 0}}, Collision | Visible},
+        {131, {{"vine1", 0}}, Collision | Visible},
+        {132, {{"seesaw_0", 0}}, Visible},
+        {133, {{"seesaw_1", 0}}, Visible},
+        {134, {{"seesaw_2", 0}}, Visible},
+        {135, {{"seesaw_3", 0}}, Visible},
+        {136, {{"pipe4_left_bot", 0}}, Collision | Visible},
+        {137, {{"pipe4_left_top", 0}}, Collision | Use | Visible},
+        {138, {{"pipe4_right_bot", 0}}, Collision | Visible},
+        {139, {{"pipe4_right_top", 0}}, Collision | Use | Visible},
+        {140, {{"t_left1", 0}}, Collision | Visible},
+        {141, {{"t_center1", 0}}, Collision | Visible},
+        {142, {{"t_right1", 0}}, Collision | Visible},
+        {143, {{"t_bot0", 0}}, Visible},
+        {144, {{"t_bot1", 0}}, Visible},
+        {145, {{"b_top", 0}}, Collision | Visible},
+        {146, {{"b_top1", 0}}, Collision | Visible},
+        {147, {{"b_bot", 0}}, Collision | Visible},
+        {148, {{"cloud_left_bot1", 0}}, Visible},
+        {149, {{"cloud_center_bot1", 0}}, Visible},
+        {150, {{"cloud_center_top1", 0}}, Visible},
+        {151, {{"t_left2", 0}}, Collision | Visible},
+        {152, {{"t_center2", 0}}, Collision | Visible},
+        {153, {{"t_right2", 0}}, Collision | Visible},
+        {154, {{"t_bot2", 0}}, Visible},
+        {155, {{"castle1_brick", 0}}, Visible},
+        {156, {{"castle1_top0", 0}}, Visible},
+        {157, {{"castle1_top1", 0}}, Visible},
+        {158, {{"castle1_center_center_top", 0}}, Visible},
+        {159, {{"castle1_center_center", 0}}, Visible},
+        {160, {{"castle1_center_left", 0}}, Visible},
+        {161, {{"castle1_center_right", 0}}, Visible},
+        {162, {{"seesaw1_0", 0}}, Visible},
+        {163, {{"seesaw1_1", 0}}, Visible},
+        {164, {{"seesaw1_2", 0}}, Visible},
+        {165, {{"seesaw1_3", 0}}, Visible},
+        {166, {{"gnd2", 0}}, Collision | Visible},
+        {167, {{"gnd2_2", 0}}, Collision | Visible},
+        {168, {{"end1_flag", 0}}, Visible},
+        {169, {{"transp", 0}}, Use | Visible},
+        {170, {{"transp", 0}}, Use | Visible},
+        {171, {{"transp", 0}}, Use | Visible},
+        {172, {{"pipe5_left_bot", 0}}, Collision | Visible},
+        {173, {{"pipe5_left_top", 0}}, Collision | Use | Visible},
+        {174, {{"pipe5_right_bot", 0}}, Collision | Visible},
+        {175, {{"pipe5_right_top", 0}}, Collision | Use | Visible},
+        {176, {{"pipe6_left_bot", 0}}, Collision | Visible},
+        {177, {{"pipe6_left_top", 0}}, Collision | Use | Visible},
+        {178, {{"pipe6_right_bot", 0}}, Collision | Visible},
+        {179, {{"pipe6_right_top", 0}}, Collision | Use | Visible},
+        {180, {{"crown", 0}}, Visible},
+        {166, {{"gnd_5", 0}}, Collision | Visible},
+        {182, {{"transp", 0}}, Use | Visible},
+    };
 
-    // ----- 0 -----
-    sprite.add("goombas_0");
-    delay.add(200);
-    sprite.add("goombas_1");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        0, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 1 -----
-    sprite.add("goombas_ded");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        1, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 2 -----
-    sprite.add("mushroom");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        2, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 3 -----
-    sprite.add("mushroom_1up");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        3, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 4 -----
-    sprite.add("koopa_0");
-    delay.add(200);
-    sprite.add("koopa_1");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        4, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 5 -----
-    sprite.add("koopa_ded");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        5, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 6 -----
-    sprite.add("flower0");
-    delay.add(50);
-    sprite.add("flower1");
-    delay.add(50);
-    sprite.add("flower2");
-    delay.add(50);
-    sprite.add("flower3");
-    delay.add(50);
-    minionBlocks.add(new Block(
-        6, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 7 -----
-    sprite.add("koopa_2");
-    delay.add(200);
-    sprite.add("koopa_3");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        7, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 8 -----
-    sprite.add("goombas1_0");
-    delay.add(200);
-    sprite.add("goombas1_1");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        8, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 9 -----
-    sprite.add("goombas1_ded");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        9, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 10 -----
-    sprite.add("goombas2_0");
-    delay.add(200);
-    sprite.add("goombas2_1");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        10, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 11 -----
-    sprite.add("goombas2_ded");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        11, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 12 -----
-    sprite.add("koopa1_0");
-    delay.add(200);
-    sprite.add("koopa1_1");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        12, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 13 -----
-    sprite.add("koopa1_ded");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        13, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 14 -----
-    sprite.add("koopa1_2");
-    delay.add(200);
-    sprite.add("koopa1_3");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        14, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 15 -----
-    sprite.add("koopa2_0");
-    delay.add(200);
-    sprite.add("koopa2_1");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        15, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 16 -----
-    sprite.add("koopa2_ded");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        16, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 17 -----
-    sprite.add("koopa2_2");
-    delay.add(200);
-    sprite.add("koopa2_3");
-    delay.add(200);
-    minionBlocks.add(new Block(
-        17, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 18 -----
-    sprite.add("plant_0");
-    delay.add(125);
-    sprite.add("plant_1");
-    delay.add(125);
-    minionBlocks.add(new Block(
-        18, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 19 -----
-    sprite.add("plant1_0");
-    delay.add(125);
-    sprite.add("plant1_1");
-    delay.add(125);
-    minionBlocks.add(new Block(
-        19, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 20 -----
-    sprite.add("bowser0");
-    delay.add(285);
-    sprite.add("bowser1");
-    delay.add(285);
-    minionBlocks.add(new Block(
-        20, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 21 -----
-    sprite.add("bowser2");
-    delay.add(285);
-    sprite.add("bowser3");
-    delay.add(285);
-    minionBlocks.add(new Block(
-        21, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 22 -----
-    sprite.add("fire_0");
-    delay.add(35);
-    sprite.add("fire_1");
-    delay.add(35);
-    minionBlocks.add(new Block(
-        22, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 23 -----
-    sprite.add("fireball_0");
-    delay.add(75);
-    sprite.add("fireball_1");
-    delay.add(75);
-    sprite.add("fireball_2");
-    delay.add(75);
-    sprite.add("fireball_3");
-    delay.add(75);
-    minionBlocks.add(new Block(
-        23, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 24 -----
-    sprite.add("star_0");
-    delay.add(75);
-    sprite.add("star_1");
-    delay.add(75);
-    sprite.add("star_2");
-    delay.add(75);
-    sprite.add("star_3");
-    delay.add(75);
-    minionBlocks.add(new Block(
-        24, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 25 -----
-    sprite.add("mushroom1_1up");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        25, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 26 -----
-    sprite.add("toad");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        26, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 27 -----
-    sprite.add("peach");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        27, new Sprite(renderer, sprite, delay, false), false, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 28 -----
-    sprite.add("squid0");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        28, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 29 -----
-    sprite.add("squid1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        29, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 30 -----
-    sprite.add("cheep0");
-    delay.add(120);
-    sprite.add("cheep1");
-    delay.add(120);
-    minionBlocks.add(new Block(
-        30, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 31 -----
-    sprite.add("cheep2");
-    delay.add(110);
-    sprite.add("cheep3");
-    delay.add(110);
-    minionBlocks.add(new Block(
-        31, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 32 -----
-    sprite.add("upfire");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        32, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 33 -----
-    sprite.add("vine_top");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        33, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 34 -----
-    sprite.add("vine");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        34, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 35 -----
-    sprite.add("vine1_top");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        35, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 36 -----
-    sprite.add("vine1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        36, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 37 -----
-    sprite.add("spring_0");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        37, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 38 -----
-    sprite.add("spring_1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        38, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 39 -----
-    sprite.add("spring_2");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        39, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 40 -----
-    sprite.add("spring1_0");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        40, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 41 -----
-    sprite.add("spring1_1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        41, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 42 -----
-    sprite.add("spring1_2");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        42, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 43 -----
-    sprite.add("hammerbro_0");
-    delay.add(175);
-    sprite.add("hammerbro_1");
-    delay.add(175);
-    minionBlocks.add(new Block(
-        43, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 44 -----
-    sprite.add("hammerbro_2");
-    delay.add(155);
-    sprite.add("hammerbro_3");
-    delay.add(155);
-    minionBlocks.add(new Block(
-        44, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 45 -----
-    sprite.add("hammerbro1_0");
-    delay.add(175);
-    sprite.add("hammerbro1_1");
-    delay.add(175);
-    minionBlocks.add(new Block(
-        45, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 46 -----
-    sprite.add("hammerbro1_2");
-    delay.add(155);
-    sprite.add("hammerbro1_3");
-    delay.add(155);
-    minionBlocks.add(new Block(
-        46, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 47 -----
-    sprite.add("hammer_0");
-    delay.add(95);
-    sprite.add("hammer_1");
-    delay.add(95);
-    sprite.add("hammer_2");
-    delay.add(95);
-    sprite.add("hammer_3");
-    delay.add(95);
-    minionBlocks.add(new Block(
-        47, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 48 -----
-    sprite.add("hammer1_0");
-    delay.add(95);
-    sprite.add("hammer1_1");
-    delay.add(95);
-    sprite.add("hammer1_2");
-    delay.add(95);
-    sprite.add("hammer1_3");
-    delay.add(95);
-    minionBlocks.add(new Block(
-        48, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 49 -----
-    sprite.add("lakito_0");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        49, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 50 -----
-    sprite.add("lakito_1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        50, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 51 -----
-    sprite.add("spikey0_0");
-    delay.add(135);
-    sprite.add("spikey0_1");
-    delay.add(135);
-    minionBlocks.add(new Block(
-        51, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 52 -----
-    sprite.add("spikey1_0");
-    delay.add(75);
-    sprite.add("spikey1_1");
-    delay.add(75);
-    minionBlocks.add(new Block(
-        52, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 53 -----
-    sprite.add("beetle_0");
-    delay.add(155);
-    sprite.add("beetle_1");
-    delay.add(155);
-    minionBlocks.add(new Block(
-        53, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 54 -----
-    sprite.add("beetle_2");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        54, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 55 -----
-    sprite.add("beetle1_0");
-    delay.add(155);
-    sprite.add("beetle1_1");
-    delay.add(155);
-    minionBlocks.add(new Block(
-        55, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 56 -----
-    sprite.add("beetle1_2");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        56, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 57 -----
-    sprite.add("beetle2_0");
-    delay.add(155);
-    sprite.add("beetle2_1");
-    delay.add(155);
-    minionBlocks.add(new Block(
-        57, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 58 -----
-    sprite.add("beetle2_2");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        58, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 59 -----
-    sprite.add("bulletbill");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        59, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 60 -----
-    sprite.add("bulletbill1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        60, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 61 -----
-    sprite.add("hammer1_0");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        61, new Sprite(renderer, sprite, delay, false), true, false, true, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 62 -----
-    sprite.add("fireball_0");
-    delay.add(155);
-    sprite.add("fireball_1");
-    delay.add(155);
-    sprite.add("fireball_2");
-    delay.add(155);
-    sprite.add("fireball_3");
-    delay.add(155);
-    minionBlocks.add(new Block(
-        62, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 63 -----
-    sprite.add("firework0");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        63, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 64 -----
-    sprite.add("firework1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        64, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
-    // ----- 65 -----
-    sprite.add("firework1");
-    delay.add(0);
-    minionBlocks.add(new Block(
-        65, new Sprite(renderer, sprite, delay, false), true, false, false, true));
-    sprite.clear();
-    delay.clear();
+    static const std::vector<BlockDef> minionDefs = {
+        {0, {{"goombas_0", 200}, {"goombas_1", 200}}, Collision | Use | Visible},
+        {1, {{"goombas_ded", 0}}, Collision | Use | Visible},
+        {2, {{"mushroom", 0}}, Collision | Use | Visible},
+        {3, {{"mushroom_1up", 0}}, Collision | Use | Visible},
+        {4, {{"koopa_0", 200}, {"koopa_1", 200}}, Collision | Use | Visible},
+        {5, {{"koopa_ded", 0}}, Collision | Use | Visible},
+        {6,
+         {{"flower0", 50}, {"flower1", 50}, {"flower2", 50}, {"flower3", 50}},
+         Collision | Use | Visible},
+        {7, {{"koopa_2", 200}, {"koopa_3", 200}}, Collision | Use | Visible},
+        {8, {{"goombas1_0", 200}, {"goombas1_1", 200}}, Collision | Use | Visible},
+        {9, {{"goombas1_ded", 0}}, Collision | Use | Visible},
+        {10, {{"goombas2_0", 200}, {"goombas2_1", 200}}, Collision | Use | Visible},
+        {11, {{"goombas2_ded", 0}}, Collision | Use | Visible},
+        {12, {{"koopa1_0", 200}, {"koopa1_1", 200}}, Collision | Use | Visible},
+        {13, {{"koopa1_ded", 0}}, Collision | Use | Visible},
+        {14, {{"koopa1_2", 200}, {"koopa1_3", 200}}, Collision | Use | Visible},
+        {15, {{"koopa2_0", 200}, {"koopa2_1", 200}}, Collision | Use | Visible},
+        {16, {{"koopa2_ded", 0}}, Collision | Use | Visible},
+        {17, {{"koopa2_2", 200}, {"koopa2_3", 200}}, Collision | Use | Visible},
+        {18, {{"plant_0", 125}, {"plant_1", 125}}, Collision | Use | Visible},
+        {19, {{"plant1_0", 125}, {"plant1_1", 125}}, Collision | Use | Visible},
+        {20, {{"bowser0", 285}, {"bowser1", 285}}, Collision | Use | Visible},
+        {21, {{"bowser2", 285}, {"bowser3", 285}}, Collision | Use | Visible},
+        {22, {{"fire_0", 35}, {"fire_1", 35}}, Collision | Visible},
+        {23,
+         {{"fireball_0", 75},
+          {"fireball_1", 75},
+          {"fireball_2", 75},
+          {"fireball_3", 75}},
+         Collision | Visible},
+        {24,
+         {{"star_0", 75}, {"star_1", 75}, {"star_2", 75}, {"star_3", 75}},
+         Collision | Visible},
+        {25, {{"mushroom1_1up", 0}}, Collision | Use | Visible},
+        {26, {{"toad", 0}}, Visible},
+        {27, {{"peach", 0}}, Visible},
+        {28, {{"squid0", 0}}, Collision | Use | Visible},
+        {29, {{"squid1", 0}}, Collision | Use | Visible},
+        {30, {{"cheep0", 120}, {"cheep1", 120}}, Collision | Use | Visible},
+        {31, {{"cheep2", 110}, {"cheep3", 110}}, Collision | Use | Visible},
+        {32, {{"upfire", 0}}, Collision | Use | Visible},
+        {33, {{"vine_top", 0}}, Collision | Use | Visible},
+        {34, {{"vine", 0}}, Collision | Use | Visible},
+        {35, {{"vine1_top", 0}}, Collision | Use | Visible},
+        {36, {{"vine1", 0}}, Collision | Use | Visible},
+        {37, {{"spring_0", 0}}, Collision | Use | Visible},
+        {38, {{"spring_1", 0}}, Collision | Use | Visible},
+        {39, {{"spring_2", 0}}, Collision | Use | Visible},
+        {40, {{"spring1_0", 0}}, Collision | Use | Visible},
+        {41, {{"spring1_1", 0}}, Collision | Use | Visible},
+        {42, {{"spring1_2", 0}}, Collision | Use | Visible},
+        {43,
+         {{"hammerbro_0", 175}, {"hammerbro_1", 175}},
+         Collision | Use | Visible},
+        {44,
+         {{"hammerbro_2", 155}, {"hammerbro_3", 155}},
+         Collision | Use | Visible},
+        {45,
+         {{"hammerbro1_0", 175}, {"hammerbro1_1", 175}},
+         Collision | Use | Visible},
+        {46,
+         {{"hammerbro1_2", 155}, {"hammerbro1_3", 155}},
+         Collision | Use | Visible},
+        {47,
+         {{"hammer_0", 95}, {"hammer_1", 95}, {"hammer_2", 95}, {"hammer_3", 95}},
+         Collision | Use | Visible},
+        {48,
+         {{"hammer1_0", 95},
+          {"hammer1_1", 95},
+          {"hammer1_2", 95},
+          {"hammer1_3", 95}},
+         Collision | Use | Visible},
+        {49, {{"lakito_0", 0}}, Collision | Use | Visible},
+        {50, {{"lakito_1", 0}}, Collision | Use | Visible},
+        {51, {{"spikey0_0", 135}, {"spikey0_1", 135}}, Collision | Use | Visible},
+        {52, {{"spikey1_0", 75}, {"spikey1_1", 75}}, Collision | Use | Visible},
+        {53, {{"beetle_0", 155}, {"beetle_1", 155}}, Collision | Use | Visible},
+        {54, {{"beetle_2", 0}}, Collision | Use | Visible},
+        {55, {{"beetle1_0", 155}, {"beetle1_1", 155}}, Collision | Use | Visible},
+        {56, {{"beetle1_2", 0}}, Collision | Use | Visible},
+        {57, {{"beetle2_0", 155}, {"beetle2_1", 155}}, Collision | Use | Visible},
+        {58, {{"beetle2_2", 0}}, Collision | Use | Visible},
+        {59, {{"bulletbill", 0}}, Collision | Use | Visible},
+        {60, {{"bulletbill1", 0}}, Collision | Use | Visible},
+        {61, {{"hammer1_0", 0}}, Collision | Use | Visible},
+        {62,
+         {{"fireball_0", 155},
+          {"fireball_1", 155},
+          {"fireball_2", 155},
+          {"fireball_3", 155}},
+         Collision | Visible},
+        {63, {{"firework0", 0}}, Collision | Visible},
+        {64, {{"firework1", 0}}, Collision | Visible},
+        {65, {{"firework1", 0}}, Collision | Visible},
+    };
+
+    auto buildBlocks =
+        [&renderer](EA::OwnedVector<Block>& dst, const std::vector<BlockDef>& defs)
+    {
+        EA::Vector<std::string> sprite;
+        EA::Vector<unsigned int> delay;
+        for (const auto& def: defs)
+        {
+            sprite.clear();
+            delay.clear();
+            for (const auto& frame: def.frames)
+            {
+                sprite.add(frame.sprite);
+                delay.add(frame.delay);
+            }
+            dst.add(new Block(
+                def.id, new Sprite(renderer, sprite, delay, false), def.flags));
+        }
+    };
+
+    buildBlocks(block, blockDefs);
+    buildBlocks(minionBlocks, minionDefs);
 
     blockSize = block.size();
     minionSize = minionBlocks.size();

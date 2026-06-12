@@ -2,19 +2,14 @@
 
 Block::Block() {}
 
-Block::Block(int blockIDToUse,
-             Sprite* spriteToUse,
-             bool collisionToUse,
-             bool deathToUse,
-             bool useToUse,
-             bool visibleToUse)
+Block::Block(int blockIDToUse, Sprite* spriteToUse, BlockFlags flagsToUse)
 {
     blockID = blockIDToUse;
     sprite = spriteToUse;
-    collision = collisionToUse;
-    death = deathToUse;
-    use = useToUse;
-    visible = visibleToUse;
+    collision = hasFlag(flagsToUse, BlockFlags::Collision);
+    death = hasFlag(flagsToUse, BlockFlags::Death);
+    use = hasFlag(flagsToUse, BlockFlags::Use);
+    visible = hasFlag(flagsToUse, BlockFlags::Visible);
 }
 
 void Block::draw(Renderer& renderer, int offsetX, int offsetY)
