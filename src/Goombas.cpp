@@ -42,7 +42,7 @@ void Goombas::stomped()
     {
         minionState = 1;
         blockID = CCore::getMap().getThemedBlockID(1, 9, 11);
-        deadTime = GameTime::ticks();
+        deadTime = (int) GameTime::ticks();
         rewardStomp(100, false);
     }
 }
@@ -53,7 +53,7 @@ void Goombas::setMinionState(int minionStateToUse)
 
     if (minionState == 1)
     {
-        deadTime = GameTime::ticks();
+        deadTime = (int) GameTime::ticks();
     }
 
     Minion::setMinionState(minionStateToUse);

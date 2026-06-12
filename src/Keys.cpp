@@ -4,7 +4,7 @@ std::string GameKey::toString(int key)
 {
     if ((key >= 97 && key <= 122) || (key >= 48 && key <= 57))
     {
-        return std::string(1, '0' + (key - 32) - 48);
+        return std::string(1, (char) ('0' + (key - 32) - 48));
     }
 
     switch (key)

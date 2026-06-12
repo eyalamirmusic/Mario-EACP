@@ -27,7 +27,7 @@ void Plant::update()
         CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
             >= pos.x - 48
         && CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
-               <= pos.x + hitBoxX + 48;
+               <= pos.x + (float)hitBoxX + 48;
 
     if (wait)
     {
@@ -87,7 +87,7 @@ void Plant::draw(Renderer& renderer, CIMG* img)
             CCore::getMap()
                 .getBlock(CCore::getMap().getMapBlock(X + j, Y - i)->getBlockID())
                 ->draw(renderer,
-                       (int) ((X + j) * Grid::TileSize + CCore::getMap().getPos().x),
+                       (int) ((float)(X + j) * Grid::TileSize + CCore::getMap().getPos().x),
                        Game::getGameState().gameHeight - Grid::TileSize * (Y - i) - Grid::HalfTile);
         }
     }
@@ -114,11 +114,11 @@ void Plant::lockMinion()
 {
     if (moveDirection)
     {
-        pos.y += 50 - length;
+        pos.y += (float)(50 - length);
     }
     else
     {
-        pos.y += length;
+        pos.y += (float)length;
     }
     moveDirection = true;
     length = 50;

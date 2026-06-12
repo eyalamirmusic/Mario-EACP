@@ -31,7 +31,7 @@ void Lakito::update()
     }
     else
     {
-        if (pos.x > maxXPos)
+        if (pos.x > (float)maxXPos)
         {
             end = true;
         }
@@ -40,7 +40,7 @@ void Lakito::update()
         {
             pos.x -= 1;
 
-            if (pos.x < -hitBoxX)
+            if (pos.x < (float)-hitBoxX)
             {
                 minionState = -1;
             }
@@ -54,15 +54,15 @@ void Lakito::update()
         }
 
         if (pos.x <= CCore::getMap().getPlayerCenterX()
-                         + Grid::TileSize * CCore::getMap().getPlayer().getMoveSpeed()
+                         + (float)(Grid::TileSize * CCore::getMap().getPlayer().getMoveSpeed())
             && CCore::getMap().getPlayer().getMove()
             && CCore::getMap().getPlayer().getMoveDirection())
         {
             moveSpeed =
                 CCore::getMap().getPlayer().getMoveSpeed()
                 + (pos.x < CCore::getMap().getPlayerCenterX()
-                               + Grid::TileSize * CCore::getMap().getPlayer().getMoveSpeed());
-            pos.x += moveSpeed;
+                               + (float)(Grid::TileSize * CCore::getMap().getPlayer().getMoveSpeed()));
+            pos.x += (float)moveSpeed;
             followPlayer = true;
             moveDirection = true;
         }
@@ -72,7 +72,7 @@ void Lakito::update()
             {
                 if (moveSpeed > 0)
                 {
-                    pos.x += moveSpeed;
+                    pos.x += (float)moveSpeed;
                     --moveSpeed;
                 }
                 else

@@ -95,7 +95,7 @@ void Text::drawWS(Renderer& renderer,
 
 int Text::getTextWidth(std::string text, int fontSizeToUse)
 {
-    int output = text.size() * fontSizeToUse;
+    int output = (int) (text.size() * fontSizeToUse);
     nextExtraLeft = 0;
 
     for (char c: text)

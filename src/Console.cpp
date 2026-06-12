@@ -33,7 +33,7 @@ void Console::print(std::string text)
     {
         if (c >= 97 && c < 123)
         {
-            nPrint += c - 32;
+            nPrint += (char) (c - 32);
         }
         else
         {

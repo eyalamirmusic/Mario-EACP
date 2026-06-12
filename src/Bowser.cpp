@@ -32,7 +32,7 @@ void Bowser::update()
 {
     moveDirection =
         CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
-        < pos.x + hitBoxX;
+        < pos.x + (float)hitBoxX;
 
     if (!CCore::getMap().getInEvent())
     {
@@ -110,7 +110,7 @@ void Bowser::update()
                     nextHammerFrameID = 8;
                     --numOfHammers;
                     CCore::getMap().addHammer(
-                        {(int) (pos.x + hitBoxX / 4), (int) (pos.y - 18)},
+                        {(int) (pos.x + (float)(hitBoxX / 4)), (int) (pos.y - 18)},
                         !moveDirection);
                 }
                 else

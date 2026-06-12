@@ -45,7 +45,7 @@ void Spikey::landed()
     if (blockID == 52)
     {
         blockID = 51;
-        moveDirection = pos.x + hitBoxX / 2 > CCore::getMap().getPlayerCenterX();
+        moveDirection = pos.x + (float)(hitBoxX / 2) > CCore::getMap().getPlayerCenterX();
         moveSpeed = 1;
     }
 }

@@ -37,7 +37,7 @@ void Platform::update()
     switch (type)
     {
         case PlatformType::MovesBottom:
-            if (pos.y > yEnd)
+            if (pos.y > (float)yEnd)
             {
                 pos.y = (float) yStart;
             }
@@ -47,7 +47,7 @@ void Platform::update()
             }
             break;
         case PlatformType::MovesTop:
-            if (pos.y < yStart)
+            if (pos.y < (float)yStart)
             {
                 pos.y = (float) yEnd;
             }
@@ -59,11 +59,11 @@ void Platform::update()
         case PlatformType::MovesTopAndBottom: // -- TOP & BOT
             if (direction)
             {
-                if (pos.y < yStart)
+                if (pos.y < (float)yStart)
                 {
                     direction = false;
                 }
-                else if (pos.y < yStart + Grid::TileSize)
+                else if (pos.y < (float)yStart + Grid::TileSize)
                 {
                     pos.y -= 1;
                 }
@@ -74,11 +74,11 @@ void Platform::update()
             }
             else
             {
-                if (pos.y > yEnd)
+                if (pos.y > (float)yEnd)
                 {
                     direction = true;
                 }
-                else if (pos.y > yEnd - Grid::TileSize)
+                else if (pos.y > (float)yEnd - Grid::TileSize)
                 {
                     pos.y += 1;
                 }
@@ -91,11 +91,11 @@ void Platform::update()
         case PlatformType::MovesLeftRight: // -- LEFT & RIGHT
             if (direction)
             {
-                if (pos.x > xEnd)
+                if (pos.x > (float)xEnd)
                 {
                     direction = false;
                 }
-                else if (pos.x < xStart + Grid::HalfTile || pos.x + Grid::HalfTile > xEnd)
+                else if (pos.x < (float)xStart + Grid::HalfTile || pos.x + Grid::HalfTile > (float)xEnd)
                 {
                     pos.x += 0.5f;
                 }
@@ -106,11 +106,11 @@ void Platform::update()
             }
             else
             {
-                if (pos.x < xStart)
+                if (pos.x < (float)xStart)
                 {
                     direction = true;
                 }
-                else if (pos.x - Grid::HalfTile < xStart || pos.x + Grid::HalfTile > xEnd)
+                else if (pos.x - Grid::HalfTile < (float)xStart || pos.x + Grid::HalfTile > (float)xEnd)
                 {
                     pos.x -= 0.5f;
                 }
@@ -121,7 +121,7 @@ void Platform::update()
             }
             break;
         case PlatformType::Bonus:
-            if (pos.x > xEnd)
+            if (pos.x > (float)xEnd)
             {
                 size = 0;
             }
@@ -131,7 +131,7 @@ void Platform::update()
             }
             break;
         case PlatformType::FallingSeesaw:
-            if (pos.y < Game::getGameState().gameHeight + Grid::TileSize)
+            if (pos.y < (float)Game::getGameState().gameHeight + Grid::TileSize)
             {
                 pos.y += 4;
             }
@@ -175,7 +175,7 @@ float Platform::getMoveX()
         case PlatformType::MovesLeftRight:
             if (direction)
             {
-                if (pos.x < xStart + Grid::HalfTile || pos.x + Grid::HalfTile > xEnd)
+                if (pos.x < (float)xStart + Grid::HalfTile || pos.x + Grid::HalfTile > (float)xEnd)
                 {
                     return 0.5f;
                 }
@@ -186,7 +186,7 @@ float Platform::getMoveX()
             }
             else
             {
-                if (pos.x - Grid::HalfTile < xStart || pos.x + Grid::HalfTile > xEnd)
+                if (pos.x - Grid::HalfTile < (float)xStart || pos.x + Grid::HalfTile > (float)xEnd)
                 {
                     return -0.5f;
                 }
@@ -216,7 +216,7 @@ int Platform::getMoveY()
         case PlatformType::MovesTopAndBottom:
             if (direction)
             {
-                if (pos.y < yStart + Grid::TileSize)
+                if (pos.y < (float)yStart + Grid::TileSize)
                 {
                     return -1;
                 }
@@ -227,7 +227,7 @@ int Platform::getMoveY()
             }
             else
             {
-                if (pos.y > yEnd - Grid::TileSize)
+                if (pos.y > (float)yEnd - Grid::TileSize)
                 {
                     return 1;
                 }
@@ -260,7 +260,7 @@ void Platform::moveY()
             pos.y += 2;
             xStart = (int) pos.y;
             CCore::getMap().getPlatform(seesawPlatformID)->moveYReverse();
-            if (pos.y < yEnd)
+            if (pos.y < (float)yEnd)
             {
                 type = PlatformType::FallingSeesaw;
                 CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(PlatformType::FallingSeesaw);
@@ -278,7 +278,7 @@ void Platform::moveYReverse()
         case PlatformType::Seesaw:
             pos.y -= 2;
             xStart = (int) pos.y;
-            if (pos.y < yEnd)
+            if (pos.y < (float)yEnd)
             {
                 type = PlatformType::FallingSeesaw;
                 CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(PlatformType::FallingSeesaw);

@@ -38,10 +38,10 @@ void CheepSpawner::spawnCheep()
     auto& state = Game::getGameState();
     if (CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x > pos.x
         && CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
-               < xEnd)
+               < (float)xEnd)
     {
         CCore::getMap().addCheep({(int) (-CCore::getMap().getPos().x + 64
-                                         + rand() % (state.gameWidth - 128)),
+                                         + (float)(rand() % (state.gameWidth - 128))),
                                   state.gameHeight - 4},
                                  2,
                                  2 + rand() % Grid::TileSize,

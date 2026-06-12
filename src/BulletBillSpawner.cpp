@@ -28,8 +28,8 @@ void BulletBillSpawner::update()
         if (minionState == 0)
         {
             if (pos.x > -CCore::getMap().getPos().x - 64
-                && pos.x < -CCore::getMap().getPos().x + state.gameWidth + 64
-                               + hitBoxX)
+                && pos.x < -CCore::getMap().getPos().x + (float)state.gameWidth + 64
+                               + (float)hitBoxX)
             {
                 if (!(CCore::getMap().getPlayerCenterX() > pos.x - 96
                       && CCore::getMap().getPlayerCenterX() < pos.x + 96))
@@ -43,7 +43,7 @@ void BulletBillSpawner::update()
         else
         {
             CCore::getMap().addBulletBill(
-                {(int) (-CCore::getMap().getPos().x + state.gameWidth + hitBoxX * 2),
+                {(int) (-CCore::getMap().getPos().x + (float)state.gameWidth + (float)hitBoxX * 2),
                  (int) pos.y - rand() % 9 * Grid::TileSize - Grid::HalfTile},
                 true,
                 minionState);

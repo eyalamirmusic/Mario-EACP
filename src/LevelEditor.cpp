@@ -68,8 +68,8 @@ void LevelEditor::editMap()
     {
         CCore::getMap()
             .getMapBlock(
-                (int) (((-CCore::getMap().getPos().x + CCore::mouseX)
-                        - (int) ((-CCore::getMap().getPos().x + CCore::mouseX)) % Grid::TileSize)
+                (int) (((-CCore::getMap().getPos().x + (float)CCore::mouseX)
+                        - (float)((int) ((-CCore::getMap().getPos().x + (float)CCore::mouseX)) % Grid::TileSize))
                        / Grid::TileSize),
                 (Game::getGameState().gameHeight - CCore::mouseY + Grid::HalfTile) / Grid::TileSize)
             ->setBlockID(currentBlockID);

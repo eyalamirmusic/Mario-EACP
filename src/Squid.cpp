@@ -56,7 +56,7 @@ void Squid::update()
                 changeBlockID();
             pos.x += moveDirection ? 2 : -2;
 
-            if (pos.y > Game::getGameState().gameHeight - 12 * Grid::TileSize - 4)
+            if (pos.y > (float)Game::getGameState().gameHeight - 12 * Grid::TileSize - 4)
             {
                 pos.y -= 2;
             }

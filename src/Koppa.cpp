@@ -102,7 +102,7 @@ void Koppa::minionPhysics()
 
                 jumpState = JumpState::Falling;
 
-                if (pos.y >= Game::getGameState().gameHeight)
+                if (pos.y >= (float)Game::getGameState().gameHeight)
                 {
                     minionState = -1;
                 }
@@ -192,15 +192,15 @@ void Koppa::updateXPos()
         if (minionState == 1 && blockID != 4 && ledgeAhead)
         {
             moveDirection = !moveDirection;
-            pos.x -= dir * moveSpeed;
+            pos.x -= (float)(dir * moveSpeed);
         }
         else
         {
-            pos.x += dir * moveSpeed;
+            pos.x += (float)(dir * moveSpeed);
         }
     }
 
-    if (pos.x < -hitBoxX)
+    if (pos.x < (float)-hitBoxX)
     {
         minionState = -1;
     }
@@ -257,7 +257,7 @@ void Koppa::setMinionState(int minionStateToUse)
 
     if (minionState == 3)
     {
-        deadTime = GameTime::ticks();
+        deadTime = (int) GameTime::ticks();
     }
 
     Minion::setMinionState(minionStateToUse);

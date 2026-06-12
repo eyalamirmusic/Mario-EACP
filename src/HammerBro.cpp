@@ -28,7 +28,7 @@ void HammerBro::update()
 {
     if (minionState != -2)
     {
-        moveDirection = !(CCore::getMap().getPlayerCenterX() > pos.x + hitBoxX / 2);
+        moveDirection = !(CCore::getMap().getPlayerCenterX() > pos.x + (float)(hitBoxX / 2));
 
         if (moveDistance > 0)
         {
@@ -91,7 +91,7 @@ void HammerBro::update()
             jumpDistance = 16;
             nextJumpFrameID = rand() % 295 + 215;
             jumpState = JumpState::Rising;
-            if (pos.y + hitBoxY < Game::getGameState().gameHeight - Grid::HalfTile - 4 * Grid::TileSize)
+            if (pos.y + (float)hitBoxY < (float)Game::getGameState().gameHeight - Grid::HalfTile - 4 * Grid::TileSize)
             {
                 newY = rand() % 3 == 0;
             }
@@ -119,7 +119,7 @@ void HammerBro::update()
         {
             nextHammerFrameID = rand() % 95 + 95;
             CCore::getMap().addHammer(
-                {(int) (pos.x + hitBoxX / 2), (int) (pos.y - 18)}, !moveDirection);
+                {(int) (pos.x + (float)(hitBoxX / 2)), (int) (pos.y - 18)}, !moveDirection);
             if (hammerID < 2 - rand() % 2)
             {
                 ++hammerID;

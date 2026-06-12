@@ -146,7 +146,7 @@ void Map::updateMinions()
                     continue;
                 }
 
-                if (floor(minion[i][j]->pos.x / 160) != i)
+                if (floor(minion[i][j]->pos.x / 160) != (float)i)
                 {
                     minion[(int) floor((int) minion[i][j]->pos.x / 160)].add(
                         std::move(minion[i][j]));
@@ -246,7 +246,7 @@ void Map::updateMinionsCollisions()
     if (!inEvent && !player->getInLevelAnimation())
     {
         // ----- COLLISION WITH PLAYER
-        int playerListID = getListID(player->getPos().x - (int) pos.x);
+        int playerListID = getListID((int) (player->getPos().x - (float)(int) pos.x));
 
         for (int i = playerListID - (playerListID > 0 ? 1 : 0), size = i + 2;
              i < size;
@@ -502,25 +502,25 @@ void Map::drawLines(Renderer& renderer)
 
 void Map::moveMap(int nX, int)
 {
-    if (pos.x + nX > 0)
+    if (pos.x + (float)nX > 0)
     {
-        player->updateXPos((int) (nX - pos.x));
+        player->updateXPos((int) ((float)nX - pos.x));
         pos.x = 0;
     }
     else
     {
-        pos.x += nX;
+        pos.x += (float)nX;
     }
 }
 
 int Map::getStartBlock()
 {
-    return (int) (-pos.x - (-(int) pos.x) % Grid::TileSize) / Grid::TileSize;
+    return (int) (-pos.x - (float)((-(int) pos.x) % Grid::TileSize)) / Grid::TileSize;
 }
 
 int Map::getEndBlock()
 {
-    return (int) (-pos.x - (-(int) pos.x) % Grid::TileSize + Game::getGameState().gameWidth) / Grid::TileSize
+    return (int) (-pos.x - (float)((-(int) pos.x) % Grid::TileSize) + (float)Game::getGameState().gameWidth) / Grid::TileSize
            + 2;
 }
 
@@ -819,7 +819,7 @@ void Map::addBulletBillSpawner(PointF posToUse, int minionState)
     addMinion(
         (int) (posToUse.x * Grid::TileSize),
         new BulletBillSpawner(
-            {posToUse.x * Grid::TileSize, Game::getGameState().gameHeight - posToUse.y * Grid::TileSize},
+            {posToUse.x * Grid::TileSize, (float)Game::getGameState().gameHeight - posToUse.y * Grid::TileSize},
             minionState));
 }
 
@@ -3848,8 +3848,8 @@ void Map::checkSpawnPoint()
     {
         for (int i = spawnPointID + 1; i < getNumOfSpawnPoints(); i++)
         {
-            if (getSpawnPointXPos(i) > player->getPos().x - pos.x
-                && getSpawnPointXPos(i) < player->getPos().x - pos.x + 128)
+            if ((float)getSpawnPointXPos(i) > player->getPos().x - pos.x
+                && (float)getSpawnPointXPos(i) < player->getPos().x - pos.x + 128)
             {
                 spawnPointID = i;
             }
@@ -5585,7 +5585,7 @@ void Map::loadLVL_2_1()
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               286 * 32.0f + Grid::HalfTile,
-                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
+                              (float)state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 
     // -- BONUS END
@@ -6215,7 +6215,7 @@ void Map::loadLVL_3_1()
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               286 * 32.0f + Grid::HalfTile,
-                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
+                              (float)state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 
     // -- END
@@ -7786,7 +7786,7 @@ void Map::loadLVL_5_2()
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               341 * 32.0f + Grid::HalfTile,
-                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
+                              (float)state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 }
 
@@ -8474,7 +8474,7 @@ void Map::loadLVL_6_2()
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               406 * 32.0f + Grid::HalfTile,
-                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
+                              (float)state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 
     // -- END
@@ -10313,19 +10313,19 @@ void Map::endUse()
 
     event->eventTypeID = Event::eventType::eEnd;
 
-    if (player->getPos().y < state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize)
+    if (player->getPos().y < (float)state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize)
     {
         flag->points = 5000;
     }
-    else if (player->getPos().y < state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize)
+    else if (player->getPos().y < (float)state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize)
     {
         flag->points = 2000;
     }
-    else if (player->getPos().y < state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize)
+    else if (player->getPos().y < (float)state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize)
     {
         flag->points = 500;
     }
-    else if (player->getPos().y < state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize)
+    else if (player->getPos().y < (float)state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize)
     {
         flag->points = 200;
     }
@@ -10338,12 +10338,12 @@ void Map::endUse()
     event->oldLength.add(player->getHitBoxX());
 
     event->oldDir.add(Event::animationType::eENDBOT1);
-    event->oldLength.add((state.gameHeight - Grid::HalfTile - Grid::TileSize * 2) - player->getPos().y
-                         - player->getHitBoxY() - 2);
+    event->oldLength.add((int) ((float)(state.gameHeight - Grid::HalfTile - Grid::TileSize * 2)
+                            - player->getPos().y - (float)player->getHitBoxY() - 2));
 
     event->oldDir.add(Event::animationType::eENDBOT2);
-    event->oldLength.add((state.gameHeight - Grid::HalfTile - Grid::TileSize * 2) - player->getPos().y
-                         - player->getHitBoxY() - 2);
+    event->oldLength.add((int) ((float)(state.gameHeight - Grid::HalfTile - Grid::TileSize * 2)
+                            - player->getPos().y - (float)player->getHitBoxY() - 2));
 
     event->oldDir.add(Event::animationType::eRIGHTEND);
     event->oldLength.add(player->getHitBoxX());
@@ -11066,18 +11066,18 @@ void Map::endBoss()
     if (map[getBlockIDX((int) getPlayerCenterX())][6]->getBlockID() == 82)
     {
         event->oldDir.add(Event::animationType::eBOT);
-        event->oldLength.add(state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize
-                             - (player->getPos().y + player->getHitBoxY()));
+        event->oldLength.add((int) ((float)(state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize)
+                                    - (player->getPos().y + (float)player->getHitBoxY())));
     }
     else
     {
         event->oldDir.add(Event::animationType::eBOTRIGHTEND);
-        event->oldLength.add(state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize
-                             - (player->getPos().y + player->getHitBoxY()));
+        event->oldLength.add((int) ((float)(state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize)
+                                    - (player->getPos().y + (float)player->getHitBoxY())));
 
         event->oldDir.add(Event::animationType::eRIGHT);
-        event->oldLength.add(Grid::TileSize - state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize
-                             - (player->getPos().y + player->getHitBoxY()));
+        event->oldLength.add((int) ((float)(Grid::TileSize - state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize)
+                                    - (player->getPos().y + (float)player->getHitBoxY())));
         addOne = true;
     }
 
@@ -11262,8 +11262,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
             event->oldLength.add(64);
 
             event->oldDir.add(Event::animationType::eDEATHBOT);
-            event->oldLength.add(Game::getGameState().gameHeight - player->getPos().y
-                                 + 128);
+            event->oldLength.add((int) ((float)Game::getGameState().gameHeight - player->getPos().y
+                                        + 128));
         }
         else
         {

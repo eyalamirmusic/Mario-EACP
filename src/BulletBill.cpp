@@ -9,8 +9,8 @@ BulletBill::BulletBill(PointF posToUse, bool, int minionStateToUse)
 
     moveDirection = CCore::getMap().getPlayer().getPos().x
                         - CCore::getMap().getPos().x
-                        + CCore::getMap().getPlayer().getHitBoxX() / Grid::TileSize
-                    < pos.x + hitBoxX / Grid::TileSize;
+                        + (float)CCore::getMap().getPlayer().getHitBoxX() / Grid::TileSize
+                    < pos.x + (float)(hitBoxX / Grid::TileSize);
     moveSpeed = 4;
 
     hitBoxY = 30;
@@ -40,9 +40,9 @@ void BulletBill::update()
 {
     if (minionState != -2)
     {
-        pos.x += moveDirection ? -moveSpeed : moveSpeed;
+        pos.x += moveDirection ? (float)-moveSpeed : (float)moveSpeed;
 
-        if (pos.x + hitBoxX < currentJumpDistance || pos.x > maxX)
+        if (pos.x + (float)hitBoxX < currentJumpDistance || pos.x > (float)maxX)
         {
             minionState = -1;
         }
@@ -68,7 +68,7 @@ void BulletBill::draw(Renderer& renderer, CIMG* img)
         CCore::getMap().getBlock(145)->getSprite()->getTexture()->draw(
             renderer,
             (int) (currentJumpSpeed * Grid::TileSize + CCore::getMap().getPos().x),
-            (int) (Game::getGameState().gameHeight - Grid::HalfTile - currentFallingSpeed * Grid::TileSize)
+            (int) ((float)Game::getGameState().gameHeight - Grid::HalfTile - currentFallingSpeed * Grid::TileSize)
                 + Grid::TileSize);
 }
 

@@ -72,7 +72,7 @@ void PlayerFireBall::update()
 
                 jumpState = JumpState::Falling;
 
-                if (pos.y >= Game::getGameState().gameHeight)
+                if (pos.y >= (float)Game::getGameState().gameHeight)
                 {
                     minionState = -1;
                 }

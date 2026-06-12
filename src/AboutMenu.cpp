@@ -61,14 +61,14 @@ void AboutMenu::update()
         else if (rand() % 6 < 4)
         {
             CCore::getMap().addFire(
-                {-CCore::getMap().getPos().x + state.gameWidth + 128,
+                {-CCore::getMap().getPos().x + (float)state.gameWidth + 128,
                  (float) state.gameHeight - 16.0f - (float) (rand() % 16 * Grid::TileSize)},
                 state.gameHeight - Grid::HalfTile - rand() % 16 * Grid::TileSize);
         }
         else if (rand() % 6 < 4)
         {
             CCore::getMap().addBulletBill(
-                {(int) (-CCore::getMap().getPos().x + state.gameWidth + 128),
+                {(int) (-CCore::getMap().getPos().x + (float)state.gameWidth + 128),
                  state.gameHeight - Grid::HalfTile - rand() % 16 * Grid::TileSize},
                 true,
                 1);
@@ -87,8 +87,8 @@ void AboutMenu::update()
     }
 
     if (moveDirection
-        && state.gameWidth - CCore::getMap().getPos().x
-               >= (CCore::getMap().getMapWidth() - 20) * Grid::TileSize)
+        && (float)state.gameWidth - CCore::getMap().getPos().x
+               >= (float)(CCore::getMap().getMapWidth() - 20) * Grid::TileSize)
     {
         moveDirection = !moveDirection;
     }
@@ -98,7 +98,7 @@ void AboutMenu::update()
     }
 
     CCore::getMap().setPos(
-        {CCore::getMap().getPos().x + 4 * (moveDirection ? -1 : 1),
+        {CCore::getMap().getPos().x + (float)(4 * (moveDirection ? -1 : 1)),
          CCore::getMap().getPos().y});
 }
 

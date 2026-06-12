@@ -380,7 +380,7 @@ void Player::playerPhysics()
                                     .getPlatform(onPlatformID)
                                     ->getPos()
                                     .y
-                                - getHitBoxY();
+                                - (float)getHitBoxY();
                         resetJump();
                         CCore::getMap().getPlatform(onPlatformID)->turnON();
                     }
@@ -401,7 +401,7 @@ void Player::playerPhysics()
                 }
                 else
                 {
-                    pos.y += CCore::getMap().getPlatform(onPlatformID)->getMoveY();
+                    pos.y += (float)CCore::getMap().getPlatform(onPlatformID)->getMoveY();
                     CCore::getMap().getPlatform(onPlatformID)->moveY();
                     CCore::getMap().setPos(
                         {CCore::getMap().getPos().x
@@ -443,14 +443,14 @@ void Player::playerPhysics()
         {
             CCore::getMap().addBubble(
                 {(int) (pos.x - CCore::getMap().getPos().x
-                        + (moveDirection ? getHitBoxX() - rand() % 8 : rand() % 8)),
+                        + (float)(moveDirection ? getHitBoxX() - rand() % 8 : rand() % 8)),
                  (int) pos.y + 4});
             nextBubbleTime = GameTime::ticks() + rand() % 715;
         }
 
         if (jumpState == JumpState::Rising)
         {
-            if (pos.y > state.gameHeight - 12 * Grid::TileSize - Grid::HalfTile)
+            if (pos.y > (float)state.gameHeight - 12 * Grid::TileSize - Grid::HalfTile)
             {
                 updateYPos(-2);
                 currentJumpDistance += 2;
@@ -775,8 +775,8 @@ void Player::createFireBall()
         {
             CCore::getMap().addPlayerFireBall(
                 {(int) (pos.x - CCore::getMap().getPos().x
-                        + (moveDirection ? getHitBoxX() : -Grid::TileSize)),
-                 (int) (pos.y + getHitBoxY() / 2)},
+                        + (float)(moveDirection ? getHitBoxX() : -Grid::TileSize)),
+                 (int) (pos.y + (float)(getHitBoxY() / 2))},
                 !moveDirection);
             nextFireBallFrameID = 16;
             music.playChunk(Music::eChunk::cFIREBALL);
@@ -851,14 +851,14 @@ void Player::updateXPos(int n)
     if (n > 0)
     {
         if (!CCore::getMap().checkCollisionRightWall(
-                (int) (pos.x - CCore::getMap().getPos().x + n),
+                (int) (pos.x - CCore::getMap().getPos().x + (float)n),
                 (int) pos.y,
                 getHitBoxX(),
                 getHitBoxY(),
                 true)
             && (powerLVL == PowerLevel::Small ? true
                               : (!CCore::getMap().checkCollisionRB(
-                                    (int) (pos.x - CCore::getMap().getPos().x + n),
+                                    (int) (pos.x - CCore::getMap().getPos().x + (float)n),
                                     (int) pos.y,
                                     getHitBoxX(),
                                     getHitBoxY() / 2,
@@ -870,7 +870,7 @@ void Player::updateXPos(int n)
             }
             else
             {
-                pos.x += n;
+                pos.x += (float)n;
             }
         }
         else
@@ -883,26 +883,26 @@ void Player::updateXPos(int n)
     else if (n < 0)
     {
         if (!CCore::getMap().checkCollisionLeftWall(
-                (int) (pos.x - CCore::getMap().getPos().x + n),
+                (int) (pos.x - CCore::getMap().getPos().x + (float)n),
                 (int) pos.y,
                 getHitBoxY(),
                 true)
             && (powerLVL == PowerLevel::Small ? true
                               : (!CCore::getMap().checkCollisionLB(
-                                    (int) (pos.x - CCore::getMap().getPos().x + n),
+                                    (int) (pos.x - CCore::getMap().getPos().x + (float)n),
                                     (int) pos.y,
                                     getHitBoxY() / 2,
                                     true))))
         {
-            if (pos.x <= 192 && CCore::getMap().getPos().x
+            if (pos.x <= 192 && CCore::getMap().getPos().x != 0
                 && CCore::getMap().getMoveMap()
                 && Game::getGameState().canMoveBackward)
             {
                 CCore::getMap().moveMap(-n, 0);
             }
-            else if (pos.x - CCore::getMap().getPos().x + n >= 0 && pos.x >= 0)
+            else if (pos.x - CCore::getMap().getPos().x + (float)n >= 0 && pos.x >= 0)
             {
-                pos.x += n;
+                pos.x += (float)n;
             }
             else if (Game::getGameState().canMoveBackward && pos.x >= 0)
             {
@@ -929,7 +929,7 @@ void Player::updateYPos(int n)
                 getHitBoxY(),
                 true))
         {
-            pos.y += n;
+            pos.y += (float)n;
         }
         else
         {
@@ -961,7 +961,7 @@ void Player::updateYPos(int n)
         }
         else if (!left && !right)
         {
-            pos.y += n;
+            pos.y += (float)n;
         }
         else
         {
@@ -969,7 +969,7 @@ void Player::updateYPos(int n)
             {
                 int leftInset = (int) (pos.x - CCore::getMap().getPos().x) % Grid::TileSize;
                 int rightInset =
-                    (int) (pos.x + getHitBoxX() - CCore::getMap().getPos().x) % Grid::TileSize;
+                    (int) (pos.x + (float)getHitBoxX() - CCore::getMap().getPos().x) % Grid::TileSize;
 
                 if (left != right)
                 {
@@ -978,9 +978,9 @@ void Player::updateYPos(int n)
                     bool hitRight = right;
                     Vector2 t = hitRight
                                     ? getBlockRT(pos.x - CCore::getMap().getPos().x,
-                                                 pos.y + n)
+                                                 pos.y + (float)n)
                                     : getBlockLT(pos.x - CCore::getMap().getPos().x,
-                                                 pos.y + n);
+                                                 pos.y + (float)n);
 
                     if (!CCore::getMap().getBlockAt(t.x, t.y)->getVisible())
                     {
@@ -1004,9 +1004,9 @@ void Player::updateYPos(int n)
                     // ----- Both corners hit: use the block with more overlap
                     Vector2 t = rightInset > Grid::TileSize - leftInset
                                     ? getBlockRT(pos.x - CCore::getMap().getPos().x,
-                                                 pos.y + n)
+                                                 pos.y + (float)n)
                                     : getBlockLT(pos.x - CCore::getMap().getPos().x,
-                                                 pos.y + n);
+                                                 pos.y + (float)n);
 
                     if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
                     {
@@ -1032,7 +1032,7 @@ void Player::updateYPos(int n)
     }
 
     if (!CCore::getMap().getInEvent()
-        && pos.y - getHitBoxY() > Game::getGameState().gameHeight)
+        && pos.y - (float)getHitBoxY() > (float)Game::getGameState().gameHeight)
     {
         CCore::getMap().playerDeath(false, true);
         pos.y = -80;
@@ -1047,7 +1047,7 @@ void Player::bumpBlock(Vector2 t, int n)
     }
     else
     {
-        pos.y += n;
+        pos.y += (float)n;
     }
 }
 
@@ -1063,9 +1063,9 @@ bool Player::standingOnBlock()
 
 bool Player::checkCollisionBot(int nX, int nY)
 {
-    float baseX = pos.x - CCore::getMap().getPos().x + nX;
+    float baseX = pos.x - CCore::getMap().getPos().x + (float)nX;
 
-    for (Vector2 t: {getBlockLB(baseX, pos.y + nY), getBlockRB(baseX, pos.y + nY)})
+    for (Vector2 t: {getBlockLB(baseX, pos.y + (float)nY), getBlockRB(baseX, pos.y + (float)nY)})
     {
         if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
         {
@@ -1078,7 +1078,7 @@ bool Player::checkCollisionBot(int nX, int nY)
 
 bool Player::checkCollisionCenter(int nX, int nY)
 {
-    float baseX = pos.x - CCore::getMap().getPos().x + nX;
+    float baseX = pos.x - CCore::getMap().getPos().x + (float)nX;
 
     auto probe = [&](float nYPos)
     {
@@ -1093,12 +1093,12 @@ bool Player::checkCollisionCenter(int nX, int nY)
 
     if (powerLVL == PowerLevel::Small)
     {
-        probe(pos.y + nY);
+        probe(pos.y + (float)nY);
     }
     else
     {
-        probe(pos.y + nY + Grid::HalfTile);
-        probe(pos.y + nY - Grid::HalfTile);
+        probe(pos.y + (float)nY + Grid::HalfTile);
+        probe(pos.y + (float)nY - Grid::HalfTile);
     }
 
     return true;

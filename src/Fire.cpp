@@ -21,16 +21,16 @@ void Fire::update()
 {
     pos.x -= 2;
 
-    if (pos.x + hitBoxX < 0)
+    if (pos.x + (float)hitBoxX < 0)
     {
         minionState = -1;
     }
 
-    if (toYPos > pos.y)
+    if ((float)toYPos > pos.y)
     {
         ++pos.y;
     }
-    else if (toYPos < pos.y)
+    else if ((float)toYPos < pos.y)
     {
         --pos.y;
     }

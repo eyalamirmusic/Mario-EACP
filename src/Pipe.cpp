@@ -41,13 +41,13 @@ void Pipe::checkUse()
     if (type == PipeType::Vertical || type == PipeType::VerticalToVertical)
     {
         if (CCore::getMap().getPlayer().getSquat()
-            && -(int) CCore::getMap().getPos().x
+            && (float)-(int) CCore::getMap().getPos().x
                        + CCore::getMap().getPlayer().getPos().x
-                   >= lx * Grid::TileSize + 4
-            && -(int) CCore::getMap().getPos().x
+                   >= (float)lx * Grid::TileSize + 4
+            && (float)-(int) CCore::getMap().getPos().x
                        + CCore::getMap().getPlayer().getPos().x
-                       + CCore::getMap().getPlayer().getHitBoxX()
-                   < (rx + 1) * Grid::TileSize - 4)
+                       + (float)CCore::getMap().getPlayer().getHitBoxX()
+                   < (float)(rx + 1) * Grid::TileSize - 4)
         {
             setEvent();
         }
@@ -55,14 +55,14 @@ void Pipe::checkUse()
     else
     {
         if (!CCore::getMap().getPlayer().getSquat()
-            && CCore::getMap().getBlockIDX(
-                   -(int) CCore::getMap().getPos().x
+            && CCore::getMap().getBlockIDX((int) (
+                   (float)-(int) CCore::getMap().getPos().x
                    + CCore::getMap().getPlayer().getPos().x
-                   + CCore::getMap().getPlayer().getHitBoxX() / 2 + 2)
+                   + (float)(CCore::getMap().getPlayer().getHitBoxX() / 2) + 2))
                    == rx - 1
-            && CCore::getMap().getBlockIDY(CCore::getMap().getPlayer().getPos().y
-                                           + CCore::getMap().getPlayer().getHitBoxY()
-                                           + 2)
+            && CCore::getMap().getBlockIDY((int) (CCore::getMap().getPlayer().getPos().y
+                                           + (float)CCore::getMap().getPlayer().getHitBoxY()
+                                           + 2))
                    == ry - 1)
         {
             setEvent();

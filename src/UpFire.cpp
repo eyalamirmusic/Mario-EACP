@@ -55,17 +55,17 @@ void UpFire::update()
         }
         else
         {
-            if (jumpDistance > yJump - Grid::TileSize)
+            if (jumpDistance > (float)yJump - Grid::TileSize)
             {
                 pos.y += 2;
                 jumpDistance -= 2;
             }
-            else if (jumpDistance > yJump - 2 * Grid::TileSize)
+            else if (jumpDistance > (float)yJump - 2 * Grid::TileSize)
             {
                 pos.y += 4;
                 jumpDistance -= 4;
             }
-            else if (jumpDistance > yJump - 4 * Grid::TileSize)
+            else if (jumpDistance > (float)yJump - 4 * Grid::TileSize)
             {
                 pos.y += 5;
                 jumpDistance -= 5;
