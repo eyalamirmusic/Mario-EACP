@@ -15,7 +15,7 @@ public:
     bool getDestroy();
 
 private:
-    int xPos, yPos;
+    Vector2 pos;
 
     bool destoy = false; // -- DELETE BUBBLE
     int blockID = 96;

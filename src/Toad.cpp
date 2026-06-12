@@ -3,8 +3,8 @@
 
 Toad::Toad(int x, int y, bool peach)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
 
     moveSpeed = 0;
     collisionOnlyWithPlayer = true;
@@ -22,8 +22,8 @@ void Toad::minionPhysics() {}
 void Toad::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
-              (int) (xPos + CCore::getMap().getXPos()),
-              (int) yPos,
+              (int) (pos.x + CCore::getMap().getXPos()),
+              (int) pos.y,
               !moveDirection);
 }
 

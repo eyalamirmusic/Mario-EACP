@@ -328,6 +328,9 @@ public:
     float getYPos();
     void setYPos(float yPosToUse);
 
+    PointF getPos() const { return pos; }
+    void setPos(PointF posToUse) { pos = posToUse; }
+
     int getLevelType();
     void setLevelType(int levelTypeToUse);
 
@@ -371,7 +374,7 @@ public:
     void setInEvent(bool inEventToUse);
 
 private:
-    float xPos = 0, yPos = 0;
+    PointF pos;
 
     EA::OwnedVector<Block> block;
     int blockSize; // Size of block

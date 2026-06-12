@@ -3,8 +3,8 @@
 
 Spikey::Spikey(int x, int y)
 {
-    xPos = (float) x;
-    yPos = (float) y + 6;
+    pos.x = (float) x;
+    pos.y = (float) y + 6;
 
     hitBoxX = 32;
     hitBoxY = 26;
@@ -32,11 +32,11 @@ void Spikey::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->draw(renderer, screenX(), (int) yPos - 4, !moveDirection);
+        img->draw(renderer, screenX(), (int) pos.y - 4, !moveDirection);
     }
     else
     {
-        img->drawVert(renderer, screenX(), (int) yPos + 2);
+        img->drawVert(renderer, screenX(), (int) pos.y + 2);
     }
 }
 
@@ -45,7 +45,7 @@ void Spikey::landed()
     if (blockID == 52)
     {
         blockID = 51;
-        moveDirection = xPos + hitBoxX / 2 > CCore::getMap().getPlayerCenterX();
+        moveDirection = pos.x + hitBoxX / 2 > CCore::getMap().getPlayerCenterX();
         moveSpeed = 1;
     }
 }

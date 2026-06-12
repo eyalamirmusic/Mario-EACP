@@ -1,6 +1,7 @@
 #pragma once
 
 #include "header.h"
+#include "Point.h"
 
 class Coin
 {
@@ -14,8 +15,11 @@ public:
     int getYPos();
     bool getDelete();
 
+    Vector2 getPos() const { return pos; }
+    void setPos(Vector2 posToUse) { pos = posToUse; }
+
 private:
-    int xPos, yPos;
+    Vector2 pos;
     int left = 80;
 
     int spriteID = 0;

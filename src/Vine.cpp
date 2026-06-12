@@ -3,8 +3,8 @@
 
 Vine::Vine(int nX, int nY, int minionStateToUse, int blockIDToUse)
 {
-    xPos = (float) nX * 32 + 4;
-    yPos = (float) (Game::getGameState().gameHeight - 16 - nY * 32);
+    pos.x = (float) nX * 32 + 4;
+    pos.y = (float) (Game::getGameState().gameHeight - 16 - nY * 32);
 
     x = nX;
     y = nY;
@@ -31,7 +31,7 @@ void Vine::update()
         {
             jumpDistance += 2;
             hitBoxY += 2;
-            yPos -= 2;
+            pos.y -= 2;
         }
     }
     else
@@ -40,7 +40,7 @@ void Vine::update()
         {
             jumpDistance += 2;
             hitBoxY += 2;
-            yPos -= 2;
+            pos.y -= 2;
         }
     }
 }
@@ -109,7 +109,7 @@ void Vine::collisionWithPlayer(bool)
         CCore::getMap().getEvent().newMoveMap = true;
         CCore::getMap().getEvent().newUnderWater = false;
 
-        if (xPos + hitBoxX / 2
+        if (pos.x + hitBoxX / 2
             > CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos())
         {
             CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eRIGHT);

@@ -6,8 +6,8 @@
 
 CheepSpawner::CheepSpawner(int x, int xEndToUse)
 {
-    xPos = (float) x;
-    yPos = 0;
+    pos.x = (float) x;
+    pos.y = 0;
     xEnd = xEndToUse;
 
     collisionOnlyWithPlayer = true;
@@ -36,7 +36,7 @@ void CheepSpawner::minionPhysics() {}
 void CheepSpawner::spawnCheep()
 {
     auto& state = Game::getGameState();
-    if (CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() > xPos
+    if (CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() > pos.x
         && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() < xEnd)
     {
         CCore::getMap().addCheep((int) (-CCore::getMap().getXPos() + 64

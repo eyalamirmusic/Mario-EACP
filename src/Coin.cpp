@@ -9,8 +9,8 @@
 
 Coin::Coin(int xPosToUse, int yPosToUse)
 {
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
 }
 
 void Coin::update()
@@ -18,7 +18,7 @@ void Coin::update()
     if (left > 0)
     {
         left -= 5;
-        yPos = yPos + (top ? -5 : 5);
+        pos.y = pos.y + (top ? -5 : 5);
 
         ++stepID;
         if (stepID > 2)
@@ -45,17 +45,17 @@ void Coin::update()
 void Coin::draw(Renderer& renderer)
 {
     CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->draw(
-        renderer, xPos + (int) CCore::getMap().getXPos(), yPos);
+        renderer, pos.x + (int) CCore::getMap().getXPos(), pos.y);
 }
 
 int Coin::getXPos()
 {
-    return xPos;
+    return pos.x;
 }
 
 int Coin::getYPos()
 {
-    return yPos;
+    return pos.y;
 }
 
 bool Coin::getDelete()

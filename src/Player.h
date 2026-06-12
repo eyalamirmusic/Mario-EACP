@@ -83,6 +83,9 @@ public:
     int getYPos();
     void setYPos(float yPosToUse);
 
+    PointF getPos() const { return pos; }
+    void setPos(PointF posToUse) { pos = posToUse; }
+
     int getPowerLVL();
     void setPowerLVL(int powerLVLToUse);
     void resetPowerLVL();
@@ -128,7 +131,7 @@ private:
 
     EA::OwningPointer<CIMG> marioLVLUP;
 
-    float xPos, yPos;
+    PointF pos;
     int numOfLives = 3;
 
     bool unKillAble = false;

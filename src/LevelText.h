@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Point.h"
 #include <string>
 
 class LevelText
@@ -12,8 +13,11 @@ public:
     std::string getText();
     void setText(std::string textToUse);
 
+    Vector2 getPos() const { return pos; }
+    void setPos(Vector2 posToUse) { pos = posToUse; }
+
 private:
-    int xPos, yPos;
+    Vector2 pos;
 
     std::string text;
 };

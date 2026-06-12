@@ -5,8 +5,8 @@
 
 Squid::Squid(int x, int y)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
 
     hitBoxX = 32;
     blockID = 29;
@@ -29,7 +29,7 @@ void Squid::update()
         {
             if (moveYDistance > 0)
             {
-                yPos += 1;
+                pos.y += 1;
                 moveYDistance -= 1;
                 if (moveYDistance == 0)
                 {
@@ -38,15 +38,15 @@ void Squid::update()
             }
             else
             {
-                if (yPos + 52 > CCore::getMap().getPlayer().getYPos())
+                if (pos.y + 52 > CCore::getMap().getPlayer().getYPos())
                 {
-                    moveDirection = CCore::getMap().getPlayerCenterX() > xPos;
+                    moveDirection = CCore::getMap().getPlayerCenterX() > pos.x;
                     moveXDistance = 96 + rand() % 32;
                     changeBlockID();
                 }
                 else
                 {
-                    yPos += 1;
+                    pos.y += 1;
                 }
             }
         }
@@ -54,11 +54,11 @@ void Squid::update()
         {
             if (moveXDistance == 64)
                 changeBlockID();
-            xPos += moveDirection ? 2 : -2;
+            pos.x += moveDirection ? 2 : -2;
 
-            if (yPos > Game::getGameState().gameHeight - 12 * 32 - 4)
+            if (pos.y > Game::getGameState().gameHeight - 12 * 32 - 4)
             {
-                yPos -= 2;
+                pos.y -= 2;
             }
             moveXDistance -= 2;
             if (moveXDistance <= 0)
@@ -72,7 +72,7 @@ void Squid::update()
 
 void Squid::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), (int) pos.y);
 }
 
 void Squid::minionPhysics() {}

@@ -10,16 +10,16 @@
 
 Points::Points(int xPosToUse, int yPosToUse, std::string textToUse)
 {
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
     text = textToUse;
 }
 
 Points::Points(
     int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse)
 {
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
     text = textToUse;
 
     w = wToUse;
@@ -30,7 +30,7 @@ void Points::update()
 {
     if (yleft > 0)
     {
-        yPos -= 2;
+        pos.y -= 2;
         yleft -= 2;
     }
     else
@@ -42,7 +42,7 @@ void Points::update()
 void Points::draw(Renderer& renderer)
 {
     Game::getText().draw(
-        renderer, text, xPos + (int) CCore::getMap().getXPos(), yPos, w, h);
+        renderer, text, pos.x + (int) CCore::getMap().getXPos(), pos.y, w, h);
 }
 
 bool Points::getDelete()

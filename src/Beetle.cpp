@@ -3,8 +3,8 @@
 
 Beetle::Beetle(int x, int y, bool moveDirectionToUse)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
 
     minionState = 0;
     blockID = CCore::getMap().getThemedBlockID(53, 55, 57);

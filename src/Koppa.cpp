@@ -5,8 +5,8 @@
 Koppa::Koppa(
     int x, int y, int minionStateToUse, bool moveDirectionToUse, int blockIDToUse)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
     minionState = minionStateToUse;
 
     moveDirection = moveDirectionToUse;
@@ -48,7 +48,7 @@ void Koppa::minionPhysics()
         {
             if (distance > 0)
             {
-                yPos -= 2;
+                pos.y -= 2;
                 distance -= 2;
             }
             else
@@ -61,7 +61,7 @@ void Koppa::minionPhysics()
         {
             if (distance > 0)
             {
-                yPos += 2;
+                pos.y += 2;
                 distance -= 2;
             }
             else
@@ -91,7 +91,7 @@ void Koppa::minionPhysics()
     else
     {
         if (!CCore::getMap().checkCollisionBottom(
-                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true)
+                (int) pos.x, (int) pos.y + 2, hitBoxX, hitBoxY, true)
             && !onAnotherMinion)
         {
             if (minionState == 0)
@@ -100,7 +100,7 @@ void Koppa::minionPhysics()
 
                 jumpState = 2;
 
-                if (yPos >= Game::getGameState().gameHeight)
+                if (pos.y >= Game::getGameState().gameHeight)
                 {
                     minionState = -1;
                 }
@@ -152,12 +152,12 @@ void Koppa::draw(Renderer& renderer, CIMG* img)
     {
         img->draw(renderer,
                   screenX(),
-                  (int) yPos + (minionState <= 1 ? -14 : 2),
+                  (int) pos.y + (minionState <= 1 ? -14 : 2),
                   !moveDirection);
     }
     else
     {
-        img->drawVert(renderer, screenX(), (int) yPos + 2);
+        img->drawVert(renderer, screenX(), (int) pos.y + 2);
     }
 }
 
@@ -169,9 +169,9 @@ void Koppa::updateXPos()
     bool hitWall =
         moveDirection
             ? CCore::getMap().checkCollisionLeftWall(
-                  (int) xPos - moveSpeed, (int) yPos, hitBoxY, true)
+                  (int) pos.x - moveSpeed, (int) pos.y, hitBoxY, true)
             : CCore::getMap().checkCollisionRightWall(
-                  (int) xPos + moveSpeed, (int) yPos, hitBoxX, hitBoxY, true);
+                  (int) pos.x + moveSpeed, (int) pos.y, hitBoxX, hitBoxY, true);
 
     if (hitWall)
     {
@@ -180,25 +180,25 @@ void Koppa::updateXPos()
     else
     {
         // ----- Walking Koppas turn around at ledges: probe the ground ahead
-        int probeX = (int) xPos + dir * (hitBoxX / 2);
+        int probeX = (int) pos.x + dir * (hitBoxX / 2);
         bool LB = CCore::getMap().checkCollisionLB(
-                 probeX, (int) yPos, hitBoxY + 2, false),
+                 probeX, (int) pos.y, hitBoxY + 2, false),
              RB = CCore::getMap().checkCollisionRB(
-                 probeX, (int) yPos, hitBoxX, hitBoxY + 2, false);
+                 probeX, (int) pos.y, hitBoxX, hitBoxY + 2, false);
         bool ledgeAhead = moveDirection ? (!LB && RB) : (LB && !RB);
 
         if (minionState == 1 && blockID != 4 && ledgeAhead)
         {
             moveDirection = !moveDirection;
-            xPos -= dir * moveSpeed;
+            pos.x -= dir * moveSpeed;
         }
         else
         {
-            xPos += dir * moveSpeed;
+            pos.x += dir * moveSpeed;
         }
     }
 
-    if (xPos < -hitBoxX)
+    if (pos.x < -hitBoxX)
     {
         minionState = -1;
     }

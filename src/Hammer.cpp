@@ -4,8 +4,8 @@
 
 Hammer::Hammer(int x, int y, bool moveDirectionToUse)
 {
-    xPos = (float) x + 4;
-    yPos = (float) y + 4;
+    pos.x = (float) x + 4;
+    pos.y = (float) y + 4;
 
     blockID = CCore::getMap().getThemedBlockID(47, 48);
 
@@ -31,15 +31,15 @@ void Hammer::update()
         ++moveSpeed;
         if (moveSpeed > 35)
         {
-            xPos += moveDirection ? 3 : -3;
+            pos.x += moveDirection ? 3 : -3;
         }
         else if (moveSpeed > 15)
         {
-            xPos += moveDirection ? 2.5f : -2.5f;
+            pos.x += moveDirection ? 2.5f : -2.5f;
         }
         else
         {
-            xPos += moveDirection ? 2 : -2;
+            pos.x += moveDirection ? 2 : -2;
         }
     }
     else
@@ -62,9 +62,9 @@ void Hammer::minionPhysics()
     else
     {
         // ----- Hammers fall through blocks, so no collision-checked move
-        yPos += JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, 1.06f);
+        pos.y += JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, 1.06f);
 
-        if (yPos >= Game::getGameState().gameHeight)
+        if (pos.y >= Game::getGameState().gameHeight)
         {
             minionState = -1;
         }

@@ -3,8 +3,8 @@
 
 PlayerFireBall::PlayerFireBall(int x, int y, bool moveDirectionToUse)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
 
     moveDirection = moveDirectionToUse;
 
@@ -66,14 +66,14 @@ void PlayerFireBall::update()
         else
         {
             if (!CCore::getMap().checkCollisionBottom(
-                    (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true)
+                    (int) pos.x, (int) pos.y + 2, hitBoxX, hitBoxY, true)
                 && !onAnotherMinion)
             {
                 updateYPos(1);
 
                 jumpState = 2;
 
-                if (yPos >= Game::getGameState().gameHeight)
+                if (pos.y >= Game::getGameState().gameHeight)
                 {
                     minionState = -1;
                 }
@@ -93,13 +93,13 @@ void PlayerFireBall::draw(Renderer& renderer, CIMG* img)
 {
     if (!destroy)
     {
-        img->draw(renderer, screenX(), (int) yPos, !moveDirection);
+        img->draw(renderer, screenX(), (int) pos.y, !moveDirection);
     }
     else
     {
         img->draw(renderer,
                   screenX() - (moveDirection ? 16 : 0),
-                  (int) yPos - 8,
+                  (int) pos.y - 8,
                   !moveDirection);
     }
 }

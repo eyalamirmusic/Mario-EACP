@@ -4,12 +4,12 @@
 BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
 {
     auto& music = Game::getMusic();
-    xPos = (float) x;
-    yPos = (float) y - 2;
+    pos.x = (float) x;
+    pos.y = (float) y - 2;
 
     moveDirection = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
                         + CCore::getMap().getPlayer().getHitBoxX() / 32
-                    < xPos + hitBoxX / 32;
+                    < pos.x + hitBoxX / 32;
     moveSpeed = 4;
 
     hitBoxY = 30;
@@ -22,8 +22,8 @@ BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
 
     minionState = minionStateToUse;
 
-    currentJumpSpeed = (float) CCore::getMap().getBlockIDX((int) (xPos + 16));
-    currentFallingSpeed = (float) CCore::getMap().getBlockIDY((int) (yPos));
+    currentJumpSpeed = (float) CCore::getMap().getBlockIDX((int) (pos.x + 16));
+    currentFallingSpeed = (float) CCore::getMap().getBlockIDY((int) (pos.y));
 
     currentJumpDistance =
         (float) (CCore::getMap().getCurrentLevelID() == 17 ? 73 * 32
@@ -39,9 +39,9 @@ void BulletBill::update()
 {
     if (minionState != -2)
     {
-        xPos += moveDirection ? -moveSpeed : moveSpeed;
+        pos.x += moveDirection ? -moveSpeed : moveSpeed;
 
-        if (xPos + hitBoxX < currentJumpDistance || xPos > jumpState)
+        if (pos.x + hitBoxX < currentJumpDistance || pos.x > jumpState)
         {
             minionState = -1;
         }
@@ -56,11 +56,11 @@ void BulletBill::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->draw(renderer, screenX(), (int) yPos + 2, moveDirection);
+        img->draw(renderer, screenX(), (int) pos.y + 2, moveDirection);
     }
     else
     {
-        img->drawVert(renderer, screenX(), (int) yPos);
+        img->drawVert(renderer, screenX(), (int) pos.y);
     }
 
     if (minionState == 0)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Point.h"
 #include <string>
 
 class MenuOption
@@ -13,7 +14,10 @@ public:
     int getXPos();
     int getYPos();
 
+    Vector2 getPos() const { return pos; }
+    void setPos(Vector2 posToUse) { pos = posToUse; }
+
 private:
     std::string text;
-    int xPos, yPos;
+    Vector2 pos;
 };

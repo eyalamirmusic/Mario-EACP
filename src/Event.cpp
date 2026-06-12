@@ -410,7 +410,7 @@ void Event::normal()
 void Event::end()
 {
     if (CCore::getMap().getFlag() != NULL
-        && CCore::getMap().getFlag()->yPos
+        && CCore::getMap().getFlag()->pos.y
                < Game::getGameState().gameHeight - 16 - 3 * 32 - 4)
     {
         CCore::getMap().getFlag()->update();

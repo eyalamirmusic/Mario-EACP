@@ -1,6 +1,7 @@
 #pragma once
 
 #include "header.h"
+#include "Point.h"
 
 class Platform
 {
@@ -26,6 +27,9 @@ public:
     int getYPos();
     int getSize();
 
+    PointF getPos() const { return pos; }
+    void setPos(PointF posToUse) { pos = posToUse; }
+
     float getMoveX();
     int getMoveY();
 
@@ -39,7 +43,7 @@ private:
 
     int xStart, xEnd, yStart, yEnd;
 
-    float xPos, yPos;
+    PointF pos;
 
     // -- true = RIGHT | TOP, false = LEFT | BOT
     bool direction;

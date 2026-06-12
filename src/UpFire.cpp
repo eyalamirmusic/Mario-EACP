@@ -5,8 +5,8 @@
 
 UpFire::UpFire(int x, int yJumpToUse)
 {
-    xPos = (float) x;
-    yPos = (float) Game::getGameState().gameHeight + 16;
+    pos.x = (float) x;
+    pos.y = (float) Game::getGameState().gameHeight + 16;
 
     moveDirection = true;
 
@@ -28,22 +28,22 @@ void UpFire::update()
         {
             if (jumpDistance < 32)
             {
-                yPos -= 2;
+                pos.y -= 2;
                 jumpDistance -= 2;
             }
             else if (jumpDistance < 2 * 32)
             {
-                yPos -= 4;
+                pos.y -= 4;
                 jumpDistance -= 4;
             }
             else if (jumpDistance < 4 * 32)
             {
-                yPos -= 5;
+                pos.y -= 5;
                 jumpDistance -= 5;
             }
             else
             {
-                yPos -= 6;
+                pos.y -= 6;
                 jumpDistance -= 6;
             }
 
@@ -57,22 +57,22 @@ void UpFire::update()
         {
             if (jumpDistance > yJump - 32)
             {
-                yPos += 2;
+                pos.y += 2;
                 jumpDistance -= 2;
             }
             else if (jumpDistance > yJump - 2 * 32)
             {
-                yPos += 4;
+                pos.y += 4;
                 jumpDistance -= 4;
             }
             else if (jumpDistance > yJump - 4 * 32)
             {
-                yPos += 5;
+                pos.y += 5;
                 jumpDistance -= 5;
             }
             else
             {
-                yPos += 6;
+                pos.y += 6;
                 jumpDistance -= 6;
             }
 
@@ -94,11 +94,11 @@ void UpFire::draw(Renderer& renderer, CIMG* img)
 {
     if (moveDirection)
     {
-        img->draw(renderer, screenX(), (int) yPos, false);
+        img->draw(renderer, screenX(), (int) pos.y, false);
     }
     else
     {
-        img->drawVert(renderer, screenX(), (int) yPos);
+        img->drawVert(renderer, screenX(), (int) pos.y);
     }
 }
 

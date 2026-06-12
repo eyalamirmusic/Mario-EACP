@@ -4,8 +4,8 @@
 
 Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
 {
-    xPos = (float) xPosToUse + 2;
-    yPos = (float) yPosToUse + 6;
+    pos.x = (float) xPosToUse + 2;
+    pos.y = (float) yPosToUse + 6;
 
     hitBoxX = 28;
     hitBoxY = 38;
@@ -24,9 +24,9 @@ Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
 void Plant::update()
 {
     lockPlant = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                    >= xPos - 48
+                    >= pos.x - 48
                 && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                       <= xPos + hitBoxX + 48;
+                       <= pos.x + hitBoxX + 48;
 
     if (wait)
     {
@@ -44,7 +44,7 @@ void Plant::update()
     {
         if (length > 0)
         {
-            yPos -= 1;
+            pos.y -= 1;
             length -= 1;
         }
         else
@@ -59,7 +59,7 @@ void Plant::update()
     {
         if (length > 0)
         {
-            yPos += 1;
+            pos.y += 1;
             length -= 1;
         }
         else if (!lockPlant)
@@ -75,8 +75,8 @@ void Plant::update()
 void Plant::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
-              (int) (xPos + CCore::getMap().getXPos()) - 2,
-              (int) yPos - 6,
+              (int) (pos.x + CCore::getMap().getXPos()) - 2,
+              (int) pos.y - 6,
               false);
 
     for (int i = 0; i < 3; i++)
@@ -113,11 +113,11 @@ void Plant::lockMinion()
 {
     if (moveDirection)
     {
-        yPos += 50 - length;
+        pos.y += 50 - length;
     }
     else
     {
-        yPos += length;
+        pos.y += length;
     }
     moveDirection = true;
     length = 50;

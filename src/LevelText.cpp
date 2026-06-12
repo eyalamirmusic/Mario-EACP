@@ -2,19 +2,19 @@
 
 LevelText::LevelText(int xPosToUse, int yPosToUse, std::string textToUse)
 {
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
     text = textToUse;
 }
 
 int LevelText::getXPos()
 {
-    return xPos;
+    return pos.x;
 }
 
 int LevelText::getYPos()
 {
-    return yPos;
+    return pos.y;
 }
 
 void LevelText::setText(std::string textToUse)

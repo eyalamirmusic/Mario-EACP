@@ -1,6 +1,7 @@
 #pragma once
 
 #include "header.h"
+#include "Point.h"
 
 class Points
 {
@@ -15,7 +16,8 @@ public:
     bool getDelete();
 
 private:
-    int xPos, yPos, yleft = 96;
+    Vector2 pos;
+    int yleft = 96;
 
     std::string text;
 

@@ -76,6 +76,9 @@ public:
     int getYPos();
     void setYPos(int yPosToUse);
 
+    PointF getPos() const { return pos; }
+    void setPos(PointF posToUse) { pos = posToUse; }
+
     Rect getHitBox();
 
     // ----- xPos in screen coordinates (map scroll applied)
@@ -86,7 +89,7 @@ public:
     bool killOtherUnits = false;
 
     int blockID;
-    float xPos, yPos;
+    PointF pos;
     int hitBoxX = 32, hitBoxY = 32;
     bool minionSpawned = false;
     bool collisionOnlyWithPlayer = false;

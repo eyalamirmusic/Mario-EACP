@@ -14,7 +14,7 @@ public:
     void draw(Renderer& renderer, CIMG* img);
     void drawCastleFlag(Renderer& renderer, CIMG* img);
 
-    int xPos, yPos;
+    Vector2 pos;
     int blockID;
 
     int yTextPos;

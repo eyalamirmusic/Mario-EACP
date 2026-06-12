@@ -5,8 +5,8 @@
 
 HammerBro::HammerBro(int x, int y)
 {
-    xPos = (float) x;
-    yPos = (float) y + 18;
+    pos.x = (float) x;
+    pos.y = (float) y + 18;
 
     moveDirection = true;
     moveSpeed = 1;
@@ -28,7 +28,7 @@ void HammerBro::update()
 {
     if (minionState != -2)
     {
-        moveDirection = !(CCore::getMap().getPlayerCenterX() > xPos + hitBoxX / 2);
+        moveDirection = !(CCore::getMap().getPlayerCenterX() > pos.x + hitBoxX / 2);
 
         if (moveDistance > 0)
         {
@@ -36,22 +36,25 @@ void HammerBro::update()
 
             if (jumpState == 1)
             {
-                xPos += moveDIR ? -0.5f : 0.5f;
+                pos.x += moveDIR ? -0.5f : 0.5f;
             }
             if (moveDIR)
             {
                 if (!CCore::getMap().checkCollisionLeftWall(
-                        (int) xPos - moveSpeed, (int) yPos, hitBoxY, true))
+                        (int) pos.x - moveSpeed, (int) pos.y, hitBoxY, true))
                 {
-                    xPos += -0.5f;
+                    pos.x += -0.5f;
                 }
             }
             else
             {
-                if (!CCore::getMap().checkCollisionRightWall(
-                        (int) xPos + moveSpeed, (int) yPos, hitBoxX, hitBoxY, true))
+                if (!CCore::getMap().checkCollisionRightWall((int) pos.x + moveSpeed,
+                                                             (int) pos.y,
+                                                             hitBoxX,
+                                                             hitBoxY,
+                                                             true))
                 {
-                    xPos += 0.5f;
+                    pos.x += 0.5f;
                 }
             }
         }
@@ -65,19 +68,19 @@ void HammerBro::update()
         {
             if (newY)
             {
-                yPos -= 4;
+                pos.y -= 4;
                 currentJumpDistance -= 4;
             }
             else
             {
                 if (jumpDistance > 0)
                 {
-                    yPos -= 4;
+                    pos.y -= 4;
                     jumpDistance -= 4;
                 }
                 else
                 {
-                    yPos += 4;
+                    pos.y += 4;
                     currentJumpDistance -= 4;
                 }
             }
@@ -88,7 +91,7 @@ void HammerBro::update()
             jumpDistance = 16;
             nextJumpFrameID = rand() % 295 + 215;
             jumpState = 1;
-            if (yPos + hitBoxY < Game::getGameState().gameHeight - 16 - 4 * 32)
+            if (pos.y + hitBoxY < Game::getGameState().gameHeight - 16 - 4 * 32)
             {
                 newY = rand() % 3 == 0;
             }
@@ -116,7 +119,7 @@ void HammerBro::update()
         {
             nextHammerFrameID = rand() % 95 + 95;
             CCore::getMap().addHammer(
-                (int) (xPos + hitBoxX / 2), (int) (yPos - 18), !moveDirection);
+                (int) (pos.x + hitBoxX / 2), (int) (pos.y - 18), !moveDirection);
             if (hammerID < 2 - rand() % 2)
             {
                 ++hammerID;
@@ -151,7 +154,7 @@ void HammerBro::minionPhysics()
     else
     {
         if (!CCore::getMap().checkCollisionBottom(
-                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true))
+                (int) pos.x, (int) pos.y + 2, hitBoxX, hitBoxY, true))
         {
             Minion::physicsState2();
         }

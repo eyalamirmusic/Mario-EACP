@@ -3,8 +3,8 @@
 
 Star::Star(int nX, int nY, int xToUse, int yToUse)
 {
-    xPos = (float) nX + 2;
-    yPos = (float) nY;
+    pos.x = (float) nX + 2;
+    pos.y = (float) nY;
 
     collisionOnlyWithPlayer = true;
 
@@ -68,7 +68,7 @@ void Star::minionPhysics()
     else
     {
         if (!CCore::getMap().checkCollisionBottom(
-                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true))
+                (int) pos.x, (int) pos.y + 2, hitBoxX, hitBoxY, true))
         {
             Minion::physicsState2();
         }
@@ -81,7 +81,7 @@ void Star::minionPhysics()
 
 void Star::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, screenX(), (int) yPos + 2, false);
+    img->draw(renderer, screenX(), (int) pos.y + 2, false);
     if (inSpawnState)
     {
         drawSpawnBlock(renderer, -2, 0);

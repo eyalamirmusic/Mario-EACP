@@ -9,15 +9,15 @@ void PowerUp::updateSpawnAnimation()
     }
     else
     {
-        if (yPos > -5)
+        if (pos.y > -5)
         {
             inSpawnY -= 2;
-            yPos -= 2;
+            pos.y -= 2;
         }
         else
         {
             inSpawnY -= 1;
-            yPos -= 1;
+            pos.y -= 1;
         }
     }
 }
@@ -30,7 +30,7 @@ void PowerUp::drawSpawnBlock(Renderer& renderer, int xOffset, int yOffset)
         ->getTexture()
         ->draw(renderer,
                screenX() + xOffset,
-               (int) yPos + (32 - inSpawnY)
+               (int) pos.y + (32 - inSpawnY)
                    - CCore::getMap().getMapBlock(x, y)->getYPos() + yOffset,
                false);
 }

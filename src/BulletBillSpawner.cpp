@@ -5,8 +5,8 @@
 
 BulletBillSpawner::BulletBillSpawner(int x, int y, int minionStateToUse)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
 
     moveSpeed = 0;
 
@@ -27,15 +27,15 @@ void BulletBillSpawner::update()
     {
         if (minionState == 0)
         {
-            if (xPos > -CCore::getMap().getXPos() - 64
-                && xPos
+            if (pos.x > -CCore::getMap().getXPos() - 64
+                && pos.x
                        < -CCore::getMap().getXPos() + state.gameWidth + 64 + hitBoxX)
             {
-                if (!(CCore::getMap().getPlayerCenterX() > xPos - 96
-                      && CCore::getMap().getPlayerCenterX() < xPos + 96))
+                if (!(CCore::getMap().getPlayerCenterX() > pos.x - 96
+                      && CCore::getMap().getPlayerCenterX() < pos.x + 96))
                 {
                     CCore::getMap().addBulletBill(
-                        (int) xPos, (int) yPos - 14, true, minionState);
+                        (int) pos.x, (int) pos.y - 14, true, minionState);
                     nextBulletBillFrameID = 145 + rand() % 145;
                 }
             }
@@ -44,7 +44,7 @@ void BulletBillSpawner::update()
         {
             CCore::getMap().addBulletBill(
                 (int) (-CCore::getMap().getXPos() + state.gameWidth + hitBoxX * 2),
-                (int) yPos - rand() % 9 * 32 - 16,
+                (int) pos.y - rand() % 9 * 32 - 16,
                 true,
                 minionState);
             nextBulletBillFrameID = 80 + rand() % 96;
@@ -52,8 +52,8 @@ void BulletBillSpawner::update()
     }
     else
     {
-        if (!(CCore::getMap().getPlayerCenterX() > xPos - 96
-              && CCore::getMap().getPlayerCenterX() < xPos + 96))
+        if (!(CCore::getMap().getPlayerCenterX() > pos.x - 96
+              && CCore::getMap().getPlayerCenterX() < pos.x + 96))
         {
             --nextBulletBillFrameID;
         }

@@ -3,8 +3,8 @@
 
 Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
 {
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
     toYPos = toYPosToUse;
 
     collisionOnlyWithPlayer = true;
@@ -20,26 +20,26 @@ Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
 
 void Fire::update()
 {
-    xPos -= 2;
+    pos.x -= 2;
 
-    if (xPos + hitBoxX < 0)
+    if (pos.x + hitBoxX < 0)
     {
         minionState = -1;
     }
 
-    if (toYPos > yPos)
+    if (toYPos > pos.y)
     {
-        ++yPos;
+        ++pos.y;
     }
-    else if (toYPos < yPos)
+    else if (toYPos < pos.y)
     {
-        --yPos;
+        --pos.y;
     }
 }
 
 void Fire::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos - 4);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), (int) pos.y - 4);
 }
 
 void Fire::minionPhysics() {}

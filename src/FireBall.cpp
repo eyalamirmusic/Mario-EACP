@@ -34,8 +34,8 @@ void FireBall::update()
     {
         angle = slice * sliceID;
 
-        xPos = (float) (centerX + radius * cos(angle));
-        yPos = (float) (centerY + radius * sin(angle));
+        pos.x = (float) (centerX + radius * cos(angle));
+        pos.y = (float) (centerY + radius * sin(angle));
 
         if (sliceID <= 0)
         {
@@ -50,8 +50,8 @@ void FireBall::update()
     {
         angle = slice * sliceID;
 
-        xPos = (float) (centerX + radius * cos(angle));
-        yPos = (float) (centerY + radius * sin(angle));
+        pos.x = (float) (centerX + radius * cos(angle));
+        pos.y = (float) (centerY + radius * sin(angle));
 
         if (sliceID > 359)
         {
@@ -66,7 +66,7 @@ void FireBall::update()
 
 void FireBall::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), (int) yPos);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), (int) pos.y);
 }
 
 void FireBall::minionPhysics() {}

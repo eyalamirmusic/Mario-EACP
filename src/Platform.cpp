@@ -20,8 +20,8 @@ Platform::Platform(int sizeToUse,
     xEnd = xEndToUse;
     yStart = yStartToUse;
     yEnd = yEndToUse;
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
 
     direction = directionToUse;
     seesawPlatformID = seesawPlatformIDToUse;
@@ -37,103 +37,103 @@ void Platform::update()
     switch (type)
     {
         case 0:
-            if (yPos > yEnd)
+            if (pos.y > yEnd)
             {
-                yPos = (float) yStart;
+                pos.y = (float) yStart;
             }
             else
             {
-                yPos += 2;
+                pos.y += 2;
             }
             break;
         case 1:
-            if (yPos < yStart)
+            if (pos.y < yStart)
             {
-                yPos = (float) yEnd;
+                pos.y = (float) yEnd;
             }
             else
             {
-                yPos -= 2;
+                pos.y -= 2;
             }
             break;
         case 2: // -- TOP & BOT
             if (direction)
             {
-                if (yPos < yStart)
+                if (pos.y < yStart)
                 {
                     direction = false;
                 }
-                else if (yPos < yStart + 32)
+                else if (pos.y < yStart + 32)
                 {
-                    yPos -= 1;
+                    pos.y -= 1;
                 }
                 else
                 {
-                    yPos -= 2;
+                    pos.y -= 2;
                 }
             }
             else
             {
-                if (yPos > yEnd)
+                if (pos.y > yEnd)
                 {
                     direction = true;
                 }
-                else if (yPos > yEnd - 32)
+                else if (pos.y > yEnd - 32)
                 {
-                    yPos += 1;
+                    pos.y += 1;
                 }
                 else
                 {
-                    yPos += 2;
+                    pos.y += 2;
                 }
             }
             break;
         case 3: // -- LEFT & RIGHT
             if (direction)
             {
-                if (xPos > xEnd)
+                if (pos.x > xEnd)
                 {
                     direction = false;
                 }
-                else if (xPos < xStart + 16 || xPos + 16 > xEnd)
+                else if (pos.x < xStart + 16 || pos.x + 16 > xEnd)
                 {
-                    xPos += 0.5f;
+                    pos.x += 0.5f;
                 }
                 else
                 {
-                    xPos += 1;
+                    pos.x += 1;
                 }
             }
             else
             {
-                if (xPos < xStart)
+                if (pos.x < xStart)
                 {
                     direction = true;
                 }
-                else if (xPos - 16 < xStart || xPos + 16 > xEnd)
+                else if (pos.x - 16 < xStart || pos.x + 16 > xEnd)
                 {
-                    xPos -= 0.5f;
+                    pos.x -= 0.5f;
                 }
                 else
                 {
-                    xPos -= 1;
+                    pos.x -= 1;
                 }
             }
             break;
         case 4:
-            if (xPos > xEnd)
+            if (pos.x > xEnd)
             {
                 size = 0;
             }
             else if (ON)
             {
-                xPos += 3;
+                pos.x += 3;
             }
             break;
         case 7:
-            if (yPos < Game::getGameState().gameHeight + 32)
+            if (pos.y < Game::getGameState().gameHeight + 32)
             {
-                yPos += 4;
+                pos.y += 4;
             }
             break;
     }
@@ -161,8 +161,8 @@ void Platform::draw(Renderer& renderer)
         CCore::getMap()
             .getBlock(type != 4 ? 74 : 126)
             ->draw(renderer,
-                   (int) xPos + i * 16 + (int) CCore::getMap().getXPos(),
-                   (int) yPos);
+                   (int) pos.x + i * 16 + (int) CCore::getMap().getXPos(),
+                   (int) pos.y);
     }
 }
 
@@ -173,7 +173,7 @@ float Platform::getMoveX()
         case 3:
             if (direction)
             {
-                if (xPos < xStart + 16 || xPos + 16 > xEnd)
+                if (pos.x < xStart + 16 || pos.x + 16 > xEnd)
                 {
                     return 0.5f;
                 }
@@ -184,7 +184,7 @@ float Platform::getMoveX()
             }
             else
             {
-                if (xPos - 16 < xStart || xPos + 16 > xEnd)
+                if (pos.x - 16 < xStart || pos.x + 16 > xEnd)
                 {
                     return -0.5f;
                 }
@@ -212,7 +212,7 @@ int Platform::getMoveY()
         case 2:
             if (direction)
             {
-                if (yPos < yStart + 32)
+                if (pos.y < yStart + 32)
                 {
                     return -1;
                 }
@@ -223,7 +223,7 @@ int Platform::getMoveY()
             }
             else
             {
-                if (yPos > yEnd - 32)
+                if (pos.y > yEnd - 32)
                 {
                     return 1;
                 }
@@ -248,13 +248,13 @@ void Platform::moveY()
     switch (type)
     {
         case 5:
-            yPos += 2;
+            pos.y += 2;
             break;
         case 6:
-            yPos += 2;
-            xStart = (int) yPos;
+            pos.y += 2;
+            xStart = (int) pos.y;
             CCore::getMap().getPlatform(seesawPlatformID)->moveYReverse();
-            if (yPos < yEnd)
+            if (pos.y < yEnd)
             {
                 type = 7;
                 CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(7);
@@ -268,9 +268,9 @@ void Platform::moveYReverse()
     switch (type)
     {
         case 6:
-            yPos -= 2;
-            xStart = (int) yPos;
-            if (yPos < yEnd)
+            pos.y -= 2;
+            xStart = (int) pos.y;
+            if (pos.y < yEnd)
             {
                 type = 7;
                 CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(7);
@@ -281,12 +281,12 @@ void Platform::moveYReverse()
 
 int Platform::getXPos()
 {
-    return (int) xPos;
+    return (int) pos.x;
 }
 
 int Platform::getYPos()
 {
-    return (int) yPos;
+    return (int) pos.y;
 }
 
 int Platform::getSize()

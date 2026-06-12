@@ -7,7 +7,7 @@ void Minion::draw(Renderer&, CIMG*) {}
 
 int Minion::screenX() const
 {
-    return (int) xPos + (int) CCore::getMap().getXPos();
+    return (int) pos.x + (int) CCore::getMap().getXPos();
 }
 
 void Minion::drawAliveOrDead(
@@ -15,11 +15,11 @@ void Minion::drawAliveOrDead(
 {
     if (minionState != -2)
     {
-        img->draw(renderer, screenX() + xOffset, (int) yPos + yOffset, flip);
+        img->draw(renderer, screenX() + xOffset, (int) pos.y + yOffset, flip);
     }
     else
     {
-        img->drawVert(renderer, screenX() + xOffset, (int) yPos + yOffset);
+        img->drawVert(renderer, screenX() + xOffset, (int) pos.y + yOffset);
     }
 }
 
@@ -46,7 +46,7 @@ void Minion::minionPhysics()
     else
     {
         if (!CCore::getMap().checkCollisionBottom(
-                (int) xPos, (int) yPos + 2, hitBoxX, hitBoxY, true)
+                (int) pos.x, (int) pos.y + 2, hitBoxX, hitBoxY, true)
             && !onAnotherMinion)
         {
             physicsState2();
@@ -80,7 +80,7 @@ void Minion::physicsState2()
 
     jumpState = 2;
 
-    if (yPos >= Game::getGameState().gameHeight)
+    if (pos.y >= Game::getGameState().gameHeight)
     {
         minionState = -1;
     }
@@ -94,9 +94,9 @@ void Minion::updateXPos()
     bool blocked =
         moveDirection
             ? CCore::getMap().checkCollisionLeftWall(
-                  (int) xPos - moveSpeed, (int) yPos, hitBoxY, true)
+                  (int) pos.x - moveSpeed, (int) pos.y, hitBoxY, true)
             : CCore::getMap().checkCollisionRightWall(
-                  (int) xPos + moveSpeed, (int) yPos, hitBoxX, hitBoxY, true);
+                  (int) pos.x + moveSpeed, (int) pos.y, hitBoxX, hitBoxY, true);
 
     if (blocked)
     {
@@ -104,10 +104,10 @@ void Minion::updateXPos()
     }
     else
     {
-        xPos += dir * (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
+        pos.x += dir * (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
     }
 
-    if (xPos < -hitBoxX)
+    if (pos.x < -hitBoxX)
     {
         minionState = -1;
     }
@@ -117,9 +117,9 @@ void Minion::hitWall()
 {
     auto& music = Game::getMusic();
     moveDirection = !moveDirection;
-    if (killOtherUnits && xPos > -CCore::getMap().getXPos() - 64
-        && xPos < -CCore::getMap().getXPos() + Game::getGameState().gameWidth + 64
-                      + hitBoxX)
+    if (killOtherUnits && pos.x > -CCore::getMap().getXPos() - 64
+        && pos.x < -CCore::getMap().getXPos() + Game::getGameState().gameWidth + 64
+                       + hitBoxX)
         music.playChunk(music.cBLOCKHIT);
 }
 
@@ -128,9 +128,9 @@ void Minion::updateYPos(int n)
     if (n > 0)
     {
         if (!CCore::getMap().checkCollisionBottom(
-                (int) xPos, (int) yPos + n, hitBoxX, hitBoxY, true))
+                (int) pos.x, (int) pos.y + n, hitBoxX, hitBoxY, true))
         {
-            yPos += n;
+            pos.y += n;
         }
         else
         {
@@ -144,9 +144,9 @@ void Minion::updateYPos(int n)
     else if (n < 0)
     {
         if (!CCore::getMap().checkCollisionTop(
-                (int) xPos, (int) yPos + n, hitBoxX, true))
+                (int) pos.x, (int) pos.y + n, hitBoxX, true))
         {
-            yPos += n;
+            pos.y += n;
         }
         else
         {
@@ -158,9 +158,9 @@ void Minion::updateYPos(int n)
         }
     }
 
-    if ((int) yPos % 2 == 1)
+    if ((int) pos.y % 2 == 1)
     {
-        yPos += 1;
+        pos.y += 1;
     }
 }
 
@@ -221,7 +221,7 @@ void Minion::stompShell()
     else
     {
         moveDirection =
-            (xPos + hitBoxX) / 2
+            (pos.x + hitBoxX) / 2
             < (CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
                + CCore::getMap().getPlayer().getHitBoxX())
                   / 2;
@@ -236,11 +236,11 @@ void Minion::sideHitShell()
     auto& music = Game::getMusic();
     if (moveSpeed == 0)
     {
-        moveDirection = (xPos + hitBoxX / 2 < CCore::getMap().getPlayerCenterX());
+        moveDirection = (pos.x + hitBoxX / 2 < CCore::getMap().getPlayerCenterX());
         if (moveDirection)
-            xPos -= CCore::getMap().getPlayer().getMoveSpeed() + 1;
+            pos.x -= CCore::getMap().getPlayer().getMoveSpeed() + 1;
         else
-            xPos += CCore::getMap().getPlayer().getMoveSpeed() + 1;
+            pos.x += CCore::getMap().getPlayer().getMoveSpeed() + 1;
         moveSpeed = 6;
         music.playChunk(music.cSTOMP);
     }
@@ -257,10 +257,10 @@ void Minion::lockMinion() {}
 void Minion::spawn()
 {
     auto& state = Game::getGameState();
-    if ((xPos >= -CCore::getMap().getXPos()
-         && xPos <= -CCore::getMap().getXPos() + state.gameWidth)
-        || (xPos + hitBoxX >= -CCore::getMap().getXPos()
-            && xPos + hitBoxX <= -CCore::getMap().getXPos() + state.gameWidth))
+    if ((pos.x >= -CCore::getMap().getXPos()
+         && pos.x <= -CCore::getMap().getXPos() + state.gameWidth)
+        || (pos.x + hitBoxX >= -CCore::getMap().getXPos()
+            && pos.x + hitBoxX <= -CCore::getMap().getXPos() + state.gameWidth))
     {
         minionSpawned = true;
     }
@@ -283,8 +283,8 @@ void Minion::resetJump()
 void Minion::points(int points)
 {
     CCore::getMap().addPoints(
-        (int) xPos + 7,
-        (int) yPos,
+        (int) pos.x + 7,
+        (int) pos.y,
         std::to_string(points * CCore::getMap().getPlayer().getComboPoints()),
         8,
         16);
@@ -296,15 +296,15 @@ void Minion::points(int points)
 
 void Minion::minionDeathAnimation()
 {
-    xPos += (moveDirection ? -1.5f : 1.5f);
-    yPos += 2 * (deadTime > 8 ? -1 : deadTime > 2 ? 1 : 4.25f);
+    pos.x += (moveDirection ? -1.5f : 1.5f);
+    pos.y += 2 * (deadTime > 8 ? -1 : deadTime > 2 ? 1 : 4.25f);
 
     if (deadTime > 0)
     {
         --deadTime;
     }
 
-    if (yPos > Game::getGameState().gameHeight)
+    if (pos.y > Game::getGameState().gameHeight)
     {
         minionState = -1;
     }
@@ -322,17 +322,17 @@ void Minion::setBlockID(int blockIDToUse)
 
 int Minion::getXPos()
 {
-    return (int) xPos;
+    return (int) pos.x;
 }
 
 int Minion::getYPos()
 {
-    return (int) yPos;
+    return (int) pos.y;
 }
 
 void Minion::setYPos(int yPosToUse)
 {
-    yPos = (float) yPosToUse;
+    pos.y = (float) yPosToUse;
 }
 
 Rect Minion::getHitBox()
@@ -352,7 +352,7 @@ void Minion::setMinionState(int minionStateToUse)
     if (minionStateToUse == -2)
     {
         deadTime = 16;
-        yPos -= hitBoxY / 4;
+        pos.y -= hitBoxY / 4;
         points(200);
         collisionOnlyWithPlayer = true;
         music.playChunk(music.cSHOT);

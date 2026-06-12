@@ -144,9 +144,9 @@ void Map::updateMinions()
                     continue;
                 }
 
-                if (floor(minion[i][j]->xPos / 160) != i)
+                if (floor(minion[i][j]->pos.x / 160) != i)
                 {
-                    minion[(int) floor((int) minion[i][j]->xPos / 160)].add(
+                    minion[(int) floor((int) minion[i][j]->pos.x / 160)].add(
                         std::move(minion[i][j]));
                     minion[i].removeAt(j);
                     jSize = minion[i].size();
@@ -244,7 +244,7 @@ void Map::updateMinionsCollisions()
     if (!inEvent && !player->getInLevelAnimation())
     {
         // ----- COLLISION WITH PLAYER
-        int playerListID = getListID(player->getXPos() - (int) xPos);
+        int playerListID = getListID(player->getXPos() - (int) pos.x);
 
         for (int i = playerListID - (playerListID > 0 ? 1 : 0), size = i + 2;
              i < size;
@@ -256,7 +256,7 @@ void Map::updateMinionsCollisions()
                 {
                     // ----- Recomputed per minion: collisionWithPlayer can
                     // move the player
-                    Rect playerBox = player->getHitBox().translated(-(int) xPos, 0);
+                    Rect playerBox = player->getHitBox().translated(-(int) pos.x, 0);
                     Rect minionBox = minion[i][j]->getHitBox();
 
                     if (minionBox.containsX(playerBox.left())
@@ -330,7 +330,7 @@ void Map::draw(Renderer& renderer)
     for (auto& t: levelText)
     {
         Game::getText().draw(
-            renderer, t->getText(), t->getXPos() + (int) xPos, t->getYPos());
+            renderer, t->getText(), t->getXPos() + (int) pos.x, t->getYPos());
     }
 
     for (auto& b: bubble)
@@ -362,7 +362,7 @@ void Map::drawMap(Renderer& renderer)
             if (map[i][j]->getBlockID() != 0)
             {
                 block[map[i][j]->getBlockID()]->draw(renderer,
-                                                     32 * i + (int) xPos,
+                                                     32 * i + (int) pos.x,
                                                      Game::getGameState().gameHeight
                                                          - 32 * j - 16
                                                          - map[i][j]->updateYPos());
@@ -460,7 +460,7 @@ void Map::drawLines(Renderer& renderer)
 
     for (int i = 0; i < state.gameWidth / 32 + 1; i++)
     {
-        renderer.drawLineV(32 * i - (-(int) xPos) % 32,
+        renderer.drawLineV(32 * i - (-(int) pos.x) % 32,
                            0,
                            Game::getGameState().gameHeight,
                            lineColor);
@@ -469,7 +469,7 @@ void Map::drawLines(Renderer& renderer)
     for (int i = 0; i < state.gameHeight / 32 + 1; i++)
     {
         renderer.drawLineH(
-            0, 32 * i - 16 + (int) yPos, Game::getGameState().gameWidth, lineColor);
+            0, 32 * i - 16 + (int) pos.y, Game::getGameState().gameWidth, lineColor);
     }
 
     for (int i = 0; i < state.gameWidth / 32 + 1; i++)
@@ -478,11 +478,11 @@ void Map::drawLines(Renderer& renderer)
         {
             Game::getText().draw(
                 renderer,
-                std::to_string(i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
-                32 * i + 16 - (-(int) xPos) % 32
+                std::to_string(i + (-((int) pos.x + (-(int) pos.x) % 32)) / 32),
+                32 * i + 16 - (-(int) pos.x) % 32
                     - Game::getText().getTextWidth(
                           std::to_string(
-                              i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
+                              i + (-((int) pos.x + (-(int) pos.x) % 32)) / 32),
                           8)
                           / 2,
                 Game::getGameState().gameHeight - 9 - 32 * j,
@@ -490,7 +490,7 @@ void Map::drawLines(Renderer& renderer)
             Game::getText().draw(
                 renderer,
                 std::to_string(j),
-                32 * i + 16 - (-(int) xPos) % 32
+                32 * i + 16 - (-(int) pos.x) % 32
                     - Game::getText().getTextWidth(std::to_string(j), 8) / 2 + 1,
                 Game::getGameState().gameHeight - 32 * j,
                 8);
@@ -500,25 +500,25 @@ void Map::drawLines(Renderer& renderer)
 
 void Map::moveMap(int nX, int)
 {
-    if (xPos + nX > 0)
+    if (pos.x + nX > 0)
     {
-        player->updateXPos((int) (nX - xPos));
-        xPos = 0;
+        player->updateXPos((int) (nX - pos.x));
+        pos.x = 0;
     }
     else
     {
-        xPos += nX;
+        pos.x += nX;
     }
 }
 
 int Map::getStartBlock()
 {
-    return (int) (-xPos - (-(int) xPos) % 32) / 32;
+    return (int) (-pos.x - (-(int) pos.x) % 32) / 32;
 }
 
 int Map::getEndBlock()
 {
-    return (int) (-xPos - (-(int) xPos) % 32 + Game::getGameState().gameWidth) / 32
+    return (int) (-pos.x - (-(int) pos.x) % 32 + Game::getGameState().gameWidth) / 32
            + 2;
 }
 
@@ -595,7 +595,7 @@ bool Map::checkCollisionRightWall(
 
 int Map::checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY)
 {
-    Rect entityBox = Rect {nX, nY, hitBoxX, hitBoxY}.translated(-(int) xPos, 0);
+    Rect entityBox = Rect {nX, nY, hitBoxX, hitBoxY}.translated(-(int) pos.x, 0);
 
     for (int i = 0; i < platform.size(); i++)
     {
@@ -3835,8 +3835,8 @@ void Map::checkSpawnPoint()
     {
         for (int i = spawnPointID + 1; i < getNumOfSpawnPoints(); i++)
         {
-            if (getSpawnPointXPos(i) > player->getXPos() - xPos
-                && getSpawnPointXPos(i) < player->getXPos() - xPos + 128)
+            if (getSpawnPointXPos(i) > player->getXPos() - pos.x
+                && getSpawnPointXPos(i) < player->getXPos() - pos.x + 128)
             {
                 spawnPointID = i;
             }
@@ -4087,13 +4087,13 @@ void Map::setSpawnPoint()
 
     if (X > 6 * 32)
     {
-        xPos = -(X - 6 * 32);
+        pos.x = -(X - 6 * 32);
         player->setXPos(6 * 32);
         player->setYPos((float) getSpawnPointYPos(spawnPointID));
     }
     else
     {
-        xPos = 0;
+        pos.x = 0;
         player->setXPos(X);
         player->setYPos((float) getSpawnPointYPos(spawnPointID));
     }
@@ -11489,22 +11489,22 @@ void Map::tpUse(int tpID)
             case 0:
                 if (tp)
                 {
-                    if (!(-xPos > 90 * 32))
+                    if (!(-pos.x > 90 * 32))
                     {
-                        xPos -= 64 * 32;
+                        pos.x -= 64 * 32;
                         tp = false;
                     }
                 }
                 else
                 {
-                    if (!(-xPos < 90 * 32))
+                    if (!(-pos.x < 90 * 32))
                     {
-                        xPos += 64 * 32;
+                        pos.x += 64 * 32;
                     }
                 }
                 break;
             case 1:
-                xPos += 64 * 32;
+                pos.x += 64 * 32;
                 tp = false;
                 break;
             case 2:
@@ -11517,13 +11517,13 @@ void Map::tpUse(int tpID)
         switch (tpID)
         {
             case 0:
-                xPos += 75 * 32;
+                pos.x += 75 * 32;
                 break;
             case 1:
-                xPos += 12 * 32;
+                pos.x += 12 * 32;
                 break;
             case 2:
-                xPos += 79 * 32;
+                pos.x += 79 * 32;
                 break;
         }
     }
@@ -12093,27 +12093,27 @@ Platform* Map::getPlatform(int id)
 
 float Map::getXPos()
 {
-    return xPos;
+    return pos.x;
 }
 
 float Map::getPlayerCenterX()
 {
-    return (float) player->getHitBox().centerX() - xPos;
+    return (float) player->getHitBox().centerX() - pos.x;
 }
 
 void Map::setXPos(float xPosToUse)
 {
-    xPos = xPosToUse;
+    pos.x = xPosToUse;
 }
 
 float Map::getYPos()
 {
-    return yPos;
+    return pos.y;
 }
 
 void Map::setYPos(float yPosToUse)
 {
-    yPos = yPosToUse;
+    pos.y = yPosToUse;
 }
 
 int Map::getLevelType()

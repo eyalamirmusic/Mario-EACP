@@ -3,8 +3,8 @@
 
 Flower::Flower(int nX, int yPosToUse, int xToUse, int yToUse)
 {
-    xPos = (float) nX;
-    yPos = (float) yPosToUse;
+    pos.x = (float) nX;
+    pos.y = (float) yPosToUse;
 
     blockID = 6;
     moveSpeed = 2;
@@ -35,7 +35,7 @@ void Flower::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState >= 0)
     {
-        img->draw(renderer, screenX(), (int) yPos + 2, false);
+        img->draw(renderer, screenX(), (int) pos.y + 2, false);
         if (inSpawnState)
         {
             drawSpawnBlock(renderer, 0, 2);

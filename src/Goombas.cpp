@@ -4,8 +4,8 @@
 
 Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
 {
-    xPos = (float) x;
-    yPos = (float) y;
+    pos.x = (float) x;
+    pos.y = (float) y;
     blockID = blockIDToUse;
     moveDirection = moveDirectionToUse;
     moveSpeed = 1;

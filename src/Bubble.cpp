@@ -4,25 +4,25 @@
 
 Bubble::Bubble(int xPosToUse, int yPosToUse)
 {
-    xPos = xPosToUse;
-    yPos = yPosToUse;
+    pos.x = xPosToUse;
+    pos.y = yPosToUse;
 }
 
 void Bubble::update()
 {
-    if (yPos < Game::getGameState().gameHeight - 12 * 32 - 8)
+    if (pos.y < Game::getGameState().gameHeight - 12 * 32 - 8)
     {
         destoy = true;
     }
     else
     {
-        yPos -= 1;
+        pos.y -= 1;
     }
 }
 
 void Bubble::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (xPos + CCore::getMap().getXPos()), yPos);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), pos.y);
 }
 
 int Bubble::getBlockID()

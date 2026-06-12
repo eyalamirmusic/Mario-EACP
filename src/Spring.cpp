@@ -3,8 +3,8 @@
 
 Spring::Spring(int x, int y)
 {
-    xPos = (float) x;
-    yPos = (float) y + 2;
+    pos.x = (float) x;
+    pos.y = (float) y + 2;
 
     hitBoxX = 32;
     hitBoxY = 72;
@@ -77,7 +77,7 @@ void Spring::update()
 
 void Spring::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, screenX(), (int) yPos, false);
+    img->draw(renderer, screenX(), (int) pos.y, false);
 }
 
 void Spring::minionPhysics() {}
