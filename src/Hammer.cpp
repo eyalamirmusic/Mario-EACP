@@ -2,10 +2,9 @@
 #include "Core.h"
 #include "JumpPhysics.h"
 
-Hammer::Hammer(int x, int y, bool moveDirectionToUse)
+Hammer::Hammer(PointF posToUse, bool moveDirectionToUse)
 {
-    pos.x = (float) x + 4;
-    pos.y = (float) y + 4;
+    pos = posToUse.translated(4, 4);
 
     blockID = CCore::getMap().getThemedBlockID(47, 48);
 

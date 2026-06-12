@@ -8,18 +8,15 @@
 #include "CFG.h"
 #include "Core.h"
 
-Points::Points(int xPosToUse, int yPosToUse, std::string textToUse)
+Points::Points(Vector2 posToUse, std::string textToUse)
+    : pos(posToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
     text = textToUse;
 }
 
-Points::Points(
-    int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse)
+Points::Points(Vector2 posToUse, std::string textToUse, int wToUse, int hToUse)
+    : pos(posToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
     text = textToUse;
 
     w = wToUse;

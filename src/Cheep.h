@@ -5,8 +5,7 @@
 class Cheep final : public Minion
 {
 public:
-    Cheep(int xPos,
-          int yPos,
+    Cheep(PointF posToUse,
           int minionType,
           int moveSpeedToUse,
           bool moveDirectionToUse = false);

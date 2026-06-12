@@ -6,7 +6,7 @@ class Toad final : public Minion
 {
 private:
 public:
-    Toad(int xPos, int yPos, bool peach);
+    Toad(PointF posToUse, bool peach);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

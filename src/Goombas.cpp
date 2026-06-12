@@ -2,10 +2,9 @@
 #include "GameTime.h"
 #include "Core.h"
 
-Goombas::Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse)
+Goombas::Goombas(PointF posToUse, int blockIDToUse, bool moveDirectionToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y;
+    pos = posToUse;
     blockID = blockIDToUse;
     moveDirection = moveDirectionToUse;
     moveSpeed = 1;

@@ -283,8 +283,7 @@ void Minion::resetJump()
 void Minion::points(int points)
 {
     CCore::getMap().addPoints(
-        (int) pos.x + 7,
-        (int) pos.y,
+        {(int) pos.x + 7, (int) pos.y},
         std::to_string(points * CCore::getMap().getPlayer().getComboPoints()),
         8,
         16);
@@ -296,8 +295,11 @@ void Minion::points(int points)
 
 void Minion::minionDeathAnimation()
 {
-    pos.x += (moveDirection ? -1.5f : 1.5f);
-    pos.y += 2 * (deadTime > 8 ? -1 : deadTime > 2 ? 1 : 4.25f);
+    pos += {moveDirection ? -1.5f : 1.5f,
+            2
+                * (deadTime > 8   ? -1
+                   : deadTime > 2 ? 1
+                                  : 4.25f)};
 
     if (deadTime > 0)
     {

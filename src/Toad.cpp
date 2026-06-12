@@ -1,10 +1,9 @@
 #include "Toad.h"
 #include "Core.h"
 
-Toad::Toad(int x, int y, bool peach)
+Toad::Toad(PointF posToUse, bool peach)
 {
-    pos.x = (float) x;
-    pos.y = (float) y;
+    pos = posToUse;
 
     moveSpeed = 0;
     collisionOnlyWithPlayer = true;

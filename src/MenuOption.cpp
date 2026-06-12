@@ -3,8 +3,7 @@
 MenuOption::MenuOption(std::string textToUse, int xPosToUse, int yPosToUse)
 {
     text = textToUse;
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
+    pos = {xPosToUse, yPosToUse};
 }
 
 std::string MenuOption::getText()

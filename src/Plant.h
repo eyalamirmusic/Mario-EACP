@@ -5,7 +5,7 @@
 class Plant final : public Minion
 {
 public:
-    Plant(int xPosToUse, int yPosToUse, int blockIDToUse);
+    Plant(PointF posToUse, int blockIDToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

@@ -1,11 +1,9 @@
 #include "Flag.h"
 #include "Core.h"
 
-Flag::Flag(int xPosToUse, int yPosToUse)
+Flag::Flag(Vector2 posToUse)
+    : pos(posToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
-
     yTextPos = Game::getGameState().gameHeight - 3 * 32;
 
     blockID =

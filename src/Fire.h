@@ -5,7 +5,7 @@
 class Fire final : public Minion
 {
 public:
-    Fire(float xPosToUse, float yPosToUse, int toYPosToUse);
+    Fire(PointF posToUse, int toYPosToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

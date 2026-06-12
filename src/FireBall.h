@@ -5,8 +5,10 @@
 class FireBall final : public Minion
 {
 public:
-    FireBall(
-        int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse);
+    FireBall(PointF posToUse,
+             int radiusToUse,
+             int nSliceID,
+             bool moveDirectionToUse);
 
     void draw(Renderer& renderer, CIMG* img) override;
     void update() override;

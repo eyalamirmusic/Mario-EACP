@@ -1,13 +1,13 @@
 #include "Vine.h"
 #include "Core.h"
 
-Vine::Vine(int nX, int nY, int minionStateToUse, int blockIDToUse)
+Vine::Vine(PointF posToUse, int minionStateToUse, int blockIDToUse)
 {
-    pos.x = (float) nX * 32 + 4;
-    pos.y = (float) (Game::getGameState().gameHeight - 16 - nY * 32);
+    pos = {posToUse.x * 32 + 4,
+           Game::getGameState().gameHeight - 16 - posToUse.y * 32};
 
-    x = nX;
-    y = nY;
+    x = posToUse.x;
+    y = posToUse.y;
 
     minionState = minionStateToUse;
     blockID = blockIDToUse;

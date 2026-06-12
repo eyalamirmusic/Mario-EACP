@@ -105,7 +105,8 @@ void Map::update()
         }
         else
         {
-            points.add(new Points(coin[i]->getPos().x, coin[i]->getPos().y, "200"));
+            points.add(
+                new Points({coin[i]->getPos().x, coin[i]->getPos().y}, "200"));
             coin.removeAt(i);
         }
     }
@@ -634,7 +635,7 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
         case 72:
         case 73: // COIN
             map[nX][nY + 1]->setBlockID(0);
-            coin.add(new Coin(nX * 32 + 7, state.gameHeight - nY * 32 - 48));
+            coin.add(new Coin({nX * 32 + 7, state.gameHeight - nY * 32 - 48}));
             music.playChunk(music.cCOIN);
             player->setCoins(player->getCoins() + 1);
             return;
@@ -675,17 +676,18 @@ void Map::addMinion(int x, Minion* m)
     minion[getListID(x)].add(m);
 }
 
-void Map::addPoints(int X, int Y, std::string text, int w, int h)
+void Map::addPoints(Vector2 pos, std::string text, int w, int h)
 {
-    points.add(new Points(X, Y, text, w, h));
+    points.add(new Points(pos, text, w, h));
 }
 
-void Map::addGoombas(int x, int y, bool moveDirection)
+void Map::addGoombas(PointF pos, bool moveDirection)
 {
-    addMinion(x, new Goombas(x, y, getThemedBlockID(0, 8, 10), moveDirection));
+    addMinion((int) pos.x,
+              new Goombas(pos, getThemedBlockID(0, 8, 10), moveDirection));
 }
 
-void Map::addKoppa(int x, int y, int minionState, bool moveDirection)
+void Map::addKoppa(PointF pos, int minionState, bool moveDirection)
 {
     int tempBlock;
 
@@ -703,60 +705,61 @@ void Map::addKoppa(int x, int y, int minionState, bool moveDirection)
             break;
     }
 
-    addMinion(x, new Koppa(x, y, minionState, moveDirection, tempBlock));
+    addMinion((int) pos.x, new Koppa(pos, minionState, moveDirection, tempBlock));
 }
 
-void Map::addBeetle(int X, int Y, bool moveDirection)
+void Map::addBeetle(PointF pos, bool moveDirection)
 {
-    addMinion(X, new Beetle(X, Y, moveDirection));
+    addMinion((int) pos.x, new Beetle(pos, moveDirection));
 }
 
-void Map::addPlant(int x, int y)
+void Map::addPlant(PointF pos)
 {
-    addMinion(x, new Plant(x, y, getThemedBlockID(18, 19)));
+    addMinion((int) pos.x, new Plant(pos, getThemedBlockID(18, 19)));
 }
 
-void Map::addToad(int X, int Y, bool peach)
+void Map::addToad(PointF pos, bool peach)
 {
-    addMinion(X, new Toad(X, Y, peach));
+    addMinion((int) pos.x, new Toad(pos, peach));
 }
 
-void Map::addSquid(int X, int Y)
+void Map::addSquid(PointF pos)
 {
-    addMinion(X, new Squid(X, Y));
+    addMinion((int) pos.x, new Squid(pos));
 }
 
-void Map::addHammer(int X, int Y, bool moveDirection)
+void Map::addHammer(PointF pos, bool moveDirection)
 {
-    addMinion(X, new Hammer(X, Y, moveDirection));
+    addMinion((int) pos.x, new Hammer(pos, moveDirection));
 }
 
-void Map::addHammerBro(int X, int Y)
+void Map::addHammerBro(PointF pos)
 {
-    addMinion(X, new HammerBro(X, Y));
+    addMinion((int) pos.x, new HammerBro(pos));
 }
 
-void Map::addFireBall(int X, int Y, int width, int sliceID, bool DIR)
+void Map::addFireBall(PointF pos, int width, int sliceID, bool DIR)
 {
     for (int i = 0; i < width; i++)
     {
-        addMinion((int) X, new FireBall(X + 8, Y + 8, 14 * i, sliceID, DIR));
+        addMinion((int) pos.x,
+                  new FireBall({pos.x + 8, pos.y + 8}, 14 * i, sliceID, DIR));
     }
 }
 
-void Map::addSpikey(int X, int Y)
+void Map::addSpikey(PointF pos)
 {
-    addMinion(X, new Spikey(X, Y));
+    addMinion((int) pos.x, new Spikey(pos));
 }
 
-void Map::addPlayerFireBall(int X, int Y, bool moveDirection)
+void Map::addPlayerFireBall(PointF pos, bool moveDirection)
 {
-    addMinion(X, new PlayerFireBall(X, Y, moveDirection));
+    addMinion((int) pos.x, new PlayerFireBall(pos, moveDirection));
 }
 
-void Map::addBowser(int X, int Y, bool spawnHammer)
+void Map::addBowser(PointF pos, bool spawnHammer)
 {
-    addMinion(X, new Bowser((float) X, (float) Y, spawnHammer));
+    addMinion((int) pos.x, new Bowser(pos, spawnHammer));
 }
 
 void Map::addUpFire(int X, int yEnd)
@@ -764,14 +767,14 @@ void Map::addUpFire(int X, int yEnd)
     addMinion(X, new UpFire(X, yEnd));
 }
 
-void Map::addFire(float x, float y, int toYPos)
+void Map::addFire(PointF pos, int toYPos)
 {
-    addMinion((int) x, new Fire(x, y, toYPos));
+    addMinion((int) pos.x, new Fire(pos, toYPos));
 }
 
-void Map::addCheep(int X, int Y, int minionType, int moveSpeed, bool moveDirection)
+void Map::addCheep(PointF pos, int minionType, int moveSpeed, bool moveDirection)
 {
-    addMinion(X, new Cheep(X, Y, minionType, moveSpeed, moveDirection));
+    addMinion((int) pos.x, new Cheep(pos, minionType, moveSpeed, moveDirection));
 }
 
 void Map::addCheepSpawner(int X, int XEnd)
@@ -779,41 +782,42 @@ void Map::addCheepSpawner(int X, int XEnd)
     addMinion(X, new CheepSpawner(X, XEnd));
 }
 
-void Map::addBubble(int X, int Y)
+void Map::addBubble(Vector2 pos)
 {
-    bubble.add(new Bubble(X, Y));
+    bubble.add(new Bubble(pos));
 }
 
-void Map::addLakito(int X, int Y, int maxXPos)
+void Map::addLakito(PointF pos, int maxXPos)
 {
-    addMinion(X, new Lakito(X, Y, maxXPos));
+    addMinion((int) pos.x, new Lakito(pos, maxXPos));
 }
 
-void Map::addVine(int X, int Y, int minionState, int blockID)
+void Map::addVine(PointF pos, int minionState, int blockID)
 {
     auto& music = Game::getMusic();
-    addMinion(X, new Vine(X, Y, minionState, blockID));
+    addMinion((int) pos.x, new Vine(pos, minionState, blockID));
     if (minionState == 0)
     {
         music.playChunk(music.cVINE);
     }
 }
 
-void Map::addSpring(int X, int Y)
+void Map::addSpring(PointF pos)
 {
-    addMinion(X, new Spring(X, Y));
+    addMinion((int) pos.x, new Spring(pos));
 }
 
-void Map::addBulletBillSpawner(int X, int Y, int minionState)
+void Map::addBulletBillSpawner(PointF pos, int minionState)
 {
-    addMinion(X * 32,
+    addMinion((int) (pos.x * 32),
               new BulletBillSpawner(
-                  X * 32, Game::getGameState().gameHeight - Y * 32, minionState));
+                  {pos.x * 32, Game::getGameState().gameHeight - pos.y * 32},
+                  minionState));
 }
 
-void Map::addBulletBill(int X, int Y, bool moveDirection, int minionState)
+void Map::addBulletBill(PointF pos, bool moveDirection, int minionState)
 {
-    addMinion(X, new BulletBill(X, Y, moveDirection, minionState));
+    addMinion((int) pos.x, new BulletBill(pos, moveDirection, minionState));
 }
 
 void Map::lockMinions()
@@ -826,9 +830,9 @@ void Map::lockMinions()
         }
     }
 }
-void Map::addText(int X, int Y, std::string text)
+void Map::addText(Vector2 pos, std::string text)
 {
-    levelText.add(new LevelText(X, Y, text));
+    levelText.add(new LevelText(pos, text));
 }
 
 int Map::getNumOfMinions()
@@ -2803,32 +2807,32 @@ void Map::loadMinionsLVL_1_1()
 {
     clearMinions();
 
-    addGoombas(704, 368, true);
+    addGoombas({704, 368}, true);
 
-    addGoombas(1280, 368, true);
+    addGoombas({1280, 368}, true);
 
-    addGoombas(1632, 368, true);
-    addGoombas(1680, 368, true);
+    addGoombas({1632, 368}, true);
+    addGoombas({1680, 368}, true);
 
-    addGoombas(2560, 112, true);
-    addGoombas(2624, 112, true);
+    addGoombas({2560, 112}, true);
+    addGoombas({2624, 112}, true);
 
-    addGoombas(3104, 368, true);
-    addGoombas(3152, 368, true);
+    addGoombas({3104, 368}, true);
+    addGoombas({3152, 368}, true);
 
-    addKoppa(107 * 32, 368, 1, true);
+    addKoppa({107 * 32, 368}, 1, true);
 
-    addGoombas(3648, 368, true);
-    addGoombas(3696, 368, true);
+    addGoombas({3648, 368}, true);
+    addGoombas({3696, 368}, true);
 
-    addGoombas(3968, 368, true);
-    addGoombas(4016, 368, true);
+    addGoombas({3968, 368}, true);
+    addGoombas({4016, 368}, true);
 
-    addGoombas(4096, 368, true);
-    addGoombas(4144, 368, true);
+    addGoombas({4096, 368}, true);
+    addGoombas({4144, 368}, true);
 
-    addGoombas(5568, 368, true);
-    addGoombas(5612, 368, true);
+    addGoombas({5568, 368}, true);
+    addGoombas({5612, 368}, true);
 }
 
 void Map::loadMinionsLVL_1_2()
@@ -2838,44 +2842,44 @@ void Map::loadMinionsLVL_1_2()
 
     levelType = 1;
 
-    addGoombas(16 * 32, 368, true);
-    addGoombas(17 * 32 + 8, 368 - 32, true);
+    addGoombas({16 * 32, 368}, true);
+    addGoombas({17 * 32 + 8, 368 - 32}, true);
 
-    addGoombas(29 * 32, 368, true);
+    addGoombas({29 * 32, 368}, true);
 
-    addKoppa(44 * 32, 368, 1, true);
-    addKoppa(45 * 32 + 16, 368, 1, true);
+    addKoppa({44 * 32, 368}, 1, true);
+    addKoppa({45 * 32 + 16, 368}, 1, true);
 
-    addKoppa(59 * 32, 368, 1, true);
+    addKoppa({59 * 32, 368}, 1, true);
 
-    addGoombas(62 * 32, 368, true);
-    addGoombas(64 * 32, 368, true);
+    addGoombas({62 * 32, 368}, true);
+    addGoombas({64 * 32, 368}, true);
 
-    addGoombas(73 * 32, 368 - 8 * 32, true);
+    addGoombas({73 * 32, 368 - 8 * 32}, true);
 
-    addGoombas(76 * 32, 368 - 4 * 32, true);
-    addGoombas(77 * 32 + 16, 368 - 4 * 32, true);
+    addGoombas({76 * 32, 368 - 4 * 32}, true);
+    addGoombas({77 * 32 + 16, 368 - 4 * 32}, true);
 
-    addGoombas(99 * 32, 368, true);
-    addGoombas(100 * 32 + 16, 368, true);
-    addGoombas(102 * 32, 368, true);
+    addGoombas({99 * 32, 368}, true);
+    addGoombas({100 * 32 + 16, 368}, true);
+    addGoombas({102 * 32, 368}, true);
 
-    addGoombas(113 * 32, 368, true);
+    addGoombas({113 * 32, 368}, true);
 
-    addGoombas(135 * 32, 368 - 3 * 32, true);
-    addGoombas(136 * 32 + 16, 368 - 4 * 32, true);
+    addGoombas({135 * 32, 368 - 3 * 32}, true);
+    addGoombas({136 * 32 + 16, 368 - 4 * 32}, true);
 
     levelType = 3;
 
-    addKoppa(146 * 32, 368, 1, false);
+    addKoppa({146 * 32, 368}, 1, false);
 
     levelType = 1;
-    addPlant(103 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(109 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(115 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({103 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({109 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({115 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
     levelType = 0;
-    addPlant(284 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({284 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
     levelType = 1;
 }
@@ -2887,18 +2891,18 @@ void Map::loadMinionsLVL_1_3()
 
     levelType = 3;
 
-    addKoppa(30 * 32 - 8, state.gameHeight - 16 - 10 * 32, 1, true);
-    addKoppa(110 * 32 - 8, state.gameHeight - 16 - 8 * 32, 1, true);
+    addKoppa({30 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 1, true);
+    addKoppa({110 * 32 - 8, state.gameHeight - 16 - 8 * 32}, 1, true);
 
-    addKoppa(74 * 32 - 8, state.gameHeight - 16 - 10 * 32, 3, false);
-    addKoppa(114 * 32 - 8, state.gameHeight - 16 - 9 * 32, 3, false);
+    addKoppa({74 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 3, false);
+    addKoppa({114 * 32 - 8, state.gameHeight - 16 - 9 * 32}, 3, false);
 
-    addKoppa(133 * 32 - 8, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({133 * 32 - 8, state.gameHeight - 16 - 2 * 32}, 1, true);
     levelType = 0;
 
-    addGoombas(44 * 32, state.gameHeight - 16 - 11 * 32, true);
-    addGoombas(46 * 32, state.gameHeight - 16 - 11 * 32, true);
-    addGoombas(80 * 32, state.gameHeight - 16 - 9 * 32, true);
+    addGoombas({44 * 32, state.gameHeight - 16 - 11 * 32}, true);
+    addGoombas({46 * 32, state.gameHeight - 16 - 11 * 32}, true);
+    addGoombas({80 * 32, state.gameHeight - 16 - 9 * 32}, true);
 }
 
 void Map::loadMinionsLVL_1_4()
@@ -2906,17 +2910,17 @@ void Map::loadMinionsLVL_1_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
+    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
 
-    addToad(153 * 32, state.gameHeight - 3 * 32, false);
+    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
 
-    addFireBall(30 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
-    addFireBall(49 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(60 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(67 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(76 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(84 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(88 * 32, state.gameHeight - 16 - 10 * 32, 6, rand() % 360, false);
+    addFireBall({30 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
+    addFireBall({49 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({60 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({67 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({76 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({84 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({88 * 32, state.gameHeight - 16 - 10 * 32}, 6, rand() % 360, false);
 }
 
 void Map::loadMinionsLVL_2_1()
@@ -2924,52 +2928,52 @@ void Map::loadMinionsLVL_2_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSpring(188 * 32, 336);
+    addSpring({188 * 32, 336});
 
-    addGoombas(24 * 32, state.gameHeight - 16 - 7 * 32, true);
+    addGoombas({24 * 32, state.gameHeight - 16 - 7 * 32}, true);
 
-    addGoombas(42 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(43 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({42 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({43 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(59 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(60 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({59 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({60 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(68 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(69 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(71 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({68 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({69 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({71 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(87 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(88 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(90 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({87 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({88 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({90 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(102 * 32 + 16, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(114 * 32 + 16, state.gameHeight - 16 - 4 * 32, true);
+    addGoombas({102 * 32 + 16, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({114 * 32 + 16, state.gameHeight - 16 - 4 * 32}, true);
 
-    addGoombas(120 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({120 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(162 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(163 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({162 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({163 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
 
-    addKoppa(32 * 32 - 2, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(33 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({32 * 32 - 2, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({33 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addKoppa(55 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
-    addKoppa(66 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({55 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
+    addKoppa({66 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addKoppa(137 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(151 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(169 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(171 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa({137 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({151 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({169 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({171 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
 
-    addKoppa(185 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({185 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addPlant(46 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(74 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(103 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(115 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(122 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(130 * 32 + 16, state.gameHeight - 10 - 6 * 32);
-    addPlant(176 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant({46 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({74 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({103 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({115 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({122 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({130 * 32 + 16, state.gameHeight - 10 - 6 * 32});
+    addPlant({176 * 32 + 16, state.gameHeight - 10 - 4 * 32});
 }
 
 void Map::loadMinionsLVL_2_2()
@@ -2977,33 +2981,33 @@ void Map::loadMinionsLVL_2_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid(22 * 32, state.gameHeight - 16 - 3 * 32);
-    addSquid(46 * 32, state.gameHeight - 16 - 5 * 32);
-    addSquid(55 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(83 * 32, state.gameHeight - 16 - 6 * 32);
-    addSquid(94 * 32, state.gameHeight - 16 - 11 * 32);
-    addSquid(105 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid({22 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({46 * 32, state.gameHeight - 16 - 5 * 32});
+    addSquid({55 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({83 * 32, state.gameHeight - 16 - 6 * 32});
+    addSquid({94 * 32, state.gameHeight - 16 - 11 * 32});
+    addSquid({105 * 32, state.gameHeight - 16 - 3 * 32});
 
-    addCheep(75 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
-    addCheep(78 * 32 + 28, state.gameHeight - 16 - 7 * 32, 0, 1);
-    addCheep(81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28, 0, 1);
-    addCheep(94 * 32 + 14, state.gameHeight - 16 - 8 * 32, 0, 1);
-    addCheep(101 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
-    addCheep(97 * 32 + 8, state.gameHeight - 16 - 11 * 32, 1, 1);
-    addCheep(117 * 32 + 8, state.gameHeight - 16 - 10 * 32, 0, 1);
-    addCheep(127 * 32 + 24, state.gameHeight - 16 - 4 * 32, 1, 1);
-    addCheep(131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4, 0, 1);
-    addCheep(136 * 32 + 16, state.gameHeight - 16 - 6 * 32, 0, 1);
-    addCheep(145 * 32 + 8, state.gameHeight - 16 - 4 * 32, 0, 1);
-    addCheep(149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4, 1, 1);
-    addCheep(164 * 32, state.gameHeight - 16 - 11 * 32, 0, 1);
-    addCheep(167 * 32, state.gameHeight - 16 - 3 * 32, 1, 1);
-    addCheep(175 * 32, state.gameHeight - 16 - 6 * 32 - 4, 0, 1);
-    addCheep(183 * 32, state.gameHeight - 16 - 10 * 32, 1, 1);
-    addCheep(186 * 32 + 16, state.gameHeight - 16 - 7 * 32, 1, 1);
+    addCheep({75 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
+    addCheep({78 * 32 + 28, state.gameHeight - 16 - 7 * 32}, 0, 1);
+    addCheep({81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28}, 0, 1);
+    addCheep({94 * 32 + 14, state.gameHeight - 16 - 8 * 32}, 0, 1);
+    addCheep({101 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
+    addCheep({97 * 32 + 8, state.gameHeight - 16 - 11 * 32}, 1, 1);
+    addCheep({117 * 32 + 8, state.gameHeight - 16 - 10 * 32}, 0, 1);
+    addCheep({127 * 32 + 24, state.gameHeight - 16 - 4 * 32}, 1, 1);
+    addCheep({131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4}, 0, 1);
+    addCheep({136 * 32 + 16, state.gameHeight - 16 - 6 * 32}, 0, 1);
+    addCheep({145 * 32 + 8, state.gameHeight - 16 - 4 * 32}, 0, 1);
+    addCheep({149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4}, 1, 1);
+    addCheep({164 * 32, state.gameHeight - 16 - 11 * 32}, 0, 1);
+    addCheep({167 * 32, state.gameHeight - 16 - 3 * 32}, 1, 1);
+    addCheep({175 * 32, state.gameHeight - 16 - 6 * 32 - 4}, 0, 1);
+    addCheep({183 * 32, state.gameHeight - 16 - 10 * 32}, 1, 1);
+    addCheep({186 * 32 + 16, state.gameHeight - 16 - 7 * 32}, 1, 1);
 
     levelType = 0;
-    addPlant(274 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({274 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
     levelType = 2;
 }
@@ -3020,16 +3024,16 @@ void Map::loadMinionsLVL_2_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
+    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
 
-    addToad(153 * 32, state.gameHeight - 3 * 32, false);
+    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
 
-    addFireBall(49 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(55 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, true);
-    addFireBall(61 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(73 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(82 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(92 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, false);
+    addFireBall({49 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({55 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, true);
+    addFireBall({61 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({73 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({82 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({92 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, false);
 
     addUpFire(16 * 32 + 4, 9 * 32);
     addUpFire(30 * 32, 9 * 32);
@@ -3040,44 +3044,44 @@ void Map::loadMinionsLVL_3_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSpring(126 * 32, 336);
+    addSpring({126 * 32, 336});
 
-    addGoombas(37 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(53 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(54 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(56 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(82 * 32, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(83 * 32 + 16, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(85 * 32, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(94 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(95 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(139 * 32 - 4, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(140 * 32, state.gameHeight - 16 - 7 * 32, true);
-    addGoombas(154 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(155 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(157 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({37 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({53 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({54 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({56 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({82 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({83 * 32 + 16, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({85 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({94 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({95 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({139 * 32 - 4, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({140 * 32, state.gameHeight - 16 - 7 * 32}, true);
+    addGoombas({154 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({155 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({157 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addPlant(32 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(38 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(57 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(67 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(103 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant({32 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({38 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({57 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({67 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({103 * 32 + 16, state.gameHeight - 10 - 5 * 32});
 
-    addKoppa(25 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(28 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(65 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(101 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(149 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(152 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
-    addKoppa(165 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(168 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(170 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
-    addKoppa(171 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(188 * 32, state.gameHeight - 16 - 8 * 32, 1, true);
-    addKoppa(191 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
+    addKoppa({25 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({28 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({65 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({101 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({149 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({152 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
+    addKoppa({165 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({168 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({170 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
+    addKoppa({171 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({188 * 32, state.gameHeight - 16 - 8 * 32}, 1, true);
+    addKoppa({191 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
 
-    addHammerBro(113 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(116 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro({113 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({116 * 32, state.gameHeight - 16 - 3 * 32});
 }
 
 void Map::loadMinionsLVL_3_2()
@@ -3085,44 +3089,44 @@ void Map::loadMinionsLVL_3_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa(17 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(33 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(34 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(36 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(43 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(44 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(66 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(78 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(98 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(111 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(134 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(140 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(141 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(143 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(150 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(151 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(162 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(163 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(165 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(175 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({17 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({33 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({34 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({36 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({43 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({44 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({66 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({78 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({98 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({111 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({134 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({140 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({141 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({143 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({150 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({151 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({162 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({163 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({165 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({175 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addGoombas(24 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(25 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(27 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(71 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(72 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(74 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(119 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(120 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(122 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(179 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(180 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(182 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(188 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(189 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(191 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({24 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({25 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({27 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({71 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({72 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({74 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({119 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({120 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({122 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({179 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({180 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({182 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({188 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({189 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({191 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addPlant(169 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant({169 * 32 + 16, state.gameHeight - 10 - 4 * 32});
 }
 
 void Map::loadMinionsLVL_3_3()
@@ -3130,18 +3134,18 @@ void Map::loadMinionsLVL_3_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(26 * 32, state.gameHeight - 16 - 8 * 32, true);
+    addGoombas({26 * 32, state.gameHeight - 16 - 8 * 32}, true);
 
     levelType = 3;
 
-    addKoppa(52 * 32, state.gameHeight - 16 - 8 * 32, 1, true);
-    addKoppa(54 * 32, state.gameHeight - 16 - 4 * 32, 1, true);
-    addKoppa(73 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({52 * 32, state.gameHeight - 16 - 8 * 32}, 1, true);
+    addKoppa({54 * 32, state.gameHeight - 16 - 4 * 32}, 1, true);
+    addKoppa({73 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addKoppa(114 * 32 - 8, state.gameHeight - 16 - 9 * 32, 3, false);
+    addKoppa({114 * 32 - 8, state.gameHeight - 16 - 9 * 32}, 3, false);
 
-    addKoppa(124 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
-    addKoppa(126 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
+    addKoppa({124 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
+    addKoppa({126 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
 
     levelType = 4;
 }
@@ -3151,19 +3155,19 @@ void Map::loadMinionsLVL_3_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
+    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
 
-    addToad(153 * 32, state.gameHeight - 3 * 32, false);
+    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
 
-    addFireBall(19 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(24 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(29 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(54 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(54 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, false);
-    addFireBall(64 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(64 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, false);
-    addFireBall(80 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(80 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, false);
+    addFireBall({19 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({24 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({29 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({54 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({54 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, false);
+    addFireBall({64 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({64 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, false);
+    addFireBall({80 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({80 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, false);
 
     addUpFire(16 * 32, 9 * 32);
     addUpFire(26 * 32, 9 * 32);
@@ -3178,12 +3182,12 @@ void Map::loadMinionsLVL_4_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addPlant(21 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(116 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(132 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(163 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({21 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({116 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({132 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({163 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
-    addLakito(26 * 32, state.gameHeight - 16 - 11 * 32, 207 * 32);
+    addLakito({26 * 32, state.gameHeight - 16 - 11 * 32}, 207 * 32);
 }
 
 void Map::loadMinionsLVL_4_2()
@@ -3191,33 +3195,33 @@ void Map::loadMinionsLVL_4_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(43 * 32, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(44 * 32 + 16, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(46 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas({43 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({44 * 32 + 16, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({46 * 32, state.gameHeight - 16 - 6 * 32}, true);
 
-    addKoppa(77 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(100 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(101 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(137 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(168 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(169 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({77 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({100 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({101 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({137 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({168 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({169 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addPlant(72 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(78 * 32 + 16, state.gameHeight - 10 - 8 * 32);
-    addPlant(84 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(107 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(138 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(142 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(180 * 32 + 16, state.gameHeight - 10 - 8 * 32);
+    addPlant({72 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({78 * 32 + 16, state.gameHeight - 10 - 8 * 32});
+    addPlant({84 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({107 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({138 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({142 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({180 * 32 + 16, state.gameHeight - 10 - 8 * 32});
 
-    addBeetle(83 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(88 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(154 * 32, state.gameHeight - 16 - 5 * 32, true);
-    addBeetle(179 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle({83 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({88 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({154 * 32, state.gameHeight - 16 - 5 * 32}, true);
+    addBeetle({179 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
     levelType = 0;
 
-    addPlant(394 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({394 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
     levelType = 1;
 }
@@ -3229,13 +3233,13 @@ void Map::loadMinionsLVL_4_3()
 
     levelType = 3;
 
-    addKoppa(28 * 32 - 2, state.gameHeight - 16 - 6 * 32, 1, true);
-    addKoppa(29 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
-    addKoppa(39 * 32, state.gameHeight - 16 - 3 * 32, 1, true);
-    addKoppa(68 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(78 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
+    addKoppa({28 * 32 - 2, state.gameHeight - 16 - 6 * 32}, 1, true);
+    addKoppa({29 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
+    addKoppa({39 * 32, state.gameHeight - 16 - 3 * 32}, 1, true);
+    addKoppa({68 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({78 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
 
-    addKoppa(35 * 32, state.gameHeight - 16 - 11 * 32, 3, false);
+    addKoppa({35 * 32, state.gameHeight - 16 - 11 * 32}, 3, false);
 
     levelType = 0;
 }
@@ -3245,21 +3249,21 @@ void Map::loadMinionsLVL_4_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(167 * 32, state.gameHeight - 16 - 6 * 32);
+    addBowser({167 * 32, state.gameHeight - 16 - 6 * 32});
 
-    addToad(186 * 32, state.gameHeight - 3 * 32, false);
+    addToad({186 * 32, state.gameHeight - 3 * 32}, false);
 
-    addFireBall(53 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(60 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, false);
-    addFireBall(115 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(122 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
-    addFireBall(162 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
+    addFireBall({53 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({60 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, false);
+    addFireBall({115 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({122 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
+    addFireBall({162 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
 
     addUpFire(165 * 32, 9 * 32);
 
     levelType = 1;
 
-    addPlant(40 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant({40 * 32 + 16, state.gameHeight - 10 - 4 * 32});
 
     levelType = 3;
 }
@@ -3269,42 +3273,42 @@ void Map::loadMinionsLVL_5_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(19 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(20 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(22 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(30 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(31 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(33 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(65 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(66 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(68 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(76 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(77 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(103 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(104 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(106 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(121 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(122 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(124 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(135 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(136 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(138 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({19 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({20 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({22 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({30 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({31 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({33 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({65 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({66 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({68 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({76 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({77 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({103 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({104 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({106 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({121 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({122 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({124 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({135 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({136 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({138 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addKoppa(16 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(41 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(42 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(61 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(87 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(127 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(144 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(145 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(178 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(182 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
+    addKoppa({16 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({41 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({42 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({61 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({87 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({127 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({144 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({145 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({178 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({182 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
 
-    addPlant(44 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(51 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(156 * 32 + 16, state.gameHeight - 10 - 7 * 32);
-    addPlant(163 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({44 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({51 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({156 * 32 + 16, state.gameHeight - 10 - 7 * 32});
+    addPlant({163 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 }
 
 void Map::loadMinionsLVL_5_2()
@@ -3312,46 +3316,46 @@ void Map::loadMinionsLVL_5_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(143 * 32, state.gameHeight - 16 - 4 * 32, true);
-    addGoombas(145 * 32, state.gameHeight - 16 - 6 * 32, true);
-    addGoombas(235 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(236 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({143 * 32, state.gameHeight - 16 - 4 * 32}, true);
+    addGoombas({145 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({235 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({236 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
 
-    addKoppa(103 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(120 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(186 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(243 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(246 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(266 * 32, state.gameHeight - 16 - 7 * 32, 0, true);
+    addKoppa({103 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({120 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({186 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({243 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({246 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({266 * 32, state.gameHeight - 16 - 7 * 32}, 0, true);
 
-    addHammerBro(126 * 32, state.gameHeight - 16 - 6 * 32);
-    addHammerBro(161 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(200 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(204 * 32, state.gameHeight - 16 - 11 * 32);
+    addHammerBro({126 * 32, state.gameHeight - 16 - 6 * 32});
+    addHammerBro({161 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({200 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({204 * 32, state.gameHeight - 16 - 11 * 32});
 
-    addPlant(135 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(195 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({135 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({195 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
-    addBeetle(216 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(217 * 32 + 4, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(218 * 32 + 8, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle({216 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({217 * 32 + 4, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({218 * 32 + 8, state.gameHeight - 16 - 2 * 32}, true);
 
     levelType = 3;
 
-    addKoppa(237 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
+    addKoppa({237 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
 
     levelType = 0;
 
     // -- MAP 5-2-2
 
-    addSquid(17 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(34 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(43 * 32 + 16, state.gameHeight - 16 - 4 * 32);
+    addSquid({17 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({34 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({43 * 32 + 16, state.gameHeight - 16 - 4 * 32});
 
-    addCheep(27 * 32 + 16, state.gameHeight - 9 * 32, 0, 1);
-    addCheep(38 * 32 + 28, state.gameHeight - 4 * 32, 0, 1);
-    addCheep(48 * 32 + 16, state.gameHeight - 6 * 32, 1, 1);
-    addCheep(53 * 32 + 16, state.gameHeight - 11 * 32, 0, 1);
+    addCheep({27 * 32 + 16, state.gameHeight - 9 * 32}, 0, 1);
+    addCheep({38 * 32 + 28, state.gameHeight - 4 * 32}, 0, 1);
+    addCheep({48 * 32 + 16, state.gameHeight - 6 * 32}, 1, 1);
+    addCheep({53 * 32 + 16, state.gameHeight - 11 * 32}, 0, 1);
 }
 
 void Map::loadMinionsLVL_5_3()
@@ -3361,20 +3365,20 @@ void Map::loadMinionsLVL_5_3()
 
     levelType = 3;
 
-    addKoppa(30 * 32 - 8, state.gameHeight - 16 - 10 * 32, 1, true);
-    addKoppa(110 * 32 - 8, state.gameHeight - 16 - 8 * 32, 1, true);
+    addKoppa({30 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 1, true);
+    addKoppa({110 * 32 - 8, state.gameHeight - 16 - 8 * 32}, 1, true);
 
-    addKoppa(74 * 32 - 8, state.gameHeight - 16 - 10 * 32, 3, false);
-    addKoppa(114 * 32 - 8, state.gameHeight - 16 - 9 * 32, 3, false);
+    addKoppa({74 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 3, false);
+    addKoppa({114 * 32 - 8, state.gameHeight - 16 - 9 * 32}, 3, false);
 
-    addKoppa(133 * 32 - 8, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({133 * 32 - 8, state.gameHeight - 16 - 2 * 32}, 1, true);
     levelType = 0;
 
-    addGoombas(44 * 32, state.gameHeight - 16 - 11 * 32, true);
-    addGoombas(46 * 32, state.gameHeight - 16 - 11 * 32, true);
-    addGoombas(80 * 32, state.gameHeight - 16 - 9 * 32, true);
+    addGoombas({44 * 32, state.gameHeight - 16 - 11 * 32}, true);
+    addGoombas({46 * 32, state.gameHeight - 16 - 11 * 32}, true);
+    addGoombas({80 * 32, state.gameHeight - 16 - 9 * 32}, true);
 
-    addBulletBillSpawner(174, 3, 1);
+    addBulletBillSpawner({174, 3}, 1);
 }
 
 void Map::loadMinionsLVL_5_4()
@@ -3382,24 +3386,24 @@ void Map::loadMinionsLVL_5_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
+    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
 
-    addToad(153 * 32, state.gameHeight - 3 * 32, false);
+    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
 
-    addFireBall(49 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(55 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, true);
-    addFireBall(61 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(73 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(82 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(92 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, false);
+    addFireBall({49 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({55 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, true);
+    addFireBall({61 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({73 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({82 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({92 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, false);
 
-    addFireBall(23 * 32, state.gameHeight - 16 - 7 * 32, 12, rand() % 360, true);
+    addFireBall({23 * 32, state.gameHeight - 16 - 7 * 32}, 12, rand() % 360, true);
 
-    addFireBall(43 * 32, state.gameHeight - 16 - 1 * 32, 6, rand() % 360, false);
-    addFireBall(55 * 32, state.gameHeight - 16 - 1 * 32, 6, rand() % 360, false);
-    addFireBall(67 * 32, state.gameHeight - 16 - 1 * 32, 6, rand() % 360, true);
+    addFireBall({43 * 32, state.gameHeight - 16 - 1 * 32}, 6, rand() % 360, false);
+    addFireBall({55 * 32, state.gameHeight - 16 - 1 * 32}, 6, rand() % 360, false);
+    addFireBall({67 * 32, state.gameHeight - 16 - 1 * 32}, 6, rand() % 360, true);
 
-    addFireBall(103 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall({103 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
 
     addUpFire(16 * 32 + 4, 9 * 32);
     addUpFire(30 * 32, 9 * 32);
@@ -3416,9 +3420,9 @@ void Map::loadMinionsLVL_6_1()
 
     levelType = 0;
 
-    addLakito(23 * 32, state.gameHeight - 16 - 11 * 32, 176 * 32);
+    addLakito({23 * 32, state.gameHeight - 16 - 11 * 32}, 176 * 32);
 
-    addPlant(102 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant({102 * 32 + 16, state.gameHeight - 10 - 4 * 32});
 
     levelType = 4;
 }
@@ -3428,60 +3432,60 @@ void Map::loadMinionsLVL_6_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid(17 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(34 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(43 * 32 + 16, state.gameHeight - 16 - 4 * 32);
+    addSquid({17 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({34 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({43 * 32 + 16, state.gameHeight - 16 - 4 * 32});
 
-    addCheep(27 * 32 + 16, state.gameHeight - 9 * 32, 0, 1);
-    addCheep(38 * 32 + 28, state.gameHeight - 4 * 32, 0, 1);
-    addCheep(48 * 32 + 16, state.gameHeight - 6 * 32, 1, 1);
-    addCheep(53 * 32 + 16, state.gameHeight - 11 * 32, 0, 1);
+    addCheep({27 * 32 + 16, state.gameHeight - 9 * 32}, 0, 1);
+    addCheep({38 * 32 + 28, state.gameHeight - 4 * 32}, 0, 1);
+    addCheep({48 * 32 + 16, state.gameHeight - 6 * 32}, 1, 1);
+    addCheep({53 * 32 + 16, state.gameHeight - 11 * 32}, 0, 1);
 
-    addKoppa(111 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(128 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(291 * 32, state.gameHeight - 16 - 11 * 32, 0, true);
+    addKoppa({111 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({128 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({291 * 32, state.gameHeight - 16 - 11 * 32}, 0, true);
 
-    addPlant(104 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(113 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(117 * 32 + 16, state.gameHeight - 10 - 8 * 32);
-    addPlant(120 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(122 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(131 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(141 * 32 + 16, state.gameHeight - 10 - 6 * 32);
-    addPlant(147 * 32 + 16, state.gameHeight - 10 - 7 * 32);
-    addPlant(152 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(165 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(169 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(172 * 32 + 16, state.gameHeight - 10 - 7 * 32);
-    addPlant(179 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(190 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(196 * 32 + 16, state.gameHeight - 10 - 8 * 32);
-    addPlant(200 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(216 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(220 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(238 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(252 * 32 + 16, state.gameHeight - 10 - 8 * 32);
-    addPlant(259 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(264 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(266 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(268 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(274 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(286 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant({104 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({113 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({117 * 32 + 16, state.gameHeight - 10 - 8 * 32});
+    addPlant({120 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({122 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({131 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({141 * 32 + 16, state.gameHeight - 10 - 6 * 32});
+    addPlant({147 * 32 + 16, state.gameHeight - 10 - 7 * 32});
+    addPlant({152 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({165 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({169 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({172 * 32 + 16, state.gameHeight - 10 - 7 * 32});
+    addPlant({179 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({190 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({196 * 32 + 16, state.gameHeight - 10 - 8 * 32});
+    addPlant({200 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({216 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({220 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({238 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({252 * 32 + 16, state.gameHeight - 10 - 8 * 32});
+    addPlant({259 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({264 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({266 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({268 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({274 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({286 * 32 + 16, state.gameHeight - 10 - 5 * 32});
 
-    addBeetle(139 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(177 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(205 * 32, state.gameHeight - 16 - 10 * 32, true);
-    addBeetle(248 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle({139 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({177 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({205 * 32, state.gameHeight - 16 - 10 * 32}, true);
+    addBeetle({248 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(152 * 32, state.gameHeight - 16 - 10 * 32, true);
-    addGoombas(254 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({152 * 32, state.gameHeight - 16 - 10 * 32}, true);
+    addGoombas({254 * 32, state.gameHeight - 16 - 2 * 32}, true);
 }
 
 void Map::loadMinionsLVL_6_3()
 {
     clearMinions();
 
-    addBulletBillSpawner(174, 3, 1);
+    addBulletBillSpawner({174, 3}, 1);
 }
 
 void Map::loadMinionsLVL_6_4()
@@ -3489,22 +3493,22 @@ void Map::loadMinionsLVL_6_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32}, true);
 
-    addToad(153 * 32, state.gameHeight - 3 * 32, false);
+    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
 
-    addFireBall(30 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
-    addFireBall(49 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(60 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(67 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(76 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(84 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(88 * 32, state.gameHeight - 16 - 10 * 32, 6, rand() % 360, false);
+    addFireBall({30 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
+    addFireBall({49 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({60 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({67 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({76 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({84 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({88 * 32, state.gameHeight - 16 - 10 * 32}, 6, rand() % 360, false);
 
-    addFireBall(23 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(37 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(80 * 32, state.gameHeight - 16 - 10 * 32, 6, rand() % 360, false);
-    addFireBall(92 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall({23 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({37 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({80 * 32, state.gameHeight - 16 - 10 * 32}, 6, rand() % 360, false);
+    addFireBall({92 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
 
     addUpFire(27 * 32, 9 * 32);
     addUpFire(33 * 32, 9 * 32);
@@ -3516,25 +3520,25 @@ void Map::loadMinionsLVL_7_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa(26 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(44 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(53 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(65 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa({26 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({44 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({53 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({65 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
 
-    addKoppa(114 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({114 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addPlant(76 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(93 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(109 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(115 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(128 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({76 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({93 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({109 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({115 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({128 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
-    addHammerBro(85 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(87 * 32, state.gameHeight - 16 - 11 * 32);
-    addHammerBro(137 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(135 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro({85 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({87 * 32, state.gameHeight - 16 - 11 * 32});
+    addHammerBro({137 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({135 * 32, state.gameHeight - 16 - 3 * 32});
 
-    addBeetle(169 * 32, state.gameHeight - 16 - 10 * 32, true);
+    addBeetle({169 * 32, state.gameHeight - 16 - 10 * 32}, true);
 }
 
 void Map::loadMinionsLVL_7_2()
@@ -3542,40 +3546,40 @@ void Map::loadMinionsLVL_7_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid(22 * 32, state.gameHeight - 16 - 3 * 32);
-    addSquid(24 * 32, state.gameHeight - 16 - 7 * 32);
-    addSquid(46 * 32, state.gameHeight - 16 - 5 * 32);
-    addSquid(52 * 32, state.gameHeight - 16 - 7 * 32);
-    addSquid(55 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(77 * 32, state.gameHeight - 16 - 8 * 32);
-    addSquid(83 * 32, state.gameHeight - 16 - 6 * 32);
-    addSquid(90 * 32, state.gameHeight - 16 - 3 * 32);
-    addSquid(94 * 32, state.gameHeight - 16 - 11 * 32);
-    addSquid(105 * 32, state.gameHeight - 16 - 3 * 32);
-    addSquid(150 * 32, state.gameHeight - 16 - 6 * 32);
-    addSquid(173 * 32, state.gameHeight - 16 - 3 * 32);
-    addSquid(179 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid({22 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({24 * 32, state.gameHeight - 16 - 7 * 32});
+    addSquid({46 * 32, state.gameHeight - 16 - 5 * 32});
+    addSquid({52 * 32, state.gameHeight - 16 - 7 * 32});
+    addSquid({55 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({77 * 32, state.gameHeight - 16 - 8 * 32});
+    addSquid({83 * 32, state.gameHeight - 16 - 6 * 32});
+    addSquid({90 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({94 * 32, state.gameHeight - 16 - 11 * 32});
+    addSquid({105 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({150 * 32, state.gameHeight - 16 - 6 * 32});
+    addSquid({173 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({179 * 32, state.gameHeight - 16 - 3 * 32});
 
-    addCheep(75 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
-    addCheep(78 * 32 + 28, state.gameHeight - 16 - 7 * 32, 0, 1);
-    addCheep(81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28, 0, 1);
-    addCheep(94 * 32 + 14, state.gameHeight - 16 - 8 * 32, 0, 1);
-    addCheep(101 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
-    addCheep(97 * 32 + 8, state.gameHeight - 16 - 11 * 32, 1, 1);
-    addCheep(117 * 32 + 8, state.gameHeight - 16 - 10 * 32, 0, 1);
-    addCheep(127 * 32 + 24, state.gameHeight - 16 - 4 * 32, 1, 1);
-    addCheep(131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4, 0, 1);
-    addCheep(136 * 32 + 16, state.gameHeight - 16 - 6 * 32, 0, 1);
-    addCheep(145 * 32 + 8, state.gameHeight - 16 - 4 * 32, 0, 1);
-    addCheep(149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4, 1, 1);
-    addCheep(164 * 32, state.gameHeight - 16 - 11 * 32, 0, 1);
-    addCheep(167 * 32, state.gameHeight - 16 - 3 * 32, 1, 1);
-    addCheep(175 * 32, state.gameHeight - 16 - 6 * 32 - 4, 0, 1);
-    addCheep(183 * 32, state.gameHeight - 16 - 10 * 32, 1, 1);
-    addCheep(186 * 32 + 16, state.gameHeight - 16 - 7 * 32, 1, 1);
+    addCheep({75 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
+    addCheep({78 * 32 + 28, state.gameHeight - 16 - 7 * 32}, 0, 1);
+    addCheep({81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28}, 0, 1);
+    addCheep({94 * 32 + 14, state.gameHeight - 16 - 8 * 32}, 0, 1);
+    addCheep({101 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
+    addCheep({97 * 32 + 8, state.gameHeight - 16 - 11 * 32}, 1, 1);
+    addCheep({117 * 32 + 8, state.gameHeight - 16 - 10 * 32}, 0, 1);
+    addCheep({127 * 32 + 24, state.gameHeight - 16 - 4 * 32}, 1, 1);
+    addCheep({131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4}, 0, 1);
+    addCheep({136 * 32 + 16, state.gameHeight - 16 - 6 * 32}, 0, 1);
+    addCheep({145 * 32 + 8, state.gameHeight - 16 - 4 * 32}, 0, 1);
+    addCheep({149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4}, 1, 1);
+    addCheep({164 * 32, state.gameHeight - 16 - 11 * 32}, 0, 1);
+    addCheep({167 * 32, state.gameHeight - 16 - 3 * 32}, 1, 1);
+    addCheep({175 * 32, state.gameHeight - 16 - 6 * 32 - 4}, 0, 1);
+    addCheep({183 * 32, state.gameHeight - 16 - 10 * 32}, 1, 1);
+    addCheep({186 * 32 + 16, state.gameHeight - 16 - 7 * 32}, 1, 1);
 
     levelType = 0;
-    addPlant(274 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({274 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
     levelType = 2;
 }
@@ -3587,15 +3591,15 @@ void Map::loadMinionsLVL_7_3()
 
     addCheepSpawner(5 * 32, 200 * 32);
 
-    addKoppa(52 * 32, state.gameHeight - 16 - 6 * 32, 0, true);
-    addKoppa(140 * 32, state.gameHeight - 16 - 7 * 32, 0, true);
-    addKoppa(156 * 32, state.gameHeight - 16 - 5 * 32, 0, true);
+    addKoppa({52 * 32, state.gameHeight - 16 - 6 * 32}, 0, true);
+    addKoppa({140 * 32, state.gameHeight - 16 - 7 * 32}, 0, true);
+    addKoppa({156 * 32, state.gameHeight - 16 - 5 * 32}, 0, true);
 
     levelType = 3;
 
-    addKoppa(79 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
-    addKoppa(95 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
-    addKoppa(119 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({79 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
+    addKoppa({95 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
+    addKoppa({119 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
     levelType = 0;
 }
@@ -3608,11 +3612,11 @@ void Map::loadMinionsLVL_7_4()
     addUpFire(20 * 32, 9 * 32);
     addUpFire(260 * 32, 9 * 32);
 
-    addFireBall(167 * 32, state.gameHeight - 16 - 7 * 32, 6, rand() % 360, true);
+    addFireBall({167 * 32, state.gameHeight - 16 - 7 * 32}, 6, rand() % 360, true);
 
-    addBowser(263 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addBowser({263 * 32, state.gameHeight - 16 - 6 * 32}, true);
 
-    addToad(281 * 32, state.gameHeight - 3 * 32, false);
+    addToad({281 * 32, state.gameHeight - 3 * 32}, false);
 }
 
 void Map::loadMinionsLVL_8_1()
@@ -3620,69 +3624,69 @@ void Map::loadMinionsLVL_8_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(23 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(24 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(26 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(30 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(31 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(33 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(69 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(70 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(72 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(108 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(109 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(111 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(148 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(149 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(151 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(232 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(233 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(235 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(257 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(258 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(260 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(264 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(265 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(267 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(272 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(273 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({23 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({24 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({26 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({30 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({31 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({33 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({69 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({70 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({72 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({108 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({109 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({111 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({148 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({149 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({151 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({232 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({233 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({235 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({257 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({258 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({260 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({264 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({265 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({267 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({272 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({273 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
 
-    addKoppa(43 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(44 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(61 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(119 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(124 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(125 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(127 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(130 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(131 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(133 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(161 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(172 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(177 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(207 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(208 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(305 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(332 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(339 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(340 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
-    addKoppa(342 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({43 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({44 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({61 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({119 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({124 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({125 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({127 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({130 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({131 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({133 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({161 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({172 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({177 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({207 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({208 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({305 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({332 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({339 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({340 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({342 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addBeetle(18 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(81 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(254 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(283 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle({18 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({81 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({254 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({283 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addPlant(35 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(76 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(82 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(94 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(104 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(140 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(238 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(242 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(344 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(355 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({35 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({76 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({82 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({94 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({104 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({140 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({238 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({242 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({344 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({355 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 }
 
 void Map::loadMinionsLVL_8_2()
@@ -3690,34 +3694,34 @@ void Map::loadMinionsLVL_8_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(184 * 32, state.gameHeight - 16 - 5 * 32, true);
-    addGoombas(186 * 32, state.gameHeight - 16 - 7 * 32, true);
+    addGoombas({184 * 32, state.gameHeight - 16 - 5 * 32}, true);
+    addGoombas({186 * 32, state.gameHeight - 16 - 7 * 32}, true);
 
-    addKoppa(18 * 32 - 8, state.gameHeight - 16 - 5 * 32, 0, true);
-    addKoppa(24 * 32, state.gameHeight - 16 - 10 * 32, 0, true);
-    addKoppa(57 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(66 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(69 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(92 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(95 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(139 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
-    addKoppa(170 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(172 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(175 * 32, state.gameHeight - 16 - 6 * 32, 0, true);
-    addKoppa(203 * 32, state.gameHeight - 16 - 8 * 32, 0, true);
+    addKoppa({18 * 32 - 8, state.gameHeight - 16 - 5 * 32}, 0, true);
+    addKoppa({24 * 32, state.gameHeight - 16 - 10 * 32}, 0, true);
+    addKoppa({57 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({66 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({69 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({92 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({95 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({139 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({170 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({172 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({175 * 32, state.gameHeight - 16 - 6 * 32}, 0, true);
+    addKoppa({203 * 32, state.gameHeight - 16 - 8 * 32}, 0, true);
 
-    addBeetle(111 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(121 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(123 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(189 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle({111 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({121 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({123 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({189 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addLakito(16 * 32, state.gameHeight - 16 - 11 * 32, 216 * 32);
+    addLakito({16 * 32, state.gameHeight - 16 - 11 * 32}, 216 * 32);
 
-    addPlant(131 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(142 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(156 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(163 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(131 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({131 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({142 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({156 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({163 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({131 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 }
 
 void Map::loadMinionsLVL_8_3()
@@ -3725,22 +3729,22 @@ void Map::loadMinionsLVL_8_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa(30 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(93 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(137 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa({30 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({93 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({137 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
 
-    addPlant(53 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(126 * 32 + 16, state.gameHeight - 10 - 5 * 32);
-    addPlant(168 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant({53 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({126 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({168 * 32 + 16, state.gameHeight - 10 - 4 * 32});
 
-    addHammerBro(63 * 32, state.gameHeight - 16 - 3 * 32);
-    addHammerBro(65 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(117 * 32, state.gameHeight - 16 - 7 * 32);
-    addHammerBro(119 * 32, state.gameHeight - 16 - 3 * 32);
-    addHammerBro(146 * 32, state.gameHeight - 16 - 3 * 32);
-    addHammerBro(159 * 32, state.gameHeight - 16 - 3 * 32);
-    addHammerBro(177 * 32, state.gameHeight - 16 - 3 * 32);
-    addHammerBro(185 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro({63 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({65 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({117 * 32, state.gameHeight - 16 - 7 * 32});
+    addHammerBro({119 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({146 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({159 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({177 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({185 * 32, state.gameHeight - 16 - 3 * 32});
 }
 
 void Map::loadMinionsLVL_8_4()
@@ -3748,56 +3752,56 @@ void Map::loadMinionsLVL_8_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addPlant(19 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(51 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(81 * 32 + 16, state.gameHeight - 10 - 6 * 32);
-    addPlant(126 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(133 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(143 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(153 * 32 + 16, state.gameHeight - 10 - 4 * 32);
-    addPlant(163 * 32 + 16, state.gameHeight - 10 - 8 * 32);
-    addPlant(215 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(302 * 32 + 16, state.gameHeight - 10 - 3 * 32);
-    addPlant(224 * 32 + 16, state.gameHeight - 10 - 6 * 32);
-    addPlant(232 * 32 + 16, state.gameHeight - 10 - 7 * 32);
-    addPlant(248 * 32 + 16, state.gameHeight - 10 - 6 * 32);
-    addPlant(309 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant({19 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({51 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({81 * 32 + 16, state.gameHeight - 10 - 6 * 32});
+    addPlant({126 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({133 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({143 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({153 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({163 * 32 + 16, state.gameHeight - 10 - 8 * 32});
+    addPlant({215 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({302 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({224 * 32 + 16, state.gameHeight - 10 - 6 * 32});
+    addPlant({232 * 32 + 16, state.gameHeight - 10 - 7 * 32});
+    addPlant({248 * 32 + 16, state.gameHeight - 10 - 6 * 32});
+    addPlant({309 * 32 + 16, state.gameHeight - 10 - 3 * 32});
 
-    addBeetle(139 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addBeetle(141 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle({139 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({141 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addGoombas(56 * 32, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(57 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
-    addGoombas(59 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas({56 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({57 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({59 * 32, state.gameHeight - 16 - 2 * 32}, true);
 
-    addHammerBro(316 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro({316 * 32, state.gameHeight - 16 - 3 * 32});
 
     levelType = 1;
 
-    addKoppa(150 * 32 - 8, state.gameHeight - 16 - 4 * 32, 0, true);
-    addKoppa(152 * 32 - 8, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(165 * 32 - 8, state.gameHeight - 16 - 3 * 32, 0, true);
-    addKoppa(167 * 32 - 8, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa({150 * 32 - 8, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({152 * 32 - 8, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({165 * 32 - 8, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({167 * 32 - 8, state.gameHeight - 16 - 4 * 32}, 0, true);
 
     levelType = 3;
 
     addCheepSpawner(224 * 32, 237 * 32);
 
-    addBowser(338 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addBowser({338 * 32, state.gameHeight - 16 - 6 * 32}, true);
 
-    addToad(356 * 32, state.gameHeight - 3 * 32, true);
+    addToad({356 * 32, state.gameHeight - 3 * 32}, true);
 
     addUpFire(332 * 32, 9 * 32);
 
-    addFireBall(410 * 32, state.gameHeight - 16 - 7 * 32, 6, rand() % 360, true);
-    addFireBall(421 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, false);
-    addFireBall(430 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(446 * 32, state.gameHeight - 16 - 6 * 32, 6, rand() % 360, true);
-    addFireBall(454 * 32, state.gameHeight - 16 - 7 * 32, 6, rand() % 360, false);
+    addFireBall({410 * 32, state.gameHeight - 16 - 7 * 32}, 6, rand() % 360, true);
+    addFireBall({421 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, false);
+    addFireBall({430 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
+    addFireBall({446 * 32, state.gameHeight - 16 - 6 * 32}, 6, rand() % 360, true);
+    addFireBall({454 * 32, state.gameHeight - 16 - 7 * 32}, 6, rand() % 360, false);
 
-    addSquid(418 * 32, state.gameHeight - 16 - 3 * 32);
-    addSquid(441 * 32, state.gameHeight - 16 - 4 * 32);
-    addSquid(443 * 32, state.gameHeight - 16 - 8 * 32);
+    addSquid({418 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({441 * 32, state.gameHeight - 16 - 4 * 32});
+    addSquid({443 * 32, state.gameHeight - 16 - 8 * 32});
 }
 
 void Map::createMap()
@@ -4965,12 +4969,12 @@ void Map::loadLVL_1_2()
                               2 * 32,
                               true));
 
-    levelText.add(new LevelText(
-        178 * 32, state.gameHeight - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
+    levelText.add(new LevelText({178 * 32, state.gameHeight - 16 - 8 * 32},
+                                "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText(178 * 32 + 16, state.gameHeight - 6 * 32, "4"));
-    levelText.add(new LevelText(182 * 32 + 16, state.gameHeight - 6 * 32, "3"));
-    levelText.add(new LevelText(186 * 32 + 16, state.gameHeight - 6 * 32, "2"));
+    levelText.add(new LevelText({178 * 32 + 16, state.gameHeight - 6 * 32}, "4"));
+    levelText.add(new LevelText({182 * 32 + 16, state.gameHeight - 6 * 32}, "3"));
+    levelText.add(new LevelText({186 * 32 + 16, state.gameHeight - 6 * 32}, "2"));
 
     // ----- GND -----
 
@@ -6934,10 +6938,10 @@ void Map::loadLVL_4_2()
                               1 * 32 + 16,
                               true));
 
-    levelText.add(new LevelText(
-        210 * 32, state.gameHeight - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
+    levelText.add(new LevelText({210 * 32, state.gameHeight - 16 - 8 * 32},
+                                "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText(214 * 32 + 16, state.gameHeight - 6 * 32, "5"));
+    levelText.add(new LevelText({214 * 32 + 16, state.gameHeight - 6 * 32}, "5"));
 
     // -- MAP 4-2-2
 
@@ -7018,12 +7022,12 @@ void Map::loadLVL_4_2()
     structCoins(340, 11, 5, 1);
     structCoins(345, 5, 2, 1);
 
-    levelText.add(new LevelText(
-        360 * 32, state.gameHeight - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
+    levelText.add(new LevelText({360 * 32, state.gameHeight - 16 - 8 * 32},
+                                "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText(360 * 32 + 16, state.gameHeight - 6 * 32, "8"));
-    levelText.add(new LevelText(364 * 32 + 16, state.gameHeight - 6 * 32, "7"));
-    levelText.add(new LevelText(368 * 32 + 16, state.gameHeight - 6 * 32, "6"));
+    levelText.add(new LevelText({360 * 32 + 16, state.gameHeight - 6 * 32}, "8"));
+    levelText.add(new LevelText({364 * 32 + 16, state.gameHeight - 6 * 32}, "7"));
+    levelText.add(new LevelText({368 * 32 + 16, state.gameHeight - 6 * 32}, "6"));
 
     for (int i = 0; i < 19; i++)
     {
@@ -7584,7 +7588,7 @@ void Map::loadLVL_5_2()
     structCloud(290, 10, 1);
     structCloud(299, 11, 1);
 
-    addSpring(106 * 32, 336);
+    addSpring({106 * 32, 336});
 
     structCoins(101, 10, 3, 1);
     structCoins(109, 6, 3, 1);
@@ -8707,8 +8711,8 @@ void Map::loadLVL_6_3()
                               (float) state.gameHeight - 16 - 7 * 32,
                               true));
 
-    addSpring(38 * 32, 336);
-    addSpring(116 * 32, 336);
+    addSpring({38 * 32, 336});
+    addSpring({116 * 32, 336});
 
     structGND2(167, 2, 1, 1);
 
@@ -8949,7 +8953,7 @@ void Map::loadLVL_7_1()
     structGND2(162, 2, 8, true);
     structGND2(170, 2, 1, 8);
 
-    addSpring(151 * 32, 336);
+    addSpring({151 * 32, 336});
 
     structCastleSmall(183, 2);
 
@@ -9782,7 +9786,7 @@ void Map::loadLVL_8_2()
     map[44][9]->setSpawnMushroom(true);
     map[44][9]->setPowerUP(false);
 
-    addSpring(44 * 32, 336);
+    addSpring({44 * 32, 336});
 
     struckBlockQ(29, 5, 4);
 
@@ -10092,7 +10096,8 @@ void Map::spawnPowerUp(int nX, int nY)
 void Map::spawnBlockCoin(int nX, int nY)
 {
     auto& music = Game::getMusic();
-    coin.add(new Coin(nX * 32 + 7, Game::getGameState().gameHeight - nY * 32 - 48));
+    coin.add(
+        new Coin({nX * 32 + 7, Game::getGameState().gameHeight - nY * 32 - 48}));
     player->setScore(player->getScore() + 200);
     player->setCoins(player->getCoins() + 1);
     music.playChunk(music.cCOIN);
@@ -11474,11 +11479,11 @@ void Map::spawnVine(int nX, int nY, int)
 {
     if (levelType == 0 || levelType == 4)
     {
-        addVine(nX, nY, 0, 34);
+        addVine({nX, nY}, 0, 34);
     }
     else
     {
-        addVine(nX, nY, 0, 36);
+        addVine({nX, nY}, 0, 36);
     }
 }
 
@@ -11792,7 +11797,7 @@ void Map::structEnd(int X, int Y, int height)
         map[X][Y + i]->setBlockID(levelType == 4 ? 123 : 40);
     }
 
-    flag = new Flag(X * 32 - 16, Y + height + 72);
+    flag = new Flag({X * 32 - 16, Y + height + 72});
 
     map[X][Y + height]->setBlockID(levelType == 4 ? 124 : 41);
 
@@ -12072,7 +12077,7 @@ void Map::structBulletBill(int X, int Y, int hieght)
         map[X][Y + i]->setBlockID(147);
     }
 
-    addBulletBillSpawner(X, Y + hieght + 1, 0);
+    addBulletBillSpawner({X, Y + hieght + 1}, 0);
 }
 
 void Map::setBlockID(int X, int Y, int blockID)

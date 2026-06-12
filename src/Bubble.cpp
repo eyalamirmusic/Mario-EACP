@@ -2,10 +2,9 @@
 #include "Core.h"
 #include "CFG.h"
 
-Bubble::Bubble(int xPosToUse, int yPosToUse)
+Bubble::Bubble(Vector2 posToUse)
+    : pos(posToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
 }
 
 void Bubble::update()

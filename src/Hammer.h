@@ -6,7 +6,7 @@ class Hammer final : public Minion
 {
 private:
 public:
-    Hammer(int xPos, int yPos, bool moveDirectionToUse);
+    Hammer(PointF posToUse, bool moveDirectionToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

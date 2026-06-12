@@ -5,8 +5,7 @@
 
 UpFire::UpFire(int x, int yJumpToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) Game::getGameState().gameHeight + 16;
+    pos = {x, Game::getGameState().gameHeight + 16};
 
     moveDirection = true;
 

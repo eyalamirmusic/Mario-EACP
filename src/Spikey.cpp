@@ -1,10 +1,9 @@
 #include "Spikey.h"
 #include "Core.h"
 
-Spikey::Spikey(int x, int y)
+Spikey::Spikey(PointF posToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y + 6;
+    pos = posToUse.translated(0, 6);
 
     hitBoxX = 32;
     hitBoxY = 26;

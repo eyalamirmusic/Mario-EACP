@@ -6,7 +6,7 @@ class Spikey final : public Minion
 {
 private:
 public:
-    Spikey(int x, int y);
+    Spikey(PointF posToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

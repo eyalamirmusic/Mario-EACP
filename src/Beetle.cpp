@@ -1,10 +1,9 @@
 #include "Beetle.h"
 #include "Core.h"
 
-Beetle::Beetle(int x, int y, bool moveDirectionToUse)
+Beetle::Beetle(PointF posToUse, bool moveDirectionToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y;
+    pos = posToUse;
 
     minionState = 0;
     blockID = CCore::getMap().getThemedBlockID(53, 55, 57);

@@ -7,10 +7,9 @@
 #include "Coin.h"
 #include "Core.h"
 
-Coin::Coin(int xPosToUse, int yPosToUse)
+Coin::Coin(Vector2 posToUse)
+    : pos(posToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
 }
 
 void Coin::update()

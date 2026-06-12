@@ -1,10 +1,9 @@
 #include "Spring.h"
 #include "Core.h"
 
-Spring::Spring(int x, int y)
+Spring::Spring(PointF posToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y + 2;
+    pos = posToUse.translated(0, 2);
 
     hitBoxX = 32;
     hitBoxY = 72;

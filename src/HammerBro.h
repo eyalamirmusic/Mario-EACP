@@ -5,7 +5,7 @@
 class HammerBro final : public Minion
 {
 public:
-    HammerBro(int xPos, int yPos);
+    HammerBro(PointF posToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

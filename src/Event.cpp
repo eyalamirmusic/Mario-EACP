@@ -261,29 +261,29 @@ void Event::normal()
                         oldLength[stepID] -= speed;
                         break;
                     case eBOSSTEXT1:
-                        CCore::getMap().addText(oldLength[stepID],
-                                                gameState.gameHeight - 16 - 9 * 32,
-                                                "THANK YOU MARIOz");
+                        CCore::getMap().addText(
+                            {oldLength[stepID], gameState.gameHeight - 16 - 9 * 32},
+                            "THANK YOU MARIOz");
                         oldLength[stepID] = 0;
                         break;
                     case eBOSSTEXT2:
-                        CCore::getMap().addText(oldLength[stepID] + 16,
-                                                gameState.gameHeight - 16 - 7 * 32,
+                        CCore::getMap().addText({oldLength[stepID] + 16,
+                                                 gameState.gameHeight - 16 - 7 * 32},
                                                 "BUT OUR PRINCESS IS IN");
-                        CCore::getMap().addText(oldLength[stepID] + 16,
-                                                gameState.gameHeight - 16 - 6 * 32,
+                        CCore::getMap().addText({oldLength[stepID] + 16,
+                                                 gameState.gameHeight - 16 - 6 * 32},
                                                 "ANOTHER CASTLEz");
                         oldLength[stepID] = 0;
                         break;
                     case eENDGAMEBOSSTEXT1:
-                        CCore::getMap().addText(oldLength[stepID],
-                                                gameState.gameHeight - 16 - 9 * 32,
-                                                "THANK YOU MARIOz");
+                        CCore::getMap().addText(
+                            {oldLength[stepID], gameState.gameHeight - 16 - 9 * 32},
+                            "THANK YOU MARIOz");
                         oldLength[stepID] = 0;
                         break;
                     case eENDGAMEBOSSTEXT2:
-                        CCore::getMap().addText(oldLength[stepID] + 16,
-                                                gameState.gameHeight - 16 - 7 * 32,
+                        CCore::getMap().addText({oldLength[stepID] + 16,
+                                                 gameState.gameHeight - 16 - 7 * 32},
                                                 "YOUR QUEST IS OVER.");
                         oldLength[stepID] = 0;
                         break;
@@ -309,8 +309,7 @@ void Event::normal()
                         break;
                     case eVINESPAWN:
                         CCore::getMap().addVine(
-                            oldLength[stepID],
-                            0,
+                            {oldLength[stepID], 0},
                             1,
                             newLevelType == 0 || newLevelType == 4 ? 34 : 36);
                         oldLength[stepID] = 0;

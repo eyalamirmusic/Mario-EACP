@@ -5,7 +5,7 @@
 class PlayerFireBall final : public Minion
 {
 public:
-    PlayerFireBall(int X, int Y, bool moveDirectionToUse);
+    PlayerFireBall(PointF posToUse, bool moveDirectionToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

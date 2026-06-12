@@ -35,48 +35,48 @@ void AboutMenu::update()
 
         if (rand() % 10 < 6)
         {
-            CCore::getMap().addGoombas(-(int) CCore::getMap().getPos().x
-                                           + rand() % (state.gameWidth + 128),
-                                       -32,
+            CCore::getMap().addGoombas({-(int) CCore::getMap().getPos().x
+                                            + rand() % (state.gameWidth + 128),
+                                        -32},
                                        rand() % 2 == 0);
-            CCore::getMap().addGoombas(-(int) CCore::getMap().getPos().x
-                                           + rand() % (state.gameWidth + 128),
-                                       -32,
+            CCore::getMap().addGoombas({-(int) CCore::getMap().getPos().x
+                                            + rand() % (state.gameWidth + 128),
+                                        -32},
                                        rand() % 2 == 0);
         }
         else if (rand() % 10 < 8)
         {
-            CCore::getMap().addKoppa(-(int) CCore::getMap().getPos().x
-                                         + rand() % (state.gameWidth + 128),
-                                     -32,
+            CCore::getMap().addKoppa({-(int) CCore::getMap().getPos().x
+                                          + rand() % (state.gameWidth + 128),
+                                      -32},
                                      0,
                                      rand() % 2 == 0);
-            CCore::getMap().addKoppa(-(int) CCore::getMap().getPos().x
-                                         + rand() % (state.gameWidth + 128),
-                                     -32,
+            CCore::getMap().addKoppa({-(int) CCore::getMap().getPos().x
+                                          + rand() % (state.gameWidth + 128),
+                                      -32},
                                      0,
                                      rand() % 2 == 0);
         }
         else if (rand() % 6 < 4)
         {
-            CCore::getMap().addFire(-CCore::getMap().getPos().x + state.gameWidth
-                                        + 128,
-                                    state.gameHeight - 16.0f - rand() % 16 * 32,
-                                    state.gameHeight - 16 - rand() % 16 * 32);
+            CCore::getMap().addFire(
+                {-CCore::getMap().getPos().x + state.gameWidth + 128,
+                 state.gameHeight - 16.0f - rand() % 16 * 32},
+                state.gameHeight - 16 - rand() % 16 * 32);
         }
         else if (rand() % 6 < 4)
         {
             CCore::getMap().addBulletBill(
-                (int) (-CCore::getMap().getPos().x + state.gameWidth + 128),
-                state.gameHeight - 16 - rand() % 16 * 32,
+                {(int) (-CCore::getMap().getPos().x + state.gameWidth + 128),
+                 state.gameHeight - 16 - rand() % 16 * 32},
                 true,
                 1);
         }
         else
         {
-            CCore::getMap().addFireBall(-(int) CCore::getMap().getPos().x
-                                            + rand() % (state.gameWidth + 128) + 8,
-                                        state.gameHeight - 16 - rand() % 16 * 32,
+            CCore::getMap().addFireBall({-(int) CCore::getMap().getPos().x
+                                             + rand() % (state.gameWidth + 128) + 8,
+                                         state.gameHeight - 16 - rand() % 16 * 32},
                                         rand() % 8 + 4 + 8,
                                         rand() % 360,
                                         rand() % 2 == 0);

@@ -5,7 +5,7 @@
 class Lakito final : public Minion
 {
 public:
-    Lakito(int xPos, int yPos, int maxXPosToUse);
+    Lakito(PointF posToUse, int maxXPosToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

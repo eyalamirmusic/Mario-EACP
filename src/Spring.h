@@ -5,7 +5,7 @@
 class Spring final : public Minion
 {
 public:
-    Spring(int xPos, int yPos);
+    Spring(PointF posToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

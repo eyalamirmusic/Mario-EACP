@@ -6,7 +6,7 @@ class BulletBill final : public Minion
 {
 private:
 public:
-    BulletBill(int xPos, int yPos, bool moveDirectionToUse, int minionStateToUse);
+    BulletBill(PointF posToUse, bool moveDirectionToUse, int minionStateToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

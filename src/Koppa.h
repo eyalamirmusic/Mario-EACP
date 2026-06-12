@@ -5,8 +5,7 @@
 class Koppa final : public Minion
 {
 public:
-    Koppa(int x,
-          int y,
+    Koppa(PointF posToUse,
           int minionStateToUse,
           bool moveDirectionToUse,
           int blockIDToUse);

@@ -2,11 +2,12 @@
 #include "GameTime.h"
 #include "Core.h"
 
-Koppa::Koppa(
-    int x, int y, int minionStateToUse, bool moveDirectionToUse, int blockIDToUse)
+Koppa::Koppa(PointF posToUse,
+             int minionStateToUse,
+             bool moveDirectionToUse,
+             int blockIDToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y;
+    pos = posToUse;
     minionState = minionStateToUse;
 
     moveDirection = moveDirectionToUse;

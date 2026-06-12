@@ -2,11 +2,13 @@
 #include "Core.h"
 #include <math.h>
 
-FireBall::FireBall(
-    int xPos, int yPos, int radiusToUse, int nSliceID, bool moveDirectionToUse)
+FireBall::FireBall(PointF posToUse,
+                   int radiusToUse,
+                   int nSliceID,
+                   bool moveDirectionToUse)
 {
-    centerX = xPos;
-    centerY = yPos;
+    centerX = (int) posToUse.x;
+    centerY = (int) posToUse.y;
 
     hitBoxX = 16;
     hitBoxY = 16;
@@ -22,8 +24,7 @@ FireBall::FireBall(
     sliceID = nSliceID;
     angle = slice * sliceID;
 
-    xPos = (float) (xPos + radiusToUse * cos(angle));
-    yPos = (float) (yPos + radiusToUse * sin(angle));
+    pos = {centerX + radiusToUse * cos(angle), centerY + radiusToUse * sin(angle)};
 
     blockID = 23;
 }
@@ -34,8 +35,7 @@ void FireBall::update()
     {
         angle = slice * sliceID;
 
-        pos.x = (float) (centerX + radius * cos(angle));
-        pos.y = (float) (centerY + radius * sin(angle));
+        pos = {centerX + radius * cos(angle), centerY + radius * sin(angle)};
 
         if (sliceID <= 0)
         {
@@ -50,8 +50,7 @@ void FireBall::update()
     {
         angle = slice * sliceID;
 
-        pos.x = (float) (centerX + radius * cos(angle));
-        pos.y = (float) (centerY + radius * sin(angle));
+        pos = {centerX + radius * cos(angle), centerY + radius * sin(angle)};
 
         if (sliceID > 359)
         {

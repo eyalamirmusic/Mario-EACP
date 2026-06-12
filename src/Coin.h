@@ -6,7 +6,7 @@
 class Coin
 {
 public:
-    Coin(int xPosToUse, int yPosToUse);
+    Coin(Vector2 posToUse);
 
     void update();
     void draw(Renderer& renderer);

@@ -3,10 +3,9 @@
 #include "stdlib.h"
 #include "time.h"
 
-Squid::Squid(int x, int y)
+Squid::Squid(PointF posToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y;
+    pos = posToUse;
 
     hitBoxX = 32;
     blockID = 29;

@@ -3,8 +3,7 @@
 
 Flower::Flower(int nX, int yPosToUse, int xToUse, int yToUse)
 {
-    pos.x = (float) nX;
-    pos.y = (float) yPosToUse;
+    pos = {nX, yPosToUse};
 
     blockID = 6;
     moveSpeed = 2;

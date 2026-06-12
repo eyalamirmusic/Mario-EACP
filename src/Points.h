@@ -6,9 +6,8 @@
 class Points
 {
 public:
-    Points(int xPosToUse, int yPosToUse, std::string textToUse);
-    Points(
-        int xPosToUse, int yPosToUse, std::string textToUse, int wToUse, int hToUse);
+    Points(Vector2 posToUse, std::string textToUse);
+    Points(Vector2 posToUse, std::string textToUse, int wToUse, int hToUse);
 
     void update();
     void draw(Renderer& renderer);

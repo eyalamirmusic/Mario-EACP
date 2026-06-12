@@ -3,8 +3,7 @@
 
 Mushroom::Mushroom(int nX, int yPosToUse, bool powerUPToUse, int xToUse, int yToUse)
 {
-    pos.x = (float) nX;
-    pos.y = (float) yPosToUse - 2;
+    pos = {nX, yPosToUse - 2};
 
     blockID = powerUPToUse ? 2 : CCore::getMap().getLevelType() == 1 ? 25 : 3;
     moveSpeed = 2;
@@ -67,7 +66,7 @@ void Mushroom::collisionWithPlayer(bool)
         {
             CCore::getMap().getPlayer().setNumOfLives(
                 CCore::getMap().getPlayer().getNumOfLives() + 1);
-            CCore::getMap().addPoints((int) pos.x, (int) pos.y, "1UP", 10, 14);
+            CCore::getMap().addPoints({(int) pos.x, (int) pos.y}, "1UP", 10, 14);
             music.playChunk(music.cONEUP);
         }
         minionState = -1;

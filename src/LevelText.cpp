@@ -1,9 +1,8 @@
 #include "LevelText.h"
 
-LevelText::LevelText(int xPosToUse, int yPosToUse, std::string textToUse)
+LevelText::LevelText(Vector2 posToUse, std::string textToUse)
+    : pos(posToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
     text = textToUse;
 }
 

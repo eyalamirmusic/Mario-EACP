@@ -7,7 +7,7 @@ class Flag
 {
 private:
 public:
-    Flag(int xPosToUse, int yPosToUse);
+    Flag(Vector2 posToUse);
 
     void update();
     void updateCastleFlag();

@@ -6,7 +6,7 @@
 class Bubble
 {
 public:
-    Bubble(int xPosToUse, int yPosToUse);
+    Bubble(Vector2 posToUse);
 
     void update();
     void draw(Renderer& renderer, CIMG* img);

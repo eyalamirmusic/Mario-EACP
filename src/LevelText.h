@@ -6,7 +6,7 @@
 class LevelText
 {
 public:
-    LevelText(int xPosToUse, int yPosToUse, std::string textToUse);
+    LevelText(Vector2 posToUse, std::string textToUse);
 
     std::string getText();
     void setText(std::string textToUse);

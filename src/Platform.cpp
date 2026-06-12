@@ -20,8 +20,7 @@ Platform::Platform(int sizeToUse,
     xEnd = xEndToUse;
     yStart = yStartToUse;
     yEnd = yEndToUse;
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
+    pos = {xPosToUse, yPosToUse};
 
     direction = directionToUse;
     seesawPlatformID = seesawPlatformIDToUse;

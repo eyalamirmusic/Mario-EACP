@@ -2,10 +2,9 @@
 #include "GameTime.h"
 #include "Core.h"
 
-Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
+Plant::Plant(PointF posToUse, int blockIDToUse)
 {
-    pos.x = (float) xPosToUse + 2;
-    pos.y = (float) yPosToUse + 6;
+    pos = posToUse.translated(2, 6);
 
     hitBoxX = 28;
     hitBoxY = 38;
@@ -17,8 +16,8 @@ Plant::Plant(int xPosToUse, int yPosToUse, int blockIDToUse)
     // -- true = TOP, false = BOT
     moveDirection = true;
 
-    X = CCore::getMap().getBlockIDX((int) xPosToUse);
-    Y = CCore::getMap().getBlockIDY((int) yPosToUse);
+    X = CCore::getMap().getBlockIDX((int) posToUse.x);
+    Y = CCore::getMap().getBlockIDY((int) posToUse.y);
 }
 
 void Plant::update()

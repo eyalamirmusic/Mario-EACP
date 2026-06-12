@@ -3,8 +3,7 @@
 
 Star::Star(int nX, int nY, int xToUse, int yToUse)
 {
-    pos.x = (float) nX + 2;
-    pos.y = (float) nY;
+    pos = {nX + 2, nY};
 
     collisionOnlyWithPlayer = true;
 

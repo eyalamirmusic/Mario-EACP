@@ -7,7 +7,7 @@ class Goombas final : public Minion
 private:
     // ----- MinionState, 0 = Alive, 1 = Dead, -1 = Destroy
 public:
-    Goombas(int x, int y, int blockIDToUse, bool moveDirectionToUse);
+    Goombas(PointF posToUse, int blockIDToUse, bool moveDirectionToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

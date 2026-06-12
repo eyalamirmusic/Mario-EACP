@@ -3,10 +3,9 @@
 #include "stdlib.h"
 #include "time.h"
 
-Bowser::Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse)
+Bowser::Bowser(PointF posToUse, bool spawnHammerToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
+    pos = posToUse;
 
     hitBoxX = hitBoxY = 64;
 
@@ -15,12 +14,12 @@ Bowser::Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse)
 
     minionSpawned = true;
 
-    minBlockID = (int) xPosToUse / 32 - 4;
-    maxBlockID = (int) xPosToUse / 32 + 4;
+    minBlockID = (int) posToUse.x / 32 - 4;
+    maxBlockID = (int) posToUse.x / 32 + 4;
 
     collisionOnlyWithPlayer = true;
 
-    yFireStart = (int) yPosToUse - 32;
+    yFireStart = (int) posToUse.y - 32;
 
     srand((unsigned) time(NULL));
 
@@ -109,9 +108,9 @@ void Bowser::update()
                 {
                     nextHammerFrameID = 8;
                     --numOfHammers;
-                    CCore::getMap().addHammer((int) (pos.x + hitBoxX / 4),
-                                              (int) (pos.y - 18),
-                                              !moveDirection);
+                    CCore::getMap().addHammer(
+                        {(int) (pos.x + hitBoxX / 4), (int) (pos.y - 18)},
+                        !moveDirection);
                 }
                 else
                 {
@@ -193,8 +192,8 @@ void Bowser::minionPhysics()
 void Bowser::createFire()
 {
     auto& music = Game::getMusic();
-    CCore::getMap().addFire(
-        pos.x - 40, pos.y + 16, yFireStart + 16 * (rand() % 4 + 1) + 6);
+    CCore::getMap().addFire({pos.x - 40, pos.y + 16},
+                            yFireStart + 16 * (rand() % 4 + 1) + 6);
     music.playChunk(music.cFIRE);
     ++fireID;
 

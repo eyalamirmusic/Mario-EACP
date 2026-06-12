@@ -5,7 +5,7 @@
 class Squid final : public Minion
 {
 public:
-    Squid(int xPos, int yPos);
+    Squid(PointF posToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

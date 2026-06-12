@@ -1,10 +1,9 @@
 #include "Fire.h"
 #include "Core.h"
 
-Fire::Fire(float xPosToUse, float yPosToUse, int toYPosToUse)
+Fire::Fire(PointF posToUse, int toYPosToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
+    pos = posToUse;
     toYPos = toYPosToUse;
 
     collisionOnlyWithPlayer = true;

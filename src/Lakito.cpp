@@ -3,10 +3,9 @@
 #include "stdlib.h"
 #include "time.h"
 
-Lakito::Lakito(int x, int y, int maxXPosToUse)
+Lakito::Lakito(PointF posToUse, int maxXPosToUse)
 {
-    pos.x = (float) x + 16;
-    pos.y = (float) y;
+    pos = posToUse.translated(16, 0);
 
     maxXPos = maxXPosToUse;
 
@@ -109,7 +108,7 @@ void Lakito::update()
 
         if (nextSpikeyFrameID <= 0)
         {
-            CCore::getMap().addSpikey((int) pos.x, (int) (pos.y - 32));
+            CCore::getMap().addSpikey({(int) pos.x, (int) (pos.y - 32)});
             nextSpikeyFrameID = 135 + rand() % 175;
             blockID = 50;
         }

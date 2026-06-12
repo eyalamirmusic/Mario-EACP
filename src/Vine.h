@@ -5,7 +5,7 @@
 class Vine final : public Minion
 {
 public:
-    Vine(int xPos, int yPos, int minionStateToUse, int blockIDToUse);
+    Vine(PointF posToUse, int minionStateToUse, int blockIDToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

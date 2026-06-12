@@ -3,13 +3,14 @@
 #include "stdlib.h"
 #include "time.h"
 
-Cheep::Cheep(
-    int x, int y, int minionType, int moveSpeedToUse, bool moveDirectionToUse)
+Cheep::Cheep(PointF posToUse,
+             int minionType,
+             int moveSpeedToUse,
+             bool moveDirectionToUse)
 {
     srand((unsigned) time(NULL));
 
-    pos.x = (float) x;
-    pos.y = (float) y + rand() % 16;
+    pos = posToUse.translated(0, rand() % 16);
 
     moveDirection = false;
 

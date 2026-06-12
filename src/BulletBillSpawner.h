@@ -5,7 +5,7 @@
 class BulletBillSpawner final : public Minion
 {
 public:
-    BulletBillSpawner(int xPos, int yPos, int minionStateToUse);
+    BulletBillSpawner(PointF posToUse, int minionStateToUse);
 
     void update() override;
 

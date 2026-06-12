@@ -3,10 +3,9 @@
 #include "stdlib.h"
 #include "time.h"
 
-HammerBro::HammerBro(int x, int y)
+HammerBro::HammerBro(PointF posToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y + 18;
+    pos = posToUse.translated(0, 18);
 
     moveDirection = true;
     moveSpeed = 1;
@@ -119,7 +118,7 @@ void HammerBro::update()
         {
             nextHammerFrameID = rand() % 95 + 95;
             CCore::getMap().addHammer(
-                (int) (pos.x + hitBoxX / 2), (int) (pos.y - 18), !moveDirection);
+                {(int) (pos.x + hitBoxX / 2), (int) (pos.y - 18)}, !moveDirection);
             if (hammerID < 2 - rand() % 2)
             {
                 ++hammerID;

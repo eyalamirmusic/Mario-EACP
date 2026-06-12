@@ -6,8 +6,7 @@
 
 CheepSpawner::CheepSpawner(int x, int xEndToUse)
 {
-    pos.x = (float) x;
-    pos.y = 0;
+    pos = {x, 0};
     xEnd = xEndToUse;
 
     collisionOnlyWithPlayer = true;
@@ -40,9 +39,9 @@ void CheepSpawner::spawnCheep()
         && CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
                < xEnd)
     {
-        CCore::getMap().addCheep((int) (-CCore::getMap().getPos().x + 64
-                                        + rand() % (state.gameWidth - 128)),
-                                 state.gameHeight - 4,
+        CCore::getMap().addCheep({(int) (-CCore::getMap().getPos().x + 64
+                                         + rand() % (state.gameWidth - 128)),
+                                  state.gameHeight - 4},
                                  2,
                                  2 + rand() % 32,
                                  !(rand() % 4 == 0));

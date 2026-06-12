@@ -1,11 +1,10 @@
 #include "BulletBill.h"
 #include "Core.h"
 
-BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
+BulletBill::BulletBill(PointF posToUse, bool, int minionStateToUse)
 {
     auto& music = Game::getMusic();
-    pos.x = (float) x;
-    pos.y = (float) y - 2;
+    pos = posToUse.translated(0, -2);
 
     moveDirection = CCore::getMap().getPlayer().getPos().x
                         - CCore::getMap().getPos().x

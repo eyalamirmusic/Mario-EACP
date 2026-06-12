@@ -5,7 +5,7 @@
 class Bowser final : public Minion
 {
 public:
-    Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse = false);
+    Bowser(PointF posToUse, bool spawnHammerToUse = false);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

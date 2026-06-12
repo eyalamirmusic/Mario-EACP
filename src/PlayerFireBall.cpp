@@ -1,10 +1,9 @@
 #include "PlayerFireBall.h"
 #include "Core.h"
 
-PlayerFireBall::PlayerFireBall(int x, int y, bool moveDirectionToUse)
+PlayerFireBall::PlayerFireBall(PointF posToUse, bool moveDirectionToUse)
 {
-    pos.x = (float) x;
-    pos.y = (float) y;
+    pos = posToUse;
 
     moveDirection = moveDirectionToUse;
 

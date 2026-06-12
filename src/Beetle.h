@@ -6,7 +6,7 @@ class Beetle final : public Minion
 {
 private:
 public:
-    Beetle(int xPos, int yPos, bool moveDirectionToUse);
+    Beetle(PointF posToUse, bool moveDirectionToUse);
 
     void update() override;
     void draw(Renderer& renderer, CIMG* img) override;

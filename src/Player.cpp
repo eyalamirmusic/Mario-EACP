@@ -7,8 +7,7 @@
 
 Player::Player(Renderer& renderer, float xPosToUse, float yPosToUse)
 {
-    pos.x = xPosToUse;
-    pos.y = yPosToUse;
+    pos = {xPosToUse, yPosToUse};
 
     timePassed = GameTime::ticks();
 
@@ -441,9 +440,9 @@ void Player::playerPhysics()
         if (nextBubbleTime + 685 < GameTime::ticks())
         {
             CCore::getMap().addBubble(
-                (int) (pos.x - CCore::getMap().getPos().x
-                       + (moveDirection ? getHitBoxX() - rand() % 8 : rand() % 8)),
-                (int) pos.y + 4);
+                {(int) (pos.x - CCore::getMap().getPos().x
+                        + (moveDirection ? getHitBoxX() - rand() % 8 : rand() % 8)),
+                 (int) pos.y + 4});
             nextBubbleTime = GameTime::ticks() + rand() % 715;
         }
 
@@ -773,9 +772,9 @@ void Player::createFireBall()
         if (nextFireBallFrameID <= 0)
         {
             CCore::getMap().addPlayerFireBall(
-                (int) (pos.x - CCore::getMap().getPos().x
-                       + (moveDirection ? getHitBoxX() : -32)),
-                (int) (pos.y + getHitBoxY() / 2),
+                {(int) (pos.x - CCore::getMap().getPos().x
+                        + (moveDirection ? getHitBoxX() : -32)),
+                 (int) (pos.y + getHitBoxY() / 2)},
                 !moveDirection);
             nextFireBallFrameID = 16;
             music.playChunk(music.cFIREBALL);
@@ -1291,11 +1290,11 @@ void Player::setPowerLVL(int powerLVLToUse)
         {
             music.playChunk(music.cMUSHROOMMEAT);
             setScore(getScore() + 1000);
-            CCore::getMap().addPoints((int) CCore::getMap().getPlayerCenterX(),
-                                      (int) pos.y + 16,
-                                      "1000",
-                                      8,
-                                      16);
+            CCore::getMap().addPoints(
+                {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + 16},
+                "1000",
+                8,
+                16);
             inLevelAnimation = true;
             inLevelAnimationFrameID = 0;
             inLevelDownAnimationFrameID = 0;
@@ -1316,11 +1315,11 @@ void Player::setPowerLVL(int powerLVLToUse)
     else
     {
         ++numOfLives;
-        CCore::getMap().addPoints((int) CCore::getMap().getPlayerCenterX(),
-                                  (int) pos.y + 16,
-                                  "1UP",
-                                  10,
-                                  14);
+        CCore::getMap().addPoints(
+            {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + 16},
+            "1UP",
+            10,
+            14);
         music.playChunk(music.cONEUP);
     }
 }
