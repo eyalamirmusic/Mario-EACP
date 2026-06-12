@@ -682,27 +682,35 @@ void Map::addPoints(Vector2 posToUse, std::string text, int w, int h)
     points.add(new Points(posToUse, text, w, h));
 }
 
-void Map::addGoombas(PointF posToUse, bool moveDirection)
+void Map::addGoombas(PointF posToUse, bool moveDirection, int theme)
 {
-    addMinion((int) posToUse.x,
-              new Goombas(posToUse, getThemedBlockID(0, 8, 10), moveDirection));
+    if (theme == Theme::Inherit)
+        theme = levelType;
+
+    addMinion(
+        (int) posToUse.x,
+        new Goombas(posToUse, themedBlockID(theme, 0, 8, 10), moveDirection));
 }
 
-void Map::addKoppa(PointF posToUse, int minionState, bool moveDirection)
+void Map::addKoppa(
+    PointF posToUse, int minionState, bool moveDirection, int theme)
 {
+    if (theme == Theme::Inherit)
+        theme = levelType;
+
     int tempBlock;
 
     switch (minionState)
     {
         case 0:
         case 3:
-            tempBlock = getThemedBlockID(7, 14, 17);
+            tempBlock = themedBlockID(theme, 7, 14, 17);
             break;
         case 1:
-            tempBlock = getThemedBlockID(4, 12, 15);
+            tempBlock = themedBlockID(theme, 4, 12, 15);
             break;
         case 2:
-            tempBlock = getThemedBlockID(5, 13, 16);
+            tempBlock = themedBlockID(theme, 5, 13, 16);
             break;
     }
 
@@ -715,9 +723,13 @@ void Map::addBeetle(PointF posToUse, bool moveDirection)
     addMinion((int) posToUse.x, new Beetle(posToUse, moveDirection));
 }
 
-void Map::addPlant(PointF posToUse)
+void Map::addPlant(PointF posToUse, int theme)
 {
-    addMinion((int) posToUse.x, new Plant(posToUse, getThemedBlockID(18, 19)));
+    if (theme == Theme::Inherit)
+        theme = levelType;
+
+    addMinion((int) posToUse.x,
+              new Plant(posToUse, themedBlockID(theme, 18, 19)));
 }
 
 void Map::addToad(PointF posToUse, bool peach)
@@ -1315,8 +1327,6 @@ void Map::loadMinionsLVL_1_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    levelType = 1;
-
     addGoombas({16 * Grid::TileSize, 368}, true);
     addGoombas({17 * Grid::TileSize + 8, 368 - Grid::TileSize}, true);
 
@@ -1344,19 +1354,13 @@ void Map::loadMinionsLVL_1_2()
     addGoombas({135 * Grid::TileSize, 368 - 3 * Grid::TileSize}, true);
     addGoombas({136 * Grid::TileSize + Grid::HalfTile, 368 - 4 * Grid::TileSize}, true);
 
-    levelType = 3;
+    addKoppa({146 * Grid::TileSize, 368}, 1, false, Theme::Castle);
 
-    addKoppa({146 * Grid::TileSize, 368}, 1, false);
-
-    levelType = 1;
     addPlant({103 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
     addPlant({109 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
     addPlant({115 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
-    levelType = 0;
-    addPlant({284 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
-
-    levelType = 1;
+    addPlant({284 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize}, Theme::Overworld);
 }
 
 void Map::loadMinionsLVL_1_3()
@@ -1364,16 +1368,13 @@ void Map::loadMinionsLVL_1_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    levelType = 3;
+    addKoppa({30 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({110 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true, Theme::Castle);
 
-    addKoppa({30 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
-    addKoppa({110 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
+    addKoppa({74 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 3, false, Theme::Castle);
+    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false, Theme::Castle);
 
-    addKoppa({74 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 3, false);
-    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false);
-
-    addKoppa({133 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
-    levelType = 0;
+    addKoppa({133 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true, Theme::Castle);
 
     addGoombas({44 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
     addGoombas({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
@@ -1481,10 +1482,7 @@ void Map::loadMinionsLVL_2_2()
     addCheep({183 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, 1);
     addCheep({186 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 1, 1);
 
-    levelType = 0;
-    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
-
-    levelType = 2;
+    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize}, Theme::Overworld);
 }
 
 void Map::loadMinionsLVL_2_3()
@@ -1611,18 +1609,14 @@ void Map::loadMinionsLVL_3_3()
 
     addGoombas({26 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, true);
 
-    levelType = 3;
+    addKoppa({52 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({54 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({73 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true, Theme::Castle);
 
-    addKoppa({52 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
-    addKoppa({54 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 1, true);
-    addKoppa({73 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false, Theme::Castle);
 
-    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false);
-
-    addKoppa({124 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
-    addKoppa({126 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
-
-    levelType = 4;
+    addKoppa({124 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({126 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true, Theme::Castle);
 }
 
 void Map::loadMinionsLVL_3_4()
@@ -1694,11 +1688,7 @@ void Map::loadMinionsLVL_4_2()
     addBeetle({154 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, true);
     addBeetle({179 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    levelType = 0;
-
-    addPlant({394 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
-
-    levelType = 1;
+    addPlant({394 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize}, Theme::Overworld);
 }
 
 void Map::loadMinionsLVL_4_3()
@@ -1706,17 +1696,13 @@ void Map::loadMinionsLVL_4_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    levelType = 3;
+    addKoppa({28 * Grid::TileSize - 2, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({29 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({39 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({68 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({78 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true, Theme::Castle);
 
-    addKoppa({28 * Grid::TileSize - 2, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
-    addKoppa({29 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
-    addKoppa({39 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 1, true);
-    addKoppa({68 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
-    addKoppa({78 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
-
-    addKoppa({35 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 3, false);
-
-    levelType = 0;
+    addKoppa({35 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 3, false, Theme::Castle);
 }
 
 void Map::loadMinionsLVL_4_4()
@@ -1736,11 +1722,7 @@ void Map::loadMinionsLVL_4_4()
 
     addUpFire(165 * Grid::TileSize, 9 * Grid::TileSize);
 
-    levelType = 1;
-
-    addPlant({40 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
-
-    levelType = 3;
+    addPlant({40 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize}, Theme::Underground);
 }
 
 void Map::loadMinionsLVL_5_1()
@@ -1815,11 +1797,7 @@ void Map::loadMinionsLVL_5_2()
     addBeetle({217 * Grid::TileSize + 4, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
     addBeetle({218 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    levelType = 3;
-
-    addKoppa({237 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
-
-    levelType = 0;
+    addKoppa({237 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true, Theme::Castle);
 
     // -- MAP 5-2-2
 
@@ -1838,16 +1816,13 @@ void Map::loadMinionsLVL_5_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    levelType = 3;
+    addKoppa({30 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({110 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true, Theme::Castle);
 
-    addKoppa({30 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
-    addKoppa({110 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
+    addKoppa({74 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 3, false, Theme::Castle);
+    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false, Theme::Castle);
 
-    addKoppa({74 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 3, false);
-    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false);
-
-    addKoppa({133 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
-    levelType = 0;
+    addKoppa({133 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true, Theme::Castle);
 
     addGoombas({44 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
     addGoombas({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
@@ -1893,13 +1868,9 @@ void Map::loadMinionsLVL_6_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    levelType = 0;
-
     addLakito({23 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 176 * Grid::TileSize);
 
-    addPlant({102 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
-
-    levelType = 4;
+    addPlant({102 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize}, Theme::Overworld);
 }
 
 void Map::loadMinionsLVL_6_2()
@@ -2053,10 +2024,7 @@ void Map::loadMinionsLVL_7_2()
     addCheep({183 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, 1);
     addCheep({186 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 1, 1);
 
-    levelType = 0;
-    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
-
-    levelType = 2;
+    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize}, Theme::Overworld);
 }
 
 void Map::loadMinionsLVL_7_3()
@@ -2070,13 +2038,9 @@ void Map::loadMinionsLVL_7_3()
     addKoppa({140 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 0, true);
     addKoppa({156 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 0, true);
 
-    levelType = 3;
-
-    addKoppa({79 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
-    addKoppa({95 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
-    addKoppa({119 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
-
-    levelType = 0;
+    addKoppa({79 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({95 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true, Theme::Castle);
+    addKoppa({119 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true, Theme::Castle);
 }
 
 void Map::loadMinionsLVL_7_4()
@@ -2251,14 +2215,10 @@ void Map::loadMinionsLVL_8_4()
 
     addHammerBro({316 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 
-    levelType = 1;
-
-    addKoppa({150 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
-    addKoppa({152 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
-    addKoppa({165 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
-    addKoppa({167 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
-
-    levelType = 3;
+    addKoppa({150 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true, Theme::Underground);
+    addKoppa({152 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true, Theme::Underground);
+    addKoppa({165 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true, Theme::Underground);
+    addKoppa({167 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true, Theme::Underground);
 
     addCheepSpawner(224 * Grid::TileSize, 237 * Grid::TileSize);
 
@@ -9952,7 +9912,7 @@ void Map::startLevelAnimation()
 
 void Map::spawnVine(int nX, int nY, int)
 {
-    if (levelType == 0 || levelType == 4)
+    if (Theme::isOverworld(levelType))
     {
         addVine({nX, nY}, 0, 34);
     }
@@ -10073,7 +10033,7 @@ void Map::structGND(int X, int Y, int width, int height)
     {
         for (int j = 0; j < height; j++)
         {
-            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 1
+            map[X + i][Y + j]->setBlockID(Theme::isOverworld(levelType) ? 1
                                           : levelType == 1                 ? 26
                                           : levelType == 2                 ? 92
                                           : levelType == 6                 ? 166
@@ -10113,7 +10073,7 @@ void Map::structUW1(int X, int Y, int width, int height)
 // ----- true = LEFT, false = RIGHT -----
 void Map::structGND2(int X, int Y, int size, bool dir)
 {
-    int blockID = levelType == 0 || levelType == 4 ? 25 : levelType == 3 ? 167 : 27;
+    int blockID = Theme::isOverworld(levelType) ? 25 : levelType == 3 ? 167 : 27;
 
     for (int i = 0, k = 1; i < size; i++)
     {
@@ -10127,7 +10087,7 @@ void Map::structGND2(int X, int Y, int size, bool dir)
 
 void Map::structGND2(int X, int Y, int width, int height)
 {
-    int blockID = levelType == 0 || levelType == 4 ? 25 : levelType == 3 ? 167 : 27;
+    int blockID = Theme::isOverworld(levelType) ? 25 : levelType == 3 ? 167 : 27;
 
     for (int i = 0; i < width; i++)
     {
@@ -10228,7 +10188,7 @@ void Map::structBrick(int X, int Y, int width, int height)
     {
         for (int j = 0; j < height; j++)
         {
-            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 13
+            map[X + i][Y + j]->setBlockID(Theme::isOverworld(levelType) ? 13
                                           : levelType == 3                 ? 81
                                                                            : 28);
         }
@@ -10257,7 +10217,7 @@ void Map::structCoins(int X, int Y, int width, int height)
     {
         for (int j = 0; j < height; j++)
         {
-            map[X + i][Y + j]->setBlockID(levelType == 0 || levelType == 4 ? 71
+            map[X + i][Y + j]->setBlockID(Theme::isOverworld(levelType) ? 71
                                           : levelType == 1                 ? 29
                                           : levelType == 2                 ? 73
                                                                            : 29);
@@ -10588,16 +10548,29 @@ void Map::setLevelType(int levelTypeToUse)
     levelType = levelTypeToUse;
 }
 
+int Map::themedBlockID(int theme, int overworldID, int otherID)
+{
+    return Theme::isOverworld(theme) ? overworldID : otherID;
+}
+
+int Map::themedBlockID(int theme,
+                       int overworldID,
+                       int undergroundID,
+                       int otherID)
+{
+    return Theme::isOverworld(theme)     ? overworldID
+           : theme == Theme::Underground ? undergroundID
+                                         : otherID;
+}
+
 int Map::getThemedBlockID(int overworldID, int otherID)
 {
-    return levelType == 0 || levelType == 4 ? overworldID : otherID;
+    return themedBlockID(levelType, overworldID, otherID);
 }
 
 int Map::getThemedBlockID(int overworldID, int undergroundID, int otherID)
 {
-    return levelType == 0 || levelType == 4 ? overworldID
-           : levelType == 1                 ? undergroundID
-                                            : otherID;
+    return themedBlockID(levelType, overworldID, undergroundID, otherID);
 }
 
 int Map::getCurrentLevelID()

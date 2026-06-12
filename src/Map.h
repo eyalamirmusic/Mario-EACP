@@ -3,6 +3,7 @@
 #include "header.h"
 #include "IMG.h"
 #include "Block.h"
+#include "Theme.h"
 #include "MapLevel.h"
 #include "Player.h"
 #include "PlayerFireBall.h"
@@ -206,10 +207,10 @@ public:
     bool blockUse(Vector2 t, BlockHitSide POS);
 
     void addPoints(Vector2 posToUse, std::string text, int w, int h);
-    void addGoombas(PointF posToUse, bool moveDirection);
-    void addKoppa(PointF posToUse, int minionState, bool moveDirection);
+    void addGoombas(PointF posToUse, bool moveDirection, int theme = Theme::Inherit);
+    void addKoppa(PointF posToUse, int minionState, bool moveDirection, int theme = Theme::Inherit);
     void addBeetle(PointF posToUse, bool moveDirection);
-    void addPlant(PointF posToUse);
+    void addPlant(PointF posToUse, int theme = Theme::Inherit);
     void addToad(PointF posToUse, bool peach);
     void addSquid(PointF posToUse);
     void addCheep(PointF posToUse,
@@ -340,7 +341,14 @@ public:
     int getLevelType();
     void setLevelType(int levelTypeToUse);
 
-    // ----- Picks a block ID based on the level theme
+    // ----- Picks a block ID for an explicit theme
+    static int themedBlockID(int theme, int overworldID, int otherID);
+    static int themedBlockID(int theme,
+                             int overworldID,
+                             int undergroundID,
+                             int otherID);
+
+    // ----- Picks a block ID based on the current level theme
     int getThemedBlockID(int overworldID, int otherID);
     int getThemedBlockID(int overworldID, int undergroundID, int otherID);
 
