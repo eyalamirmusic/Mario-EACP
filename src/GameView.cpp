@@ -102,7 +102,8 @@ void GameView::render(GPU::Frame& frame)
 {
     const auto bg = Game::getMM().getBackgroundColor();
     auto pass = frame.beginPass(
-        {Graphics::Color {bg.r / 255.0f, bg.g / 255.0f, bg.b / 255.0f}});
+        {Graphics::Color {
+            (float) bg.r / 255.0f, (float) bg.g / 255.0f, (float) bg.b / 255.0f}});
 
     sprites->begin(pass);
 

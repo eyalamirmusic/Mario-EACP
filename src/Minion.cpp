@@ -270,7 +270,7 @@ void Minion::startJump(int h)
 {
     jumpState = JumpState::Rising;
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = 32 * h + 16.0f;
+    jumpDistance = (float) (32 * h) + 16.0f;
     currentJumpDistance = 0;
 }
 

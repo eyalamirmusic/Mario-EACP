@@ -10,7 +10,7 @@ inline int
     riseStep(float& currentJumpSpeed, float& currentJumpDistance, float jumpDistance)
 {
     int step = (int) currentJumpSpeed;
-    currentJumpDistance += step;
+    currentJumpDistance += (float) step;
 
     currentJumpSpeed *=
         (currentJumpDistance / jumpDistance > 0.75f ? 0.972f : 0.986f);

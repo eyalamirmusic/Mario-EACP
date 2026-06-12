@@ -799,7 +799,7 @@ void Player::startJump(int h)
 {
     auto& music = Game::getMusic();
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = 32 * h + 24.0f;
+    jumpDistance = (float) (32 * h) + 24.0f;
     currentJumpDistance = 0;
 
     if (!CCore::getMap().getUnderWater())

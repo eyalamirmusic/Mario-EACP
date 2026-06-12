@@ -104,14 +104,14 @@ void Spring::collisionWithPlayer(bool TOP)
             {
                 CCore::getMap().getPlayer().setPos(
                     {(float) CCore::getMap().getPlayer().getPos().x
-                         - CCore::getMap().getPlayer().getMoveSpeed(),
+                         - (float) CCore::getMap().getPlayer().getMoveSpeed(),
                      CCore::getMap().getPlayer().getPos().y});
             }
             else
             {
                 CCore::getMap().getPlayer().setPos(
                     {(float) CCore::getMap().getPlayer().getPos().x
-                         + CCore::getMap().getPlayer().getMoveSpeed(),
+                         + (float) CCore::getMap().getPlayer().getMoveSpeed(),
                      CCore::getMap().getPlayer().getPos().y});
             }
         }

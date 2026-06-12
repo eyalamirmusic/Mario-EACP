@@ -61,7 +61,7 @@ void AboutMenu::update()
         {
             CCore::getMap().addFire(
                 {-CCore::getMap().getPos().x + state.gameWidth + 128,
-                 state.gameHeight - 16.0f - rand() % 16 * 32},
+                 (float) state.gameHeight - 16.0f - (float) (rand() % 16 * 32)},
                 state.gameHeight - 16 - rand() % 16 * 32);
         }
         else if (rand() % 6 < 4)
