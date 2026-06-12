@@ -98,7 +98,7 @@ public:
     bool moveDirection = true;
     int moveSpeed = 1;
 
-    int jumpState = 0;
+    JumpState jumpState = JumpState::Grounded;
 
     float startJumpSpeed = 6.65f;
     float currentJumpSpeed = 0;

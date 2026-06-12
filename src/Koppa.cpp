@@ -72,7 +72,7 @@ void Koppa::minionPhysics()
             }
         }
     }
-    else if (jumpState == 1)
+    else if (jumpState == JumpState::Rising)
     {
         if (minionState == 0)
         {
@@ -81,7 +81,7 @@ void Koppa::minionPhysics()
 
             if (jumpDistance <= currentJumpDistance)
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
             }
         }
         else
@@ -99,7 +99,7 @@ void Koppa::minionPhysics()
             {
                 updateYPos(2);
 
-                jumpState = 2;
+                jumpState = JumpState::Falling;
 
                 if (pos.y >= Game::getGameState().gameHeight)
                 {
@@ -113,7 +113,7 @@ void Koppa::minionPhysics()
         }
         else
         {
-            jumpState = 0;
+            jumpState = JumpState::Grounded;
             onAnotherMinion = false;
         }
     }
@@ -124,7 +124,7 @@ void Koppa::update()
     if (minionState == 0)
     {
         updateXPos();
-        if (jumpState == 0)
+        if (jumpState == JumpState::Grounded)
         {
             startJump(1);
         }

@@ -128,7 +128,7 @@ void OptionsMenu::enter()
     switch (activeMenuOption)
     {
         case 0:
-            music.playChunk(music.cCOIN);
+            music.playChunk(Music::eChunk::cCOIN);
             break;
         case 1:
         case 2:
@@ -142,7 +142,7 @@ void OptionsMenu::enter()
             break;
         case 7:
             CCore::getMap().resetGameData();
-            menu.setViewID(menu.eMainMenu);
+            menu.setViewID(MenuManager::gameState::eMainMenu);
             break;
     }
 }
@@ -159,11 +159,11 @@ void OptionsMenu::escape()
         if (escapeToMainMenu)
         {
             CCore::getMap().resetGameData();
-            menu.setViewID(menu.eMainMenu);
+            menu.setViewID(MenuManager::gameState::eMainMenu);
         }
         else
         {
-            menu.setViewID(menu.ePasue);
+            menu.setViewID(MenuManager::gameState::ePasue);
         }
     }
 }
@@ -219,14 +219,14 @@ void OptionsMenu::setKey(int keyID)
     }
 }
 
-void OptionsMenu::updateActiveButton(int dir)
+void OptionsMenu::updateActiveButton(MenuDirection dir)
 {
     auto& music = Game::getMusic();
-    if (activeMenuOption == 0 && (dir == 1 || dir == 3))
+    if (activeMenuOption == 0 && (dir == MenuDirection::Right || dir == MenuDirection::Left))
     {
         switch (dir)
         {
-            case 1:
+            case MenuDirection::Right:
                 if (music.getVolume() < 100)
                 {
                     Game::getMusic().setVolume(Game::getMusic().getVolume() + 5);
@@ -236,7 +236,7 @@ void OptionsMenu::updateActiveButton(int dir)
                     music.setVolume(100);
                 }
                 break;
-            case 3:
+            case MenuDirection::Left:
                 if (music.getVolume() > 0)
                 {
                     Game::getMusic().setVolume(Game::getMusic().getVolume() - 5);
@@ -246,9 +246,11 @@ void OptionsMenu::updateActiveButton(int dir)
                     music.setVolume(0);
                 }
                 break;
+            default:
+                break;
         }
         updateVolumeRect();
-        music.playChunk(music.cCOIN);
+        music.playChunk(Music::eChunk::cCOIN);
     }
     if (!inSetKey)
     {

@@ -316,7 +316,7 @@ void Player::update()
         --comboPoints;
     }
 
-    if (powerLVL == 2)
+    if (powerLVL == PowerLevel::Fire)
     {
         if (nextFireBallFrameID > 0)
         {
@@ -342,7 +342,7 @@ void Player::playerPhysics()
     auto& state = Game::getGameState();
     if (!CCore::getMap().getUnderWater())
     {
-        if (jumpState == 1)
+        if (jumpState == JumpState::Rising)
         {
             updateYPos(-JumpPhysics::riseStep(
                 currentJumpSpeed, currentJumpDistance, jumpDistance));
@@ -356,7 +356,7 @@ void Player::playerPhysics()
 
             if (jumpDistance <= currentJumpDistance)
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
             }
         }
         else
@@ -406,7 +406,7 @@ void Player::playerPhysics()
                              - CCore::getMap().getPlatform(onPlatformID)->getMoveX(),
                          CCore::getMap().getPos().y});
 
-                    jumpState = 0;
+                    jumpState = JumpState::Grounded;
                 }
             }
             else if (!standingOnBlock())
@@ -421,11 +421,11 @@ void Player::playerPhysics()
                         currentFallingSpeed, startJumpSpeed, 1.05f));
                 }
 
-                jumpState = 2;
+                jumpState = JumpState::Falling;
 
                 setMarioSpriteID(5);
             }
-            else if (jumpState == 2)
+            else if (jumpState == JumpState::Falling)
             {
                 resetJump();
             }
@@ -446,7 +446,7 @@ void Player::playerPhysics()
             nextBubbleTime = GameTime::ticks() + rand() % 715;
         }
 
-        if (jumpState == 1)
+        if (jumpState == JumpState::Rising)
         {
             if (pos.y > state.gameHeight - 12 * 32 - 16)
             {
@@ -457,14 +457,14 @@ void Player::playerPhysics()
 
                 if (jumpDistance <= currentJumpDistance)
                 {
-                    jumpState = 2;
+                    jumpState = JumpState::Falling;
                     currentJumpDistance = 0;
                     nextFallFrameID = 4;
                 }
             }
             else
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
                 nextFallFrameID = 14;
                 currentJumpDistance = 0;
             }
@@ -490,11 +490,11 @@ void Player::playerPhysics()
                     }
                 }
 
-                jumpState = 2;
+                jumpState = JumpState::Falling;
 
                 swimingAnimation();
             }
-            else if (jumpState == 2)
+            else if (jumpState == JumpState::Falling)
             {
                 resetJump();
             }
@@ -504,7 +504,7 @@ void Player::playerPhysics()
 
 void Player::movePlayer()
 {
-    if (move && !changeMoveDirection && (!squat || powerLVL == 0))
+    if (move && !changeMoveDirection && (!squat || powerLVL == PowerLevel::Small))
     {
         if (moveSpeed > currentMaxMove)
         {
@@ -526,13 +526,13 @@ void Player::movePlayer()
         if (GameTime::ticks()
                     - (50
                        + 15 * (currentMaxMove - moveSpeed)
-                             * (squat && powerLVL > 0 ? 6 : 1))
+                             * (squat && powerLVL > PowerLevel::Small ? 6 : 1))
                 > timePassed
             && moveSpeed != 0)
         {
             --moveSpeed;
             timePassed = GameTime::ticks();
-            if (jumpState == 0 && !CCore::getMap().getUnderWater())
+            if (jumpState == JumpState::Grounded && !CCore::getMap().getUnderWater())
                 setMarioSpriteID(6);
         }
 
@@ -560,13 +560,13 @@ void Player::movePlayer()
         {
             swimingAnimation();
         }
-        else if (!changeMoveDirection && jumpState == 0 && move)
+        else if (!changeMoveDirection && jumpState == JumpState::Grounded && move)
         {
             moveAnimation();
         }
         // ----- SPRITE ANIMATION
     }
-    else if (jumpState == 0)
+    else if (jumpState == JumpState::Grounded)
     {
         setMarioSpriteID(1);
         updateXPos(0);
@@ -576,7 +576,7 @@ void Player::movePlayer()
         updateXPos(0);
     }
 
-    if (squat && !CCore::getMap().getUnderWater() && powerLVL > 0)
+    if (squat && !CCore::getMap().getUnderWater() && powerLVL > PowerLevel::Small)
     {
         setMarioSpriteID(7);
     }
@@ -619,13 +619,13 @@ void Player::powerUPAnimation()
         {
             inLevelAnimation = false;
             pos.y += 32;
-            if (jumpState != 0)
+            if (jumpState != JumpState::Grounded)
             {
                 setMarioSpriteID(5);
             }
         }
     }
-    else if (powerLVL == 1)
+    else if (powerLVL == PowerLevel::Super)
     {
         if (inLevelAnimationFrameID % 15 < 5)
         {
@@ -659,13 +659,13 @@ void Player::powerUPAnimation()
         if (inLevelAnimationFrameID > 59)
         {
             inLevelAnimation = false;
-            if (jumpState != 0)
+            if (jumpState != JumpState::Grounded)
             {
                 setMarioSpriteID(5);
             }
         }
     }
-    else if (powerLVL == 2)
+    else if (powerLVL == PowerLevel::Fire)
     {
         if (inLevelAnimationFrameID % 10 < 5)
         {
@@ -680,7 +680,7 @@ void Player::powerUPAnimation()
         if (inLevelAnimationFrameID > 59)
         {
             inLevelAnimation = false;
-            if (jumpState != 0)
+            if (jumpState != JumpState::Grounded)
             {
                 setMarioSpriteID(5);
             }
@@ -698,7 +698,7 @@ void Player::moveAnimation()
     if (GameTime::ticks() - 65 + moveSpeed * 4 > moveAnimationTime)
     {
         moveAnimationTime = GameTime::ticks();
-        if (spriteID >= 4 + 11 * powerLVL)
+        if (spriteID >= 4 + 11 * static_cast<int>(powerLVL))
         {
             setMarioSpriteID(2);
         }
@@ -767,7 +767,7 @@ void Player::resetRun()
 void Player::createFireBall()
 {
     auto& music = Game::getMusic();
-    if (powerLVL == 2)
+    if (powerLVL == PowerLevel::Fire)
     {
         if (nextFireBallFrameID <= 0)
         {
@@ -777,7 +777,7 @@ void Player::createFireBall()
                  (int) (pos.y + getHitBoxY() / 2)},
                 !moveDirection);
             nextFireBallFrameID = 16;
-            music.playChunk(music.cFIREBALL);
+            music.playChunk(Music::eChunk::cFIREBALL);
         }
     }
 }
@@ -789,7 +789,7 @@ void Player::jump()
         startJump(1);
         nextBubbleTime -= 65;
     }
-    else if (jumpState == 0)
+    else if (jumpState == JumpState::Grounded)
     {
         startJump(4);
     }
@@ -808,33 +808,33 @@ void Player::startJump(int h)
     }
     else
     {
-        if (jumpState == 0)
+        if (jumpState == JumpState::Grounded)
         {
             moveAnimationTime = GameTime::ticks();
             setMarioSpriteID(8);
             swimingAnimation();
         }
-        music.playChunk(music.cSWIM);
+        music.playChunk(Music::eChunk::cSWIM);
     }
 
     if (h > 1)
     {
-        if (powerLVL == 0)
+        if (powerLVL == PowerLevel::Small)
         {
-            music.playChunk(music.cJUMP);
+            music.playChunk(Music::eChunk::cJUMP);
         }
         else
         {
-            music.playChunk(music.cJUMPBIG);
+            music.playChunk(Music::eChunk::cJUMPBIG);
         }
     }
 
-    jumpState = 1;
+    jumpState = JumpState::Rising;
 }
 
 void Player::resetJump()
 {
-    jumpState = 0;
+    jumpState = JumpState::Grounded;
     jumpDistance = 0;
     currentJumpDistance = 0;
     currentFallingSpeed = 2.7f;
@@ -854,7 +854,7 @@ void Player::updateXPos(int n)
                 getHitBoxX(),
                 getHitBoxY(),
                 true)
-            && (powerLVL == 0 ? true
+            && (powerLVL == PowerLevel::Small ? true
                               : (!CCore::getMap().checkCollisionRB(
                                     (int) (pos.x - CCore::getMap().getPos().x + n),
                                     (int) pos.y,
@@ -874,7 +874,7 @@ void Player::updateXPos(int n)
         else
         {
             updateXPos(n - 1);
-            if (moveSpeed > 1 && jumpState == 0)
+            if (moveSpeed > 1 && jumpState == JumpState::Grounded)
                 --moveSpeed;
         }
     }
@@ -885,7 +885,7 @@ void Player::updateXPos(int n)
                 (int) pos.y,
                 getHitBoxY(),
                 true)
-            && (powerLVL == 0 ? true
+            && (powerLVL == PowerLevel::Small ? true
                               : (!CCore::getMap().checkCollisionLB(
                                     (int) (pos.x - CCore::getMap().getPos().x + n),
                                     (int) pos.y,
@@ -910,7 +910,7 @@ void Player::updateXPos(int n)
         else
         {
             updateXPos(n + 1);
-            if (moveSpeed > 1 && jumpState == 0)
+            if (moveSpeed > 1 && jumpState == JumpState::Grounded)
                 --moveSpeed;
         }
     }
@@ -931,9 +931,9 @@ void Player::updateYPos(int n)
         }
         else
         {
-            if (jumpState == 2)
+            if (jumpState == JumpState::Falling)
             {
-                jumpState = 0;
+                jumpState = JumpState::Grounded;
             }
             updateYPos(n - 1);
         }
@@ -955,7 +955,7 @@ void Player::updateYPos(int n)
                    (int) pos.x, (int) pos.y, getHitBoxX(), 0)
                    >= 0)
         {
-            jumpState = 2;
+            jumpState = JumpState::Falling;
         }
         else if (!left && !right)
         {
@@ -963,7 +963,7 @@ void Player::updateYPos(int n)
         }
         else
         {
-            if (jumpState == 1)
+            if (jumpState == JumpState::Rising)
             {
                 int leftInset = (int) (pos.x - CCore::getMap().getPos().x) % 32;
                 int rightInset =
@@ -994,7 +994,7 @@ void Player::updateYPos(int n)
                     }
                     else
                     {
-                        jumpState = 2;
+                        jumpState = JumpState::Falling;
                     }
                 }
                 else
@@ -1008,14 +1008,14 @@ void Player::updateYPos(int n)
 
                     if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
                     {
-                        if (CCore::getMap().blockUse(t, 0))
+                        if (CCore::getMap().blockUse(t, Map::BlockHitSide::Top))
                         {
-                            jumpState = 2;
+                            jumpState = JumpState::Falling;
                         }
                     }
                     else
                     {
-                        jumpState = 2;
+                        jumpState = JumpState::Falling;
                     }
                 }
             }
@@ -1039,9 +1039,9 @@ void Player::updateYPos(int n)
 
 void Player::bumpBlock(Vector2 t, int n)
 {
-    if (CCore::getMap().blockUse(t, 0))
+    if (CCore::getMap().blockUse(t, Map::BlockHitSide::Top))
     {
-        jumpState = 2;
+        jumpState = JumpState::Falling;
     }
     else
     {
@@ -1067,7 +1067,7 @@ bool Player::checkCollisionBot(int nX, int nY)
     {
         if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
         {
-            CCore::getMap().blockUse(t, 1);
+            CCore::getMap().blockUse(t, Map::BlockHitSide::Bottom);
         }
     }
 
@@ -1084,12 +1084,12 @@ bool Player::checkCollisionCenter(int nX, int nY)
         {
             if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
             {
-                CCore::getMap().blockUse(t, 2);
+                CCore::getMap().blockUse(t, Map::BlockHitSide::Center);
             }
         }
     };
 
-    if (powerLVL == 0)
+    if (powerLVL == PowerLevel::Small)
     {
         probe(pos.y + nY);
     }
@@ -1165,7 +1165,7 @@ void Player::draw(Renderer& renderer)
 int Player::getMarioSpriteID()
 {
     auto& menu = Game::getMM();
-    if (starEffect && !inLevelAnimation && menu.getViewID() == menu.eGame)
+    if (starEffect && !inLevelAnimation && menu.getViewID() == MenuManager::gameState::eGame)
     {
         if (unKillAbleTimeFrameID <= 0)
         {
@@ -1185,14 +1185,14 @@ int Player::getMarioSpriteID()
         {
             if (unKillAbleFrameID < 5)
             {
-                return powerLVL < 1    ? spriteID + 44
-                       : powerLVL == 2 ? spriteID
+                return powerLVL < PowerLevel::Super    ? spriteID + 44
+                       : powerLVL == PowerLevel::Fire ? spriteID
                                        : spriteID + 11;
             }
             else if (unKillAbleFrameID < 10)
             {
-                return powerLVL < 1    ? spriteID + 55
-                       : powerLVL == 2 ? spriteID + 11
+                return powerLVL < PowerLevel::Super    ? spriteID + 55
+                       : powerLVL == PowerLevel::Fire ? spriteID + 11
                                        : spriteID + 22;
             }
             else
@@ -1204,14 +1204,14 @@ int Player::getMarioSpriteID()
         {
             if (unKillAbleFrameID < 20)
             {
-                return powerLVL < 1    ? spriteID + 44
-                       : powerLVL == 2 ? spriteID
+                return powerLVL < PowerLevel::Super    ? spriteID + 44
+                       : powerLVL == PowerLevel::Fire ? spriteID
                                        : spriteID + 11;
             }
             else if (unKillAbleFrameID < 40)
             {
-                return powerLVL < 1    ? spriteID + 55
-                       : powerLVL == 2 ? spriteID + 11
+                return powerLVL < PowerLevel::Super    ? spriteID + 55
+                       : powerLVL == PowerLevel::Fire ? spriteID + 11
                                        : spriteID + 22;
             }
             else
@@ -1226,17 +1226,17 @@ int Player::getMarioSpriteID()
 
 void Player::setMarioSpriteID(int id)
 {
-    spriteID = id + 11 * powerLVL;
+    spriteID = id + 11 * static_cast<int>(powerLVL);
 }
 
 int Player::getHitBoxX()
 {
-    return powerLVL == 0 ? smallX : bigX;
+    return powerLVL == PowerLevel::Small ? smallX : bigX;
 }
 
 int Player::getHitBoxY()
 {
-    return powerLVL == 0 ? smallY : squat ? 44 : bigY;
+    return powerLVL == PowerLevel::Small ? smallY : squat ? 44 : bigY;
 }
 
 Rect Player::getHitBox()
@@ -1278,7 +1278,7 @@ void Player::setInLevelAnimation(bool inLevelAnimationToUse)
 
 int Player::getPowerLVL()
 {
-    return powerLVL;
+    return static_cast<int>(powerLVL);
 }
 
 void Player::setPowerLVL(int powerLVLToUse)
@@ -1286,9 +1286,9 @@ void Player::setPowerLVL(int powerLVLToUse)
     auto& music = Game::getMusic();
     if (powerLVLToUse <= 2)
     {
-        if (powerLVL < powerLVLToUse)
+        if (static_cast<int>(powerLVL) < powerLVLToUse)
         {
-            music.playChunk(music.cMUSHROOMMEAT);
+            music.playChunk(Music::eChunk::cMUSHROOMMEAT);
             setScore(getScore() + 1000);
             CCore::getMap().addPoints(
                 {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + 16},
@@ -1299,16 +1299,16 @@ void Player::setPowerLVL(int powerLVLToUse)
             inLevelAnimationFrameID = 0;
             inLevelDownAnimationFrameID = 0;
             inLevelDownAnimation = false;
-            powerLVL = powerLVLToUse;
+            powerLVL = static_cast<PowerLevel>(powerLVLToUse);
         }
-        else if (powerLVL > 0)
+        else if (powerLVL > PowerLevel::Small)
         {
-            music.playChunk(music.cSHRINK);
+            music.playChunk(Music::eChunk::cSHRINK);
             inLevelDownAnimation = true;
             inLevelDownAnimationFrameID = 180;
             inLevelAnimation = true;
             inLevelAnimationFrameID = 0;
-            powerLVL = 0;
+            powerLVL = PowerLevel::Small;
             unKillAble = true;
         }
     }
@@ -1320,13 +1320,13 @@ void Player::setPowerLVL(int powerLVLToUse)
             "1UP",
             10,
             14);
-        music.playChunk(music.cONEUP);
+        music.playChunk(Music::eChunk::cONEUP);
     }
 }
 
 void Player::resetPowerLVL()
 {
-    powerLVL = 0;
+    powerLVL = PowerLevel::Small;
     spriteID = 1;
 }
 
@@ -1345,7 +1345,7 @@ void Player::setStarEffect(bool starEffectToUse)
     auto& music = Game::getMusic();
     if (starEffectToUse && starEffect != starEffectToUse)
     {
-        music.playMusic(music.mSTAR);
+        music.playMusic(Music::eMusic::mSTAR);
     }
     starEffect = starEffectToUse;
     unKillAble = starEffectToUse;
@@ -1370,7 +1370,7 @@ int Player::getMoveSpeed()
     return moveSpeed;
 }
 
-int Player::getJumpState()
+JumpState Player::getJumpState()
 {
     return jumpState;
 }
@@ -1409,7 +1409,7 @@ void Player::setSquat(bool squatToUse)
 {
     if (squatToUse && squat != squatToUse)
     {
-        if (powerLVL > 0)
+        if (powerLVL > PowerLevel::Small)
         {
             pos.y += 20;
         }
@@ -1417,7 +1417,7 @@ void Player::setSquat(bool squatToUse)
     }
     else if (squat != squatToUse && !CCore::getMap().getUnderWater())
     {
-        if (powerLVL > 0)
+        if (powerLVL > PowerLevel::Small)
         {
             pos.y -= 20;
         }
@@ -1463,7 +1463,7 @@ void Player::setCoins(unsigned int coinsToUse)
 
 Sprite* Player::getMarioSprite()
 {
-    return mario[1 + 11 * powerLVL];
+    return mario[1 + 11 * static_cast<int>(powerLVL)];
 }
 
 CIMG* Player::getMarioLVLUP()

@@ -63,11 +63,11 @@ void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
     }
 }
 
-void Menu::updateActiveButton(int dir)
+void Menu::updateActiveButton(MenuDirection dir)
 {
     switch (dir)
     {
-        case 0:
+        case MenuDirection::Up:
             if (activeMenuOption - 1 < 0)
             {
                 activeMenuOption = numOfMenuOptions - 1;
@@ -77,7 +77,7 @@ void Menu::updateActiveButton(int dir)
                 --activeMenuOption;
             }
             break;
-        case 2:
+        case MenuDirection::Down:
             if (activeMenuOption + 1 >= numOfMenuOptions)
             {
                 activeMenuOption = 0;

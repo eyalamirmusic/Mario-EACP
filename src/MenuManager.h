@@ -15,7 +15,7 @@ class MenuManager
 public:
     MenuManager();
 
-    enum gameState
+    enum class gameState
     {
         eMainMenu,
         eGameLoading,
@@ -34,11 +34,11 @@ public:
     void enter();
     void escape();
     void setKey(int keyID);
-    void keyPressed(int dir);
+    void keyPressed(MenuDirection dir);
 
     void resetActiveOptionID(gameState ID);
 
-    int getViewID();
+    gameState getViewID();
     void setViewID(gameState viewID);
 
     CIMG* getActiveOption();
@@ -59,5 +59,5 @@ private:
     EA::OwningPointer<PauseMenu> pauseMenu;
 
 public:
-    gameState currentGameState = eMainMenu;
+    gameState currentGameState = gameState::eMainMenu;
 };

@@ -15,7 +15,7 @@ PlayerFireBall::PlayerFireBall(PointF posToUse, bool moveDirectionToUse)
 
     blockID = 62;
 
-    jumpState = 2;
+    jumpState = JumpState::Falling;
 
     hitBoxX = 16;
     hitBoxY = 16;
@@ -45,21 +45,21 @@ void PlayerFireBall::update()
     }
     else
     {
-        if (jumpState == 0)
+        if (jumpState == JumpState::Grounded)
         {
-            jumpState = 1;
+            jumpState = JumpState::Rising;
             currentJumpSpeed = startJumpSpeed;
             jumpDistance = 34.0f;
             currentJumpDistance = 0;
         }
-        else if (jumpState == 1)
+        else if (jumpState == JumpState::Rising)
         {
             updateYPos(-1);
             currentJumpDistance += 1;
 
             if (jumpDistance <= currentJumpDistance)
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
             }
         }
         else
@@ -70,7 +70,7 @@ void PlayerFireBall::update()
             {
                 updateYPos(1);
 
-                jumpState = 2;
+                jumpState = JumpState::Falling;
 
                 if (pos.y >= Game::getGameState().gameHeight)
                 {
@@ -79,7 +79,7 @@ void PlayerFireBall::update()
             }
             else
             {
-                jumpState = 0;
+                jumpState = JumpState::Grounded;
                 onAnotherMinion = false;
             }
         }
@@ -108,7 +108,7 @@ void PlayerFireBall::hitWall()
     auto& music = Game::getMusic();
     destroy = true;
     collisionOnlyWithPlayer = true;
-    music.playChunk(music.cBLOCKHIT);
+    music.playChunk(Music::eChunk::cBLOCKHIT);
 }
 
 void PlayerFireBall::minionPhysics()

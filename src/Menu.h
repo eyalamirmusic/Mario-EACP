@@ -7,6 +7,15 @@
 #include "MenuOption.h"
 #include <ea_data_structures/Structures/OwnedVector.h>
 
+// ----- Direction the player pressed to move the menu selection
+enum class MenuDirection
+{
+    Up = 0,
+    Right = 1,
+    Down = 2,
+    Left = 3,
+};
+
 class Menu
 {
 public:
@@ -15,8 +24,7 @@ public:
     virtual void update();
     virtual void draw(Renderer& renderer);
 
-    // ----- 0 = TOP, 1 = RIGHT, 2 = BOTTOM, 3 = LEFT
-    virtual void updateActiveButton(int dir);
+    virtual void updateActiveButton(MenuDirection dir);
 
 protected:
     void addOption(std::string text, int x, int y);

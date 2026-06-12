@@ -7,7 +7,7 @@
 class Music
 {
 public:
-    enum eMusic
+    enum class eMusic
     {
         mNOTHING,
         mOVERWORLD,
@@ -24,7 +24,7 @@ public:
         mSCORERING,
     };
 
-    enum eChunk
+    enum class eChunk
     {
         cCOIN,
         cBLOCKBREAK,
@@ -86,5 +86,5 @@ private:
 public:
     bool musicStopped;
 
-    eMusic currentMusic = mNOTHING;
+    eMusic currentMusic = eMusic::mNOTHING;
 };

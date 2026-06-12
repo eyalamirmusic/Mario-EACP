@@ -193,9 +193,17 @@ public:
     void moveMap(int x, int y);
     void setSpawnPoint();
 
-    bool blockUse(int nX, int nY, int blockID, int POS);
+    // ----- Which of the player's corners drove the block collision
+    enum class BlockHitSide
+    {
+        Top = 0,    // top corners: head-bump from below
+        Bottom = 1, // bottom corners
+        Center = 2, // center corners
+    };
+
+    bool blockUse(int nX, int nY, int blockID, BlockHitSide POS);
     // ----- blockUse with the cell's own block ID
-    bool blockUse(Vector2 t, int POS);
+    bool blockUse(Vector2 t, BlockHitSide POS);
 
     void addPoints(Vector2 posToUse, std::string text, int w, int h);
     void addGoombas(PointF posToUse, bool moveDirection);

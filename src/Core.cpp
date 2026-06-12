@@ -57,8 +57,9 @@ void CCore::tick()
 
 bool CCore::inGameplayView()
 {
-    const int viewID = Game::getMM().getViewID();
-    return viewID == 2 || viewID == 7;
+    const MenuManager::gameState viewID = Game::getMM().getViewID();
+    return viewID == MenuManager::gameState::eGame
+        || static_cast<int>(viewID) == 7;
 }
 
 void CCore::onKeyDown(int key)
@@ -127,7 +128,7 @@ void CCore::menuKeyDown(int key)
         case GameKey::Down:
             if (!keyMenuPressed)
             {
-                Game::getMM().keyPressed(2);
+                Game::getMM().keyPressed(MenuDirection::Down);
                 keyMenuPressed = true;
             }
             break;
@@ -135,7 +136,7 @@ void CCore::menuKeyDown(int key)
         case GameKey::Up:
             if (!keyMenuPressed)
             {
-                Game::getMM().keyPressed(0);
+                Game::getMM().keyPressed(MenuDirection::Up);
                 keyMenuPressed = true;
             }
             break;
@@ -157,7 +158,7 @@ void CCore::menuKeyDown(int key)
         case 'd':
             if (!keyMenuPressed)
             {
-                Game::getMM().keyPressed(3);
+                Game::getMM().keyPressed(MenuDirection::Left);
                 keyMenuPressed = true;
             }
             break;
@@ -165,7 +166,7 @@ void CCore::menuKeyDown(int key)
         case 'a':
             if (!keyMenuPressed)
             {
-                Game::getMM().keyPressed(1);
+                Game::getMM().keyPressed(MenuDirection::Right);
                 keyMenuPressed = true;
             }
             break;
@@ -197,9 +198,9 @@ void CCore::pauseGame()
 {
     auto& music = Game::getMusic();
     auto& menu = Game::getMM();
-    menu.resetActiveOptionID(menu.ePasue);
-    menu.setViewID(menu.ePasue);
-    music.playChunk(music.cPASUE);
+    menu.resetActiveOptionID(MenuManager::gameState::ePasue);
+    menu.setViewID(MenuManager::gameState::ePasue);
+    music.playChunk(Music::eChunk::cPASUE);
     music.pauseMusic();
 }
 
@@ -315,7 +316,7 @@ void CCore::playerKeyDown(int key)
             }
             break;
         case GameKey::Escape:
-            if (!keyMenuPressed && menu.getViewID() == menu.eGame)
+            if (!keyMenuPressed && menu.getViewID() == MenuManager::gameState::eGame)
             {
                 pauseGame();
                 keyMenuPressed = true;

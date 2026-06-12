@@ -30,7 +30,7 @@ void Star::update()
     }
     else
     {
-        if (jumpState == 0)
+        if (jumpState == JumpState::Grounded)
         {
             startJump(1);
             jumpDistance = 32;
@@ -51,7 +51,7 @@ bool Star::updateMinion()
 
 void Star::minionPhysics()
 {
-    if (jumpState == 1)
+    if (jumpState == JumpState::Rising)
     {
         if (minionState == 0)
         {
@@ -60,7 +60,7 @@ void Star::minionPhysics()
 
             if (jumpDistance <= currentJumpDistance)
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
             }
         }
     }
@@ -73,7 +73,7 @@ void Star::minionPhysics()
         }
         else
         {
-            jumpState = 0;
+            jumpState = JumpState::Grounded;
         }
     }
 }

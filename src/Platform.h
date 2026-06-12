@@ -6,6 +6,18 @@
 class Platform
 {
 public:
+    enum class PlatformType
+    {
+        MovesBottom = 0,       // BOT
+        MovesTop = 1,          // TOP
+        MovesTopAndBottom = 2, // TOP & BOT
+        MovesLeftRight = 3,    // RIGHT & LEFT
+        Bonus = 4,
+        Falling = 5,
+        Seesaw = 6,
+        FallingSeesaw = 7,
+    };
+
     Platform(int sizeToUse,
              int typeToUse,
              int xStartToUse,
@@ -31,13 +43,12 @@ public:
     float getMoveX();
     int getMoveY();
 
-    int getTypeID();
-    void setTypeID(int typeToUse);
+    PlatformType getTypeID();
+    void setTypeID(PlatformType typeToUse);
     void turnON();
 
 private:
-    // -- 0 = BOT, 1 = TOP, 2 = TOP & BOT, 3 = RIGHT & LEFT, 4 = BONUS, 5 = FALLING, 6 = SEESAW, 7 = FALLING SEESAW
-    int type;
+    PlatformType type;
 
     int xStart, xEnd, yStart, yEnd;
 

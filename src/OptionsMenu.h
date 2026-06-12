@@ -14,7 +14,7 @@ public:
     void escape();
     void setKey(int keyID);
 
-    void updateActiveButton(int dir) override;
+    void updateActiveButton(MenuDirection dir) override;
 
     void updateVolumeRect();
 

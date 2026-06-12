@@ -33,7 +33,7 @@ void HammerBro::update()
         {
             moveDistance -= 0.5f;
 
-            if (jumpState == 1)
+            if (jumpState == JumpState::Rising)
             {
                 pos.x += moveDIR ? -0.5f : 0.5f;
             }
@@ -89,7 +89,7 @@ void HammerBro::update()
             currentJumpDistance = 4 * 32 + 16;
             jumpDistance = 16;
             nextJumpFrameID = rand() % 295 + 215;
-            jumpState = 1;
+            jumpState = JumpState::Rising;
             if (pos.y + hitBoxY < Game::getGameState().gameHeight - 16 - 4 * 32)
             {
                 newY = rand() % 3 == 0;
@@ -102,7 +102,7 @@ void HammerBro::update()
         else
         {
             --nextJumpFrameID;
-            jumpState = 2;
+            jumpState = JumpState::Falling;
         }
 
         if (nextHammerFrameID < 15)
@@ -147,7 +147,7 @@ void HammerBro::draw(Renderer& renderer, CIMG* img)
 
 void HammerBro::minionPhysics()
 {
-    if (jumpState == 1)
+    if (jumpState == JumpState::Rising)
     {
     }
     else
@@ -159,7 +159,7 @@ void HammerBro::minionPhysics()
         }
         else
         {
-            jumpState = 0;
+            jumpState = JumpState::Grounded;
         }
     }
 }

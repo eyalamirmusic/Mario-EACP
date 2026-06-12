@@ -14,27 +14,27 @@ void MenuManager::update()
 {
     switch (currentGameState)
     {
-        case eMainMenu:
+        case gameState::eMainMenu:
             mainMenu->update();
             CCore::getMap().updateBlocks();
             break;
-        case eGameLoading:
+        case gameState::eGameLoading:
             loadingMenu->update();
             break;
-        case eGame:
+        case gameState::eGame:
             CCore::getMap().update();
             CCore::getMap().updateMinionsCollisions();
             break;
-        case eAbout:
+        case gameState::eAbout:
             CCore::getMap().updateMinions();
             CCore::getMap().updateMinionBlocks();
             CCore::getMap().updateBlocks();
             aboutMenu->update();
             break;
-        case eOptions:
+        case gameState::eOptions:
             optionsMenu->update();
             break;
-        case ePasue:
+        case gameState::ePasue:
             pauseMenu->update();
             break;
     }
@@ -44,31 +44,31 @@ void MenuManager::draw(Renderer& renderer)
 {
     switch (currentGameState)
     {
-        case eMainMenu:
+        case gameState::eMainMenu:
             CCore::getMap().drawMap(renderer);
             CCore::getMap().getPlayer().draw(renderer);
             CCore::getMap().drawGameLayout(renderer);
             mainMenu->draw(renderer);
             break;
-        case eGameLoading:
+        case gameState::eGameLoading:
             loadingMenu->draw(renderer);
             break;
-        case eGame:
+        case gameState::eGame:
             CCore::getMap().draw(renderer);
             break;
-        case eAbout:
+        case gameState::eAbout:
             CCore::getMap().drawMap(renderer);
             CCore::getMap().drawMinions(renderer);
             aboutMenu->draw(renderer);
             break;
-        case eOptions:
+        case gameState::eOptions:
             CCore::getMap().drawMap(renderer);
             CCore::getMap().drawMinions(renderer);
             CCore::getMap().getPlayer().draw(renderer);
             CCore::getMap().drawGameLayout(renderer);
             optionsMenu->draw(renderer);
             break;
-        case ePasue:
+        case gameState::ePasue:
             CCore::getMap().drawMap(renderer);
             CCore::getMap().drawMinions(renderer);
             CCore::getMap().getPlayer().draw(renderer);
@@ -82,9 +82,9 @@ Color MenuManager::getBackgroundColor()
 {
     switch (currentGameState)
     {
-        case eGameLoading:
+        case gameState::eGameLoading:
             return {0, 0, 0, 255};
-        case eAbout:
+        case gameState::eAbout:
             return aboutMenu->getBackgroundColor();
         default:
             return CCore::getMap().getBackgroundColor();
@@ -95,19 +95,19 @@ void MenuManager::enter()
 {
     switch (currentGameState)
     {
-        case eMainMenu:
+        case gameState::eMainMenu:
             mainMenu->enter();
             break;
-        case eGame:
+        case gameState::eGame:
             CCore::getMap().setDrawLines(!CCore::getMap().getDrawLines());
             break;
-        case eAbout:
+        case gameState::eAbout:
             aboutMenu->enter();
             break;
-        case eOptions:
+        case gameState::eOptions:
             optionsMenu->enter();
             break;
-        case ePasue:
+        case gameState::ePasue:
             pauseMenu->enter();
             break;
         default:
@@ -119,19 +119,19 @@ void MenuManager::escape()
 {
     switch (currentGameState)
     {
-        case eGame:
+        case gameState::eGame:
 
             break;
-        case eAbout:
+        case gameState::eAbout:
             aboutMenu->enter();
             break;
-        case eOptions:
+        case gameState::eOptions:
             optionsMenu->escape();
             break;
-        case ePasue:
+        case gameState::ePasue:
             pauseMenu->escape();
             break;
-        case eMainMenu:
+        case gameState::eMainMenu:
             mainMenu->escape();
             break;
         default:
@@ -143,7 +143,7 @@ void MenuManager::setKey(int keyID)
 {
     switch (currentGameState)
     {
-        case eOptions:
+        case gameState::eOptions:
             optionsMenu->setKey(keyID);
             break;
         default:
@@ -151,17 +151,17 @@ void MenuManager::setKey(int keyID)
     }
 }
 
-void MenuManager::keyPressed(int dir)
+void MenuManager::keyPressed(MenuDirection dir)
 {
     switch (currentGameState)
     {
-        case eMainMenu:
+        case gameState::eMainMenu:
             mainMenu->updateActiveButton(dir);
             break;
-        case eOptions:
+        case gameState::eOptions:
             optionsMenu->updateActiveButton(dir);
             break;
-        case ePasue:
+        case gameState::ePasue:
             pauseMenu->updateActiveButton(dir);
             break;
         default:
@@ -173,13 +173,13 @@ void MenuManager::resetActiveOptionID(gameState ID)
 {
     switch (ID)
     {
-        case eMainMenu:
+        case gameState::eMainMenu:
             mainMenu->activeMenuOption = 0;
             break;
-        case eOptions:
+        case gameState::eOptions:
             optionsMenu->activeMenuOption = 0;
             break;
-        case ePasue:
+        case gameState::ePasue:
             pauseMenu->activeMenuOption = 0;
             break;
         default:
@@ -187,7 +187,7 @@ void MenuManager::resetActiveOptionID(gameState ID)
     }
 }
 
-int MenuManager::getViewID()
+MenuManager::gameState MenuManager::getViewID()
 {
     return currentGameState;
 }

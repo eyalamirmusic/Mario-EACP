@@ -39,7 +39,7 @@ bool Minion::updateMinion()
 
 void Minion::minionPhysics()
 {
-    if (jumpState == 1)
+    if (jumpState == JumpState::Rising)
     {
         physicsState1();
     }
@@ -53,7 +53,7 @@ void Minion::minionPhysics()
         }
         else
         {
-            jumpState = 0;
+            jumpState = JumpState::Grounded;
             onAnotherMinion = false;
             landed();
         }
@@ -69,7 +69,7 @@ void Minion::physicsState1()
 
     if (jumpDistance <= currentJumpDistance)
     {
-        jumpState = 2;
+        jumpState = JumpState::Falling;
     }
 }
 
@@ -78,7 +78,7 @@ void Minion::physicsState2()
     updateYPos(
         (int) JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, 1.06f));
 
-    jumpState = 2;
+    jumpState = JumpState::Falling;
 
     if (pos.y >= Game::getGameState().gameHeight)
     {
@@ -104,7 +104,7 @@ void Minion::updateXPos()
     }
     else
     {
-        pos.x += dir * (jumpState == 0 ? moveSpeed : moveSpeed / 2.0f);
+        pos.x += dir * (jumpState == JumpState::Grounded ? moveSpeed : moveSpeed / 2.0f);
     }
 
     if (pos.x < -hitBoxX)
@@ -120,7 +120,7 @@ void Minion::hitWall()
     if (killOtherUnits && pos.x > -CCore::getMap().getPos().x - 64
         && pos.x < -CCore::getMap().getPos().x + Game::getGameState().gameWidth + 64
                        + hitBoxX)
-        music.playChunk(music.cBLOCKHIT);
+        music.playChunk(Music::eChunk::cBLOCKHIT);
 }
 
 void Minion::updateYPos(int n)
@@ -134,9 +134,9 @@ void Minion::updateYPos(int n)
         }
         else
         {
-            if (jumpState == 1)
+            if (jumpState == JumpState::Rising)
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
             }
             updateYPos(n - 1);
         }
@@ -150,9 +150,9 @@ void Minion::updateYPos(int n)
         }
         else
         {
-            if (jumpState == 1)
+            if (jumpState == JumpState::Rising)
             {
-                jumpState = 2;
+                jumpState = JumpState::Falling;
             }
             updateYPos(n + 1);
         }
@@ -209,7 +209,7 @@ void Minion::rewardStomp(int stompPoints, bool liftPlayer)
     }
 
     points(stompPoints);
-    music.playChunk(music.cSTOMP);
+    music.playChunk(Music::eChunk::cSTOMP);
 }
 
 void Minion::stompShell()
@@ -242,7 +242,7 @@ void Minion::sideHitShell()
         else
             pos.x += CCore::getMap().getPlayer().getMoveSpeed() + 1;
         moveSpeed = 6;
-        music.playChunk(music.cSTOMP);
+        music.playChunk(Music::eChunk::cSTOMP);
     }
     else
     {
@@ -268,7 +268,7 @@ void Minion::spawn()
 
 void Minion::startJump(int h)
 {
-    jumpState = 1;
+    jumpState = JumpState::Rising;
     currentJumpSpeed = startJumpSpeed;
     jumpDistance = 32 * h + 16.0f;
     currentJumpDistance = 0;
@@ -276,7 +276,7 @@ void Minion::startJump(int h)
 
 void Minion::resetJump()
 {
-    jumpState = 0;
+    jumpState = JumpState::Grounded;
     currentFallingSpeed = 2.7f;
 }
 
@@ -342,7 +342,7 @@ void Minion::setMinionState(int minionStateToUse)
         pos.y -= hitBoxY / 4;
         points(200);
         collisionOnlyWithPlayer = true;
-        music.playChunk(music.cSHOT);
+        music.playChunk(Music::eChunk::cSHOT);
     }
 }
 

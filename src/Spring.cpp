@@ -89,7 +89,7 @@ void Spring::collisionWithPlayer(bool TOP)
 {
     if (!inAnimation)
     {
-        if (TOP && CCore::getMap().getPlayer().getJumpState() == 2)
+        if (TOP && CCore::getMap().getPlayer().getJumpState() == JumpState::Falling)
         {
             CCore::getMap().getPlayer().stopMove();
             CCore::getMap().getPlayer().resetJump();

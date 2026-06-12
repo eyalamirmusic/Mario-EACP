@@ -15,7 +15,7 @@ Platform::Platform(int sizeToUse,
                    int seesawPlatformIDToUse)
 {
     size = sizeToUse;
-    type = typeToUse;
+    type = static_cast<PlatformType>(typeToUse);
     xStart = xStartToUse;
     xEnd = xEndToUse;
     yStart = yStartToUse;
@@ -25,7 +25,7 @@ Platform::Platform(int sizeToUse,
     direction = directionToUse;
     seesawPlatformID = seesawPlatformIDToUse;
 
-    if (typeToUse == 6)
+    if (type == PlatformType::Seesaw)
     {
         xStart = (int) yPosToUse;
     }
@@ -35,7 +35,7 @@ void Platform::update()
 {
     switch (type)
     {
-        case 0:
+        case PlatformType::MovesBottom:
             if (pos.y > yEnd)
             {
                 pos.y = (float) yStart;
@@ -45,7 +45,7 @@ void Platform::update()
                 pos.y += 2;
             }
             break;
-        case 1:
+        case PlatformType::MovesTop:
             if (pos.y < yStart)
             {
                 pos.y = (float) yEnd;
@@ -55,7 +55,7 @@ void Platform::update()
                 pos.y -= 2;
             }
             break;
-        case 2: // -- TOP & BOT
+        case PlatformType::MovesTopAndBottom: // -- TOP & BOT
             if (direction)
             {
                 if (pos.y < yStart)
@@ -87,7 +87,7 @@ void Platform::update()
                 }
             }
             break;
-        case 3: // -- LEFT & RIGHT
+        case PlatformType::MovesLeftRight: // -- LEFT & RIGHT
             if (direction)
             {
                 if (pos.x > xEnd)
@@ -119,7 +119,7 @@ void Platform::update()
                 }
             }
             break;
-        case 4:
+        case PlatformType::Bonus:
             if (pos.x > xEnd)
             {
                 size = 0;
@@ -129,18 +129,20 @@ void Platform::update()
                 pos.x += 3;
             }
             break;
-        case 7:
+        case PlatformType::FallingSeesaw:
             if (pos.y < Game::getGameState().gameHeight + 32)
             {
                 pos.y += 4;
             }
+            break;
+        default:
             break;
     }
 }
 
 void Platform::draw(Renderer& renderer)
 {
-    if (type == 6 || type == 7)
+    if (type == PlatformType::Seesaw || type == PlatformType::FallingSeesaw)
     { // -- xStart = YPos 2
         for (int i = 1; i < (xStart - yEnd) / 16 + 2; i++)
         {
@@ -158,7 +160,7 @@ void Platform::draw(Renderer& renderer)
     for (int i = 0; i < size; i++)
     {
         CCore::getMap()
-            .getBlock(type != 4 ? 74 : 126)
+            .getBlock(type != PlatformType::Bonus ? 74 : 126)
             ->draw(renderer,
                    (int) pos.x + i * 16 + (int) CCore::getMap().getPos().x,
                    (int) pos.y);
@@ -169,7 +171,7 @@ float Platform::getMoveX()
 {
     switch (type)
     {
-        case 3:
+        case PlatformType::MovesLeftRight:
             if (direction)
             {
                 if (pos.x < xStart + 16 || pos.x + 16 > xEnd)
@@ -193,8 +195,10 @@ float Platform::getMoveX()
                 }
             }
             break;
-        case 4:
+        case PlatformType::Bonus:
             return 3;
+        default:
+            break;
     }
 
     return 0;
@@ -204,11 +208,11 @@ int Platform::getMoveY()
 {
     switch (type)
     {
-        case 0:
+        case PlatformType::MovesBottom:
             return 2;
-        case 1:
+        case PlatformType::MovesTop:
             return -2;
-        case 2:
+        case PlatformType::MovesTopAndBottom:
             if (direction)
             {
                 if (pos.y < yStart + 32)
@@ -231,12 +235,14 @@ int Platform::getMoveY()
                     return 2;
                 }
             }
-        case 5:
+        case PlatformType::Falling:
             return 2;
-        case 6:
+        case PlatformType::Seesaw:
             return 2;
-        case 7:
+        case PlatformType::FallingSeesaw:
             return 4;
+        default:
+            break;
     }
 
     return 0;
@@ -246,18 +252,20 @@ void Platform::moveY()
 {
     switch (type)
     {
-        case 5:
+        case PlatformType::Falling:
             pos.y += 2;
             break;
-        case 6:
+        case PlatformType::Seesaw:
             pos.y += 2;
             xStart = (int) pos.y;
             CCore::getMap().getPlatform(seesawPlatformID)->moveYReverse();
             if (pos.y < yEnd)
             {
-                type = 7;
-                CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(7);
+                type = PlatformType::FallingSeesaw;
+                CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(PlatformType::FallingSeesaw);
             }
+            break;
+        default:
             break;
     }
 }
@@ -266,14 +274,16 @@ void Platform::moveYReverse()
 {
     switch (type)
     {
-        case 6:
+        case PlatformType::Seesaw:
             pos.y -= 2;
             xStart = (int) pos.y;
             if (pos.y < yEnd)
             {
-                type = 7;
-                CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(7);
+                type = PlatformType::FallingSeesaw;
+                CCore::getMap().getPlatform(seesawPlatformID)->setTypeID(PlatformType::FallingSeesaw);
             }
+            break;
+        default:
             break;
     }
 }
@@ -283,12 +293,12 @@ int Platform::getSize()
     return size;
 }
 
-void Platform::setTypeID(int typeToUse)
+void Platform::setTypeID(PlatformType typeToUse)
 {
     type = typeToUse;
 }
 
-int Platform::getTypeID()
+Platform::PlatformType Platform::getTypeID()
 {
     return type;
 }

@@ -5,6 +5,9 @@
 class BulletBill final : public Minion
 {
 private:
+    // ----- Right-most x the bullet may reach before it despawns (MAX X)
+    int maxX = 0;
+
 public:
     BulletBill(PointF posToUse, bool moveDirectionToUse, int minionStateToUse);
 

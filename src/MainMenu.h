@@ -13,7 +13,7 @@ public:
     void enter();
     void escape();
 
-    void updateActiveButton(int dir) override;
+    void updateActiveButton(MenuDirection dir) override;
 
 private:
     bool selectWorld = false;

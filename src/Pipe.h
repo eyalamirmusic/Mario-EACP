@@ -3,6 +3,13 @@
 class Pipe
 {
 public:
+    enum class PipeType
+    {
+        Vertical = 0,
+        HorizontalToVertical = 1,
+        VerticalToVertical = 2,
+    };
+
     Pipe(int typeToUse,
          int lxToUse,
          int lyToUse,
@@ -21,8 +28,7 @@ public:
     void setEvent();
 
 private:
-    // ----- 0 = VERTICAL, 1 = HORIZONTAL -> VERTICAL, 2 = VERTICAL -> VERTICAL
-    int type;
+    PipeType type;
 
     // ----- X, Y LEFT Block Position
     int lx, ly;

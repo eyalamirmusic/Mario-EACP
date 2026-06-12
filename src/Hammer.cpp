@@ -12,7 +12,7 @@ Hammer::Hammer(PointF posToUse, bool moveDirectionToUse)
     hitBoxY = 24;
 
     moveDirection = moveDirectionToUse;
-    jumpState = 1;
+    jumpState = JumpState::Rising;
     jumpDistance = 48;
     currentJumpDistance = 0;
     moveSpeed = 0;
@@ -54,7 +54,7 @@ void Hammer::draw(Renderer& renderer, CIMG* img)
 
 void Hammer::minionPhysics()
 {
-    if (jumpState == 1)
+    if (jumpState == JumpState::Rising)
     {
         Minion::physicsState1();
     }

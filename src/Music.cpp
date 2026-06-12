@@ -72,8 +72,8 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
     {
         if (CCore::getMap().getInEvent() && CCore::getMap().getEvent().inEvent)
         {
-            eNew = mNOTHING;
-            playChunk(cINTERMISSION);
+            eNew = eMusic::mNOTHING;
+            playChunk(eChunk::cINTERMISSION);
         }
         else
         {
@@ -81,27 +81,28 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
             {
                 case 0:
                 case 4:
-                    eNew = CCore::getMap().getMapTime() > 90 ? mOVERWORLD
-                                                             : mOVERWORLDFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? eMusic::mOVERWORLD
+                                                             : eMusic::mOVERWORLDFAST;
                     break;
                 case 1:
-                    eNew = CCore::getMap().getMapTime() > 90 ? mUNDERWORLD
-                                                             : mUNDERWORLDFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? eMusic::mUNDERWORLD
+                                                             : eMusic::mUNDERWORLDFAST;
                     break;
                 case 2:
-                    eNew = CCore::getMap().getMapTime() > 90 ? mUNDERWATER
-                                                             : mUNDERWATERFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? eMusic::mUNDERWATER
+                                                             : eMusic::mUNDERWATERFAST;
                     break;
                 case 3:
-                    eNew = CCore::getMap().getMapTime() > 90 ? mCASTLE : mCASTLEFAST;
+                    eNew = CCore::getMap().getMapTime() > 90 ? eMusic::mCASTLE
+                                                             : eMusic::mCASTLEFAST;
                     break;
                 case 100:
-                    eNew = mNOTHING;
-                    playChunk(cINTERMISSION);
+                    eNew = eMusic::mNOTHING;
+                    playChunk(eChunk::cINTERMISSION);
                     CCore::getMap().setLevelType(0);
                     break;
                 default:
-                    eNew = mNOTHING;
+                    eNew = eMusic::mNOTHING;
                     break;
             }
         }
@@ -117,9 +118,9 @@ void Music::changeMusic(bool musicByLevel, bool forceChange)
 
 void Music::playMusic()
 {
-    if (currentMusic != mNOTHING)
+    if (currentMusic != eMusic::mNOTHING)
     {
-        Mix_PlayMusic(music[currentMusic - 1], -1);
+        Mix_PlayMusic(music[(int) currentMusic - 1], -1);
         musicStopped = false;
     }
     else
@@ -130,16 +131,16 @@ void Music::playMusic()
 
 void Music::playMusic(eMusic musicID)
 {
-    if (musicID != mNOTHING)
+    if (musicID != eMusic::mNOTHING)
     {
-        Mix_PlayMusic(music[musicID - 1], -1);
+        Mix_PlayMusic(music[(int) musicID - 1], -1);
         musicStopped = false;
         currentMusic = musicID;
     }
     else
     {
         stopMusic();
-        currentMusic = mNOTHING;
+        currentMusic = eMusic::mNOTHING;
     }
 }
 

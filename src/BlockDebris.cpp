@@ -49,7 +49,7 @@ void BlockDebris::update()
 
     if (positionL.y >= Game::getGameState().gameHeight)
     {
-        debrisState = -1;
+        debrisState = DebrisState::Delete;
     }
 }
 
@@ -69,7 +69,7 @@ void BlockDebris::draw(Renderer& renderer)
     }
 }
 
-int BlockDebris::getDebrisState()
+BlockDebris::DebrisState BlockDebris::getDebrisState()
 {
     return debrisState;
 }

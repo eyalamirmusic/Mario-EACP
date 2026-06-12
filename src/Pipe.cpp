@@ -15,7 +15,7 @@ Pipe::Pipe(int typeToUse,
            int speedToUse,
            bool newUnderWaterToUse)
 {
-    type = typeToUse;
+    type = static_cast<PipeType>(typeToUse);
 
     lx = lxToUse;
     ly = lyToUse;
@@ -37,7 +37,7 @@ Pipe::Pipe(int typeToUse,
 
 void Pipe::checkUse()
 {
-    if (type == 0 || type == 2)
+    if (type == PipeType::Vertical || type == PipeType::VerticalToVertical)
     {
         if (CCore::getMap().getPlayer().getSquat()
             && -(int) CCore::getMap().getPos().x
@@ -76,9 +76,9 @@ void Pipe::setEvent()
     CCore::getMap().getPlayer().stopMove();
     CCore::getMap().getPlayer().resetJump();
 
-    music.playChunk(music.cPIPE);
+    music.playChunk(Music::eChunk::cPIPE);
 
-    CCore::getMap().getEvent().eventTypeID = CCore::getMap().getEvent().eNormal;
+    CCore::getMap().getEvent().eventTypeID = Event::eventType::eNormal;
 
     CCore::getMap().getEvent().newCurrentLevel = newCurrentLevel;
     CCore::getMap().getEvent().newLevelType = newLevelType;
@@ -97,15 +97,15 @@ void Pipe::setEvent()
         (newPlayerPosX <= 32 * 2 ? newPlayerPosX : 32 * 2);
     CCore::getMap().getEvent().newPlayerYPos = newPlayerPosY;
 
-    if (type == 0)
+    if (type == PipeType::Vertical)
     { // VERTICAL -> NONE
         CCore::getMap().getEvent().newPlayerYPos -=
             CCore::getMap().getPlayer().getPowerLVL() > 0 ? 32 : 0;
-        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eBOT);
+        CCore::getMap().getEvent().oldDir.add(Event::animationType::eBOT);
         CCore::getMap().getEvent().oldLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
 
-        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldDir.add(Event::animationType::eNOTHING);
         CCore::getMap().getEvent().oldLength.add(35);
 
         for (int i = 0; i < 3; i++)
@@ -116,26 +116,26 @@ void Pipe::setEvent()
             CCore::getMap().getEvent().reDrawY.add(ry - i);
         }
     }
-    else if (type == 1)
+    else if (type == PipeType::HorizontalToVertical)
     {
         CCore::getMap().getEvent().newPlayerXPos +=
             32 - CCore::getMap().getPlayer().getHitBoxX() / 2;
 
-        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eRIGHT);
+        CCore::getMap().getEvent().oldDir.add(Event::animationType::eRIGHT);
         CCore::getMap().getEvent().oldLength.add(
             CCore::getMap().getPlayer().getHitBoxX());
 
-        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldDir.add(Event::animationType::eNOTHING);
         CCore::getMap().getEvent().oldLength.add(35);
 
         CCore::getMap().getEvent().newDir.add(
-            CCore::getMap().getEvent().ePLAYPIPETOP);
+            Event::animationType::ePLAYPIPETOP);
         CCore::getMap().getEvent().newLength.add(1);
 
-        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().newDir.add(Event::animationType::eNOTHING);
         CCore::getMap().getEvent().newLength.add(35);
 
-        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eTOP);
+        CCore::getMap().getEvent().newDir.add(Event::animationType::eTOP);
         CCore::getMap().getEvent().newLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
 
@@ -165,11 +165,11 @@ void Pipe::setEvent()
             CCore::getMap().getPlayer().getPowerLVL() > 0
                 ? 32
                 : 0 - CCore::getMap().getPlayer().getHitBoxX() / 2;
-        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eBOT);
+        CCore::getMap().getEvent().oldDir.add(Event::animationType::eBOT);
         CCore::getMap().getEvent().oldLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
 
-        CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().oldDir.add(Event::animationType::eNOTHING);
         CCore::getMap().getEvent().oldLength.add(55);
 
         for (int i = 0; i < 3; i++)
@@ -193,13 +193,13 @@ void Pipe::setEvent()
         }
 
         CCore::getMap().getEvent().newDir.add(
-            CCore::getMap().getEvent().ePLAYPIPETOP);
+            Event::animationType::ePLAYPIPETOP);
         CCore::getMap().getEvent().newLength.add(1);
 
-        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eNOTHING);
+        CCore::getMap().getEvent().newDir.add(Event::animationType::eNOTHING);
         CCore::getMap().getEvent().newLength.add(35);
 
-        CCore::getMap().getEvent().newDir.add(CCore::getMap().getEvent().eTOP);
+        CCore::getMap().getEvent().newDir.add(Event::animationType::eTOP);
         CCore::getMap().getEvent().newLength.add(
             CCore::getMap().getPlayer().getHitBoxY());
     }

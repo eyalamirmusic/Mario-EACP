@@ -6,16 +6,21 @@
 class BlockDebris
 {
 public:
+    enum class DebrisState
+    {
+        Animating = 0,
+        Delete = -1,
+    };
+
     BlockDebris(int xPos, int yPos);
 
     void update();
     void draw(Renderer& renderer);
 
-    int getDebrisState();
+    DebrisState getDebrisState();
 
 private:
-    // ----- 0 = animation, -1 = Delete
-    int debrisState = 0;
+    DebrisState debrisState = DebrisState::Animating;
 
     Vector2 positionL;
     Vector2 positionR;

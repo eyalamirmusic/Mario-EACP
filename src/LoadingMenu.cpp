@@ -16,13 +16,13 @@ void LoadingMenu::update()
                 CCore::getMap().setSpawnPoint();
                 CCore::getMap().loadLVL();
             }
-            menu.setViewID(menu.eGame);
+            menu.setViewID(MenuManager::gameState::eGame);
             music.changeMusic(true, true);
         }
         else
         {
             CCore::getMap().resetGameData();
-            menu.setViewID(menu.eMainMenu);
+            menu.setViewID(MenuManager::gameState::eMainMenu);
         }
     }
     else

@@ -6,7 +6,7 @@
 class Event
 {
 public:
-    enum animationType
+    enum class animationType
     {
         eTOP,
         eRIGHT,
@@ -40,7 +40,7 @@ public:
         eVINESPAWN,
     };
 
-    enum eventType
+    enum class eventType
     {
         eNormal,
         eEnd,

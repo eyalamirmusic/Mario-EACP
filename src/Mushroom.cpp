@@ -67,7 +67,7 @@ void Mushroom::collisionWithPlayer(bool)
             CCore::getMap().getPlayer().setNumOfLives(
                 CCore::getMap().getPlayer().getNumOfLives() + 1);
             CCore::getMap().addPoints({(int) pos.x, (int) pos.y}, "1UP", 10, 14);
-            music.playChunk(music.cONEUP);
+            music.playChunk(Music::eChunk::cONEUP);
         }
         minionState = -1;
     }

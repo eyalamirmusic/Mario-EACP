@@ -44,7 +44,7 @@ void Map::update()
                     if (mapTime == 90)
                     {
                         music.stopMusic();
-                        music.playChunk(music.cLOWTIME);
+                        music.playChunk(Music::eChunk::cLOWTIME);
                     }
                     else if (mapTime == 86)
                     {
@@ -75,7 +75,7 @@ void Map::update()
 
     for (int i = 0; i < blockDebris.size(); i++)
     {
-        if (blockDebris[i]->getDebrisState() != -1)
+        if (blockDebris[i]->getDebrisState() != BlockDebris::DebrisState::Delete)
         {
             blockDebris[i]->update();
         }
@@ -437,7 +437,7 @@ void Map::drawGameLayout(Renderer& renderer)
               32);
 
     text.draw(renderer, "TIME", 672, 16);
-    if (menu.getViewID() == menu.eGame)
+    if (menu.getViewID() == MenuManager::gameState::eGame)
     {
         if (mapTime > 100)
         {
@@ -636,7 +636,7 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
         case 73: // COIN
             map[nX][nY + 1]->setBlockID(0);
             coin.add(new Coin({nX * 32 + 7, state.gameHeight - nY * 32 - 48}));
-            music.playChunk(music.cCOIN);
+            music.playChunk(Music::eChunk::cCOIN);
             player->setCoins(player->getCoins() + 1);
             return;
             break;
@@ -804,7 +804,7 @@ void Map::addVine(PointF posToUse, int minionState, int blockID)
     addMinion((int) posToUse.x, new Vine(posToUse, minionState, blockID));
     if (minionState == 0)
     {
-        music.playChunk(music.cVINE);
+        music.playChunk(Music::eChunk::cVINE);
     }
 }
 
@@ -2767,7 +2767,7 @@ void Map::clearMap()
 
     flag.reset();
 
-    event->eventTypeID = event->eNormal;
+    event->eventTypeID = Event::eventType::eNormal;
 
     clearLevelText();
 }
@@ -10098,7 +10098,7 @@ void Map::spawnPowerUp(int nX, int nY)
                                nY));
     }
 
-    music.playChunk(music.cMUSHROOMAPPER);
+    music.playChunk(Music::eChunk::cMUSHROOMAPPER);
 }
 
 void Map::spawnBlockCoin(int nX, int nY)
@@ -10108,13 +10108,13 @@ void Map::spawnBlockCoin(int nX, int nY)
         new Coin({nX * 32 + 7, Game::getGameState().gameHeight - nY * 32 - 48}));
     player->setScore(player->getScore() + 200);
     player->setCoins(player->getCoins() + 1);
-    music.playChunk(music.cCOIN);
+    music.playChunk(Music::eChunk::cCOIN);
 }
 
-bool Map::blockUse(int nX, int nY, int blockID, int POS)
+bool Map::blockUse(int nX, int nY, int blockID, BlockHitSide POS)
 {
     auto& music = Game::getMusic();
-    if (POS == 0)
+    if (POS == BlockHitSide::Top)
     {
         switch (blockID)
         {
@@ -10155,7 +10155,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                                  nX,
                                  nY));
                     map[nX][nY]->startBlockAnimation();
-                    Game::getMusic().playChunk(Game::getMusic().cMUSHROOMAPPER);
+                    Game::getMusic().playChunk(Music::eChunk::cMUSHROOMAPPER);
                 }
                 else if (map[nX][nY]->getSpawnMushroom())
                 {
@@ -10183,12 +10183,12 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                         blockDebris.add(new BlockDebris(
                             nX * 32,
                             Game::getGameState().gameHeight - 48 - nY * 32));
-                        music.playChunk(music.cBLOCKBREAK);
+                        music.playChunk(Music::eChunk::cBLOCKBREAK);
                     }
                     else
                     {
                         map[nX][nY]->startBlockAnimation();
-                        music.playChunk(music.cBLOCKHIT);
+                        music.playChunk(Music::eChunk::cBLOCKHIT);
                     }
                 }
 
@@ -10218,7 +10218,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                 break;
         }
     }
-    else if (POS == 1)
+    else if (POS == BlockHitSide::Bottom)
     {
         switch (blockID)
         {
@@ -10259,7 +10259,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
         case 73: // COIN
             map[nX][nY]->setBlockID(levelType == 2 ? 94 : 0);
             player->addCoin();
-            music.playChunk(music.cCOIN);
+            music.playChunk(Music::eChunk::cCOIN);
             return false;
             break;
         case 36:
@@ -10308,9 +10308,9 @@ void Map::endUse()
     event->newUnderWater = false;
 
     music.stopMusic();
-    music.playChunk(music.cLEVELEND);
+    music.playChunk(Music::eChunk::cLEVELEND);
 
-    event->eventTypeID = event->eEnd;
+    event->eventTypeID = Event::eventType::eEnd;
 
     if (player->getPos().y < state.gameHeight - 16 - 10 * 32)
     {
@@ -10333,24 +10333,24 @@ void Map::endUse()
         flag->points = 100;
     }
 
-    event->oldDir.add(event->eRIGHTEND);
+    event->oldDir.add(Event::animationType::eRIGHTEND);
     event->oldLength.add(player->getHitBoxX());
 
-    event->oldDir.add(event->eENDBOT1);
+    event->oldDir.add(Event::animationType::eENDBOT1);
     event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getPos().y
                          - player->getHitBoxY() - 2);
 
-    event->oldDir.add(event->eENDBOT2);
+    event->oldDir.add(Event::animationType::eENDBOT2);
     event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getPos().y
                          - player->getHitBoxY() - 2);
 
-    event->oldDir.add(event->eRIGHTEND);
+    event->oldDir.add(Event::animationType::eRIGHTEND);
     event->oldLength.add(player->getHitBoxX());
 
-    event->oldDir.add(event->eBOTRIGHTEND);
+    event->oldDir.add(Event::animationType::eBOTRIGHTEND);
     event->oldLength.add(32);
 
-    event->oldDir.add(event->eRIGHTEND);
+    event->oldDir.add(Event::animationType::eRIGHTEND);
     event->oldLength.add(132);
 
     event->speed = 3;
@@ -10422,7 +10422,7 @@ void Map::endUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10477,7 +10477,7 @@ void Map::endUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10506,7 +10506,7 @@ void Map::endUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10578,7 +10578,7 @@ void Map::endUse()
             event->newPlayerYPos = 150;
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10653,7 +10653,7 @@ void Map::endUse()
                 event->newPlayerYPos = 150;
                 event->newMoveMap = true;
 
-                event->oldDir.add(event->eRIGHT);
+                event->oldDir.add(Event::animationType::eRIGHT);
                 event->oldLength.add(32);
 
                 flag->castleFlagExtraXPos = 32;
@@ -10733,7 +10733,7 @@ void Map::endUse()
             event->newPlayerYPos = 150;
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10763,7 +10763,7 @@ void Map::endUse()
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(96);
 
             flag->castleFlagExtraXPos = 96;
@@ -10793,7 +10793,7 @@ void Map::endUse()
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10823,7 +10823,7 @@ void Map::endUse()
             event->newPlayerYPos = 150;
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10880,7 +10880,7 @@ void Map::endUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10909,7 +10909,7 @@ void Map::endUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
             flag->castleFlagExtraXPos = 32;
@@ -10988,7 +10988,7 @@ void Map::endUse()
 
             player->setMoveDirection(true);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(128);
 
             flag->castleFlagExtraXPos = 128;
@@ -11005,10 +11005,10 @@ void Map::endUse()
         }
     }
 
-    event->oldDir.add(event->eENDPOINTS);
+    event->oldDir.add(Event::animationType::eENDPOINTS);
     event->oldLength.add(mapTime);
 
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(128);
 }
 
@@ -11031,11 +11031,11 @@ void Map::endBoss()
             break;
         default:
             music.stopMusic();
-            music.playChunk(music.cCASTLEEND);
+            music.playChunk(Music::eChunk::cCASTLEEND);
             break;
     }
 
-    event->eventTypeID = event->eBossEnd;
+    event->eventTypeID = Event::eventType::eBossEnd;
 
     event->speed = 3;
 
@@ -11064,107 +11064,107 @@ void Map::endBoss()
 
     if (map[getBlockIDX((int) getPlayerCenterX())][6]->getBlockID() == 82)
     {
-        event->oldDir.add(event->eBOT);
+        event->oldDir.add(Event::animationType::eBOT);
         event->oldLength.add(state.gameHeight - 16 - 5 * 32
                              - (player->getPos().y + player->getHitBoxY()));
     }
     else
     {
-        event->oldDir.add(event->eBOTRIGHTEND);
+        event->oldDir.add(Event::animationType::eBOTRIGHTEND);
         event->oldLength.add(state.gameHeight - 16 - 5 * 32
                              - (player->getPos().y + player->getHitBoxY()));
 
-        event->oldDir.add(event->eRIGHT);
+        event->oldDir.add(Event::animationType::eRIGHT);
         event->oldLength.add(32 - state.gameHeight - 16 - 5 * 32
                              - (player->getPos().y + player->getHitBoxY()));
         addOne = true;
     }
 
-    event->oldDir.add(event->eBOSSEND1);
+    event->oldDir.add(Event::animationType::eBOSSEND1);
     event->oldLength.add(1);
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(10);
 
-    event->oldDir.add(event->eBOSSEND2);
+    event->oldDir.add(Event::animationType::eBOSSEND2);
     event->oldLength.add(1);
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(3);
 
     for (int i = 0; i < 6; i++)
     {
-        event->oldDir.add(event->eBOSSEND3);
+        event->oldDir.add(Event::animationType::eBOSSEND3);
         event->oldLength.add(2 + i);
-        event->oldDir.add(event->eNOTHING);
+        event->oldDir.add(Event::animationType::eNOTHING);
         event->oldLength.add(3);
     }
 
-    event->oldDir.add(event->eBOSSEND4);
+    event->oldDir.add(Event::animationType::eBOSSEND4);
     event->oldLength.add(1);
 
     for (int i = 6; i < 12; i++)
     {
-        event->oldDir.add(event->eBOSSEND3);
+        event->oldDir.add(Event::animationType::eBOSSEND3);
         event->oldLength.add(2 + i);
-        event->oldDir.add(event->eNOTHING);
+        event->oldDir.add(Event::animationType::eNOTHING);
         event->oldLength.add(3);
     }
 
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(90);
 
     if (currentLevelID == 31)
     {
         music.stopMusic();
-        music.playChunk(music.cPRINCESSMUSIC);
+        music.playChunk(Music::eChunk::cPRINCESSMUSIC);
     }
 
-    event->oldDir.add(event->eBOTRIGHTBOSS);
+    event->oldDir.add(Event::animationType::eBOTRIGHTBOSS);
     event->oldLength.add(8 * 32);
 
     switch (currentLevelID)
     {
         case 31:
-            event->oldDir.add(event->eENDGAMEBOSSTEXT1);
+            event->oldDir.add(Event::animationType::eENDGAMEBOSSTEXT1);
             event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 7 * 32
                                  + (addOne ? 32 : 0));
             break;
         default:
-            event->oldDir.add(event->eBOSSTEXT1);
+            event->oldDir.add(Event::animationType::eBOSSTEXT1);
             event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 7 * 32
                                  + (addOne ? 32 : 0));
             break;
     }
 
-    event->oldDir.add(event->eRIGHT);
+    event->oldDir.add(Event::animationType::eRIGHT);
     event->oldLength.add(2 * 32 + 16);
 
-    event->oldDir.add(event->eMARIOSPRITE1);
+    event->oldDir.add(Event::animationType::eMARIOSPRITE1);
     event->oldLength.add(1);
 
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(90);
 
     switch (currentLevelID)
     {
         case 31:
-            event->oldDir.add(event->eENDGAMEBOSSTEXT2);
+            event->oldDir.add(Event::animationType::eENDGAMEBOSSTEXT2);
             event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 5 * 32
                                  + (addOne ? 32 : 0) + 28);
             break;
         default:
-            event->oldDir.add(event->eBOSSTEXT2);
+            event->oldDir.add(Event::animationType::eBOSSTEXT2);
             event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 5 * 32
                                  + (addOne ? 32 : 0));
             break;
     }
 
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(300 + (currentLevelID == 31 ? 100 : 0));
 
     switch (currentLevelID)
     {
         case 31:
-            event->oldDir.add(event->eNOTHING);
+            event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(90);
             break;
     }
@@ -11178,7 +11178,7 @@ void Map::endBonus()
     player->resetJump();
     player->stopMove();
 
-    event->eventTypeID = event->eNormal;
+    event->eventTypeID = Event::eventType::eNormal;
 
     event->speed = 3;
 
@@ -11223,7 +11223,7 @@ void Map::endBonus()
         }
     }
 
-    event->oldDir.add(event->eNOTHING);
+    event->oldDir.add(Event::animationType::eNOTHING);
     event->oldLength.add(1);
 }
 
@@ -11243,7 +11243,7 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
         event->newMoveMap = shouldMoveMap;
 
-        event->eventTypeID = event->eNormal;
+        event->eventTypeID = Event::eventType::eNormal;
 
         player->resetPowerLVL();
 
@@ -11254,13 +11254,13 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
             player->setPos({player->getPos().x, player->getPos().y + 4.0f});
 
-            event->oldDir.add(event->eDEATHNOTHING);
+            event->oldDir.add(Event::animationType::eDEATHNOTHING);
             event->oldLength.add(30);
 
-            event->oldDir.add(event->eDEATHTOP);
+            event->oldDir.add(Event::animationType::eDEATHTOP);
             event->oldLength.add(64);
 
-            event->oldDir.add(event->eDEATHBOT);
+            event->oldDir.add(Event::animationType::eDEATHBOT);
             event->oldLength.add(Game::getGameState().gameHeight - player->getPos().y
                                  + 128);
         }
@@ -11269,32 +11269,32 @@ void Map::playerDeath(bool animation, bool instantDeath)
             event->speed = 4;
             event->newLevelType = levelType;
 
-            event->oldDir.add(event->eDEATHTOP);
+            event->oldDir.add(Event::animationType::eDEATHTOP);
             event->oldLength.add(1);
         }
 
-        event->oldDir.add(event->eNOTHING);
+        event->oldDir.add(Event::animationType::eNOTHING);
         event->oldLength.add(64);
 
         if (player->getNumOfLives() > 1)
         {
-            event->oldDir.add(event->eLOADINGMENU);
+            event->oldDir.add(Event::animationType::eLOADINGMENU);
             event->oldLength.add(90);
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
             music.stopMusic();
-            music.playChunk(music.cDEATH);
+            music.playChunk(Music::eChunk::cDEATH);
         }
         else
         {
-            event->oldDir.add(event->eGAMEOVER);
+            event->oldDir.add(Event::animationType::eGAMEOVER);
             event->oldLength.add(90);
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
             music.stopMusic();
-            music.playChunk(music.cDEATH);
+            music.playChunk(Music::eChunk::cDEATH);
         }
     }
     else if (!player->getUnkillAble())
@@ -11328,16 +11328,16 @@ void Map::startLevelAnimation()
             event->newPlayerYPos = 64;
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.add(event->eNOTHING);
+            event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
 
             event->reDrawX.add(220);
@@ -11362,16 +11362,16 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
             event->newUnderWater = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.add(event->eNOTHING);
+            event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
 
             event->reDrawX.add(230);
@@ -11395,16 +11395,16 @@ void Map::startLevelAnimation()
             event->newPlayerYPos = 64;
             event->newMoveMap = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.add(event->eNOTHING);
+            event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
 
             event->reDrawX.add(250);
@@ -11429,16 +11429,16 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
             event->newUnderWater = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.add(event->eNOTHING);
+            event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
 
             event->reDrawX.add(230);
@@ -11463,16 +11463,16 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
             event->newUnderWater = true;
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(7 * 32 + 4);
 
-            event->oldDir.add(event->ePLAYPIPERIGHT);
+            event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
-            event->oldDir.add(event->eRIGHT);
+            event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(1 * 32 - 2);
 
-            event->oldDir.add(event->eNOTHING);
+            event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
 
             event->reDrawX.add(230);
@@ -12236,7 +12236,7 @@ Block* Map::getBlockAt(int x, int y)
     return block[map[x][y]->getBlockID()];
 }
 
-bool Map::blockUse(Vector2 t, int POS)
+bool Map::blockUse(Vector2 t, BlockHitSide POS)
 {
     return blockUse(t.x, t.y, map[t.x][t.y]->getBlockID(), POS);
 }

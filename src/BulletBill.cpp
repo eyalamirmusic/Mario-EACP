@@ -28,11 +28,11 @@ BulletBill::BulletBill(PointF posToUse, bool, int minionStateToUse)
     currentJumpDistance =
         (float) (CCore::getMap().getCurrentLevelID() == 17 ? 73 * 32
                                                            : 0); // -- MIN X
-    jumpState = CCore::getMap().getCurrentLevelID() == 17
-                    ? 303 * 32
-                    : CCore::getMap().getMapWidth() * 32; // -- MAX X
+    maxX = CCore::getMap().getCurrentLevelID() == 17
+               ? 303 * 32
+               : CCore::getMap().getMapWidth() * 32; // -- MAX X
 
-    music.playChunk(music.cBULLETBILL);
+    music.playChunk(Music::eChunk::cBULLETBILL);
 }
 
 void BulletBill::update()
@@ -41,7 +41,7 @@ void BulletBill::update()
     {
         pos.x += moveDirection ? -moveSpeed : moveSpeed;
 
-        if (pos.x + hitBoxX < currentJumpDistance || pos.x > jumpState)
+        if (pos.x + hitBoxX < currentJumpDistance || pos.x > maxX)
         {
             minionState = -1;
         }

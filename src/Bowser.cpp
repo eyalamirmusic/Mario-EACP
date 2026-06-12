@@ -35,12 +35,12 @@ void Bowser::update()
 
     if (!CCore::getMap().getInEvent())
     {
-        if (nextJumpFrameID < 1 && jumpState == 0)
+        if (nextJumpFrameID < 1 && jumpState == JumpState::Grounded)
         {
             startJump(2);
             nextJumpFrameID = 110 + rand() % 100;
         }
-        else if (jumpState == 0)
+        else if (jumpState == JumpState::Grounded)
         {
             --nextJumpFrameID;
         }
@@ -148,7 +148,7 @@ void Bowser::draw(Renderer& renderer, CIMG* img)
 
 void Bowser::minionPhysics()
 {
-    if (jumpState == 1)
+    if (jumpState == JumpState::Rising)
     {
         if (jumpDistance <= currentJumpDistance + 16)
         {
@@ -163,7 +163,7 @@ void Bowser::minionPhysics()
 
         if (jumpDistance <= currentJumpDistance)
         {
-            jumpState = 2;
+            jumpState = JumpState::Falling;
             currentJumpDistance = 0;
         }
     }
@@ -184,7 +184,7 @@ void Bowser::minionPhysics()
         }
         else
         {
-            jumpState = 0;
+            jumpState = JumpState::Grounded;
         }
     }
 }
@@ -194,7 +194,7 @@ void Bowser::createFire()
     auto& music = Game::getMusic();
     CCore::getMap().addFire({pos.x - 40, pos.y + 16},
                             yFireStart + 16 * (rand() % 4 + 1) + 6);
-    music.playChunk(music.cFIRE);
+    music.playChunk(Music::eChunk::cFIRE);
     ++fireID;
 
     if (fireID > 2)

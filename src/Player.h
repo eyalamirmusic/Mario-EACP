@@ -1,5 +1,6 @@
 #pragma once
 
+#include "header.h"
 #include "Sprite.h"
 #include "Vector2.h"
 #include <vector>
@@ -32,6 +33,14 @@ private:
     Vector2 getBlockRT(float nX, float nY);
 
 public:
+    // ----- Mario's power level; also the row stride into the sprite sheet
+    enum class PowerLevel
+    {
+        Small = 0,
+        Super = 1,
+        Fire = 2,
+    };
+
     Player(Renderer& renderer, float xPosToUse, float yPosToUse);
 
     void draw(Renderer& renderer);
@@ -100,7 +109,7 @@ public:
     void setCurrentJumpSpeed(float currentJumpSpeedToUse);
     void setMoveSpeed(int moveSpeedToUse);
 
-    int getJumpState();
+    JumpState getJumpState();
 
     bool getSquat();
     void setSquat(bool squatToUse);
@@ -145,7 +154,7 @@ private:
 
     // ----- LVL UP
 
-    int powerLVL = 0;
+    PowerLevel powerLVL = PowerLevel::Small;
     // -- LEVEL CHANGE ANIMATION
     bool inLevelAnimation = false;
 
@@ -171,7 +180,7 @@ private:
     // ----- MOVE
     // ----- JUMP
 
-    int jumpState = 0;
+    JumpState jumpState = JumpState::Grounded;
 
     float startJumpSpeed = 7.65f;
     float currentJumpSpeed;

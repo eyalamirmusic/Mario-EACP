@@ -97,7 +97,7 @@ void MainMenu::enter()
                 CCore::getMap().resetGameData();
                 CCore::getMap().setCurrentLevelID(activeWorldID * 4
                                                   + activeSecondWorldID);
-                menu.setViewID(menu.eGameLoading);
+                menu.setViewID(MenuManager::gameState::eGameLoading);
                 menu.getLoadingMenu()->loadingType = true;
                 CCore::getMap().setSpawnPointID(0);
                 selectWorld = false;
@@ -105,14 +105,14 @@ void MainMenu::enter()
             break;
         case 1:
             menu.getOptions()->setEscapeToMainMenu(true);
-            menu.resetActiveOptionID(menu.eOptions);
+            menu.resetActiveOptionID(MenuManager::gameState::eOptions);
             menu.getOptions()->updateVolumeRect();
-            menu.setViewID(menu.eOptions);
+            menu.setViewID(MenuManager::gameState::eOptions);
             break;
         case 2:
             menu.getAboutMenu()->updateTime();
-            menu.setViewID(menu.eAbout);
-            music.playMusic(music.mOVERWORLD);
+            menu.setViewID(MenuManager::gameState::eAbout);
+            music.playMusic(Music::eMusic::mOVERWORLD);
             break;
     }
 }
@@ -122,12 +122,12 @@ void MainMenu::escape()
     selectWorld = false;
 }
 
-void MainMenu::updateActiveButton(int dir)
+void MainMenu::updateActiveButton(MenuDirection dir)
 {
     switch (dir)
     {
-        case 0:
-        case 2:
+        case MenuDirection::Up:
+        case MenuDirection::Down:
             if (!selectWorld)
             {
                 Menu::updateActiveButton(dir);
@@ -136,7 +136,7 @@ void MainMenu::updateActiveButton(int dir)
             {
                 switch (dir)
                 {
-                    case 0:
+                    case MenuDirection::Up:
                         if (activeSecondWorldID < 1)
                         {
                             activeSecondWorldID = 3;
@@ -146,7 +146,7 @@ void MainMenu::updateActiveButton(int dir)
                             --activeSecondWorldID;
                         }
                         break;
-                    case 2:
+                    case MenuDirection::Down:
                         if (activeSecondWorldID > 2)
                         {
                             activeSecondWorldID = 0;
@@ -156,10 +156,12 @@ void MainMenu::updateActiveButton(int dir)
                             ++activeSecondWorldID;
                         }
                         break;
+                    default:
+                        break;
                 }
             }
             break;
-        case 1:
+        case MenuDirection::Right:
             if (selectWorld)
             {
                 if (activeWorldID < 7)
@@ -172,7 +174,7 @@ void MainMenu::updateActiveButton(int dir)
                 }
             }
             break;
-        case 3:
+        case MenuDirection::Left:
             if (selectWorld)
             {
                 if (activeWorldID > 0)

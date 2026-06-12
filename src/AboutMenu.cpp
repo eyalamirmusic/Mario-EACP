@@ -132,8 +132,8 @@ void AboutMenu::draw(Renderer& renderer)
 void AboutMenu::enter()
 {
     auto& menu = Game::getMM();
-    menu.resetActiveOptionID(menu.eMainMenu);
-    menu.setViewID(menu.eMainMenu);
+    menu.resetActiveOptionID(MenuManager::gameState::eMainMenu);
+    menu.setViewID(MenuManager::gameState::eMainMenu);
     reset();
     Game::getMusic().stopMusic();
 }

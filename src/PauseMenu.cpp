@@ -24,18 +24,18 @@ void PauseMenu::enter()
     switch (activeMenuOption)
     {
         case 0:
-            menu.setViewID(menu.eGame);
+            menu.setViewID(MenuManager::gameState::eGame);
             Game::getMusic().playMusic();
             break;
         case 1:
             menu.getOptions()->setEscapeToMainMenu(false);
-            menu.resetActiveOptionID(menu.eOptions);
+            menu.resetActiveOptionID(MenuManager::gameState::eOptions);
             menu.getOptions()->updateVolumeRect();
-            menu.setViewID(menu.eOptions);
+            menu.setViewID(MenuManager::gameState::eOptions);
             break;
         case 2:
             CCore::getMap().resetGameData();
-            menu.setViewID(menu.eMainMenu);
+            menu.setViewID(MenuManager::gameState::eMainMenu);
             break;
         case 3:
             CCore::quitGame = true;
@@ -46,6 +46,6 @@ void PauseMenu::enter()
 void PauseMenu::escape()
 {
     auto& menu = Game::getMM();
-    menu.setViewID(menu.eGame);
+    menu.setViewID(MenuManager::gameState::eGame);
     Game::getMusic().pauseMusic();
 }
