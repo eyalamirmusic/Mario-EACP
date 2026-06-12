@@ -45,7 +45,7 @@ if(MSVC)
     target_compile_options(uMario PRIVATE /W4)
 else()
     target_compile_options(uMario PRIVATE -Wall -Wextra
-        -Wsuggest-override -Wnon-virtual-dtor)
+        -Wshadow -Wimplicit-fallthrough)
 endif()
 
 # Eyeball testbed for the EACP sprite renderer; stays useful after the cutover

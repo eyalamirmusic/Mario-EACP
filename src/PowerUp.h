@@ -11,5 +11,8 @@ protected:
 
     bool inSpawnState = true;
     int inSpawnY = 30;
-    int x, y; // inSpawnState draw Block
+
+    // inSpawnState draw Block
+    int x {};
+    int y {};
 };

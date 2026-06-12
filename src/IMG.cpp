@@ -38,9 +38,9 @@ void CIMG::drawVert(Renderer& renderer, int xOffset, int yOffset)
     renderer.drawTexture(*img, rect, false, true);
 }
 
-void CIMG::draw(Renderer& renderer, Rect crop, Rect rect, const Color& tint)
+void CIMG::draw(Renderer& renderer, Rect crop, Rect dst, const Color& tint)
 {
-    renderer.drawTexture(*img, crop, rect, tint);
+    renderer.drawTexture(*img, crop, dst, tint);
 }
 
 void CIMG::setIMG(std::string fileName, Renderer&)

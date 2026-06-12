@@ -197,40 +197,40 @@ public:
     // ----- blockUse with the cell's own block ID
     bool blockUse(Vector2 t, int POS);
 
-    void addPoints(Vector2 pos, std::string text, int w, int h);
-    void addGoombas(PointF pos, bool moveDirection);
-    void addKoppa(PointF pos, int minionState, bool moveDirection);
-    void addBeetle(PointF pos, bool moveDirection);
-    void addPlant(PointF pos);
-    void addToad(PointF pos, bool peach);
-    void addSquid(PointF pos);
-    void addCheep(PointF pos,
+    void addPoints(Vector2 posToUse, std::string text, int w, int h);
+    void addGoombas(PointF posToUse, bool moveDirection);
+    void addKoppa(PointF posToUse, int minionState, bool moveDirection);
+    void addBeetle(PointF posToUse, bool moveDirection);
+    void addPlant(PointF posToUse);
+    void addToad(PointF posToUse, bool peach);
+    void addSquid(PointF posToUse);
+    void addCheep(PointF posToUse,
                   int minionType,
                   int moveSpeed,
                   bool moveDirection = false);
     void addCheepSpawner(int X, int XEnd);
-    void addHammerBro(PointF pos);
-    void addHammer(PointF pos, bool moveDirection);
-    void addLakito(PointF pos, int maxXPos);
-    void addSpikey(PointF pos);
+    void addHammerBro(PointF posToUse);
+    void addHammer(PointF posToUse, bool moveDirection);
+    void addLakito(PointF posToUse, int maxXPos);
+    void addSpikey(PointF posToUse);
 
-    void addPlayerFireBall(PointF pos, bool moveDirection);
+    void addPlayerFireBall(PointF posToUse, bool moveDirection);
 
     void addUpFire(int X, int yEnd);
-    void addSpring(PointF pos);
+    void addSpring(PointF posToUse);
 
-    void addBowser(PointF pos, bool spawnHammer = false);
+    void addBowser(PointF posToUse, bool spawnHammer = false);
 
-    void addFire(PointF pos, int toYPos);
-    void addFireBall(PointF pos, int width, int sliceID, bool LEFT);
+    void addFire(PointF posToUse, int toYPos);
+    void addFireBall(PointF posToUse, int width, int sliceID, bool LEFT);
 
-    void addVine(PointF pos, int minionState, int blockID);
+    void addVine(PointF posToUse, int minionState, int blockID);
 
-    void addText(Vector2 pos, std::string text);
+    void addText(Vector2 posToUse, std::string text);
 
-    void addBubble(Vector2 pos);
-    void addBulletBillSpawner(PointF pos, int minionState);
-    void addBulletBill(PointF pos, bool moveDirection, int minionState);
+    void addBubble(Vector2 posToUse);
+    void addBulletBillSpawner(PointF posToUse, int minionState);
+    void addBulletBill(PointF posToUse, bool moveDirection, int minionState);
 
     void lockMinions();
     void clearPlatforms();

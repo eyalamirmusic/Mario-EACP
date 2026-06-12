@@ -676,18 +676,18 @@ void Map::addMinion(int x, Minion* m)
     minion[getListID(x)].add(m);
 }
 
-void Map::addPoints(Vector2 pos, std::string text, int w, int h)
+void Map::addPoints(Vector2 posToUse, std::string text, int w, int h)
 {
-    points.add(new Points(pos, text, w, h));
+    points.add(new Points(posToUse, text, w, h));
 }
 
-void Map::addGoombas(PointF pos, bool moveDirection)
+void Map::addGoombas(PointF posToUse, bool moveDirection)
 {
-    addMinion((int) pos.x,
-              new Goombas(pos, getThemedBlockID(0, 8, 10), moveDirection));
+    addMinion((int) posToUse.x,
+              new Goombas(posToUse, getThemedBlockID(0, 8, 10), moveDirection));
 }
 
-void Map::addKoppa(PointF pos, int minionState, bool moveDirection)
+void Map::addKoppa(PointF posToUse, int minionState, bool moveDirection)
 {
     int tempBlock;
 
@@ -705,61 +705,63 @@ void Map::addKoppa(PointF pos, int minionState, bool moveDirection)
             break;
     }
 
-    addMinion((int) pos.x, new Koppa(pos, minionState, moveDirection, tempBlock));
+    addMinion((int) posToUse.x,
+              new Koppa(posToUse, minionState, moveDirection, tempBlock));
 }
 
-void Map::addBeetle(PointF pos, bool moveDirection)
+void Map::addBeetle(PointF posToUse, bool moveDirection)
 {
-    addMinion((int) pos.x, new Beetle(pos, moveDirection));
+    addMinion((int) posToUse.x, new Beetle(posToUse, moveDirection));
 }
 
-void Map::addPlant(PointF pos)
+void Map::addPlant(PointF posToUse)
 {
-    addMinion((int) pos.x, new Plant(pos, getThemedBlockID(18, 19)));
+    addMinion((int) posToUse.x, new Plant(posToUse, getThemedBlockID(18, 19)));
 }
 
-void Map::addToad(PointF pos, bool peach)
+void Map::addToad(PointF posToUse, bool peach)
 {
-    addMinion((int) pos.x, new Toad(pos, peach));
+    addMinion((int) posToUse.x, new Toad(posToUse, peach));
 }
 
-void Map::addSquid(PointF pos)
+void Map::addSquid(PointF posToUse)
 {
-    addMinion((int) pos.x, new Squid(pos));
+    addMinion((int) posToUse.x, new Squid(posToUse));
 }
 
-void Map::addHammer(PointF pos, bool moveDirection)
+void Map::addHammer(PointF posToUse, bool moveDirection)
 {
-    addMinion((int) pos.x, new Hammer(pos, moveDirection));
+    addMinion((int) posToUse.x, new Hammer(posToUse, moveDirection));
 }
 
-void Map::addHammerBro(PointF pos)
+void Map::addHammerBro(PointF posToUse)
 {
-    addMinion((int) pos.x, new HammerBro(pos));
+    addMinion((int) posToUse.x, new HammerBro(posToUse));
 }
 
-void Map::addFireBall(PointF pos, int width, int sliceID, bool DIR)
+void Map::addFireBall(PointF posToUse, int width, int sliceID, bool DIR)
 {
     for (int i = 0; i < width; i++)
     {
-        addMinion((int) pos.x,
-                  new FireBall({pos.x + 8, pos.y + 8}, 14 * i, sliceID, DIR));
+        addMinion(
+            (int) posToUse.x,
+            new FireBall({posToUse.x + 8, posToUse.y + 8}, 14 * i, sliceID, DIR));
     }
 }
 
-void Map::addSpikey(PointF pos)
+void Map::addSpikey(PointF posToUse)
 {
-    addMinion((int) pos.x, new Spikey(pos));
+    addMinion((int) posToUse.x, new Spikey(posToUse));
 }
 
-void Map::addPlayerFireBall(PointF pos, bool moveDirection)
+void Map::addPlayerFireBall(PointF posToUse, bool moveDirection)
 {
-    addMinion((int) pos.x, new PlayerFireBall(pos, moveDirection));
+    addMinion((int) posToUse.x, new PlayerFireBall(posToUse, moveDirection));
 }
 
-void Map::addBowser(PointF pos, bool spawnHammer)
+void Map::addBowser(PointF posToUse, bool spawnHammer)
 {
-    addMinion((int) pos.x, new Bowser(pos, spawnHammer));
+    addMinion((int) posToUse.x, new Bowser(posToUse, spawnHammer));
 }
 
 void Map::addUpFire(int X, int yEnd)
@@ -767,14 +769,18 @@ void Map::addUpFire(int X, int yEnd)
     addMinion(X, new UpFire(X, yEnd));
 }
 
-void Map::addFire(PointF pos, int toYPos)
+void Map::addFire(PointF posToUse, int toYPos)
 {
-    addMinion((int) pos.x, new Fire(pos, toYPos));
+    addMinion((int) posToUse.x, new Fire(posToUse, toYPos));
 }
 
-void Map::addCheep(PointF pos, int minionType, int moveSpeed, bool moveDirection)
+void Map::addCheep(PointF posToUse,
+                   int minionType,
+                   int moveSpeed,
+                   bool moveDirection)
 {
-    addMinion((int) pos.x, new Cheep(pos, minionType, moveSpeed, moveDirection));
+    addMinion((int) posToUse.x,
+              new Cheep(posToUse, minionType, moveSpeed, moveDirection));
 }
 
 void Map::addCheepSpawner(int X, int XEnd)
@@ -782,42 +788,44 @@ void Map::addCheepSpawner(int X, int XEnd)
     addMinion(X, new CheepSpawner(X, XEnd));
 }
 
-void Map::addBubble(Vector2 pos)
+void Map::addBubble(Vector2 posToUse)
 {
-    bubble.add(new Bubble(pos));
+    bubble.add(new Bubble(posToUse));
 }
 
-void Map::addLakito(PointF pos, int maxXPos)
+void Map::addLakito(PointF posToUse, int maxXPos)
 {
-    addMinion((int) pos.x, new Lakito(pos, maxXPos));
+    addMinion((int) posToUse.x, new Lakito(posToUse, maxXPos));
 }
 
-void Map::addVine(PointF pos, int minionState, int blockID)
+void Map::addVine(PointF posToUse, int minionState, int blockID)
 {
     auto& music = Game::getMusic();
-    addMinion((int) pos.x, new Vine(pos, minionState, blockID));
+    addMinion((int) posToUse.x, new Vine(posToUse, minionState, blockID));
     if (minionState == 0)
     {
         music.playChunk(music.cVINE);
     }
 }
 
-void Map::addSpring(PointF pos)
+void Map::addSpring(PointF posToUse)
 {
-    addMinion((int) pos.x, new Spring(pos));
+    addMinion((int) posToUse.x, new Spring(posToUse));
 }
 
-void Map::addBulletBillSpawner(PointF pos, int minionState)
+void Map::addBulletBillSpawner(PointF posToUse, int minionState)
 {
-    addMinion((int) (pos.x * 32),
-              new BulletBillSpawner(
-                  {pos.x * 32, Game::getGameState().gameHeight - pos.y * 32},
-                  minionState));
+    addMinion(
+        (int) (posToUse.x * 32),
+        new BulletBillSpawner(
+            {posToUse.x * 32, Game::getGameState().gameHeight - posToUse.y * 32},
+            minionState));
 }
 
-void Map::addBulletBill(PointF pos, bool moveDirection, int minionState)
+void Map::addBulletBill(PointF posToUse, bool moveDirection, int minionState)
 {
-    addMinion((int) pos.x, new BulletBill(pos, moveDirection, minionState));
+    addMinion((int) posToUse.x,
+              new BulletBill(posToUse, moveDirection, minionState));
 }
 
 void Map::lockMinions()
@@ -830,9 +838,9 @@ void Map::lockMinions()
         }
     }
 }
-void Map::addText(Vector2 pos, std::string text)
+void Map::addText(Vector2 posToUse, std::string text)
 {
-    levelText.add(new LevelText(pos, text));
+    levelText.add(new LevelText(posToUse, text));
 }
 
 int Map::getNumOfMinions()

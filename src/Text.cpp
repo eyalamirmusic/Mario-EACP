@@ -34,12 +34,18 @@ void Text::draw(Renderer& renderer,
     }
 }
 
-void Text::drawCenterX(
-    Renderer& renderer, std::string text, int Y, int fontSize, int r, int g, int b)
+void Text::drawCenterX(Renderer& renderer,
+                       std::string text,
+                       int Y,
+                       int fontSizeToUse,
+                       int r,
+                       int g,
+                       int b)
 {
-    int X = Game::getGameState().gameWidth / 2 - getTextWidth(text, fontSize) / 2;
+    int X =
+        Game::getGameState().gameWidth / 2 - getTextWidth(text, fontSizeToUse) / 2;
 
-    draw(renderer, text, X, Y, fontSize, r, g, b);
+    draw(renderer, text, X, Y, fontSizeToUse, r, g, b);
 }
 
 void Text::draw(
@@ -87,9 +93,9 @@ void Text::drawWS(Renderer& renderer,
     }
 }
 
-int Text::getTextWidth(std::string text, int fontSize)
+int Text::getTextWidth(std::string text, int fontSizeToUse)
 {
-    int output = text.size() * fontSize;
+    int output = text.size() * fontSizeToUse;
     nextExtraLeft = 0;
 
     for (char c: text)

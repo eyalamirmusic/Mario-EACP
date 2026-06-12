@@ -13,11 +13,8 @@ private:
     void checkExtra(int character);
 
 public:
-    void draw(Renderer& renderer,
-              std::string text,
-              int X,
-              int Y,
-              int fontSizeToUse = 16);
+    void draw(
+        Renderer& renderer, std::string text, int X, int Y, int fontSizeToUse = 16);
     void draw(Renderer& renderer,
               std::string text,
               int X,
@@ -29,16 +26,12 @@ public:
     void drawCenterX(Renderer& renderer,
                      std::string text,
                      int Y,
-                     int fontSize = 16,
+                     int fontSizeToUse = 16,
                      int r = 255,
                      int g = 255,
                      int b = 255);
-    void draw(Renderer& renderer,
-              std::string text,
-              int X,
-              int Y,
-              int width,
-              int height);
+    void draw(
+        Renderer& renderer, std::string text, int X, int Y, int width, int height);
     void drawWS(Renderer& renderer,
                 std::string text,
                 int X,
@@ -48,7 +41,7 @@ public:
                 int b,
                 int fontSizeToUse = 16);
 
-    int getTextWidth(std::string text, int fontSize = 16);
+    int getTextWidth(std::string text, int fontSizeToUse = 16);
 
     // ----- SET FONT IMG
     void setFont(Renderer& renderer, std::string fileName);

@@ -313,6 +313,7 @@ void CCore::playerKeyDown(int key)
                 Game::getMM().enter();
                 keyMenuPressed = true;
             }
+            break;
         case GameKey::Escape:
             if (!keyMenuPressed && menu.getViewID() == menu.eGame)
             {
