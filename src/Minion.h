@@ -105,6 +105,7 @@ public:
     float currentJumpSpeed = 0;
     float jumpDistance = 0;
     float currentJumpDistance = 0;
+    float jumpDistanceBonus = 16.0f; // extra arc distance on top of TileSize * h
     float currentFallingSpeed = 2.2f;
     float fallAcceleration = 1.06f; // per-frame fall-speed multiplier
 };

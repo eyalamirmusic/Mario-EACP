@@ -118,8 +118,9 @@ void Minion::hitWall()
 {
     auto& music = Game::getMusic();
     moveDirection = !moveDirection;
-    if (killOtherUnits && pos.x > -CCore::getMap().getPos().x - 64
-        && pos.x < -CCore::getMap().getPos().x + Game::getGameState().gameWidth + 64
+    if (killOtherUnits && pos.x > -CCore::getMap().getPos().x - 2 * Grid::TileSize
+        && pos.x < -CCore::getMap().getPos().x + Game::getGameState().gameWidth
+                       + 2 * Grid::TileSize
                        + hitBoxX)
         music.playChunk(Music::eChunk::cBLOCKHIT);
 }
@@ -271,7 +272,7 @@ void Minion::startJump(int h)
 {
     jumpState = JumpState::Rising;
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = (float) (Grid::TileSize * h) + 16.0f;
+    jumpDistance = (float) (Grid::TileSize * h) + jumpDistanceBonus;
     currentJumpDistance = 0;
 }
 

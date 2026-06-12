@@ -348,7 +348,8 @@ void Player::playerPhysics()
             updateYPos(-JumpPhysics::riseStep(
                 currentJumpSpeed, currentJumpDistance, jumpDistance));
 
-            if (!state.keySpace && currentJumpDistance > 64 && !springJump)
+            if (!state.keySpace && currentJumpDistance > 2 * Grid::TileSize
+                && !springJump)
             {
                 jumpDistance = Grid::HalfTile;
                 currentJumpDistance = 0;
@@ -800,7 +801,7 @@ void Player::startJump(int h)
 {
     auto& music = Game::getMusic();
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = (float) (Grid::TileSize * h) + 24.0f;
+    jumpDistance = (float) (Grid::TileSize * h) + jumpDistanceBonus;
     currentJumpDistance = 0;
 
     if (!CCore::getMap().getUnderWater())
