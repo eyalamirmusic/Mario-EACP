@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 Lakito::Lakito(PointF posToUse, int maxXPosToUse)
 {
@@ -12,7 +13,7 @@ Lakito::Lakito(PointF posToUse, int maxXPosToUse)
     blockID = 50;
 
     collisionOnlyWithPlayer = true;
-    hitBoxX = 32;
+    hitBoxX = Grid::TileSize;
     hitBoxY = 26;
 
     moveDirection = true;
@@ -49,18 +50,18 @@ void Lakito::update()
 
         if (pos.x < -CCore::getMap().getPos().x - 64)
         {
-            pos.x = -CCore::getMap().getPos().x - 32;
+            pos.x = -CCore::getMap().getPos().x - Grid::TileSize;
         }
 
         if (pos.x <= CCore::getMap().getPlayerCenterX()
-                         + 32 * CCore::getMap().getPlayer().getMoveSpeed()
+                         + Grid::TileSize * CCore::getMap().getPlayer().getMoveSpeed()
             && CCore::getMap().getPlayer().getMove()
             && CCore::getMap().getPlayer().getMoveDirection())
         {
             moveSpeed =
                 CCore::getMap().getPlayer().getMoveSpeed()
                 + (pos.x < CCore::getMap().getPlayerCenterX()
-                               + 32 * CCore::getMap().getPlayer().getMoveSpeed());
+                               + Grid::TileSize * CCore::getMap().getPlayer().getMoveSpeed());
             pos.x += moveSpeed;
             followPlayer = true;
             moveDirection = true;
@@ -108,7 +109,7 @@ void Lakito::update()
 
         if (nextSpikeyFrameID <= 0)
         {
-            CCore::getMap().addSpikey({(int) pos.x, (int) (pos.y - 32)});
+            CCore::getMap().addSpikey({(int) pos.x, (int) (pos.y - Grid::TileSize)});
             nextSpikeyFrameID = 135 + rand() % 175;
             blockID = 50;
         }
@@ -123,11 +124,11 @@ void Lakito::draw(Renderer& renderer, CIMG* img)
 {
     if (minionState != -2)
     {
-        img->draw(renderer, screenX(), (int) pos.y - 16, !moveDirection);
+        img->draw(renderer, screenX(), (int) pos.y - Grid::HalfTile, !moveDirection);
     }
     else
     {
-        img->drawVert(renderer, screenX(), (int) pos.y - 16);
+        img->drawVert(renderer, screenX(), (int) pos.y - Grid::HalfTile);
     }
 }
 

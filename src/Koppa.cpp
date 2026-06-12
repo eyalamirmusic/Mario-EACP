@@ -1,6 +1,7 @@
 #include "Koppa.h"
 #include "GameTime.h"
 #include "Core.h"
+#include "Grid.h"
 
 Koppa::Koppa(PointF posToUse,
              int minionStateToUse,
@@ -20,22 +21,22 @@ Koppa::Koppa(PointF posToUse,
     switch (minionStateToUse)
     {
         case 0:
-            hitBoxX = 32;
-            hitBoxY = 32;
+            hitBoxX = Grid::TileSize;
+            hitBoxY = Grid::TileSize;
             break;
         case 1:
-            hitBoxX = 32;
-            hitBoxY = 32;
+            hitBoxX = Grid::TileSize;
+            hitBoxY = Grid::TileSize;
             break;
         case 2:
-            hitBoxX = 32;
+            hitBoxX = Grid::TileSize;
             hitBoxY = 28;
             moveSpeed = 0;
             killOtherUnits = true;
             break;
         case 3:
-            hitBoxX = 32;
-            hitBoxY = 32;
+            hitBoxX = Grid::TileSize;
+            hitBoxY = Grid::TileSize;
             moveDirection = true;
             break;
     }
@@ -54,7 +55,7 @@ void Koppa::minionPhysics()
             }
             else
             {
-                distance = 7 * 32;
+                distance = 7 * Grid::TileSize;
                 flyDirection = !flyDirection;
             }
         }
@@ -67,7 +68,7 @@ void Koppa::minionPhysics()
             }
             else
             {
-                distance = 7 * 32;
+                distance = 7 * Grid::TileSize;
                 flyDirection = !flyDirection;
             }
         }
@@ -268,15 +269,15 @@ void Koppa::setMinion()
     {
         case 0:
         case 3:
-            hitBoxX = 32;
-            hitBoxY = 32;
+            hitBoxX = Grid::TileSize;
+            hitBoxY = Grid::TileSize;
             break;
         case 1:
-            hitBoxX = 32;
-            hitBoxY = 32;
+            hitBoxX = Grid::TileSize;
+            hitBoxY = Grid::TileSize;
             break;
         case 2:
-            hitBoxX = 32;
+            hitBoxX = Grid::TileSize;
             hitBoxY = 28;
             moveSpeed = 0;
             killOtherUnits = true;

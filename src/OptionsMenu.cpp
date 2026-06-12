@@ -3,6 +3,7 @@
 #include "Core.h"
 #include "Keys.h"
 #include "Renderer.h"
+#include "Grid.h"
 
 OptionsMenu::OptionsMenu()
 {
@@ -40,7 +41,7 @@ void OptionsMenu::draw(Renderer& renderer)
 
     if (activeMenuOption == 0)
     {
-        renderer.drawRect(volumeBG, {255, 255, 255, 255});
+        renderer.drawRect(volumeBG, Colors::White);
     }
     else
     {
@@ -104,7 +105,7 @@ void OptionsMenu::draw(Renderer& renderer)
         text.draw(renderer,
                   "PRESS KEY FOR " + mo[activeMenuOption]->getText(),
                   92,
-                  setKeyRect.y + 16,
+                  setKeyRect.y + Grid::HalfTile,
                   16,
                   255,
                   255,

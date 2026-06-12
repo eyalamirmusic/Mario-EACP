@@ -1,6 +1,7 @@
 #include "Bubble.h"
 #include "Core.h"
 #include "CFG.h"
+#include "Grid.h"
 
 Bubble::Bubble(Vector2 posToUse)
     : pos(posToUse)
@@ -9,7 +10,7 @@ Bubble::Bubble(Vector2 posToUse)
 
 void Bubble::update()
 {
-    if (pos.y < Game::getGameState().gameHeight - 12 * 32 - 8)
+    if (pos.y < Game::getGameState().gameHeight - 12 * Grid::TileSize - 8)
     {
         destoy = true;
     }

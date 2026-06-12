@@ -3,6 +3,7 @@
 #include "header.h"
 #include "CFG.h"
 #include "IMG.h"
+#include "Grid.h"
 
 class Minion
 {
@@ -86,7 +87,7 @@ public:
 
     int blockID;
     PointF pos;
-    int hitBoxX = 32, hitBoxY = 32;
+    int hitBoxX = Grid::TileSize, hitBoxY = Grid::TileSize;
     bool minionSpawned = false;
     bool collisionOnlyWithPlayer = false;
 
@@ -105,4 +106,5 @@ public:
     float jumpDistance = 0;
     float currentJumpDistance = 0;
     float currentFallingSpeed = 2.2f;
+    float fallAcceleration = 1.06f; // per-frame fall-speed multiplier
 };

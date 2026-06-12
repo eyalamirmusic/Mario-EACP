@@ -46,3 +46,10 @@ struct Color
 {
     int r = 255, g = 255, b = 255, a = 255;
 };
+
+// ----- Named, fully-opaque colours. (Color is a type, so the namespace is plural.)
+namespace Colors
+{
+constexpr Color White = {255, 255, 255, 255};
+constexpr Color Black = {0, 0, 0, 255};
+} // namespace Colors

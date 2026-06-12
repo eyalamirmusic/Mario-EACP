@@ -1,10 +1,11 @@
 #include "Vine.h"
 #include "Core.h"
+#include "Grid.h"
 
 Vine::Vine(PointF posToUse, int minionStateToUse, int blockIDToUse)
 {
-    pos = {posToUse.x * 32 + 4,
-           Game::getGameState().gameHeight - 16 - posToUse.y * 32};
+    pos = {posToUse.x * Grid::TileSize + 4,
+           Game::getGameState().gameHeight - Grid::HalfTile - posToUse.y * Grid::TileSize};
 
     x = posToUse.x;
     y = posToUse.y;
@@ -20,14 +21,14 @@ Vine::Vine(PointF posToUse, int minionStateToUse, int blockIDToUse)
     minionSpawned = true;
 
     hitBoxX = 24;
-    hitBoxY = -32;
+    hitBoxY = -Grid::TileSize;
 }
 
 void Vine::update()
 {
     if (minionState == 0)
     {
-        if (Game::getGameState().gameHeight + 16 - y * 32 >= jumpDistance)
+        if (Game::getGameState().gameHeight + Grid::HalfTile - y * Grid::TileSize >= jumpDistance)
         {
             jumpDistance += 2;
             hitBoxY += 2;
@@ -48,26 +49,26 @@ void Vine::update()
 void Vine::draw(Renderer& renderer, CIMG* img)
 {
     auto& state = Game::getGameState();
-    if (jumpDistance < 32)
+    if (jumpDistance < Grid::TileSize)
     {
         CCore::getMap()
             .getMinionBlock(blockID - 1)
             ->draw(renderer,
-                   (int) (x * 32 + CCore::getMap().getPos().x),
-                   (int) (state.gameHeight - 16 - y * 32 - jumpDistance));
+                   (int) (x * Grid::TileSize + CCore::getMap().getPos().x),
+                   (int) (state.gameHeight - Grid::HalfTile - y * Grid::TileSize - jumpDistance));
     }
     else
     {
         CCore::getMap()
             .getMinionBlock(blockID - 1)
             ->draw(renderer,
-                   (int) (x * 32 + CCore::getMap().getPos().x),
-                   (int) (state.gameHeight - 16 - y * 32 - jumpDistance));
-        for (int i = 0; i < jumpDistance / 32 - 1; i++)
+                   (int) (x * Grid::TileSize + CCore::getMap().getPos().x),
+                   (int) (state.gameHeight - Grid::HalfTile - y * Grid::TileSize - jumpDistance));
+        for (int i = 0; i < jumpDistance / Grid::TileSize - 1; i++)
         {
             img->draw(renderer,
-                      (int) (x * 32 + CCore::getMap().getPos().x),
-                      (int) (Game::getGameState().gameHeight + 16 - y * 32 + i * 32
+                      (int) (x * Grid::TileSize + CCore::getMap().getPos().x),
+                      (int) (Game::getGameState().gameHeight + Grid::HalfTile - y * Grid::TileSize + i * Grid::TileSize
                              - jumpDistance),
                       false);
         }
@@ -77,8 +78,8 @@ void Vine::draw(Renderer& renderer, CIMG* img)
         ->getSprite()
         ->getTexture()
         ->draw(renderer,
-               (int) (x * 32 + CCore::getMap().getPos().x),
-               (int) (state.gameHeight - y * 32 - 16
+               (int) (x * Grid::TileSize + CCore::getMap().getPos().x),
+               (int) (state.gameHeight - y * Grid::TileSize - Grid::HalfTile
                       - CCore::getMap().getMapBlock((int) x, (int) y)->getYPos()));
 }
 
@@ -125,7 +126,7 @@ void Vine::collisionWithPlayer(bool)
 
         for (int i = 0; i < CCore::getMap().getPlayer().getPos().y
                                 + CCore::getMap().getPlayer().getHitBoxY();
-             i += 32)
+             i += Grid::TileSize)
         {
             CCore::getMap().getEvent().oldDir.add(Event::animationType::eVINE1);
             CCore::getMap().getEvent().oldLength.add(16);
@@ -137,7 +138,7 @@ void Vine::collisionWithPlayer(bool)
         {
             case 4:
             {
-                CCore::getMap().getEvent().newMapXPos = -270 * 32;
+                CCore::getMap().getEvent().newMapXPos = -270 * Grid::TileSize;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
@@ -149,7 +150,7 @@ void Vine::collisionWithPlayer(bool)
             }
             case 8:
             {
-                CCore::getMap().getEvent().newMapXPos = -270 * 32;
+                CCore::getMap().getEvent().newMapXPos = -270 * Grid::TileSize;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
@@ -161,7 +162,7 @@ void Vine::collisionWithPlayer(bool)
             }
             case 13:
             {
-                CCore::getMap().getEvent().newMapXPos = -310 * 32;
+                CCore::getMap().getEvent().newMapXPos = -310 * Grid::TileSize;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
@@ -174,7 +175,7 @@ void Vine::collisionWithPlayer(bool)
             }
             case 17:
             {
-                CCore::getMap().getEvent().newMapXPos = -325 * 32;
+                CCore::getMap().getEvent().newMapXPos = -325 * Grid::TileSize;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
@@ -187,7 +188,7 @@ void Vine::collisionWithPlayer(bool)
             }
             case 21:
             {
-                CCore::getMap().getEvent().newMapXPos = -390 * 32;
+                CCore::getMap().getEvent().newMapXPos = -390 * Grid::TileSize;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
                     state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
@@ -203,7 +204,7 @@ void Vine::collisionWithPlayer(bool)
         CCore::getMap().getEvent().oldDir.add(Event::animationType::eNOTHING);
         CCore::getMap().getEvent().oldLength.add(60);
 
-        for (int i = 0; i < 64; i += 32)
+        for (int i = 0; i < 64; i += Grid::TileSize)
         {
             CCore::getMap().getEvent().newDir.add(Event::animationType::eVINE1);
             CCore::getMap().getEvent().newLength.add(16);

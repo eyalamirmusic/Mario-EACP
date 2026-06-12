@@ -1,5 +1,6 @@
 #include "PowerUp.h"
 #include "Core.h"
+#include "Grid.h"
 
 void PowerUp::updateSpawnAnimation()
 {
@@ -30,7 +31,7 @@ void PowerUp::drawSpawnBlock(Renderer& renderer, int xOffset, int yOffset)
         ->getTexture()
         ->draw(renderer,
                screenX() + xOffset,
-               (int) pos.y + (32 - inSpawnY)
+               (int) pos.y + (Grid::TileSize - inSpawnY)
                    - CCore::getMap().getMapBlock(x, y)->getYPos() + yOffset,
                false);
 }

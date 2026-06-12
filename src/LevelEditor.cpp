@@ -2,6 +2,7 @@
 #include "CFG.h"
 #include "Core.h"
 #include "Renderer.h"
+#include "Grid.h"
 
 void LevelEditor::update()
 {
@@ -13,9 +14,9 @@ void LevelEditor::update()
     else
     {
         block.x =
-            CCore::mouseX - (-(int) CCore::getMap().getPos().x + CCore::mouseX) % 32;
-        block.y = CCore::mouseY - (CCore::mouseY - 16) % 32;
-        block.w = block.h = 32;
+            CCore::mouseX - (-(int) CCore::getMap().getPos().x + CCore::mouseX) % Grid::TileSize;
+        block.y = CCore::mouseY - (CCore::mouseY - Grid::HalfTile) % Grid::TileSize;
+        block.w = block.h = Grid::TileSize;
 
         drag.x = CCore::mouseX;
         drag.y = CCore::mouseY;
@@ -68,26 +69,26 @@ void LevelEditor::editMap()
         CCore::getMap()
             .getMapBlock(
                 (int) (((-CCore::getMap().getPos().x + CCore::mouseX)
-                        - (int) ((-CCore::getMap().getPos().x + CCore::mouseX)) % 32)
-                       / 32),
-                (Game::getGameState().gameHeight - CCore::mouseY + 16) / 32)
+                        - (int) ((-CCore::getMap().getPos().x + CCore::mouseX)) % Grid::TileSize)
+                       / Grid::TileSize),
+                (Game::getGameState().gameHeight - CCore::mouseY + Grid::HalfTile) / Grid::TileSize)
             ->setBlockID(currentBlockID);
     }
 }
 
 void LevelEditor::drawStruct(Renderer& renderer)
 {
-    int W = CCore::mouseX - CCore::mouseX % 32 - drag.x + drag.x % 32;
-    int H = CCore::mouseY - (CCore::mouseY - 16) % 32 - drag.y + drag.y % 32;
+    int W = CCore::mouseX - CCore::mouseX % Grid::TileSize - drag.x + drag.x % Grid::TileSize;
+    int H = CCore::mouseY - (CCore::mouseY - Grid::HalfTile) % Grid::TileSize - drag.y + drag.y % Grid::TileSize;
     W += W > 0 ? 32 : 0;
-    H += H > 0 ? 32 : -32;
+    H += H > 0 ? 32 : -Grid::TileSize;
 
     CIMG* texture =
         CCore::getMap().getBlock(currentBlockID)->getSprite()->getTexture();
 
-    for (int i = 0, k = 0; k < (W > 0 ? W : -W); k += 32, i += W > 0 ? 32 : -32)
+    for (int i = 0, k = 0; k < (W > 0 ? W : -W); k += Grid::TileSize, i += W > 0 ? 32 : -Grid::TileSize)
     {
-        for (int j = 0, m = 0; m < (H > 0 ? H : -H); m += 32, j += H > 0 ? 32 : -32)
+        for (int j = 0, m = 0; m < (H > 0 ? H : -H); m += Grid::TileSize, j += H > 0 ? 32 : -Grid::TileSize)
         {
             texture->draw(renderer, block.x + i, block.y + j, {255, 255, 255, 225});
         }

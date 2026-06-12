@@ -1,6 +1,7 @@
 #include "Event.h"
 #include "GameTime.h"
 #include "Core.h"
+#include "Grid.h"
 
 void Event::draw(Renderer& renderer)
 {
@@ -12,8 +13,8 @@ void Event::draw(Renderer& renderer)
                               .getMapBlock(reDrawX[i], reDrawY[i])
                               ->getBlockID())
                 ->draw(renderer,
-                       32 * reDrawX[i] + (int) CCore::getMap().getPos().x,
-                       Game::getGameState().gameHeight - 32 * reDrawY[i] - 16);
+                       Grid::TileSize * reDrawX[i] + (int) CCore::getMap().getPos().x,
+                       Game::getGameState().gameHeight - Grid::TileSize * reDrawY[i] - Grid::HalfTile);
     }
 }
 
@@ -262,28 +263,28 @@ void Event::normal()
                         break;
                     case animationType::eBOSSTEXT1:
                         CCore::getMap().addText(
-                            {oldLength[stepID], gameState.gameHeight - 16 - 9 * 32},
+                            {oldLength[stepID], gameState.gameHeight - Grid::HalfTile - 9 * Grid::TileSize},
                             "THANK YOU MARIOz");
                         oldLength[stepID] = 0;
                         break;
                     case animationType::eBOSSTEXT2:
-                        CCore::getMap().addText({oldLength[stepID] + 16,
-                                                 gameState.gameHeight - 16 - 7 * 32},
+                        CCore::getMap().addText({oldLength[stepID] + Grid::HalfTile,
+                                                 gameState.gameHeight - Grid::HalfTile - 7 * Grid::TileSize},
                                                 "BUT OUR PRINCESS IS IN");
-                        CCore::getMap().addText({oldLength[stepID] + 16,
-                                                 gameState.gameHeight - 16 - 6 * 32},
+                        CCore::getMap().addText({oldLength[stepID] + Grid::HalfTile,
+                                                 gameState.gameHeight - Grid::HalfTile - 6 * Grid::TileSize},
                                                 "ANOTHER CASTLEz");
                         oldLength[stepID] = 0;
                         break;
                     case animationType::eENDGAMEBOSSTEXT1:
                         CCore::getMap().addText(
-                            {oldLength[stepID], gameState.gameHeight - 16 - 9 * 32},
+                            {oldLength[stepID], gameState.gameHeight - Grid::HalfTile - 9 * Grid::TileSize},
                             "THANK YOU MARIOz");
                         oldLength[stepID] = 0;
                         break;
                     case animationType::eENDGAMEBOSSTEXT2:
-                        CCore::getMap().addText({oldLength[stepID] + 16,
-                                                 gameState.gameHeight - 16 - 7 * 32},
+                        CCore::getMap().addText({oldLength[stepID] + Grid::HalfTile,
+                                                 gameState.gameHeight - Grid::HalfTile - 7 * Grid::TileSize},
                                                 "YOUR QUEST IS OVER.");
                         oldLength[stepID] = 0;
                         break;
@@ -442,7 +443,7 @@ void Event::end()
 {
     if (CCore::getMap().getFlag() != NULL
         && CCore::getMap().getFlag()->pos.y
-               < Game::getGameState().gameHeight - 16 - 3 * 32 - 4)
+               < Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize - 4)
     {
         CCore::getMap().getFlag()->update();
     }

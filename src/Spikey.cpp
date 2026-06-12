@@ -1,11 +1,12 @@
 #include "Spikey.h"
 #include "Core.h"
+#include "Grid.h"
 
 Spikey::Spikey(PointF posToUse)
 {
     pos = posToUse.translated(0, 6);
 
-    hitBoxX = 32;
+    hitBoxX = Grid::TileSize;
     hitBoxY = 26;
 
     blockID = 52;

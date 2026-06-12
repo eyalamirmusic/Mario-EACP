@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Minion.h"
+#include "Grid.h"
 
 class Squid final : public Minion
 {
@@ -16,5 +17,5 @@ public:
     void changeBlockID();
 
 private:
-    int moveXDistance = 96, moveYDistance = 32;
+    int moveXDistance = 96, moveYDistance = Grid::TileSize;
 };

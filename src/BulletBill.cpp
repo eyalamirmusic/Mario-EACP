@@ -1,5 +1,6 @@
 #include "BulletBill.h"
 #include "Core.h"
+#include "Grid.h"
 
 BulletBill::BulletBill(PointF posToUse, bool, int minionStateToUse)
 {
@@ -8,8 +9,8 @@ BulletBill::BulletBill(PointF posToUse, bool, int minionStateToUse)
 
     moveDirection = CCore::getMap().getPlayer().getPos().x
                         - CCore::getMap().getPos().x
-                        + CCore::getMap().getPlayer().getHitBoxX() / 32
-                    < pos.x + hitBoxX / 32;
+                        + CCore::getMap().getPlayer().getHitBoxX() / Grid::TileSize
+                    < pos.x + hitBoxX / Grid::TileSize;
     moveSpeed = 4;
 
     hitBoxY = 30;
@@ -22,15 +23,15 @@ BulletBill::BulletBill(PointF posToUse, bool, int minionStateToUse)
 
     minionState = minionStateToUse;
 
-    currentJumpSpeed = (float) CCore::getMap().getBlockIDX((int) (pos.x + 16));
+    currentJumpSpeed = (float) CCore::getMap().getBlockIDX((int) (pos.x + Grid::HalfTile));
     currentFallingSpeed = (float) CCore::getMap().getBlockIDY((int) (pos.y));
 
     currentJumpDistance =
-        (float) (CCore::getMap().getCurrentLevelID() == 17 ? 73 * 32
+        (float) (CCore::getMap().getCurrentLevelID() == 17 ? 73 * Grid::TileSize
                                                            : 0); // -- MIN X
     maxX = CCore::getMap().getCurrentLevelID() == 17
-               ? 303 * 32
-               : CCore::getMap().getMapWidth() * 32; // -- MAX X
+               ? 303 * Grid::TileSize
+               : CCore::getMap().getMapWidth() * Grid::TileSize; // -- MAX X
 
     music.playChunk(Music::eChunk::cBULLETBILL);
 }
@@ -66,9 +67,9 @@ void BulletBill::draw(Renderer& renderer, CIMG* img)
     if (minionState == 0)
         CCore::getMap().getBlock(145)->getSprite()->getTexture()->draw(
             renderer,
-            (int) (currentJumpSpeed * 32 + CCore::getMap().getPos().x),
-            (int) (Game::getGameState().gameHeight - 16 - currentFallingSpeed * 32)
-                + 32);
+            (int) (currentJumpSpeed * Grid::TileSize + CCore::getMap().getPos().x),
+            (int) (Game::getGameState().gameHeight - Grid::HalfTile - currentFallingSpeed * Grid::TileSize)
+                + Grid::TileSize);
 }
 
 void BulletBill::minionPhysics() {}

@@ -4,6 +4,7 @@
 #include "JumpPhysics.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 Player::Player(Renderer& renderer, float xPosToUse, float yPosToUse)
 {
@@ -349,9 +350,9 @@ void Player::playerPhysics()
 
             if (!state.keySpace && currentJumpDistance > 64 && !springJump)
             {
-                jumpDistance = 16;
+                jumpDistance = Grid::HalfTile;
                 currentJumpDistance = 0;
-                currentJumpSpeed = 2.5f;
+                currentJumpSpeed = JumpPhysics::MinRiseSpeed;
             }
 
             if (jumpDistance <= currentJumpDistance)
@@ -418,7 +419,7 @@ void Player::playerPhysics()
                 else
                 {
                     updateYPos((int) JumpPhysics::fallStep(
-                        currentFallingSpeed, startJumpSpeed, 1.05f));
+                        currentFallingSpeed, startJumpSpeed, fallAcceleration));
                 }
 
                 jumpState = JumpState::Falling;
@@ -448,7 +449,7 @@ void Player::playerPhysics()
 
         if (jumpState == JumpState::Rising)
         {
-            if (pos.y > state.gameHeight - 12 * 32 - 16)
+            if (pos.y > state.gameHeight - 12 * Grid::TileSize - Grid::HalfTile)
             {
                 updateYPos(-2);
                 currentJumpDistance += 2;
@@ -479,7 +480,7 @@ void Player::playerPhysics()
                 }
                 else
                 {
-                    if (currentJumpDistance < 32)
+                    if (currentJumpDistance < Grid::TileSize)
                     {
                         updateYPos(1);
                         ++currentJumpDistance;
@@ -609,7 +610,7 @@ void Player::powerUPAnimation()
             spriteID = 1;
             if (inLevelAnimationFrameID % 15 == 10)
             {
-                pos.y -= 32;
+                pos.y -= Grid::TileSize;
                 pos.x += 3;
             }
         }
@@ -618,7 +619,7 @@ void Player::powerUPAnimation()
         if (inLevelAnimationFrameID > 59)
         {
             inLevelAnimation = false;
-            pos.y += 32;
+            pos.y += Grid::TileSize;
             if (jumpState != JumpState::Grounded)
             {
                 setMarioSpriteID(5);
@@ -632,7 +633,7 @@ void Player::powerUPAnimation()
             spriteID = 1;
             if (inLevelAnimationFrameID != 0 && inLevelAnimationFrameID % 15 == 0)
             {
-                pos.y += 32;
+                pos.y += Grid::TileSize;
                 pos.x += 4;
             }
         }
@@ -773,7 +774,7 @@ void Player::createFireBall()
         {
             CCore::getMap().addPlayerFireBall(
                 {(int) (pos.x - CCore::getMap().getPos().x
-                        + (moveDirection ? getHitBoxX() : -32)),
+                        + (moveDirection ? getHitBoxX() : -Grid::TileSize)),
                  (int) (pos.y + getHitBoxY() / 2)},
                 !moveDirection);
             nextFireBallFrameID = 16;
@@ -799,7 +800,7 @@ void Player::startJump(int h)
 {
     auto& music = Game::getMusic();
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = (float) (32 * h) + 24.0f;
+    jumpDistance = (float) (Grid::TileSize * h) + 24.0f;
     currentJumpDistance = 0;
 
     if (!CCore::getMap().getUnderWater())
@@ -965,9 +966,9 @@ void Player::updateYPos(int n)
         {
             if (jumpState == JumpState::Rising)
             {
-                int leftInset = (int) (pos.x - CCore::getMap().getPos().x) % 32;
+                int leftInset = (int) (pos.x - CCore::getMap().getPos().x) % Grid::TileSize;
                 int rightInset =
-                    (int) (pos.x + getHitBoxX() - CCore::getMap().getPos().x) % 32;
+                    (int) (pos.x + getHitBoxX() - CCore::getMap().getPos().x) % Grid::TileSize;
 
                 if (left != right)
                 {
@@ -986,7 +987,7 @@ void Player::updateYPos(int n)
                     }
                     else if (hitRight ? rightInset <= 8 : leftInset >= 24)
                     {
-                        updateXPos(hitRight ? -rightInset : 32 - leftInset);
+                        updateXPos(hitRight ? -rightInset : Grid::TileSize - leftInset);
                     }
                     else if (CCore::getMap().getBlockAt(t.x, t.y)->getUse())
                     {
@@ -1000,7 +1001,7 @@ void Player::updateYPos(int n)
                 else
                 {
                     // ----- Both corners hit: use the block with more overlap
-                    Vector2 t = rightInset > 32 - leftInset
+                    Vector2 t = rightInset > Grid::TileSize - leftInset
                                     ? getBlockRT(pos.x - CCore::getMap().getPos().x,
                                                  pos.y + n)
                                     : getBlockLT(pos.x - CCore::getMap().getPos().x,
@@ -1095,8 +1096,8 @@ bool Player::checkCollisionCenter(int nX, int nY)
     }
     else
     {
-        probe(pos.y + nY + 16);
-        probe(pos.y + nY - 16);
+        probe(pos.y + nY + Grid::HalfTile);
+        probe(pos.y + nY - Grid::HalfTile);
     }
 
     return true;
@@ -1291,7 +1292,7 @@ void Player::setPowerLVL(int powerLVLToUse)
             music.playChunk(Music::eChunk::cMUSHROOMMEAT);
             setScore(getScore() + 1000);
             CCore::getMap().addPoints(
-                {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + 16},
+                {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + Grid::HalfTile},
                 "1000",
                 8,
                 16);
@@ -1316,7 +1317,7 @@ void Player::setPowerLVL(int powerLVLToUse)
     {
         ++numOfLives;
         CCore::getMap().addPoints(
-            {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + 16},
+            {(int) CCore::getMap().getPlayerCenterX(), (int) pos.y + Grid::HalfTile},
             "1UP",
             10,
             14);

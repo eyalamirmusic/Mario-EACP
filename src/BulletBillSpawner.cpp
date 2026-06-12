@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 BulletBillSpawner::BulletBillSpawner(PointF posToUse, int minionStateToUse)
 {
@@ -43,7 +44,7 @@ void BulletBillSpawner::update()
         {
             CCore::getMap().addBulletBill(
                 {(int) (-CCore::getMap().getPos().x + state.gameWidth + hitBoxX * 2),
-                 (int) pos.y - rand() % 9 * 32 - 16},
+                 (int) pos.y - rand() % 9 * Grid::TileSize - Grid::HalfTile},
                 true,
                 minionState);
             nextBulletBillFrameID = 80 + rand() % 96;

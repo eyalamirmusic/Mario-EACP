@@ -2,19 +2,20 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 UpFire::UpFire(int x, int yJumpToUse)
 {
-    pos = {x, Game::getGameState().gameHeight + 16};
+    pos = {x, Game::getGameState().gameHeight + Grid::HalfTile};
 
     moveDirection = true;
 
     collisionOnlyWithPlayer = true;
 
-    yJump = yJumpToUse + 16;
-    jumpDistance = (float) yJumpToUse + 16;
+    yJump = yJumpToUse + Grid::HalfTile;
+    jumpDistance = (float) yJumpToUse + Grid::HalfTile;
 
-    blockID = 32;
+    blockID = Grid::TileSize;
 
     srand((unsigned) time(NULL));
 }
@@ -25,17 +26,17 @@ void UpFire::update()
     {
         if (moveDirection)
         {
-            if (jumpDistance < 32)
+            if (jumpDistance < Grid::TileSize)
             {
                 pos.y -= 2;
                 jumpDistance -= 2;
             }
-            else if (jumpDistance < 2 * 32)
+            else if (jumpDistance < 2 * Grid::TileSize)
             {
                 pos.y -= 4;
                 jumpDistance -= 4;
             }
-            else if (jumpDistance < 4 * 32)
+            else if (jumpDistance < 4 * Grid::TileSize)
             {
                 pos.y -= 5;
                 jumpDistance -= 5;
@@ -54,17 +55,17 @@ void UpFire::update()
         }
         else
         {
-            if (jumpDistance > yJump - 32)
+            if (jumpDistance > yJump - Grid::TileSize)
             {
                 pos.y += 2;
                 jumpDistance -= 2;
             }
-            else if (jumpDistance > yJump - 2 * 32)
+            else if (jumpDistance > yJump - 2 * Grid::TileSize)
             {
                 pos.y += 4;
                 jumpDistance -= 4;
             }
-            else if (jumpDistance > yJump - 4 * 32)
+            else if (jumpDistance > yJump - 4 * Grid::TileSize)
             {
                 pos.y += 5;
                 jumpDistance -= 5;

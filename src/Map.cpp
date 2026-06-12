@@ -4,6 +4,7 @@
 #include "math.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 Map::Map(Renderer& renderer)
 {
@@ -264,7 +265,7 @@ void Map::updateMinionsCollisions()
                         || minionBox.containsX(playerBox.right()))
                     {
                         if (playerBox.bottom() >= minionBox.top() - 2
-                            && playerBox.bottom() <= minionBox.top() + 16)
+                            && playerBox.bottom() <= minionBox.top() + Grid::HalfTile)
                         {
                             minion[i][j]->collisionWithPlayer(true);
                         }
@@ -363,9 +364,9 @@ void Map::drawMap(Renderer& renderer)
             if (map[i][j]->getBlockID() != 0)
             {
                 block[map[i][j]->getBlockID()]->draw(renderer,
-                                                     32 * i + (int) pos.x,
+                                                     Grid::TileSize * i + (int) pos.x,
                                                      Game::getGameState().gameHeight
-                                                         - 32 * j - 16
+                                                         - Grid::TileSize * j - Grid::HalfTile
                                                          - map[i][j]->updateYPos());
             }
         }
@@ -459,41 +460,41 @@ void Map::drawLines(Renderer& renderer)
     auto& state = Game::getGameState();
     const auto lineColor = Color {255, 255, 255, 128};
 
-    for (int i = 0; i < state.gameWidth / 32 + 1; i++)
+    for (int i = 0; i < state.gameWidth / Grid::TileSize + 1; i++)
     {
-        renderer.drawLineV(32 * i - (-(int) pos.x) % 32,
+        renderer.drawLineV(Grid::TileSize * i - (-(int) pos.x) % Grid::TileSize,
                            0,
                            Game::getGameState().gameHeight,
                            lineColor);
     }
 
-    for (int i = 0; i < state.gameHeight / 32 + 1; i++)
+    for (int i = 0; i < state.gameHeight / Grid::TileSize + 1; i++)
     {
         renderer.drawLineH(
-            0, 32 * i - 16 + (int) pos.y, Game::getGameState().gameWidth, lineColor);
+            0, Grid::TileSize * i - Grid::HalfTile + (int) pos.y, Game::getGameState().gameWidth, lineColor);
     }
 
-    for (int i = 0; i < state.gameWidth / 32 + 1; i++)
+    for (int i = 0; i < state.gameWidth / Grid::TileSize + 1; i++)
     {
-        for (int j = 0; j < Game::getGameState().gameHeight / 32; j++)
+        for (int j = 0; j < Game::getGameState().gameHeight / Grid::TileSize; j++)
         {
             Game::getText().draw(
                 renderer,
-                std::to_string(i + (-((int) pos.x + (-(int) pos.x) % 32)) / 32),
-                32 * i + 16 - (-(int) pos.x) % 32
+                std::to_string(i + (-((int) pos.x + (-(int) pos.x) % Grid::TileSize)) / Grid::TileSize),
+                Grid::TileSize * i + Grid::HalfTile - (-(int) pos.x) % Grid::TileSize
                     - Game::getText().getTextWidth(
                           std::to_string(
-                              i + (-((int) pos.x + (-(int) pos.x) % 32)) / 32),
+                              i + (-((int) pos.x + (-(int) pos.x) % Grid::TileSize)) / Grid::TileSize),
                           8)
                           / 2,
-                Game::getGameState().gameHeight - 9 - 32 * j,
+                Game::getGameState().gameHeight - 9 - Grid::TileSize * j,
                 8);
             Game::getText().draw(
                 renderer,
                 std::to_string(j),
-                32 * i + 16 - (-(int) pos.x) % 32
+                Grid::TileSize * i + Grid::HalfTile - (-(int) pos.x) % Grid::TileSize
                     - Game::getText().getTextWidth(std::to_string(j), 8) / 2 + 1,
-                Game::getGameState().gameHeight - 32 * j,
+                Game::getGameState().gameHeight - Grid::TileSize * j,
                 8);
         }
     }
@@ -514,12 +515,12 @@ void Map::moveMap(int nX, int)
 
 int Map::getStartBlock()
 {
-    return (int) (-pos.x - (-(int) pos.x) % 32) / 32;
+    return (int) (-pos.x - (-(int) pos.x) % Grid::TileSize) / Grid::TileSize;
 }
 
 int Map::getEndBlock()
 {
-    return (int) (-pos.x - (-(int) pos.x) % 32 + Game::getGameState().gameWidth) / 32
+    return (int) (-pos.x - (-(int) pos.x) % Grid::TileSize + Game::getGameState().gameWidth) / Grid::TileSize
            + 2;
 }
 
@@ -528,23 +529,23 @@ int Map::getEndBlock()
 Vector2 Map::getBlockID(int nX, int nY)
 {
     auto& state = Game::getGameState();
-    return Vector2((int) (nX < 0 ? 0 : nX) / 32,
-                   (int) (nY > state.gameHeight - 16
+    return Vector2((int) (nX < 0 ? 0 : nX) / Grid::TileSize,
+                   (int) (nY > state.gameHeight - Grid::HalfTile
                               ? 0
-                              : (state.gameHeight - 16 - nY + 32) / 32));
+                              : (state.gameHeight - Grid::HalfTile - nY + Grid::TileSize) / Grid::TileSize));
 }
 
 int Map::getBlockIDX(int nX)
 {
-    return (int) (nX < 0 ? 0 : nX) / 32;
+    return (int) (nX < 0 ? 0 : nX) / Grid::TileSize;
 }
 
 int Map::getBlockIDY(int nY)
 {
     auto& state = Game::getGameState();
-    return (int) (nY > state.gameHeight - 16
+    return (int) (nY > state.gameHeight - Grid::HalfTile
                       ? 0
-                      : (state.gameHeight - 16 - nY + 32) / 32);
+                      : (state.gameHeight - Grid::HalfTile - nY + Grid::TileSize) / Grid::TileSize);
 }
 
 bool Map::checkCollisionLB(int nX, int nY, int nHitBoxY, bool checkVisible)
@@ -635,7 +636,7 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
         case 72:
         case 73: // COIN
             map[nX][nY + 1]->setBlockID(0);
-            coin.add(new Coin({nX * 32 + 7, state.gameHeight - nY * 32 - 48}));
+            coin.add(new Coin({nX * Grid::TileSize + 7, state.gameHeight - nY * Grid::TileSize - 48}));
             music.playChunk(Music::eChunk::cCOIN);
             player->setCoins(player->getCoins() + 1);
             return;
@@ -643,7 +644,7 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
     }
 
     // ----- The region a minion's feet occupy while standing on the hit block
-    Rect blockTopBox {nX * 32, state.gameHeight - 24 - nY * 32, 32, 40};
+    Rect blockTopBox {nX * Grid::TileSize, state.gameHeight - 24 - nY * Grid::TileSize, 32, 40};
 
     for (int i = (nX - nX % 5) / 5, end = i + 3; i < end && i < minionListSize; i++)
     {
@@ -816,9 +817,9 @@ void Map::addSpring(PointF posToUse)
 void Map::addBulletBillSpawner(PointF posToUse, int minionState)
 {
     addMinion(
-        (int) (posToUse.x * 32),
+        (int) (posToUse.x * Grid::TileSize),
         new BulletBillSpawner(
-            {posToUse.x * 32, Game::getGameState().gameHeight - posToUse.y * 32},
+            {posToUse.x * Grid::TileSize, Game::getGameState().gameHeight - posToUse.y * Grid::TileSize},
             minionState));
 }
 
@@ -2799,7 +2800,7 @@ Color Map::getBackgroundColor()
         case 1:
         case 3:
         case 4:
-            return {0, 0, 0, 255};
+            return Colors::Black;
         default:
             return {93, 148, 252, 255};
     }
@@ -2828,7 +2829,7 @@ void Map::loadMinionsLVL_1_1()
     addGoombas({3104, 368}, true);
     addGoombas({3152, 368}, true);
 
-    addKoppa({107 * 32, 368}, 1, true);
+    addKoppa({107 * Grid::TileSize, 368}, 1, true);
 
     addGoombas({3648, 368}, true);
     addGoombas({3696, 368}, true);
@@ -2850,44 +2851,44 @@ void Map::loadMinionsLVL_1_2()
 
     levelType = 1;
 
-    addGoombas({16 * 32, 368}, true);
-    addGoombas({17 * 32 + 8, 368 - 32}, true);
+    addGoombas({16 * Grid::TileSize, 368}, true);
+    addGoombas({17 * Grid::TileSize + 8, 368 - Grid::TileSize}, true);
 
-    addGoombas({29 * 32, 368}, true);
+    addGoombas({29 * Grid::TileSize, 368}, true);
 
-    addKoppa({44 * 32, 368}, 1, true);
-    addKoppa({45 * 32 + 16, 368}, 1, true);
+    addKoppa({44 * Grid::TileSize, 368}, 1, true);
+    addKoppa({45 * Grid::TileSize + Grid::HalfTile, 368}, 1, true);
 
-    addKoppa({59 * 32, 368}, 1, true);
+    addKoppa({59 * Grid::TileSize, 368}, 1, true);
 
-    addGoombas({62 * 32, 368}, true);
-    addGoombas({64 * 32, 368}, true);
+    addGoombas({62 * Grid::TileSize, 368}, true);
+    addGoombas({64 * Grid::TileSize, 368}, true);
 
-    addGoombas({73 * 32, 368 - 8 * 32}, true);
+    addGoombas({73 * Grid::TileSize, 368 - 8 * Grid::TileSize}, true);
 
-    addGoombas({76 * 32, 368 - 4 * 32}, true);
-    addGoombas({77 * 32 + 16, 368 - 4 * 32}, true);
+    addGoombas({76 * Grid::TileSize, 368 - 4 * Grid::TileSize}, true);
+    addGoombas({77 * Grid::TileSize + Grid::HalfTile, 368 - 4 * Grid::TileSize}, true);
 
-    addGoombas({99 * 32, 368}, true);
-    addGoombas({100 * 32 + 16, 368}, true);
-    addGoombas({102 * 32, 368}, true);
+    addGoombas({99 * Grid::TileSize, 368}, true);
+    addGoombas({100 * Grid::TileSize + Grid::HalfTile, 368}, true);
+    addGoombas({102 * Grid::TileSize, 368}, true);
 
-    addGoombas({113 * 32, 368}, true);
+    addGoombas({113 * Grid::TileSize, 368}, true);
 
-    addGoombas({135 * 32, 368 - 3 * 32}, true);
-    addGoombas({136 * 32 + 16, 368 - 4 * 32}, true);
+    addGoombas({135 * Grid::TileSize, 368 - 3 * Grid::TileSize}, true);
+    addGoombas({136 * Grid::TileSize + Grid::HalfTile, 368 - 4 * Grid::TileSize}, true);
 
     levelType = 3;
 
-    addKoppa({146 * 32, 368}, 1, false);
+    addKoppa({146 * Grid::TileSize, 368}, 1, false);
 
     levelType = 1;
-    addPlant({103 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({109 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({115 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({103 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({109 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({115 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
     levelType = 0;
-    addPlant({284 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({284 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
     levelType = 1;
 }
@@ -2899,18 +2900,18 @@ void Map::loadMinionsLVL_1_3()
 
     levelType = 3;
 
-    addKoppa({30 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 1, true);
-    addKoppa({110 * 32 - 8, state.gameHeight - 16 - 8 * 32}, 1, true);
+    addKoppa({30 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
+    addKoppa({110 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
 
-    addKoppa({74 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 3, false);
-    addKoppa({114 * 32 - 8, state.gameHeight - 16 - 9 * 32}, 3, false);
+    addKoppa({74 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 3, false);
+    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false);
 
-    addKoppa({133 * 32 - 8, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({133 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
     levelType = 0;
 
-    addGoombas({44 * 32, state.gameHeight - 16 - 11 * 32}, true);
-    addGoombas({46 * 32, state.gameHeight - 16 - 11 * 32}, true);
-    addGoombas({80 * 32, state.gameHeight - 16 - 9 * 32}, true);
+    addGoombas({44 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
+    addGoombas({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
+    addGoombas({80 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, true);
 }
 
 void Map::loadMinionsLVL_1_4()
@@ -2918,17 +2919,17 @@ void Map::loadMinionsLVL_1_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
+    addBowser({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
 
-    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({153 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 
-    addFireBall({30 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
-    addFireBall({49 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({60 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({67 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({76 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({84 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({88 * 32, state.gameHeight - 16 - 10 * 32}, 6, rand() % 360, false);
+    addFireBall({30 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({49 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({60 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({67 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({76 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({84 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({88 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 6, rand() % 360, false);
 }
 
 void Map::loadMinionsLVL_2_1()
@@ -2936,52 +2937,52 @@ void Map::loadMinionsLVL_2_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSpring({188 * 32, 336});
+    addSpring({188 * Grid::TileSize, 336});
 
-    addGoombas({24 * 32, state.gameHeight - 16 - 7 * 32}, true);
+    addGoombas({24 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, true);
 
-    addGoombas({42 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({43 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({42 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({43 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({59 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({60 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({59 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({60 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({68 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({69 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({71 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({68 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({69 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({71 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({87 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({88 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({90 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({87 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({88 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({90 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({102 * 32 + 16, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({114 * 32 + 16, state.gameHeight - 16 - 4 * 32}, true);
+    addGoombas({102 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({114 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, true);
 
-    addGoombas({120 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({120 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({162 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({163 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({162 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({163 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addKoppa({32 * 32 - 2, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({33 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({Grid::TileSize * Grid::TileSize - 2, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({33 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addKoppa({55 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
-    addKoppa({66 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({55 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
+    addKoppa({66 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addKoppa({137 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({151 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({169 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({171 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
+    addKoppa({137 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({151 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({169 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({171 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
 
-    addKoppa({185 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({185 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addPlant({46 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({74 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({103 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({115 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({122 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({130 * 32 + 16, state.gameHeight - 10 - 6 * 32});
-    addPlant({176 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({46 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({74 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({103 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({115 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({122 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({130 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 6 * Grid::TileSize});
+    addPlant({176 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_2_2()
@@ -2989,33 +2990,33 @@ void Map::loadMinionsLVL_2_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid({22 * 32, state.gameHeight - 16 - 3 * 32});
-    addSquid({46 * 32, state.gameHeight - 16 - 5 * 32});
-    addSquid({55 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({83 * 32, state.gameHeight - 16 - 6 * 32});
-    addSquid({94 * 32, state.gameHeight - 16 - 11 * 32});
-    addSquid({105 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({22 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addSquid({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize});
+    addSquid({55 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({83 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
+    addSquid({94 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize});
+    addSquid({105 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 
-    addCheep({75 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
-    addCheep({78 * 32 + 28, state.gameHeight - 16 - 7 * 32}, 0, 1);
-    addCheep({81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28}, 0, 1);
-    addCheep({94 * 32 + 14, state.gameHeight - 16 - 8 * 32}, 0, 1);
-    addCheep({101 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
-    addCheep({97 * 32 + 8, state.gameHeight - 16 - 11 * 32}, 1, 1);
-    addCheep({117 * 32 + 8, state.gameHeight - 16 - 10 * 32}, 0, 1);
-    addCheep({127 * 32 + 24, state.gameHeight - 16 - 4 * 32}, 1, 1);
-    addCheep({131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4}, 0, 1);
-    addCheep({136 * 32 + 16, state.gameHeight - 16 - 6 * 32}, 0, 1);
-    addCheep({145 * 32 + 8, state.gameHeight - 16 - 4 * 32}, 0, 1);
-    addCheep({149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4}, 1, 1);
-    addCheep({164 * 32, state.gameHeight - 16 - 11 * 32}, 0, 1);
-    addCheep({167 * 32, state.gameHeight - 16 - 3 * 32}, 1, 1);
-    addCheep({175 * 32, state.gameHeight - 16 - 6 * 32 - 4}, 0, 1);
-    addCheep({183 * 32, state.gameHeight - 16 - 10 * 32}, 1, 1);
-    addCheep({186 * 32 + 16, state.gameHeight - 16 - 7 * 32}, 1, 1);
+    addCheep({75 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, 1);
+    addCheep({78 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 0, 1);
+    addCheep({81 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize - 28}, 0, 1);
+    addCheep({94 * Grid::TileSize + 14, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 0, 1);
+    addCheep({101 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, 1);
+    addCheep({97 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 1, 1);
+    addCheep({117 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 0, 1);
+    addCheep({127 * Grid::TileSize + 24, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 1, 1);
+    addCheep({131 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize - 4}, 0, 1);
+    addCheep({136 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 0, 1);
+    addCheep({145 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, 1);
+    addCheep({149 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize - 4}, 1, 1);
+    addCheep({164 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 0, 1);
+    addCheep({167 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 1, 1);
+    addCheep({175 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize - 4}, 0, 1);
+    addCheep({183 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, 1);
+    addCheep({186 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 1, 1);
 
     levelType = 0;
-    addPlant({274 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
     levelType = 2;
 }
@@ -3024,7 +3025,7 @@ void Map::loadMinionsLVL_2_3()
 {
     clearMinions();
 
-    addCheepSpawner(5 * 32, 200 * 32);
+    addCheepSpawner(5 * Grid::TileSize, 200 * Grid::TileSize);
 }
 
 void Map::loadMinionsLVL_2_4()
@@ -3032,19 +3033,19 @@ void Map::loadMinionsLVL_2_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
+    addBowser({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
 
-    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({153 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 
-    addFireBall({49 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({55 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, true);
-    addFireBall({61 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({73 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({82 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({92 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, false);
+    addFireBall({49 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({55 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({61 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({73 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({82 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({92 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, false);
 
-    addUpFire(16 * 32 + 4, 9 * 32);
-    addUpFire(30 * 32, 9 * 32);
+    addUpFire(16 * Grid::TileSize + 4, 9 * Grid::TileSize);
+    addUpFire(30 * Grid::TileSize, 9 * Grid::TileSize);
 }
 
 void Map::loadMinionsLVL_3_1()
@@ -3052,44 +3053,44 @@ void Map::loadMinionsLVL_3_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSpring({126 * 32, 336});
+    addSpring({126 * Grid::TileSize, 336});
 
-    addGoombas({37 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({53 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({54 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({56 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({82 * 32, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({83 * 32 + 16, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({85 * 32, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({94 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({95 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({139 * 32 - 4, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({140 * 32, state.gameHeight - 16 - 7 * 32}, true);
-    addGoombas({154 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({155 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({157 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({37 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({53 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({54 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({56 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({82 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({83 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({85 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({94 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({95 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({139 * Grid::TileSize - 4, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({140 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, true);
+    addGoombas({154 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({155 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({157 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addPlant({32 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({38 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({57 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({67 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({103 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({Grid::TileSize * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({38 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({57 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({67 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({103 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
 
-    addKoppa({25 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({28 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({65 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({101 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({149 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({152 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
-    addKoppa({165 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({168 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({170 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
-    addKoppa({171 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({188 * 32, state.gameHeight - 16 - 8 * 32}, 1, true);
-    addKoppa({191 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
+    addKoppa({25 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({28 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({65 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({101 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({149 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({152 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
+    addKoppa({165 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({168 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({170 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
+    addKoppa({171 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({188 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
+    addKoppa({191 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
 
-    addHammerBro({113 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({116 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({113 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({116 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_3_2()
@@ -3097,44 +3098,44 @@ void Map::loadMinionsLVL_3_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa({17 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({33 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({34 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({36 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({43 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({44 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({66 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({78 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({98 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({111 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({134 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({140 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({141 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({143 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({150 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({151 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({162 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({163 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({165 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({175 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({17 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({33 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({34 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({36 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({43 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({44 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({66 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({78 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({98 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({111 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({134 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({140 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({141 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({143 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({150 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({151 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({162 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({163 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({165 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({175 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addGoombas({24 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({25 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({27 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({71 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({72 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({74 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({119 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({120 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({122 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({179 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({180 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({182 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({188 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({189 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({191 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({24 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({25 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({27 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({71 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({72 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({74 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({119 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({120 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({122 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({179 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({180 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({182 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({188 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({189 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({191 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addPlant({169 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({169 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_3_3()
@@ -3142,18 +3143,18 @@ void Map::loadMinionsLVL_3_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas({26 * 32, state.gameHeight - 16 - 8 * 32}, true);
+    addGoombas({26 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, true);
 
     levelType = 3;
 
-    addKoppa({52 * 32, state.gameHeight - 16 - 8 * 32}, 1, true);
-    addKoppa({54 * 32, state.gameHeight - 16 - 4 * 32}, 1, true);
-    addKoppa({73 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({52 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
+    addKoppa({54 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 1, true);
+    addKoppa({73 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addKoppa({114 * 32 - 8, state.gameHeight - 16 - 9 * 32}, 3, false);
+    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false);
 
-    addKoppa({124 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
-    addKoppa({126 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
+    addKoppa({124 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
+    addKoppa({126 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
 
     levelType = 4;
 }
@@ -3163,26 +3164,26 @@ void Map::loadMinionsLVL_3_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
+    addBowser({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
 
-    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({153 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 
-    addFireBall({19 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
-    addFireBall({24 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
-    addFireBall({29 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
-    addFireBall({54 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
-    addFireBall({54 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, false);
-    addFireBall({64 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
-    addFireBall({64 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, false);
-    addFireBall({80 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
-    addFireBall({80 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, false);
+    addFireBall({19 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({24 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({29 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({54 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({54 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({64 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({64 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({80 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({80 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 6, rand() % 360, false);
 
-    addUpFire(16 * 32, 9 * 32);
-    addUpFire(26 * 32, 9 * 32);
-    addUpFire(88 * 32, 9 * 32);
-    addUpFire(97 * 32, 9 * 32);
-    addUpFire(103 * 32, 9 * 32);
-    addUpFire(109 * 32, 9 * 32);
+    addUpFire(16 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(26 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(88 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(97 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(103 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(109 * Grid::TileSize, 9 * Grid::TileSize);
 }
 
 void Map::loadMinionsLVL_4_1()
@@ -3190,12 +3191,12 @@ void Map::loadMinionsLVL_4_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addPlant({21 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({116 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({132 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({163 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({21 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({116 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({132 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({163 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
-    addLakito({26 * 32, state.gameHeight - 16 - 11 * 32}, 207 * 32);
+    addLakito({26 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 207 * Grid::TileSize);
 }
 
 void Map::loadMinionsLVL_4_2()
@@ -3203,33 +3204,33 @@ void Map::loadMinionsLVL_4_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas({43 * 32, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({44 * 32 + 16, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({46 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addGoombas({43 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({44 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
 
-    addKoppa({77 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({100 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({101 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({137 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({168 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({169 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({77 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({100 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({101 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({137 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({168 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({169 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addPlant({72 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({78 * 32 + 16, state.gameHeight - 10 - 8 * 32});
-    addPlant({84 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({107 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({138 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({142 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({180 * 32 + 16, state.gameHeight - 10 - 8 * 32});
+    addPlant({72 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({78 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 8 * Grid::TileSize});
+    addPlant({84 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({107 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({138 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({142 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({180 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 8 * Grid::TileSize});
 
-    addBeetle({83 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({88 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({154 * 32, state.gameHeight - 16 - 5 * 32}, true);
-    addBeetle({179 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({83 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({88 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({154 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, true);
+    addBeetle({179 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
     levelType = 0;
 
-    addPlant({394 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({394 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
     levelType = 1;
 }
@@ -3241,13 +3242,13 @@ void Map::loadMinionsLVL_4_3()
 
     levelType = 3;
 
-    addKoppa({28 * 32 - 2, state.gameHeight - 16 - 6 * 32}, 1, true);
-    addKoppa({29 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
-    addKoppa({39 * 32, state.gameHeight - 16 - 3 * 32}, 1, true);
-    addKoppa({68 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({78 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
+    addKoppa({28 * Grid::TileSize - 2, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
+    addKoppa({29 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
+    addKoppa({39 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 1, true);
+    addKoppa({68 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({78 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
 
-    addKoppa({35 * 32, state.gameHeight - 16 - 11 * 32}, 3, false);
+    addKoppa({35 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 3, false);
 
     levelType = 0;
 }
@@ -3257,21 +3258,21 @@ void Map::loadMinionsLVL_4_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser({167 * 32, state.gameHeight - 16 - 6 * 32});
+    addBowser({167 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
 
-    addToad({186 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({186 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 
-    addFireBall({53 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({60 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, false);
-    addFireBall({115 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({122 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
-    addFireBall({162 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
+    addFireBall({53 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({60 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({115 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({122 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({162 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, true);
 
-    addUpFire(165 * 32, 9 * 32);
+    addUpFire(165 * Grid::TileSize, 9 * Grid::TileSize);
 
     levelType = 1;
 
-    addPlant({40 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({40 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
 
     levelType = 3;
 }
@@ -3281,42 +3282,42 @@ void Map::loadMinionsLVL_5_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas({19 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({20 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({22 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({30 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({31 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({33 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({65 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({66 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({68 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({76 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({77 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({103 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({104 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({106 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({121 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({122 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({124 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({135 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({136 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({138 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({19 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({20 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({22 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({30 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({31 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({33 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({65 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({66 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({68 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({76 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({77 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({103 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({104 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({106 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({121 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({122 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({124 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({136 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({138 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addKoppa({16 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({41 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({42 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({61 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({87 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({127 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({144 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({145 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({178 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({182 * 32, state.gameHeight - 16 - 6 * 32}, 1, true);
+    addKoppa({16 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({41 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({42 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({61 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({87 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({127 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({144 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({145 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({178 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({182 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 1, true);
 
-    addPlant({44 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({51 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({156 * 32 + 16, state.gameHeight - 10 - 7 * 32});
-    addPlant({163 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({44 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({51 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({156 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 7 * Grid::TileSize});
+    addPlant({163 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_5_2()
@@ -3324,46 +3325,46 @@ void Map::loadMinionsLVL_5_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas({143 * 32, state.gameHeight - 16 - 4 * 32}, true);
-    addGoombas({145 * 32, state.gameHeight - 16 - 6 * 32}, true);
-    addGoombas({235 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({236 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({143 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, true);
+    addGoombas({145 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
+    addGoombas({235 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({236 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addKoppa({103 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({120 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({186 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({243 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({246 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({266 * 32, state.gameHeight - 16 - 7 * 32}, 0, true);
+    addKoppa({103 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({120 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({186 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({243 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({246 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({266 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 0, true);
 
-    addHammerBro({126 * 32, state.gameHeight - 16 - 6 * 32});
-    addHammerBro({161 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({200 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({204 * 32, state.gameHeight - 16 - 11 * 32});
+    addHammerBro({126 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
+    addHammerBro({161 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({200 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({204 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize});
 
-    addPlant({135 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({195 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({135 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({195 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
-    addBeetle({216 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({217 * 32 + 4, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({218 * 32 + 8, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({216 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({217 * Grid::TileSize + 4, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({218 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
     levelType = 3;
 
-    addKoppa({237 * 32, state.gameHeight - 16 - 10 * 32}, 1, true);
+    addKoppa({237 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
 
     levelType = 0;
 
     // -- MAP 5-2-2
 
-    addSquid({17 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({34 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({43 * 32 + 16, state.gameHeight - 16 - 4 * 32});
+    addSquid({17 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({34 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({43 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
 
-    addCheep({27 * 32 + 16, state.gameHeight - 9 * 32}, 0, 1);
-    addCheep({38 * 32 + 28, state.gameHeight - 4 * 32}, 0, 1);
-    addCheep({48 * 32 + 16, state.gameHeight - 6 * 32}, 1, 1);
-    addCheep({53 * 32 + 16, state.gameHeight - 11 * 32}, 0, 1);
+    addCheep({27 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 9 * Grid::TileSize}, 0, 1);
+    addCheep({38 * Grid::TileSize + 28, state.gameHeight - 4 * Grid::TileSize}, 0, 1);
+    addCheep({48 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, 1, 1);
+    addCheep({53 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 11 * Grid::TileSize}, 0, 1);
 }
 
 void Map::loadMinionsLVL_5_3()
@@ -3373,18 +3374,18 @@ void Map::loadMinionsLVL_5_3()
 
     levelType = 3;
 
-    addKoppa({30 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 1, true);
-    addKoppa({110 * 32 - 8, state.gameHeight - 16 - 8 * 32}, 1, true);
+    addKoppa({30 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, true);
+    addKoppa({110 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 1, true);
 
-    addKoppa({74 * 32 - 8, state.gameHeight - 16 - 10 * 32}, 3, false);
-    addKoppa({114 * 32 - 8, state.gameHeight - 16 - 9 * 32}, 3, false);
+    addKoppa({74 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 3, false);
+    addKoppa({114 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 3, false);
 
-    addKoppa({133 * 32 - 8, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({133 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
     levelType = 0;
 
-    addGoombas({44 * 32, state.gameHeight - 16 - 11 * 32}, true);
-    addGoombas({46 * 32, state.gameHeight - 16 - 11 * 32}, true);
-    addGoombas({80 * 32, state.gameHeight - 16 - 9 * 32}, true);
+    addGoombas({44 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
+    addGoombas({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, true);
+    addGoombas({80 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, true);
 
     addBulletBillSpawner({174, 3}, 1);
 }
@@ -3394,31 +3395,31 @@ void Map::loadMinionsLVL_5_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32});
+    addBowser({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
 
-    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({153 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 
-    addFireBall({49 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({55 * 32, state.gameHeight - 16 - 9 * 32}, 6, rand() % 360, true);
-    addFireBall({61 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({73 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({82 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({92 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, false);
+    addFireBall({49 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({55 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({61 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({73 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({82 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({92 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, false);
 
-    addFireBall({23 * 32, state.gameHeight - 16 - 7 * 32}, 12, rand() % 360, true);
+    addFireBall({23 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 12, rand() % 360, true);
 
-    addFireBall({43 * 32, state.gameHeight - 16 - 1 * 32}, 6, rand() % 360, false);
-    addFireBall({55 * 32, state.gameHeight - 16 - 1 * 32}, 6, rand() % 360, false);
-    addFireBall({67 * 32, state.gameHeight - 16 - 1 * 32}, 6, rand() % 360, true);
+    addFireBall({43 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 1 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({55 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 1 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({67 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 1 * Grid::TileSize}, 6, rand() % 360, true);
 
-    addFireBall({103 * 32, state.gameHeight - 16 - 3 * 32}, 6, rand() % 360, true);
+    addFireBall({103 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 6, rand() % 360, true);
 
-    addUpFire(16 * 32 + 4, 9 * 32);
-    addUpFire(30 * 32, 9 * 32);
+    addUpFire(16 * Grid::TileSize + 4, 9 * Grid::TileSize);
+    addUpFire(30 * Grid::TileSize, 9 * Grid::TileSize);
 
-    addUpFire(109 * 32, 9 * 32);
-    addUpFire(113 * 32, 9 * 32);
-    addUpFire(131 * 32, 9 * 32);
+    addUpFire(109 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(113 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(131 * Grid::TileSize, 9 * Grid::TileSize);
 }
 
 void Map::loadMinionsLVL_6_1()
@@ -3428,9 +3429,9 @@ void Map::loadMinionsLVL_6_1()
 
     levelType = 0;
 
-    addLakito({23 * 32, state.gameHeight - 16 - 11 * 32}, 176 * 32);
+    addLakito({23 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 176 * Grid::TileSize);
 
-    addPlant({102 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({102 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
 
     levelType = 4;
 }
@@ -3440,53 +3441,53 @@ void Map::loadMinionsLVL_6_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid({17 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({34 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({43 * 32 + 16, state.gameHeight - 16 - 4 * 32});
+    addSquid({17 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({34 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({43 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
 
-    addCheep({27 * 32 + 16, state.gameHeight - 9 * 32}, 0, 1);
-    addCheep({38 * 32 + 28, state.gameHeight - 4 * 32}, 0, 1);
-    addCheep({48 * 32 + 16, state.gameHeight - 6 * 32}, 1, 1);
-    addCheep({53 * 32 + 16, state.gameHeight - 11 * 32}, 0, 1);
+    addCheep({27 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 9 * Grid::TileSize}, 0, 1);
+    addCheep({38 * Grid::TileSize + 28, state.gameHeight - 4 * Grid::TileSize}, 0, 1);
+    addCheep({48 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, 1, 1);
+    addCheep({53 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 11 * Grid::TileSize}, 0, 1);
 
-    addKoppa({111 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({128 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({291 * 32, state.gameHeight - 16 - 11 * 32}, 0, true);
+    addKoppa({111 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({128 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({291 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 0, true);
 
-    addPlant({104 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({113 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({117 * 32 + 16, state.gameHeight - 10 - 8 * 32});
-    addPlant({120 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({122 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({131 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({141 * 32 + 16, state.gameHeight - 10 - 6 * 32});
-    addPlant({147 * 32 + 16, state.gameHeight - 10 - 7 * 32});
-    addPlant({152 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({165 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({169 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({172 * 32 + 16, state.gameHeight - 10 - 7 * 32});
-    addPlant({179 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({190 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({196 * 32 + 16, state.gameHeight - 10 - 8 * 32});
-    addPlant({200 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({216 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({220 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({238 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({252 * 32 + 16, state.gameHeight - 10 - 8 * 32});
-    addPlant({259 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({264 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({266 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({268 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({274 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({286 * 32 + 16, state.gameHeight - 10 - 5 * 32});
+    addPlant({104 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({113 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({117 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 8 * Grid::TileSize});
+    addPlant({120 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({122 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({131 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({141 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 6 * Grid::TileSize});
+    addPlant({147 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 7 * Grid::TileSize});
+    addPlant({152 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({165 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({169 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({172 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 7 * Grid::TileSize});
+    addPlant({179 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({190 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({196 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 8 * Grid::TileSize});
+    addPlant({200 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({216 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({220 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({238 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({252 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 8 * Grid::TileSize});
+    addPlant({259 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({264 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({266 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({268 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({286 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
 
-    addBeetle({139 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({177 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({205 * 32, state.gameHeight - 16 - 10 * 32}, true);
-    addBeetle({248 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({139 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({177 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({205 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, true);
+    addBeetle({248 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({152 * 32, state.gameHeight - 16 - 10 * 32}, true);
-    addGoombas({254 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({152 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, true);
+    addGoombas({254 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 }
 
 void Map::loadMinionsLVL_6_3()
@@ -3501,26 +3502,26 @@ void Map::loadMinionsLVL_6_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser({135 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addBowser({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
 
-    addToad({153 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({153 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 
-    addFireBall({30 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, true);
-    addFireBall({49 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({60 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({67 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({76 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({84 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
-    addFireBall({88 * 32, state.gameHeight - 16 - 10 * 32}, 6, rand() % 360, false);
+    addFireBall({30 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({49 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({60 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({67 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({76 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({84 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({88 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 6, rand() % 360, false);
 
-    addFireBall({23 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({37 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({80 * 32, state.gameHeight - 16 - 10 * 32}, 6, rand() % 360, false);
-    addFireBall({92 * 32, state.gameHeight - 16 - 5 * 32}, 6, rand() % 360, true);
+    addFireBall({23 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({37 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({80 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({92 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 6, rand() % 360, true);
 
-    addUpFire(27 * 32, 9 * 32);
-    addUpFire(33 * 32, 9 * 32);
-    addUpFire(131 * 32, 9 * 32);
+    addUpFire(27 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(33 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(131 * Grid::TileSize, 9 * Grid::TileSize);
 }
 
 void Map::loadMinionsLVL_7_1()
@@ -3528,25 +3529,25 @@ void Map::loadMinionsLVL_7_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa({26 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({44 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({53 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({65 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
+    addKoppa({26 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({44 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({53 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({65 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
 
-    addKoppa({114 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({114 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addPlant({76 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({93 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({109 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({115 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({128 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({76 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({93 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({109 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({115 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({128 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
-    addHammerBro({85 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({87 * 32, state.gameHeight - 16 - 11 * 32});
-    addHammerBro({137 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({135 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({85 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({87 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize});
+    addHammerBro({137 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({135 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 
-    addBeetle({169 * 32, state.gameHeight - 16 - 10 * 32}, true);
+    addBeetle({169 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, true);
 }
 
 void Map::loadMinionsLVL_7_2()
@@ -3554,40 +3555,40 @@ void Map::loadMinionsLVL_7_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid({22 * 32, state.gameHeight - 16 - 3 * 32});
-    addSquid({24 * 32, state.gameHeight - 16 - 7 * 32});
-    addSquid({46 * 32, state.gameHeight - 16 - 5 * 32});
-    addSquid({52 * 32, state.gameHeight - 16 - 7 * 32});
-    addSquid({55 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({77 * 32, state.gameHeight - 16 - 8 * 32});
-    addSquid({83 * 32, state.gameHeight - 16 - 6 * 32});
-    addSquid({90 * 32, state.gameHeight - 16 - 3 * 32});
-    addSquid({94 * 32, state.gameHeight - 16 - 11 * 32});
-    addSquid({105 * 32, state.gameHeight - 16 - 3 * 32});
-    addSquid({150 * 32, state.gameHeight - 16 - 6 * 32});
-    addSquid({173 * 32, state.gameHeight - 16 - 3 * 32});
-    addSquid({179 * 32, state.gameHeight - 16 - 3 * 32});
+    addSquid({22 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addSquid({24 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addSquid({46 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize});
+    addSquid({52 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addSquid({55 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({77 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize});
+    addSquid({83 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
+    addSquid({90 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addSquid({94 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize});
+    addSquid({105 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addSquid({150 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize});
+    addSquid({173 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addSquid({179 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 
-    addCheep({75 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
-    addCheep({78 * 32 + 28, state.gameHeight - 16 - 7 * 32}, 0, 1);
-    addCheep({81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28}, 0, 1);
-    addCheep({94 * 32 + 14, state.gameHeight - 16 - 8 * 32}, 0, 1);
-    addCheep({101 * 32 + 28, state.gameHeight - 16 - 4 * 32}, 0, 1);
-    addCheep({97 * 32 + 8, state.gameHeight - 16 - 11 * 32}, 1, 1);
-    addCheep({117 * 32 + 8, state.gameHeight - 16 - 10 * 32}, 0, 1);
-    addCheep({127 * 32 + 24, state.gameHeight - 16 - 4 * 32}, 1, 1);
-    addCheep({131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4}, 0, 1);
-    addCheep({136 * 32 + 16, state.gameHeight - 16 - 6 * 32}, 0, 1);
-    addCheep({145 * 32 + 8, state.gameHeight - 16 - 4 * 32}, 0, 1);
-    addCheep({149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4}, 1, 1);
-    addCheep({164 * 32, state.gameHeight - 16 - 11 * 32}, 0, 1);
-    addCheep({167 * 32, state.gameHeight - 16 - 3 * 32}, 1, 1);
-    addCheep({175 * 32, state.gameHeight - 16 - 6 * 32 - 4}, 0, 1);
-    addCheep({183 * 32, state.gameHeight - 16 - 10 * 32}, 1, 1);
-    addCheep({186 * 32 + 16, state.gameHeight - 16 - 7 * 32}, 1, 1);
+    addCheep({75 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, 1);
+    addCheep({78 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 0, 1);
+    addCheep({81 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize - 28}, 0, 1);
+    addCheep({94 * Grid::TileSize + 14, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 0, 1);
+    addCheep({101 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, 1);
+    addCheep({97 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 1, 1);
+    addCheep({117 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 0, 1);
+    addCheep({127 * Grid::TileSize + 24, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 1, 1);
+    addCheep({131 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize - 4}, 0, 1);
+    addCheep({136 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 0, 1);
+    addCheep({145 * Grid::TileSize + 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, 1);
+    addCheep({149 * Grid::TileSize + 28, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize - 4}, 1, 1);
+    addCheep({164 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 0, 1);
+    addCheep({167 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 1, 1);
+    addCheep({175 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize - 4}, 0, 1);
+    addCheep({183 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 1, 1);
+    addCheep({186 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 1, 1);
 
     levelType = 0;
-    addPlant({274 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({274 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
     levelType = 2;
 }
@@ -3597,17 +3598,17 @@ void Map::loadMinionsLVL_7_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addCheepSpawner(5 * 32, 200 * 32);
+    addCheepSpawner(5 * Grid::TileSize, 200 * Grid::TileSize);
 
-    addKoppa({52 * 32, state.gameHeight - 16 - 6 * 32}, 0, true);
-    addKoppa({140 * 32, state.gameHeight - 16 - 7 * 32}, 0, true);
-    addKoppa({156 * 32, state.gameHeight - 16 - 5 * 32}, 0, true);
+    addKoppa({52 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 0, true);
+    addKoppa({140 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 0, true);
+    addKoppa({156 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 0, true);
 
     levelType = 3;
 
-    addKoppa({79 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
-    addKoppa({95 * 32, state.gameHeight - 16 - 5 * 32}, 1, true);
-    addKoppa({119 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({79 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
+    addKoppa({95 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 1, true);
+    addKoppa({119 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
     levelType = 0;
 }
@@ -3617,14 +3618,14 @@ void Map::loadMinionsLVL_7_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addUpFire(20 * 32, 9 * 32);
-    addUpFire(260 * 32, 9 * 32);
+    addUpFire(20 * Grid::TileSize, 9 * Grid::TileSize);
+    addUpFire(260 * Grid::TileSize, 9 * Grid::TileSize);
 
-    addFireBall({167 * 32, state.gameHeight - 16 - 7 * 32}, 6, rand() % 360, true);
+    addFireBall({167 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 6, rand() % 360, true);
 
-    addBowser({263 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addBowser({263 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
 
-    addToad({281 * 32, state.gameHeight - 3 * 32}, false);
+    addToad({281 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, false);
 }
 
 void Map::loadMinionsLVL_8_1()
@@ -3632,69 +3633,69 @@ void Map::loadMinionsLVL_8_1()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas({23 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({24 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({26 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({30 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({31 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({33 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({69 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({70 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({72 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({108 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({109 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({111 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({148 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({149 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({151 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({232 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({233 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({235 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({257 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({258 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({260 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({264 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({265 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({267 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({272 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({273 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({23 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({24 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({26 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({30 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({31 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({33 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({69 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({70 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({72 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({108 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({109 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({111 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({148 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({149 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({151 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({232 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({233 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({235 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({257 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({258 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({260 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({264 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({265 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({267 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({272 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({273 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addKoppa({43 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({44 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({61 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({119 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({124 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({125 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({127 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({130 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({131 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({133 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({161 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({172 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({177 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({207 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({208 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({305 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({332 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({339 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({340 * 32 + 16, state.gameHeight - 16 - 2 * 32}, 1, true);
-    addKoppa({342 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({43 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({44 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({61 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({119 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({124 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({125 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({127 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({130 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({131 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({133 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({161 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({172 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({177 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({207 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({208 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({305 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({332 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({339 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({340 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
+    addKoppa({342 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addBeetle({18 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({81 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({254 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({283 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({18 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({81 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({254 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({283 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addPlant({35 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({76 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({82 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({94 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({104 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({140 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({238 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({242 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({344 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({355 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({35 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({76 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({82 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({94 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({104 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({140 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({238 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({242 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({344 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({355 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_8_2()
@@ -3702,34 +3703,34 @@ void Map::loadMinionsLVL_8_2()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas({184 * 32, state.gameHeight - 16 - 5 * 32}, true);
-    addGoombas({186 * 32, state.gameHeight - 16 - 7 * 32}, true);
+    addGoombas({184 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, true);
+    addGoombas({186 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, true);
 
-    addKoppa({18 * 32 - 8, state.gameHeight - 16 - 5 * 32}, 0, true);
-    addKoppa({24 * 32, state.gameHeight - 16 - 10 * 32}, 0, true);
-    addKoppa({57 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({66 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({69 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({92 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({95 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({139 * 32, state.gameHeight - 16 - 2 * 32}, 0, true);
-    addKoppa({170 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({172 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({175 * 32, state.gameHeight - 16 - 6 * 32}, 0, true);
-    addKoppa({203 * 32, state.gameHeight - 16 - 8 * 32}, 0, true);
+    addKoppa({18 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize}, 0, true);
+    addKoppa({24 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize}, 0, true);
+    addKoppa({57 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({66 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({69 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({92 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({95 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({139 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 0, true);
+    addKoppa({170 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({172 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({175 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 0, true);
+    addKoppa({203 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 0, true);
 
-    addBeetle({111 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({121 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({123 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({189 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({111 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({121 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({123 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({189 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addLakito({16 * 32, state.gameHeight - 16 - 11 * 32}, 216 * 32);
+    addLakito({16 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize}, 216 * Grid::TileSize);
 
-    addPlant({131 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({142 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({156 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({163 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({131 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({131 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({142 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({156 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({163 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({131 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_8_3()
@@ -3737,22 +3738,22 @@ void Map::loadMinionsLVL_8_3()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa({30 * 32, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({93 * 32, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({137 * 32, state.gameHeight - 16 - 2 * 32}, 1, true);
+    addKoppa({30 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({93 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({137 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, 1, true);
 
-    addPlant({53 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({126 * 32 + 16, state.gameHeight - 10 - 5 * 32});
-    addPlant({168 * 32 + 16, state.gameHeight - 10 - 4 * 32});
+    addPlant({53 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({126 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 5 * Grid::TileSize});
+    addPlant({168 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
 
-    addHammerBro({63 * 32, state.gameHeight - 16 - 3 * 32});
-    addHammerBro({65 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({117 * 32, state.gameHeight - 16 - 7 * 32});
-    addHammerBro({119 * 32, state.gameHeight - 16 - 3 * 32});
-    addHammerBro({146 * 32, state.gameHeight - 16 - 3 * 32});
-    addHammerBro({159 * 32, state.gameHeight - 16 - 3 * 32});
-    addHammerBro({177 * 32, state.gameHeight - 16 - 3 * 32});
-    addHammerBro({185 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({63 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addHammerBro({65 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({117 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize});
+    addHammerBro({119 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addHammerBro({146 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addHammerBro({159 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addHammerBro({177 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addHammerBro({185 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 }
 
 void Map::loadMinionsLVL_8_4()
@@ -3760,56 +3761,56 @@ void Map::loadMinionsLVL_8_4()
     auto& state = Game::getGameState();
     clearMinions();
 
-    addPlant({19 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({51 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({81 * 32 + 16, state.gameHeight - 10 - 6 * 32});
-    addPlant({126 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({133 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({143 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({153 * 32 + 16, state.gameHeight - 10 - 4 * 32});
-    addPlant({163 * 32 + 16, state.gameHeight - 10 - 8 * 32});
-    addPlant({215 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({302 * 32 + 16, state.gameHeight - 10 - 3 * 32});
-    addPlant({224 * 32 + 16, state.gameHeight - 10 - 6 * 32});
-    addPlant({232 * 32 + 16, state.gameHeight - 10 - 7 * 32});
-    addPlant({248 * 32 + 16, state.gameHeight - 10 - 6 * 32});
-    addPlant({309 * 32 + 16, state.gameHeight - 10 - 3 * 32});
+    addPlant({19 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({51 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({81 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 6 * Grid::TileSize});
+    addPlant({126 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({133 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({143 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({153 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 4 * Grid::TileSize});
+    addPlant({163 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 8 * Grid::TileSize});
+    addPlant({215 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({302 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
+    addPlant({224 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 6 * Grid::TileSize});
+    addPlant({232 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 7 * Grid::TileSize});
+    addPlant({248 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 6 * Grid::TileSize});
+    addPlant({309 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 10 - 3 * Grid::TileSize});
 
-    addBeetle({139 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addBeetle({141 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addBeetle({139 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addBeetle({141 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addGoombas({56 * 32, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({57 * 32 + 16, state.gameHeight - 16 - 2 * 32}, true);
-    addGoombas({59 * 32, state.gameHeight - 16 - 2 * 32}, true);
+    addGoombas({56 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({57 * Grid::TileSize + Grid::HalfTile, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
+    addGoombas({59 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize}, true);
 
-    addHammerBro({316 * 32, state.gameHeight - 16 - 3 * 32});
+    addHammerBro({316 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
 
     levelType = 1;
 
-    addKoppa({150 * 32 - 8, state.gameHeight - 16 - 4 * 32}, 0, true);
-    addKoppa({152 * 32 - 8, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({165 * 32 - 8, state.gameHeight - 16 - 3 * 32}, 0, true);
-    addKoppa({167 * 32 - 8, state.gameHeight - 16 - 4 * 32}, 0, true);
+    addKoppa({150 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
+    addKoppa({152 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({165 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize}, 0, true);
+    addKoppa({167 * Grid::TileSize - 8, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 0, true);
 
     levelType = 3;
 
-    addCheepSpawner(224 * 32, 237 * 32);
+    addCheepSpawner(224 * Grid::TileSize, 237 * Grid::TileSize);
 
-    addBowser({338 * 32, state.gameHeight - 16 - 6 * 32}, true);
+    addBowser({338 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, true);
 
-    addToad({356 * 32, state.gameHeight - 3 * 32}, true);
+    addToad({356 * Grid::TileSize, state.gameHeight - 3 * Grid::TileSize}, true);
 
-    addUpFire(332 * 32, 9 * 32);
+    addUpFire(332 * Grid::TileSize, 9 * Grid::TileSize);
 
-    addFireBall({410 * 32, state.gameHeight - 16 - 7 * 32}, 6, rand() % 360, true);
-    addFireBall({421 * 32, state.gameHeight - 16 - 4 * 32}, 6, rand() % 360, false);
-    addFireBall({430 * 32, state.gameHeight - 16 - 8 * 32}, 6, rand() % 360, true);
-    addFireBall({446 * 32, state.gameHeight - 16 - 6 * 32}, 6, rand() % 360, true);
-    addFireBall({454 * 32, state.gameHeight - 16 - 7 * 32}, 6, rand() % 360, false);
+    addFireBall({410 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({421 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize}, 6, rand() % 360, false);
+    addFireBall({430 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({446 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize}, 6, rand() % 360, true);
+    addFireBall({454 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize}, 6, rand() % 360, false);
 
-    addSquid({418 * 32, state.gameHeight - 16 - 3 * 32});
-    addSquid({441 * 32, state.gameHeight - 16 - 4 * 32});
-    addSquid({443 * 32, state.gameHeight - 16 - 8 * 32});
+    addSquid({418 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize});
+    addSquid({441 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize});
+    addSquid({443 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize});
 }
 
 void Map::createMap()
@@ -3895,7 +3896,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 82 * 32;
+                    return 82 * Grid::TileSize;
             }
         case 1:
             switch (id)
@@ -3903,7 +3904,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 89 * 32;
+                    return 89 * Grid::TileSize;
             }
         case 2:
             switch (id)
@@ -3911,7 +3912,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 66 * 32;
+                    return 66 * Grid::TileSize;
             }
         case 3:
             return 64;
@@ -3921,7 +3922,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 98 * 32;
+                    return 98 * Grid::TileSize;
             }
         case 5:
             switch (id)
@@ -3929,7 +3930,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 86 * 32;
+                    return 86 * Grid::TileSize;
             }
         case 6:
             switch (id)
@@ -3937,7 +3938,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 114 * 32;
+                    return 114 * Grid::TileSize;
             }
         case 7:
             return 64;
@@ -3947,7 +3948,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 90 * 32;
+                    return 90 * Grid::TileSize;
             }
         case 9:
             switch (id)
@@ -3955,7 +3956,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 98 * 32;
+                    return 98 * Grid::TileSize;
             }
         case 10:
             switch (id)
@@ -3963,7 +3964,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 66 * 32;
+                    return 66 * Grid::TileSize;
             }
         case 13:
             switch (id)
@@ -3971,7 +3972,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 95 * 32;
+                    return 95 * Grid::TileSize;
             }
         case 14:
             switch (id)
@@ -3979,7 +3980,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 65 * 32;
+                    return 65 * Grid::TileSize;
             }
         case 16:
             switch (id)
@@ -3987,15 +3988,15 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 97 * 32;
+                    return 97 * Grid::TileSize;
             }
         case 17:
             switch (id)
             {
                 case 0:
-                    return 84 + 80 * 32;
+                    return 84 + 80 * Grid::TileSize;
                 case 1:
-                    return 177 * 32;
+                    return 177 * Grid::TileSize;
             }
         case 18:
             switch (id)
@@ -4003,7 +4004,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 66 * 32;
+                    return 66 * Grid::TileSize;
             }
         case 20:
             switch (id)
@@ -4011,15 +4012,15 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 98 * 32;
+                    return 98 * Grid::TileSize;
             }
         case 21:
             switch (id)
             {
                 case 0:
-                    return 84 + 85 * 32;
+                    return 84 + 85 * Grid::TileSize;
                 case 1:
-                    return 183 * 32;
+                    return 183 * Grid::TileSize;
             }
         case 22:
             switch (id)
@@ -4027,7 +4028,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 98 * 32;
+                    return 98 * Grid::TileSize;
             }
         case 24:
             switch (id)
@@ -4035,7 +4036,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 98 * 32;
+                    return 98 * Grid::TileSize;
             }
         case 25:
             switch (id)
@@ -4043,7 +4044,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 86 * 32;
+                    return 86 * Grid::TileSize;
             }
         case 26:
             switch (id)
@@ -4051,7 +4052,7 @@ int Map::getSpawnPointXPos(int id)
                 case 0:
                     return 84;
                 case 1:
-                    return 113 * 32;
+                    return 113 * Grid::TileSize;
             }
     }
 
@@ -4097,10 +4098,10 @@ void Map::setSpawnPoint()
 {
     float X = (float) getSpawnPointXPos(spawnPointID);
 
-    if (X > 6 * 32)
+    if (X > 6 * Grid::TileSize)
     {
-        pos.x = -(X - 6 * 32);
-        player->setPos({6 * 32, player->getPos().y});
+        pos.x = -(X - 6 * Grid::TileSize);
+        player->setPos({6 * Grid::TileSize, player->getPos().y});
         player->setPos(
             {player->getPos().x, (float) getSpawnPointYPos(spawnPointID)});
     }
@@ -4253,15 +4254,15 @@ void Map::clearPipeEvents()
 void Map::loadPipeEventsLVL_1_1()
 {
     pipe.add(new Pipe(
-        0, 57, 5, 58, 5, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 57, 5, 58, 5, 242 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       253,
                       3,
                       253,
                       2,
-                      163 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      163 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4274,15 +4275,15 @@ void Map::loadPipeEventsLVL_1_2()
 {
     auto& state = Game::getGameState();
     pipe.add(new Pipe(
-        0, 103, 4, 104, 4, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 103, 4, 104, 4, 242 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       253,
                       3,
                       253,
                       2,
-                      115 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      115 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       1,
                       true,
@@ -4295,8 +4296,8 @@ void Map::loadPipeEventsLVL_1_2()
                       6,
                       166,
                       5,
-                      284 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      284 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4318,15 +4319,15 @@ void Map::loadPipeEventsLVL_1_2()
 void Map::loadPipeEventsLVL_2_1()
 {
     pipe.add(new Pipe(
-        0, 103, 5, 104, 5, 232 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 103, 5, 104, 5, 232 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       243,
                       3,
                       243,
                       2,
-                      115 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      115 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4342,8 +4343,8 @@ void Map::loadPipeEventsLVL_2_2()
                       7,
                       189,
                       6,
-                      274 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      274 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4355,15 +4356,15 @@ void Map::loadPipeEventsLVL_2_2()
 void Map::loadPipeEventsLVL_3_1()
 {
     pipe.add(new Pipe(
-        0, 38, 5, 39, 5, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 38, 5, 39, 5, 242 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       253,
                       3,
                       253,
                       2,
-                      67 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      67 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       4,
                       true,
@@ -4375,15 +4376,15 @@ void Map::loadPipeEventsLVL_3_1()
 void Map::loadPipeEventsLVL_4_1()
 {
     pipe.add(new Pipe(
-        0, 132, 5, 133, 5, 252 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 132, 5, 133, 5, 252 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       263,
                       3,
                       263,
                       2,
-                      163 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      163 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4396,15 +4397,15 @@ void Map::loadPipeEventsLVL_4_2()
 {
     auto& state = Game::getGameState();
     pipe.add(new Pipe(
-        0, 84, 4, 85, 4, 272 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 84, 4, 85, 4, 272 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       283,
                       3,
                       283,
                       2,
-                      131 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      131 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       1,
                       true,
@@ -4417,8 +4418,8 @@ void Map::loadPipeEventsLVL_4_2()
                       6,
                       187,
                       5,
-                      394 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      394 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4443,15 +4444,15 @@ void Map::loadPipeEventsLVL_4_2()
 void Map::loadPipeEventsLVL_5_1()
 {
     pipe.add(new Pipe(
-        0, 156, 7, 157, 7, 230 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 156, 7, 157, 7, 230 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       241,
                       3,
                       241,
                       2,
-                      163 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      163 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4470,8 +4471,8 @@ void Map::loadPipeEventsLVL_5_2()
                       7,
                       62,
                       6,
-                      195 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      195 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4491,8 +4492,8 @@ void Map::loadPipeEventsLVL_6_2()
                       7,
                       62,
                       6,
-                      200 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      200 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       4,
                       true,
@@ -4501,15 +4502,15 @@ void Map::loadPipeEventsLVL_6_2()
                       false));
 
     pipe.add(new Pipe(
-        0, 104, 5, 105, 5, 332 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 104, 5, 105, 5, 332 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       343,
                       3,
                       343,
                       2,
-                      120 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      120 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       4,
                       true,
@@ -4518,15 +4519,15 @@ void Map::loadPipeEventsLVL_6_2()
                       false));
 
     pipe.add(new Pipe(
-        0, 238, 4, 239, 4, 362 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 238, 4, 239, 4, 362 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       373,
                       3,
                       373,
                       2,
-                      264 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      264 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       4,
                       true,
@@ -4538,15 +4539,15 @@ void Map::loadPipeEventsLVL_6_2()
 void Map::loadPipeEventsLVL_7_1()
 {
     pipe.add(new Pipe(
-        0, 93, 4, 94, 4, 212 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 93, 4, 94, 4, 212 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       223,
                       3,
                       223,
                       2,
-                      115 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      115 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4562,8 +4563,8 @@ void Map::loadPipeEventsLVL_7_2()
                       7,
                       189,
                       6,
-                      274 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      274 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4575,15 +4576,15 @@ void Map::loadPipeEventsLVL_7_2()
 void Map::loadPipeEventsLVL_8_1()
 {
     pipe.add(new Pipe(
-        0, 104, 5, 105, 5, 412 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 104, 5, 105, 5, 412 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       423,
                       3,
                       423,
                       2,
-                      115 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      115 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4595,15 +4596,15 @@ void Map::loadPipeEventsLVL_8_1()
 void Map::loadPipeEventsLVL_8_2()
 {
     pipe.add(new Pipe(
-        0, 156, 5, 157, 5, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
+        0, 156, 5, 157, 5, 242 * Grid::TileSize, 32, currentLevelID, 1, false, 350, 1, false));
 
     pipe.add(new Pipe(1,
                       253,
                       3,
                       253,
                       2,
-                      163 * 32,
-                      Game::getGameState().gameHeight - 16 - 3 * 32,
+                      163 * Grid::TileSize,
+                      Game::getGameState().gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       0,
                       true,
@@ -4620,8 +4621,8 @@ void Map::loadPipeEventsLVL_8_4()
                       6,
                       82,
                       6,
-                      126 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      126 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4634,8 +4635,8 @@ void Map::loadPipeEventsLVL_8_4()
                       8,
                       164,
                       8,
-                      215 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      215 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4648,8 +4649,8 @@ void Map::loadPipeEventsLVL_8_4()
                       6,
                       249,
                       6,
-                      393 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      393 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       2,
                       true,
@@ -4661,8 +4662,8 @@ void Map::loadPipeEventsLVL_8_4()
                       7,
                       458,
                       6,
-                      302 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      302 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4675,8 +4676,8 @@ void Map::loadPipeEventsLVL_8_4()
                       4,
                       52,
                       4,
-                      19 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      19 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4688,8 +4689,8 @@ void Map::loadPipeEventsLVL_8_4()
                       3,
                       144,
                       3,
-                      19 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      19 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4701,8 +4702,8 @@ void Map::loadPipeEventsLVL_8_4()
                       7,
                       232,
                       7,
-                      19 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      19 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4714,8 +4715,8 @@ void Map::loadPipeEventsLVL_8_4()
                       3,
                       310,
                       3,
-                      19 * 32,
-                      state.gameHeight - 16 - 3 * 32,
+                      19 * Grid::TileSize,
+                      state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                       currentLevelID,
                       3,
                       true,
@@ -4941,48 +4942,48 @@ void Map::loadLVL_1_2()
 
     platform.add(new Platform(6,
                               0,
-                              139 * 32 + 16,
-                              139 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              139 * 32 + 16,
-                              9 * 32 + 16,
+                              139 * Grid::TileSize + Grid::HalfTile,
+                              139 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              139 * Grid::TileSize + Grid::HalfTile,
+                              9 * Grid::TileSize + Grid::HalfTile,
                               true));
     platform.add(new Platform(6,
                               0,
-                              139 * 32 + 16,
-                              139 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              139 * 32 + 16,
-                              1 * 32 + 16,
+                              139 * Grid::TileSize + Grid::HalfTile,
+                              139 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              139 * Grid::TileSize + Grid::HalfTile,
+                              1 * Grid::TileSize + Grid::HalfTile,
                               true));
 
     platform.add(new Platform(6,
                               1,
-                              154 * 32 + 16,
-                              154 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              154 * 32 + 16,
-                              10 * 32,
+                              154 * Grid::TileSize + Grid::HalfTile,
+                              154 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              154 * Grid::TileSize + Grid::HalfTile,
+                              10 * Grid::TileSize,
                               true));
     platform.add(new Platform(6,
                               1,
-                              154 * 32 + 16,
-                              154 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              154 * 32 + 16,
-                              2 * 32,
+                              154 * Grid::TileSize + Grid::HalfTile,
+                              154 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              154 * Grid::TileSize + Grid::HalfTile,
+                              2 * Grid::TileSize,
                               true));
 
-    levelText.add(new LevelText({178 * 32, state.gameHeight - 16 - 8 * 32},
+    levelText.add(new LevelText({178 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize},
                                 "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText({178 * 32 + 16, state.gameHeight - 6 * 32}, "4"));
-    levelText.add(new LevelText({182 * 32 + 16, state.gameHeight - 6 * 32}, "3"));
-    levelText.add(new LevelText({186 * 32 + 16, state.gameHeight - 6 * 32}, "2"));
+    levelText.add(new LevelText({178 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "4"));
+    levelText.add(new LevelText({182 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "3"));
+    levelText.add(new LevelText({186 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "2"));
 
     // ----- GND -----
 
@@ -5192,42 +5193,42 @@ void Map::loadLVL_1_3()
 
     platform.add(new Platform(6,
                               2,
-                              55 * 32,
-                              55 * 32,
-                              state.gameHeight - 16 - 9 * 32,
-                              state.gameHeight - 32,
-                              55 * 32,
-                              (float) state.gameHeight - 32,
+                              55 * Grid::TileSize,
+                              55 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
+                              state.gameHeight - Grid::TileSize,
+                              55 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::TileSize,
                               true));
 
     platform.add(new Platform(6,
                               3,
-                              83 * 32 - 16,
-                              86 * 32 + 16,
-                              state.gameHeight - 16 - 6 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              83 * 32 - 16,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              83 * Grid::TileSize - Grid::HalfTile,
+                              86 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              83 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true));
 
     platform.add(new Platform(6,
                               3,
-                              91 * 32 - 16,
-                              93 * 32 + 16,
-                              state.gameHeight - 16 - 5 * 32,
-                              state.gameHeight - 16 - 5 * 32,
-                              93 * 32 + 16,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              91 * Grid::TileSize - Grid::HalfTile,
+                              93 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
+                              93 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               false));
 
     platform.add(new Platform(6,
                               3,
-                              127 * 32 - 16,
-                              131 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              127 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              127 * Grid::TileSize - Grid::HalfTile,
+                              131 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              127 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     // ----- CLOUDS
@@ -5333,12 +5334,12 @@ void Map::loadLVL_1_4()
 
     platform.add(new Platform(4,
                               3,
-                              136 * 32 - 16,
-                              138 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              136 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              138 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     structGND(0, 0, 3, 8);
@@ -5579,12 +5580,12 @@ void Map::loadLVL_2_1()
 
     platform.add(new Platform(6,
                               4,
-                              286 * 32 + 16,
-                              335 * 32 + 16,
-                              state.gameHeight - 16 - 4 * 32,
-                              state.gameHeight - 16 - 4 * 32,
-                              286 * 32.0f + 16,
-                              state.gameHeight - 16.0f - 4 * 32,
+                              286 * Grid::TileSize + Grid::HalfTile,
+                              335 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              286 * 32.0f + Grid::HalfTile,
+                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 
     // -- BONUS END
@@ -5877,50 +5878,50 @@ void Map::loadLVL_2_4()
 
     platform.add(new Platform(3,
                               1,
-                              85 * 32 + 24,
-                              85 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              85 * 32 + 24,
-                              9 * 32 + 16,
+                              85 * Grid::TileSize + 24,
+                              85 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              85 * Grid::TileSize + 24,
+                              9 * Grid::TileSize + Grid::HalfTile,
                               true));
     platform.add(new Platform(3,
                               1,
-                              85 * 32 + 24,
-                              85 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              85 * 32 + 24,
-                              1 * 32 + 16,
+                              85 * Grid::TileSize + 24,
+                              85 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              85 * Grid::TileSize + 24,
+                              1 * Grid::TileSize + Grid::HalfTile,
                               true));
 
     platform.add(new Platform(3,
                               0,
-                              88 * 32 + 24,
-                              88 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              88 * 32 + 24,
-                              10 * 32,
+                              88 * Grid::TileSize + 24,
+                              88 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              88 * Grid::TileSize + 24,
+                              10 * Grid::TileSize,
                               true));
     platform.add(new Platform(3,
                               0,
-                              88 * 32 + 24,
-                              88 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              88 * 32 + 24,
-                              2 * 32,
+                              88 * Grid::TileSize + 24,
+                              88 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              88 * Grid::TileSize + 24,
+                              2 * Grid::TileSize,
                               true));
 
     platform.add(new Platform(4,
                               3,
-                              136 * 32 - 16,
-                              138 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              136 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              138 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     structGND(32, 0, 52, 2);
@@ -6209,12 +6210,12 @@ void Map::loadLVL_3_1()
 
     platform.add(new Platform(6,
                               4,
-                              286 * 32 + 16,
-                              355 * 32 + 16,
-                              state.gameHeight - 16 - 4 * 32,
-                              state.gameHeight - 16 - 4 * 32,
-                              286 * 32.0f + 16,
-                              state.gameHeight - 16.0f - 4 * 32,
+                              286 * Grid::TileSize + Grid::HalfTile,
+                              355 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              286 * 32.0f + Grid::HalfTile,
+                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 
     // -- END
@@ -6433,111 +6434,111 @@ void Map::loadLVL_3_3()
 
     platform.add(new Platform(6,
                               6,
-                              81 * 32,
-                              81 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              81 * 32,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              81 * Grid::TileSize,
+                              81 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              81 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               true,
                               1));
     platform.add(new Platform(6,
                               6,
-                              88 * 32,
-                              88 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              88 * 32,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              88 * Grid::TileSize,
+                              88 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              88 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true,
                               0));
 
     structSeeSaw(137, 12, 5);
     platform.add(new Platform(6,
                               6,
-                              136 * 32,
-                              136 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              136 * 32,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              136 * Grid::TileSize,
+                              136 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              136 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               3));
     platform.add(new Platform(6,
                               6,
-                              140 * 32,
-                              140 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              140 * 32,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              140 * Grid::TileSize,
+                              140 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              140 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true,
                               2));
     // -- SEESAW
 
     platform.add(new Platform(6,
                               3,
-                              27 * 32 - 16,
-                              30 * 32 + 16,
-                              state.gameHeight - 16 - 10 * 32,
-                              state.gameHeight - 16 - 10 * 32,
-                              27 * 32 - 16,
-                              (float) state.gameHeight - 16 - 10 * 32,
+                              27 * Grid::TileSize - Grid::HalfTile,
+                              30 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize,
+                              27 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize,
                               false));
     platform.add(new Platform(6,
                               3,
-                              30 * 32 - 16,
-                              33 * 32 + 16,
-                              state.gameHeight - 16 - 6 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              33 * 32 + 16,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              30 * Grid::TileSize - Grid::HalfTile,
+                              33 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              33 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true));
     platform.add(new Platform(6,
                               3,
-                              91 * 32 - 32,
-                              94 * 32,
-                              state.gameHeight - 16 - 5 * 32,
-                              state.gameHeight - 16 - 5 * 32,
-                              94 * 32,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              91 * Grid::TileSize - Grid::TileSize,
+                              94 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
+                              94 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true));
     platform.add(new Platform(6,
                               3,
-                              92 * 32,
-                              96 * 32,
-                              state.gameHeight - 16 - 9 * 32,
-                              state.gameHeight - 16 - 9 * 32,
-                              92 * 32,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              92 * Grid::TileSize,
+                              96 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
+                              92 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               false));
     platform.add(new Platform(6,
                               3,
-                              100 * 32 - 16,
-                              103 * 32 + 16,
-                              state.gameHeight - 16 - 3 * 32,
-                              state.gameHeight - 16 - 3 * 32,
-                              103 * 32 + 16,
-                              (float) state.gameHeight - 16 - 3 * 32,
+                              100 * Grid::TileSize - Grid::HalfTile,
+                              103 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
+                              103 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
                               true));
     platform.add(new Platform(6,
                               3,
-                              129 * 32 - 16,
-                              132 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              132 * 32 + 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              129 * Grid::TileSize - Grid::HalfTile,
+                              132 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              132 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               true));
 
     platform.add(new Platform(6,
                               5,
-                              60 * 32,
-                              60 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              60 * 32,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              60 * Grid::TileSize,
+                              60 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              60 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               true));
 
     levelType = 4;
@@ -6560,12 +6561,12 @@ void Map::loadLVL_3_4()
 
     platform.add(new Platform(4,
                               3,
-                              136 * 32 - 16,
-                              138 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              136 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              138 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     structGND(0, 0, 16, 5);
@@ -6872,84 +6873,84 @@ void Map::loadLVL_4_2()
 
     platform.add(new Platform(6,
                               0,
-                              58 * 32 + 16,
-                              58 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              58 * 32 + 16,
-                              9 * 32 + 16,
+                              58 * Grid::TileSize + Grid::HalfTile,
+                              58 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              58 * Grid::TileSize + Grid::HalfTile,
+                              9 * Grid::TileSize + Grid::HalfTile,
                               true));
     platform.add(new Platform(6,
                               0,
-                              58 * 32 + 16,
-                              58 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              58 * 32 + 16,
-                              1 * 32 + 16,
+                              58 * Grid::TileSize + Grid::HalfTile,
+                              58 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              58 * Grid::TileSize + Grid::HalfTile,
+                              1 * Grid::TileSize + Grid::HalfTile,
                               true));
 
     platform.add(new Platform(6,
                               0,
-                              114 * 32 + 16,
-                              114 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              114 * 32 + 16,
-                              9 * 32 + 16,
+                              114 * Grid::TileSize + Grid::HalfTile,
+                              114 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              114 * Grid::TileSize + Grid::HalfTile,
+                              9 * Grid::TileSize + Grid::HalfTile,
                               true));
     platform.add(new Platform(6,
                               0,
-                              114 * 32 + 16,
-                              114 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              114 * 32 + 16,
-                              1 * 32 + 16,
+                              114 * Grid::TileSize + Grid::HalfTile,
+                              114 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              114 * Grid::TileSize + Grid::HalfTile,
+                              1 * Grid::TileSize + Grid::HalfTile,
                               true));
 
     platform.add(new Platform(6,
                               1,
-                              124 * 32,
-                              124 * 32,
-                              -32,
-                              state.gameHeight + 32,
-                              124 * 32,
-                              10 * 32,
+                              124 * Grid::TileSize,
+                              124 * Grid::TileSize,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              124 * Grid::TileSize,
+                              10 * Grid::TileSize,
                               true));
     platform.add(new Platform(6,
                               1,
-                              124 * 32,
-                              124 * 32,
-                              -32,
-                              state.gameHeight + 32,
-                              124 * 32,
-                              2 * 32,
+                              124 * Grid::TileSize,
+                              124 * Grid::TileSize,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              124 * Grid::TileSize,
+                              2 * Grid::TileSize,
                               true));
 
     platform.add(new Platform(6,
                               0,
-                              156 * 32,
-                              156 * 32,
-                              -32,
-                              state.gameHeight + 32,
-                              156 * 32,
-                              9 * 32 + 16,
+                              156 * Grid::TileSize,
+                              156 * Grid::TileSize,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              156 * Grid::TileSize,
+                              9 * Grid::TileSize + Grid::HalfTile,
                               true));
     platform.add(new Platform(6,
                               0,
-                              156 * 32,
-                              156 * 32,
-                              -32,
-                              state.gameHeight + 32,
-                              156 * 32,
-                              1 * 32 + 16,
+                              156 * Grid::TileSize,
+                              156 * Grid::TileSize,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              156 * Grid::TileSize,
+                              1 * Grid::TileSize + Grid::HalfTile,
                               true));
 
-    levelText.add(new LevelText({210 * 32, state.gameHeight - 16 - 8 * 32},
+    levelText.add(new LevelText({210 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize},
                                 "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText({214 * 32 + 16, state.gameHeight - 6 * 32}, "5"));
+    levelText.add(new LevelText({214 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "5"));
 
     // -- MAP 4-2-2
 
@@ -7030,12 +7031,12 @@ void Map::loadLVL_4_2()
     structCoins(340, 11, 5, 1);
     structCoins(345, 5, 2, 1);
 
-    levelText.add(new LevelText({360 * 32, state.gameHeight - 16 - 8 * 32},
+    levelText.add(new LevelText({360 * Grid::TileSize, state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize},
                                 "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText({360 * 32 + 16, state.gameHeight - 6 * 32}, "8"));
-    levelText.add(new LevelText({364 * 32 + 16, state.gameHeight - 6 * 32}, "7"));
-    levelText.add(new LevelText({368 * 32 + 16, state.gameHeight - 6 * 32}, "6"));
+    levelText.add(new LevelText({360 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "8"));
+    levelText.add(new LevelText({364 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "7"));
+    levelText.add(new LevelText({368 * Grid::TileSize + Grid::HalfTile, state.gameHeight - 6 * Grid::TileSize}, "6"));
 
     for (int i = 0; i < 19; i++)
     {
@@ -7168,118 +7169,118 @@ void Map::loadLVL_4_3()
     structSeeSaw(49, 12, 8);
     platform.add(new Platform(6,
                               6,
-                              48 * 32,
-                              48 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              48 * 32,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              48 * Grid::TileSize,
+                              48 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              48 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               1));
     platform.add(new Platform(6,
                               6,
-                              55 * 32,
-                              55 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              55 * 32,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              55 * Grid::TileSize,
+                              55 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              55 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true,
                               0));
 
     structSeeSaw(81, 12, 9);
     platform.add(new Platform(6,
                               6,
-                              80 * 32,
-                              80 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              80 * 32,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              80 * Grid::TileSize,
+                              80 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              80 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               3));
     platform.add(new Platform(6,
                               6,
-                              88 * 32,
-                              88 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              88 * 32,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              88 * Grid::TileSize,
+                              88 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              88 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true,
                               2));
 
     structSeeSaw(92, 12, 6);
     platform.add(new Platform(6,
                               6,
-                              91 * 32,
-                              91 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              91 * 32,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              91 * Grid::TileSize,
+                              91 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              91 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               5));
     platform.add(new Platform(6,
                               6,
-                              96 * 32,
-                              96 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              96 * 32,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              96 * Grid::TileSize,
+                              96 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              96 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true,
                               4));
 
     structSeeSaw(103, 12, 7);
     platform.add(new Platform(6,
                               6,
-                              102 * 32,
-                              102 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              102 * 32,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              102 * Grid::TileSize,
+                              102 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              102 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               7));
     platform.add(new Platform(6,
                               6,
-                              108 * 32,
-                              108 * 32,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              108 * 32,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              108 * Grid::TileSize,
+                              108 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              108 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true,
                               6));
     // -- SEESAW
 
     platform.add(new Platform(6,
                               2,
-                              58 * 32,
-                              58 * 32,
-                              state.gameHeight - 16 - 10 * 32,
+                              58 * Grid::TileSize,
+                              58 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize,
                               state.gameHeight - 64,
-                              58 * 32,
+                              58 * Grid::TileSize,
                               (float) state.gameHeight - 64,
                               true));
     platform.add(new Platform(6,
                               2,
-                              62 * 32,
-                              62 * 32,
-                              state.gameHeight - 12 * 32,
+                              62 * Grid::TileSize,
+                              62 * Grid::TileSize,
+                              state.gameHeight - 12 * Grid::TileSize,
                               state.gameHeight - 128,
-                              62 * 32,
-                              (float) state.gameHeight - 12 * 32,
+                              62 * Grid::TileSize,
+                              (float) state.gameHeight - 12 * Grid::TileSize,
                               false));
     platform.add(new Platform(6,
                               2,
-                              136 * 32,
-                              136 * 32,
-                              state.gameHeight - 16 - 9 * 32,
+                              136 * Grid::TileSize,
+                              136 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               state.gameHeight - 48,
-                              136 * 32,
-                              (float) state.gameHeight - 6 * 32,
+                              136 * Grid::TileSize,
+                              (float) state.gameHeight - 6 * Grid::TileSize,
                               false));
 
     structCastleSmall(0, 2);
@@ -7596,7 +7597,7 @@ void Map::loadLVL_5_2()
     structCloud(290, 10, 1);
     structCloud(299, 11, 1);
 
-    addSpring({106 * 32, 336});
+    addSpring({106 * Grid::TileSize, 336});
 
     structCoins(101, 10, 3, 1);
     structCoins(109, 6, 3, 1);
@@ -7739,21 +7740,21 @@ void Map::loadLVL_5_2()
 
     platform.add(new Platform(6,
                               2,
-                              22 * 32,
-                              22 * 32,
-                              state.gameHeight - 12 * 32,
-                              state.gameHeight - 16 - 3 * 32,
-                              22 * 32 + 16,
-                              (float) state.gameHeight - 16 - 4 * 32,
+                              22 * Grid::TileSize,
+                              22 * Grid::TileSize,
+                              state.gameHeight - 12 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
+                              22 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               true));
     platform.add(new Platform(6,
                               2,
-                              28 * 32,
-                              28 * 32,
-                              state.gameHeight - 12 * 32,
-                              state.gameHeight - 16 - 3 * 32,
-                              28 * 32 + 16,
-                              (float) state.gameHeight - 12 * 32,
+                              28 * Grid::TileSize,
+                              28 * Grid::TileSize,
+                              state.gameHeight - 12 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
+                              28 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - 12 * Grid::TileSize,
                               false));
 
     levelType = 0;
@@ -7780,12 +7781,12 @@ void Map::loadLVL_5_2()
 
     platform.add(new Platform(6,
                               4,
-                              341 * 32 + 16,
-                              390 * 32 + 16,
-                              state.gameHeight - 16 - 4 * 32,
-                              state.gameHeight - 16 - 4 * 32,
-                              341 * 32.0f + 16,
-                              state.gameHeight - 16.0f - 4 * 32,
+                              341 * Grid::TileSize + Grid::HalfTile,
+                              390 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              341 * 32.0f + Grid::HalfTile,
+                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 }
 
@@ -7809,42 +7810,42 @@ void Map::loadLVL_5_3()
 
     platform.add(new Platform(4,
                               2,
-                              55 * 32,
-                              55 * 32,
-                              state.gameHeight - 16 - 9 * 32,
-                              state.gameHeight - 32,
-                              55 * 32,
-                              (float) state.gameHeight - 32,
+                              55 * Grid::TileSize,
+                              55 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
+                              state.gameHeight - Grid::TileSize,
+                              55 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::TileSize,
                               true));
 
     platform.add(new Platform(4,
                               3,
-                              83 * 32 - 16,
-                              86 * 32 + 16,
-                              state.gameHeight - 16 - 6 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              83 * 32 - 16,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              83 * Grid::TileSize - Grid::HalfTile,
+                              86 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              83 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true));
 
     platform.add(new Platform(4,
                               3,
-                              91 * 32 - 16,
-                              93 * 32 + 16,
-                              state.gameHeight - 16 - 5 * 32,
-                              state.gameHeight - 16 - 5 * 32,
-                              93 * 32 + 16,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              91 * Grid::TileSize - Grid::HalfTile,
+                              93 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
+                              93 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               false));
 
     platform.add(new Platform(4,
                               3,
-                              127 * 32 - 16,
-                              131 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              127 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              127 * Grid::TileSize - Grid::HalfTile,
+                              131 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              127 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     // ----- CLOUDS
@@ -7950,50 +7951,50 @@ void Map::loadLVL_5_4()
 
     platform.add(new Platform(3,
                               1,
-                              85 * 32 + 24,
-                              85 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              85 * 32 + 24,
-                              9 * 32 + 16,
+                              85 * Grid::TileSize + 24,
+                              85 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              85 * Grid::TileSize + 24,
+                              9 * Grid::TileSize + Grid::HalfTile,
                               true));
     platform.add(new Platform(3,
                               1,
-                              85 * 32 + 24,
-                              85 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              85 * 32 + 24,
-                              1 * 32 + 16,
+                              85 * Grid::TileSize + 24,
+                              85 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              85 * Grid::TileSize + 24,
+                              1 * Grid::TileSize + Grid::HalfTile,
                               true));
 
     platform.add(new Platform(3,
                               0,
-                              88 * 32 + 24,
-                              88 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              88 * 32 + 24,
-                              10 * 32,
+                              88 * Grid::TileSize + 24,
+                              88 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              88 * Grid::TileSize + 24,
+                              10 * Grid::TileSize,
                               true));
     platform.add(new Platform(3,
                               0,
-                              88 * 32 + 24,
-                              88 * 32 + 16,
-                              -32,
-                              state.gameHeight + 32,
-                              88 * 32 + 24,
-                              2 * 32,
+                              88 * Grid::TileSize + 24,
+                              88 * Grid::TileSize + Grid::HalfTile,
+                              -Grid::TileSize,
+                              state.gameHeight + Grid::TileSize,
+                              88 * Grid::TileSize + 24,
+                              2 * Grid::TileSize,
                               true));
 
     platform.add(new Platform(4,
                               3,
-                              136 * 32 - 16,
-                              138 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              136 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              138 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     structGND(32, 0, 52, 2);
@@ -8370,21 +8371,21 @@ void Map::loadLVL_6_2()
 
     platform.add(new Platform(4,
                               2,
-                              22 * 32,
-                              22 * 32,
-                              state.gameHeight - 12 * 32,
-                              state.gameHeight - 16 - 3 * 32,
-                              22 * 32 + 16,
-                              (float) state.gameHeight - 16 - 4 * 32,
+                              22 * Grid::TileSize,
+                              22 * Grid::TileSize,
+                              state.gameHeight - 12 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
+                              22 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
                               true));
     platform.add(new Platform(4,
                               2,
-                              28 * 32,
-                              28 * 32,
-                              state.gameHeight - 12 * 32,
-                              state.gameHeight - 16 - 3 * 32,
-                              28 * 32 + 16,
-                              (float) state.gameHeight - 12 * 32,
+                              28 * Grid::TileSize,
+                              28 * Grid::TileSize,
+                              state.gameHeight - 12 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 3 * Grid::TileSize,
+                              28 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - 12 * Grid::TileSize,
                               false));
 
     // -- MAP 6-2-3
@@ -8468,12 +8469,12 @@ void Map::loadLVL_6_2()
 
     platform.add(new Platform(6,
                               4,
-                              406 * 32 + 16,
-                              475 * 32 + 16,
-                              state.gameHeight - 16 - 4 * 32,
-                              state.gameHeight - 16 - 4 * 32,
-                              406 * 32.0f + 16,
-                              state.gameHeight - 16.0f - 4 * 32,
+                              406 * Grid::TileSize + Grid::HalfTile,
+                              475 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize,
+                              406 * 32.0f + Grid::HalfTile,
+                              state.gameHeight - 16.0f - 4 * Grid::TileSize,
                               true));
 
     // -- END
@@ -8558,22 +8559,22 @@ void Map::loadLVL_6_3()
 
     platform.add(new Platform(4,
                               6,
-                              70 * 32 + 16,
-                              70 * 32 + 16,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              70 * 32 + 16,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              70 * Grid::TileSize + Grid::HalfTile,
+                              70 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              70 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               1));
     platform.add(new Platform(4,
                               6,
-                              74 * 32 + 16,
-                              74 * 32 + 16,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              74 * 32 + 16,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              74 * Grid::TileSize + Grid::HalfTile,
+                              74 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              74 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true,
                               0));
 
@@ -8581,22 +8582,22 @@ void Map::loadLVL_6_3()
 
     platform.add(new Platform(4,
                               6,
-                              78 * 32 + 16,
-                              78 * 32 + 16,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              78 * 32 + 16,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              78 * Grid::TileSize + Grid::HalfTile,
+                              78 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              78 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               3));
     platform.add(new Platform(4,
                               6,
-                              81 * 32 + 16,
-                              81 * 32 + 16,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              81 * 32 + 16,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              81 * Grid::TileSize + Grid::HalfTile,
+                              81 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              81 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true,
                               2));
 
@@ -8604,22 +8605,22 @@ void Map::loadLVL_6_3()
 
     platform.add(new Platform(4,
                               6,
-                              126 * 32 + 16,
-                              126 * 32 + 16,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              126 * 32 + 16,
-                              (float) state.gameHeight - 16 - 9 * 32,
+                              126 * Grid::TileSize + Grid::HalfTile,
+                              126 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              126 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
                               true,
                               5));
     platform.add(new Platform(4,
                               6,
-                              129 * 32 + 16,
-                              129 * 32 + 16,
-                              state.gameHeight - 16,
-                              state.gameHeight - 16 - 11 * 32,
-                              129 * 32 + 16,
-                              (float) state.gameHeight - 16 - 5 * 32,
+                              129 * Grid::TileSize + Grid::HalfTile,
+                              129 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 11 * Grid::TileSize,
+                              129 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize,
                               true,
                               4));
 
@@ -8627,100 +8628,100 @@ void Map::loadLVL_6_3()
 
     platform.add(new Platform(4,
                               2,
-                              28 * 32,
-                              28 * 32,
-                              state.gameHeight - 11 * 32,
-                              state.gameHeight - 16 - 2 * 32,
-                              28 * 32,
-                              (float) state.gameHeight - 12 * 32,
+                              28 * Grid::TileSize,
+                              28 * Grid::TileSize,
+                              state.gameHeight - 11 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize,
+                              28 * Grid::TileSize,
+                              (float) state.gameHeight - 12 * Grid::TileSize,
                               false));
 
     platform.add(new Platform(4,
                               3,
-                              39 * 32 + 16,
-                              45 * 32 + 16,
-                              state.gameHeight - 9 * 32,
-                              state.gameHeight - 16 - 9 * 32,
-                              39 * 32 + 16,
-                              (float) state.gameHeight - 9 * 32,
+                              39 * Grid::TileSize + Grid::HalfTile,
+                              45 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - 9 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 9 * Grid::TileSize,
+                              39 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - 9 * Grid::TileSize,
                               false));
     platform.add(new Platform(4,
                               3,
-                              45 * 32 + 16,
-                              49 * 32 + 16,
-                              state.gameHeight - 7 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              45 * 32 + 16,
-                              (float) state.gameHeight - 7 * 32,
+                              45 * Grid::TileSize + Grid::HalfTile,
+                              49 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - 7 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              45 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - 7 * Grid::TileSize,
                               true));
     platform.add(new Platform(4,
                               3,
-                              51 * 32,
-                              56 * 32,
-                              state.gameHeight - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              51 * 32 + 16,
-                              (float) state.gameHeight - 8 * 32,
+                              51 * Grid::TileSize,
+                              56 * Grid::TileSize,
+                              state.gameHeight - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              51 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - 8 * Grid::TileSize,
                               false));
 
     platform.add(new Platform(4,
                               2,
-                              60 * 32,
-                              60 * 32,
-                              state.gameHeight - 11 * 32,
-                              state.gameHeight - 16 - 2 * 32,
-                              60 * 32,
-                              (float) state.gameHeight - 12 * 32,
+                              60 * Grid::TileSize,
+                              60 * Grid::TileSize,
+                              state.gameHeight - 11 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize,
+                              60 * Grid::TileSize,
+                              (float) state.gameHeight - 12 * Grid::TileSize,
                               false));
     platform.add(new Platform(4,
                               2,
-                              121 * 32 + 16,
-                              121 * 32 + 16,
-                              state.gameHeight - 11 * 32,
-                              state.gameHeight - 16 - 2 * 32,
-                              121 * 32 + 16,
-                              (float) state.gameHeight - 12 * 32,
+                              121 * Grid::TileSize + Grid::HalfTile,
+                              121 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - 11 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 2 * Grid::TileSize,
+                              121 * Grid::TileSize + Grid::HalfTile,
+                              (float) state.gameHeight - 12 * Grid::TileSize,
                               false));
 
     platform.add(new Platform(4,
                               5,
-                              141 * 32,
-                              141 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              141 * 32,
-                              (float) state.gameHeight - 16 - 7 * 32,
+                              141 * Grid::TileSize,
+                              141 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              141 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
                               true));
     platform.add(new Platform(4,
                               5,
-                              145 * 32,
-                              145 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              145 * 32,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              145 * Grid::TileSize,
+                              145 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              145 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               true));
     platform.add(new Platform(4,
                               5,
-                              149 * 32,
-                              149 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              149 * 32,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              149 * Grid::TileSize,
+                              149 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              149 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true));
     platform.add(new Platform(4,
                               5,
-                              153 * 32,
-                              153 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              153 * 32,
-                              (float) state.gameHeight - 16 - 7 * 32,
+                              153 * Grid::TileSize,
+                              153 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              153 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
                               true));
 
-    addSpring({38 * 32, 336});
-    addSpring({116 * 32, 336});
+    addSpring({38 * Grid::TileSize, 336});
+    addSpring({116 * Grid::TileSize, 336});
 
     structGND2(167, 2, 1, 1);
 
@@ -8763,12 +8764,12 @@ void Map::loadLVL_6_4()
 
     platform.add(new Platform(4,
                               3,
-                              136 * 32 - 16,
-                              138 * 32 + 16,
-                              state.gameHeight - 16 - 8 * 32,
-                              state.gameHeight - 16 - 8 * 32,
-                              136 * 32 - 16,
-                              (float) state.gameHeight - 16 - 8 * 32,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              138 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
+                              136 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize,
                               false));
 
     structGND(0, 0, 3, 8);
@@ -8961,7 +8962,7 @@ void Map::loadLVL_7_1()
     structGND2(162, 2, 8, true);
     structGND2(170, 2, 1, 8);
 
-    addSpring({151 * 32, 336});
+    addSpring({151 * Grid::TileSize, 336});
 
     structCastleSmall(183, 2);
 
@@ -9323,21 +9324,21 @@ void Map::loadLVL_7_4()
 
     platform.add(new Platform(4,
                               5,
-                              18 * 32,
-                              18 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              state.gameHeight - 16 - 7 * 32,
-                              18 * 32,
-                              (float) state.gameHeight - 16 - 7 * 32,
+                              18 * Grid::TileSize,
+                              18 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
+                              18 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 7 * Grid::TileSize,
                               true));
     platform.add(new Platform(4,
                               5,
-                              22 * 32,
-                              22 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              state.gameHeight - 16 - 6 * 32,
-                              22 * 32,
-                              (float) state.gameHeight - 16 - 6 * 32,
+                              22 * Grid::TileSize,
+                              22 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
+                              22 * Grid::TileSize,
+                              (float) state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize,
                               true));
 
     map[167][7]->setBlockID(56);
@@ -9794,7 +9795,7 @@ void Map::loadLVL_8_2()
     map[44][9]->setSpawnMushroom(true);
     map[44][9]->setPowerUP(false);
 
-    addSpring({44 * 32, 336});
+    addSpring({44 * Grid::TileSize, 336});
 
     struckBlockQ(29, 5, 4);
 
@@ -10002,12 +10003,12 @@ void Map::loadLVL_8_4()
 
     platform.add(new Platform(4,
                               3,
-                              68 * 32 - 16,
-                              71 * 32 + 16,
-                              state.gameHeight - 16 - 32,
-                              state.gameHeight - 16 - 32,
-                              68 * 32 - 16,
-                              (float) state.gameHeight - 16 - 30,
+                              68 * Grid::TileSize - Grid::HalfTile,
+                              71 * Grid::TileSize + Grid::HalfTile,
+                              state.gameHeight - Grid::HalfTile - Grid::TileSize,
+                              state.gameHeight - Grid::HalfTile - Grid::TileSize,
+                              68 * Grid::TileSize - Grid::HalfTile,
+                              (float) state.gameHeight - Grid::HalfTile - 30,
                               true));
 
     for (int i = 0; i < 10; i++)
@@ -10085,14 +10086,14 @@ void Map::spawnPowerUp(int nX, int nY)
     auto& music = Game::getMusic();
     if (map[nX][nY]->getPowerUP() && player->getPowerLVL() != 0)
     {
-        addMinion(32 * nX,
-                  new Flower(32 * nX, state.gameHeight - 16 - 32 * nY, nX, nY));
+        addMinion(Grid::TileSize * nX,
+                  new Flower(Grid::TileSize * nX, state.gameHeight - Grid::HalfTile - Grid::TileSize * nY, nX, nY));
     }
     else
     {
-        addMinion(32 * nX,
-                  new Mushroom(32 * nX,
-                               state.gameHeight - 16 - 32 * nY,
+        addMinion(Grid::TileSize * nX,
+                  new Mushroom(Grid::TileSize * nX,
+                               state.gameHeight - Grid::HalfTile - Grid::TileSize * nY,
                                map[nX][nY]->getPowerUP(),
                                nX,
                                nY));
@@ -10105,7 +10106,7 @@ void Map::spawnBlockCoin(int nX, int nY)
 {
     auto& music = Game::getMusic();
     coin.add(
-        new Coin({nX * 32 + 7, Game::getGameState().gameHeight - nY * 32 - 48}));
+        new Coin({nX * Grid::TileSize + 7, Game::getGameState().gameHeight - nY * Grid::TileSize - 48}));
     player->setScore(player->getScore() + 200);
     player->setCoins(player->getCoins() + 1);
     music.playChunk(Music::eChunk::cCOIN);
@@ -10149,9 +10150,9 @@ bool Map::blockUse(int nX, int nY, int blockID, BlockHitSide POS)
                 {
                     map[nX][nY]->setBlockID(getThemedBlockID(9, 56, 80));
                     addMinion(
-                        32 * nX,
-                        new Star(32 * nX,
-                                 Game::getGameState().gameHeight - 16 - 32 * nY,
+                        Grid::TileSize * nX,
+                        new Star(Grid::TileSize * nX,
+                                 Game::getGameState().gameHeight - Grid::HalfTile - Grid::TileSize * nY,
                                  nX,
                                  nY));
                     map[nX][nY]->startBlockAnimation();
@@ -10181,8 +10182,8 @@ bool Map::blockUse(int nX, int nY, int blockID, BlockHitSide POS)
                     {
                         map[nX][nY]->setBlockID(0);
                         blockDebris.add(new BlockDebris(
-                            nX * 32,
-                            Game::getGameState().gameHeight - 48 - nY * 32));
+                            nX * Grid::TileSize,
+                            Game::getGameState().gameHeight - 48 - nY * Grid::TileSize));
                         music.playChunk(Music::eChunk::cBLOCKBREAK);
                     }
                     else
@@ -10312,19 +10313,19 @@ void Map::endUse()
 
     event->eventTypeID = Event::eventType::eEnd;
 
-    if (player->getPos().y < state.gameHeight - 16 - 10 * 32)
+    if (player->getPos().y < state.gameHeight - Grid::HalfTile - 10 * Grid::TileSize)
     {
         flag->points = 5000;
     }
-    else if (player->getPos().y < state.gameHeight - 16 - 8 * 32)
+    else if (player->getPos().y < state.gameHeight - Grid::HalfTile - 8 * Grid::TileSize)
     {
         flag->points = 2000;
     }
-    else if (player->getPos().y < state.gameHeight - 16 - 6 * 32)
+    else if (player->getPos().y < state.gameHeight - Grid::HalfTile - 6 * Grid::TileSize)
     {
         flag->points = 500;
     }
-    else if (player->getPos().y < state.gameHeight - 16 - 4 * 32)
+    else if (player->getPos().y < state.gameHeight - Grid::HalfTile - 4 * Grid::TileSize)
     {
         flag->points = 200;
     }
@@ -10337,11 +10338,11 @@ void Map::endUse()
     event->oldLength.add(player->getHitBoxX());
 
     event->oldDir.add(Event::animationType::eENDBOT1);
-    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getPos().y
+    event->oldLength.add((state.gameHeight - Grid::HalfTile - Grid::TileSize * 2) - player->getPos().y
                          - player->getHitBoxY() - 2);
 
     event->oldDir.add(Event::animationType::eENDBOT2);
-    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getPos().y
+    event->oldLength.add((state.gameHeight - Grid::HalfTile - Grid::TileSize * 2) - player->getPos().y
                          - player->getHitBoxY() - 2);
 
     event->oldDir.add(Event::animationType::eRIGHTEND);
@@ -10365,7 +10366,7 @@ void Map::endUse()
             event->newCurrentLevel = 1;
             event->inEvent = true;
 
-            event->newMapXPos = -210 * 32;
+            event->newMapXPos = -210 * Grid::TileSize;
             event->newPlayerXPos = 64;
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
@@ -10425,7 +10426,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             event->reDrawX.add(159);
             event->reDrawY.add(2);
@@ -10445,7 +10446,7 @@ void Map::endUse()
             event->newCurrentLevel = 5;
             event->inEvent = true;
 
-            event->newMapXPos = -220 * 32;
+            event->newMapXPos = -220 * Grid::TileSize;
             event->newPlayerXPos = 64;
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
@@ -10480,7 +10481,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             event->reDrawX.add(299);
             event->reDrawY.add(2);
@@ -10509,7 +10510,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             event->reDrawX.add(232);
             event->reDrawY.add(2);
@@ -10581,7 +10582,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             player->setMoveDirection(true);
 
@@ -10602,7 +10603,7 @@ void Map::endUse()
             event->newCurrentLevel = currentLevelID + 1;
             event->inEvent = true;
 
-            event->newMapXPos = -240 * 32;
+            event->newMapXPos = -240 * Grid::TileSize;
             event->newPlayerXPos = 64;
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
@@ -10656,7 +10657,7 @@ void Map::endUse()
                 event->oldDir.add(Event::animationType::eRIGHT);
                 event->oldLength.add(32);
 
-                flag->castleFlagExtraXPos = 32;
+                flag->castleFlagExtraXPos = Grid::TileSize;
 
                 player->setMoveDirection(true);
 
@@ -10678,7 +10679,7 @@ void Map::endUse()
             event->newCurrentLevel = currentLevelID + 1;
             event->inEvent = false;
 
-            event->newMapXPos = -80 * 32;
+            event->newMapXPos = -80 * Grid::TileSize;
             event->newPlayerXPos = 84;
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
@@ -10736,7 +10737,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             player->setMoveDirection(true);
 
@@ -10758,7 +10759,7 @@ void Map::endUse()
             event->newCurrentLevel = currentLevelID + 1;
             event->inEvent = false;
 
-            event->newMapXPos = -85 * 32;
+            event->newMapXPos = -85 * Grid::TileSize;
             event->newPlayerXPos = 84;
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
@@ -10796,7 +10797,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             player->setMoveDirection(true);
 
@@ -10826,7 +10827,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             player->setMoveDirection(true);
 
@@ -10848,7 +10849,7 @@ void Map::endUse()
             event->newCurrentLevel = currentLevelID + 1;
             event->inEvent = true;
 
-            event->newMapXPos = -220 * 32;
+            event->newMapXPos = -220 * Grid::TileSize;
             event->newPlayerXPos = 64;
             event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
@@ -10883,7 +10884,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             event->reDrawX.add(299);
             event->reDrawY.add(2);
@@ -10912,7 +10913,7 @@ void Map::endUse()
             event->oldDir.add(Event::animationType::eRIGHT);
             event->oldLength.add(32);
 
-            flag->castleFlagExtraXPos = 32;
+            flag->castleFlagExtraXPos = Grid::TileSize;
 
             event->reDrawX.add(232);
             event->reDrawY.add(2);
@@ -11065,17 +11066,17 @@ void Map::endBoss()
     if (map[getBlockIDX((int) getPlayerCenterX())][6]->getBlockID() == 82)
     {
         event->oldDir.add(Event::animationType::eBOT);
-        event->oldLength.add(state.gameHeight - 16 - 5 * 32
+        event->oldLength.add(state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize
                              - (player->getPos().y + player->getHitBoxY()));
     }
     else
     {
         event->oldDir.add(Event::animationType::eBOTRIGHTEND);
-        event->oldLength.add(state.gameHeight - 16 - 5 * 32
+        event->oldLength.add(state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize
                              - (player->getPos().y + player->getHitBoxY()));
 
         event->oldDir.add(Event::animationType::eRIGHT);
-        event->oldLength.add(32 - state.gameHeight - 16 - 5 * 32
+        event->oldLength.add(Grid::TileSize - state.gameHeight - Grid::HalfTile - 5 * Grid::TileSize
                              - (player->getPos().y + player->getHitBoxY()));
         addOne = true;
     }
@@ -11119,24 +11120,24 @@ void Map::endBoss()
     }
 
     event->oldDir.add(Event::animationType::eBOTRIGHTBOSS);
-    event->oldLength.add(8 * 32);
+    event->oldLength.add(8 * Grid::TileSize);
 
     switch (currentLevelID)
     {
         case 31:
             event->oldDir.add(Event::animationType::eENDGAMEBOSSTEXT1);
-            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 7 * 32
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * Grid::TileSize + 7 * Grid::TileSize
                                  + (addOne ? 32 : 0));
             break;
         default:
             event->oldDir.add(Event::animationType::eBOSSTEXT1);
-            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 7 * 32
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * Grid::TileSize + 7 * Grid::TileSize
                                  + (addOne ? 32 : 0));
             break;
     }
 
     event->oldDir.add(Event::animationType::eRIGHT);
-    event->oldLength.add(2 * 32 + 16);
+    event->oldLength.add(2 * Grid::TileSize + Grid::HalfTile);
 
     event->oldDir.add(Event::animationType::eMARIOSPRITE1);
     event->oldLength.add(1);
@@ -11148,12 +11149,12 @@ void Map::endBoss()
     {
         case 31:
             event->oldDir.add(Event::animationType::eENDGAMEBOSSTEXT2);
-            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 5 * 32
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * Grid::TileSize + 5 * Grid::TileSize
                                  + (addOne ? 32 : 0) + 28);
             break;
         default:
             event->oldDir.add(Event::animationType::eBOSSTEXT2);
-            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * 32 + 5 * 32
+            event->oldLength.add(getBlockIDX((int) getPlayerCenterX()) * Grid::TileSize + 5 * Grid::TileSize
                                  + (addOne ? 32 : 0));
             break;
     }
@@ -11194,7 +11195,7 @@ void Map::endBonus()
     {
         case 4:
         {
-            event->newMapXPos = -158 * 32 + 16;
+            event->newMapXPos = -158 * Grid::TileSize + Grid::HalfTile;
             event->newPlayerXPos = 128;
             event->newPlayerYPos = -player->getHitBoxY();
 
@@ -11202,21 +11203,21 @@ void Map::endBonus()
         }
         case 8:
         {
-            event->newMapXPos = -158 * 32 + 16;
+            event->newMapXPos = -158 * Grid::TileSize + Grid::HalfTile;
             event->newPlayerXPos = 128;
             event->newPlayerYPos = -player->getHitBoxY();
             break;
         }
         case 17:
         {
-            event->newMapXPos = -207 * 32 + 16;
+            event->newMapXPos = -207 * Grid::TileSize + Grid::HalfTile;
             event->newPlayerXPos = 128;
             event->newPlayerYPos = -player->getHitBoxY();
             break;
         }
         case 21:
         {
-            event->newMapXPos = -243 * 32 + 16;
+            event->newMapXPos = -243 * Grid::TileSize + Grid::HalfTile;
             event->newPlayerXPos = 128;
             event->newPlayerYPos = -player->getHitBoxY();
             break;
@@ -11329,13 +11330,13 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(7 * 32 + 4);
+            event->oldLength.add(7 * Grid::TileSize + 4);
 
             event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(1 * 32 - 2);
+            event->oldLength.add(1 * Grid::TileSize - 2);
 
             event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
@@ -11363,13 +11364,13 @@ void Map::startLevelAnimation()
             event->newUnderWater = true;
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(7 * 32 + 4);
+            event->oldLength.add(7 * Grid::TileSize + 4);
 
             event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(1 * 32 - 2);
+            event->oldLength.add(1 * Grid::TileSize - 2);
 
             event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
@@ -11396,13 +11397,13 @@ void Map::startLevelAnimation()
             event->newMoveMap = true;
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(7 * 32 + 4);
+            event->oldLength.add(7 * Grid::TileSize + 4);
 
             event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(1 * 32 - 2);
+            event->oldLength.add(1 * Grid::TileSize - 2);
 
             event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
@@ -11430,13 +11431,13 @@ void Map::startLevelAnimation()
             event->newUnderWater = true;
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(7 * 32 + 4);
+            event->oldLength.add(7 * Grid::TileSize + 4);
 
             event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(1 * 32 - 2);
+            event->oldLength.add(1 * Grid::TileSize - 2);
 
             event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
@@ -11464,13 +11465,13 @@ void Map::startLevelAnimation()
             event->newUnderWater = true;
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(7 * 32 + 4);
+            event->oldLength.add(7 * Grid::TileSize + 4);
 
             event->oldDir.add(Event::animationType::ePLAYPIPERIGHT);
             event->oldLength.add(1);
 
             event->oldDir.add(Event::animationType::eRIGHT);
-            event->oldLength.add(1 * 32 - 2);
+            event->oldLength.add(1 * Grid::TileSize - 2);
 
             event->oldDir.add(Event::animationType::eNOTHING);
             event->oldLength.add(75);
@@ -11504,22 +11505,22 @@ void Map::tpUse(int tpID)
             case 0:
                 if (tp)
                 {
-                    if (!(-pos.x > 90 * 32))
+                    if (!(-pos.x > 90 * Grid::TileSize))
                     {
-                        pos.x -= 64 * 32;
+                        pos.x -= 64 * Grid::TileSize;
                         tp = false;
                     }
                 }
                 else
                 {
-                    if (!(-pos.x < 90 * 32))
+                    if (!(-pos.x < 90 * Grid::TileSize))
                     {
-                        pos.x += 64 * 32;
+                        pos.x += 64 * Grid::TileSize;
                     }
                 }
                 break;
             case 1:
-                pos.x += 64 * 32;
+                pos.x += 64 * Grid::TileSize;
                 tp = false;
                 break;
             case 2:
@@ -11532,13 +11533,13 @@ void Map::tpUse(int tpID)
         switch (tpID)
         {
             case 0:
-                pos.x += 75 * 32;
+                pos.x += 75 * Grid::TileSize;
                 break;
             case 1:
-                pos.x += 12 * 32;
+                pos.x += 12 * Grid::TileSize;
                 break;
             case 2:
-                pos.x += 79 * 32;
+                pos.x += 79 * Grid::TileSize;
                 break;
         }
     }
@@ -11805,7 +11806,7 @@ void Map::structEnd(int X, int Y, int height)
         map[X][Y + i]->setBlockID(levelType == 4 ? 123 : 40);
     }
 
-    flag = new Flag({X * 32 - 16, Y + height + 72});
+    flag = new Flag({X * Grid::TileSize - Grid::HalfTile, Y + height + 72});
 
     map[X][Y + height]->setBlockID(levelType == 4 ? 124 : 41);
 

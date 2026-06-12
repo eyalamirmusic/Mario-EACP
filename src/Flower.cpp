@@ -1,5 +1,6 @@
 #include "Flower.h"
 #include "Core.h"
+#include "Grid.h"
 
 Flower::Flower(int nX, int yPosToUse, int xToUse, int yToUse)
 {
@@ -14,7 +15,7 @@ Flower::Flower(int nX, int yPosToUse, int xToUse, int yToUse)
     x = xToUse;
     y = yToUse;
 
-    inSpawnY = 32;
+    inSpawnY = Grid::TileSize;
 }
 
 void Flower::update()

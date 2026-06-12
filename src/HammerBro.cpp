@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 HammerBro::HammerBro(PointF posToUse)
 {
@@ -11,7 +12,7 @@ HammerBro::HammerBro(PointF posToUse)
     moveSpeed = 1;
     minionState = 0;
 
-    hitBoxX = 32;
+    hitBoxX = Grid::TileSize;
     hitBoxY = 48;
 
     blockID = CCore::getMap().getThemedBlockID(43, 45);
@@ -59,7 +60,7 @@ void HammerBro::update()
         }
         else
         {
-            moveDistance = 1 * 32 + 16;
+            moveDistance = 1 * Grid::TileSize + Grid::HalfTile;
             moveDIR = !moveDIR;
         }
 
@@ -86,11 +87,11 @@ void HammerBro::update()
         }
         else if (nextJumpFrameID < 0)
         {
-            currentJumpDistance = 4 * 32 + 16;
+            currentJumpDistance = 4 * Grid::TileSize + Grid::HalfTile;
             jumpDistance = 16;
             nextJumpFrameID = rand() % 295 + 215;
             jumpState = JumpState::Rising;
-            if (pos.y + hitBoxY < Game::getGameState().gameHeight - 16 - 4 * 32)
+            if (pos.y + hitBoxY < Game::getGameState().gameHeight - Grid::HalfTile - 4 * Grid::TileSize)
             {
                 newY = rand() % 3 == 0;
             }

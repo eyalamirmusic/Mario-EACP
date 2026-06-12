@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Minion.h"
+#include "Grid.h"
 
 class Koppa final : public Minion
 {
@@ -28,6 +29,6 @@ public:
 private:
     // ----- MinionState, 0 & 3 = Alive with wings, 1 = Alive, 2 = Dead, 4 = Dead animation, -1 = Destroy
 
-    int distance = 7 * 32;
+    int distance = 7 * Grid::TileSize;
     bool flyDirection; // -- minionState 3
 };

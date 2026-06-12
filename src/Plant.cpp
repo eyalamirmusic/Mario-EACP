@@ -1,6 +1,7 @@
 #include "Plant.h"
 #include "GameTime.h"
 #include "Core.h"
+#include "Grid.h"
 
 Plant::Plant(PointF posToUse, int blockIDToUse)
 {
@@ -86,8 +87,8 @@ void Plant::draw(Renderer& renderer, CIMG* img)
             CCore::getMap()
                 .getBlock(CCore::getMap().getMapBlock(X + j, Y - i)->getBlockID())
                 ->draw(renderer,
-                       (int) ((X + j) * 32 + CCore::getMap().getPos().x),
-                       Game::getGameState().gameHeight - 32 * (Y - i) - 16);
+                       (int) ((X + j) * Grid::TileSize + CCore::getMap().getPos().x),
+                       Game::getGameState().gameHeight - Grid::TileSize * (Y - i) - Grid::HalfTile);
         }
     }
 }

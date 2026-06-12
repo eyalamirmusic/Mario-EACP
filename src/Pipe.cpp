@@ -1,5 +1,6 @@
 #include "Pipe.h"
 #include "Core.h"
+#include "Grid.h"
 
 Pipe::Pipe(int typeToUse,
            int lxToUse,
@@ -42,11 +43,11 @@ void Pipe::checkUse()
         if (CCore::getMap().getPlayer().getSquat()
             && -(int) CCore::getMap().getPos().x
                        + CCore::getMap().getPlayer().getPos().x
-                   >= lx * 32 + 4
+                   >= lx * Grid::TileSize + 4
             && -(int) CCore::getMap().getPos().x
                        + CCore::getMap().getPlayer().getPos().x
                        + CCore::getMap().getPlayer().getHitBoxX()
-                   < (rx + 1) * 32 - 4)
+                   < (rx + 1) * Grid::TileSize - 4)
         {
             setEvent();
         }
@@ -92,9 +93,9 @@ void Pipe::setEvent()
     CCore::getMap().getEvent().newUnderWater = newUnderWater;
 
     CCore::getMap().getEvent().newMapXPos =
-        (newPlayerPosX <= 32 * 2 ? 0 : -(newPlayerPosX - 32 * 2));
+        (newPlayerPosX <= Grid::TileSize * 2 ? 0 : -(newPlayerPosX - Grid::TileSize * 2));
     CCore::getMap().getEvent().newPlayerXPos =
-        (newPlayerPosX <= 32 * 2 ? newPlayerPosX : 32 * 2);
+        (newPlayerPosX <= Grid::TileSize * 2 ? newPlayerPosX : Grid::TileSize * 2);
     CCore::getMap().getEvent().newPlayerYPos = newPlayerPosY;
 
     if (type == PipeType::Vertical)
@@ -119,7 +120,7 @@ void Pipe::setEvent()
     else if (type == PipeType::HorizontalToVertical)
     {
         CCore::getMap().getEvent().newPlayerXPos +=
-            32 - CCore::getMap().getPlayer().getHitBoxX() / 2;
+            Grid::TileSize - CCore::getMap().getPlayer().getHitBoxX() / 2;
 
         CCore::getMap().getEvent().oldDir.add(Event::animationType::eRIGHT);
         CCore::getMap().getEvent().oldLength.add(

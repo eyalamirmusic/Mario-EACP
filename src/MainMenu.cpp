@@ -1,6 +1,7 @@
 #include "MainMenu.h"
 #include "CFG.h"
 #include "Core.h"
+#include "Grid.h"
 
 MainMenu::MainMenu()
 {
@@ -41,7 +42,7 @@ void MainMenu::draw(Renderer& renderer)
                   "SELECT WORLD",
                   selectWorldRect.x + selectWorldRect.w / 2
                       - text.getTextWidth("SELECT WORLD") / 2,
-                  selectWorldRect.y + 16,
+                  selectWorldRect.y + Grid::HalfTile,
                   16,
                   255,
                   255,
@@ -54,23 +55,23 @@ void MainMenu::draw(Renderer& renderer)
                 Game::getText().draw(renderer,
                                      std::to_string(i + 1) + "-"
                                          + std::to_string(activeSecondWorldID + 1),
-                                     selectWorldRect.x + 16 * (i + 1) + 16 * i
+                                     selectWorldRect.x + Grid::HalfTile * (i + 1) + Grid::HalfTile * i
                                          + extraX,
-                                     selectWorldRect.y + 16 + 24,
+                                     selectWorldRect.y + Grid::HalfTile + 24,
                                      16,
                                      255,
                                      255,
                                      255);
 
-                extraX = 32;
+                extraX = Grid::TileSize;
             }
             else
             {
                 Game::getText().draw(renderer,
                                      std::to_string(i + 1),
-                                     selectWorldRect.x + 16 * (i + 1) + 16 * i
+                                     selectWorldRect.x + Grid::HalfTile * (i + 1) + Grid::HalfTile * i
                                          + extraX,
-                                     selectWorldRect.y + 16 + 24,
+                                     selectWorldRect.y + Grid::HalfTile + 24,
                                      16,
                                      90,
                                      90,

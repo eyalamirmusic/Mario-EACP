@@ -1,5 +1,6 @@
 #include "Toad.h"
 #include "Core.h"
+#include "Grid.h"
 
 Toad::Toad(PointF posToUse, bool peach)
 {
@@ -11,7 +12,7 @@ Toad::Toad(PointF posToUse, bool peach)
     minionSpawned = true;
     blockID = peach ? 27 : 26;
 
-    hitBoxX = 32;
+    hitBoxX = Grid::TileSize;
     hitBoxY = 48;
 }
 

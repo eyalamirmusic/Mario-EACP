@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 Bowser::Bowser(PointF posToUse, bool spawnHammerToUse)
 {
@@ -14,12 +15,12 @@ Bowser::Bowser(PointF posToUse, bool spawnHammerToUse)
 
     minionSpawned = true;
 
-    minBlockID = (int) posToUse.x / 32 - 4;
-    maxBlockID = (int) posToUse.x / 32 + 4;
+    minBlockID = (int) posToUse.x / Grid::TileSize - 4;
+    maxBlockID = (int) posToUse.x / Grid::TileSize + 4;
 
     collisionOnlyWithPlayer = true;
 
-    yFireStart = (int) posToUse.y - 32;
+    yFireStart = (int) posToUse.y - Grid::TileSize;
 
     srand((unsigned) time(NULL));
 
@@ -150,7 +151,7 @@ void Bowser::minionPhysics()
 {
     if (jumpState == JumpState::Rising)
     {
-        if (jumpDistance <= currentJumpDistance + 16)
+        if (jumpDistance <= currentJumpDistance + Grid::HalfTile)
         {
             pos.y -= 1;
             currentJumpDistance += 1;
@@ -192,8 +193,8 @@ void Bowser::minionPhysics()
 void Bowser::createFire()
 {
     auto& music = Game::getMusic();
-    CCore::getMap().addFire({pos.x - 40, pos.y + 16},
-                            yFireStart + 16 * (rand() % 4 + 1) + 6);
+    CCore::getMap().addFire({pos.x - 40, pos.y + Grid::HalfTile},
+                            yFireStart + Grid::HalfTile * (rand() % 4 + 1) + 6);
     music.playChunk(Music::eChunk::cFIRE);
     ++fireID;
 

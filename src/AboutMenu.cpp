@@ -4,6 +4,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 AboutMenu::AboutMenu()
 {
@@ -37,23 +38,23 @@ void AboutMenu::update()
         {
             CCore::getMap().addGoombas({-(int) CCore::getMap().getPos().x
                                             + rand() % (state.gameWidth + 128),
-                                        -32},
+                                        -Grid::TileSize},
                                        rand() % 2 == 0);
             CCore::getMap().addGoombas({-(int) CCore::getMap().getPos().x
                                             + rand() % (state.gameWidth + 128),
-                                        -32},
+                                        -Grid::TileSize},
                                        rand() % 2 == 0);
         }
         else if (rand() % 10 < 8)
         {
             CCore::getMap().addKoppa({-(int) CCore::getMap().getPos().x
                                           + rand() % (state.gameWidth + 128),
-                                      -32},
+                                      -Grid::TileSize},
                                      0,
                                      rand() % 2 == 0);
             CCore::getMap().addKoppa({-(int) CCore::getMap().getPos().x
                                           + rand() % (state.gameWidth + 128),
-                                      -32},
+                                      -Grid::TileSize},
                                      0,
                                      rand() % 2 == 0);
         }
@@ -61,14 +62,14 @@ void AboutMenu::update()
         {
             CCore::getMap().addFire(
                 {-CCore::getMap().getPos().x + state.gameWidth + 128,
-                 (float) state.gameHeight - 16.0f - (float) (rand() % 16 * 32)},
-                state.gameHeight - 16 - rand() % 16 * 32);
+                 (float) state.gameHeight - 16.0f - (float) (rand() % 16 * Grid::TileSize)},
+                state.gameHeight - Grid::HalfTile - rand() % 16 * Grid::TileSize);
         }
         else if (rand() % 6 < 4)
         {
             CCore::getMap().addBulletBill(
                 {(int) (-CCore::getMap().getPos().x + state.gameWidth + 128),
-                 state.gameHeight - 16 - rand() % 16 * 32},
+                 state.gameHeight - Grid::HalfTile - rand() % 16 * Grid::TileSize},
                 true,
                 1);
         }
@@ -76,7 +77,7 @@ void AboutMenu::update()
         {
             CCore::getMap().addFireBall({-(int) CCore::getMap().getPos().x
                                              + rand() % (state.gameWidth + 128) + 8,
-                                         state.gameHeight - 16 - rand() % 16 * 32},
+                                         state.gameHeight - Grid::HalfTile - rand() % 16 * Grid::TileSize},
                                         rand() % 8 + 4 + 8,
                                         rand() % 360,
                                         rand() % 2 == 0);
@@ -87,7 +88,7 @@ void AboutMenu::update()
 
     if (moveDirection
         && state.gameWidth - CCore::getMap().getPos().x
-               >= (CCore::getMap().getMapWidth() - 20) * 32)
+               >= (CCore::getMap().getMapWidth() - 20) * Grid::TileSize)
     {
         moveDirection = !moveDirection;
     }
@@ -125,7 +126,7 @@ void AboutMenu::draw(Renderer& renderer)
     }
 
     Game::getMM().getActiveOption()->draw(renderer,
-                                          mo[activeMenuOption]->getPos().x - 32,
+                                          mo[activeMenuOption]->getPos().x - Grid::TileSize,
                                           mo[activeMenuOption]->getPos().y);
 }
 

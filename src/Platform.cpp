@@ -2,6 +2,7 @@
 
 #include "CFG.h"
 #include "Core.h"
+#include "Grid.h"
 
 Platform::Platform(int sizeToUse,
                    int typeToUse,
@@ -62,7 +63,7 @@ void Platform::update()
                 {
                     direction = false;
                 }
-                else if (pos.y < yStart + 32)
+                else if (pos.y < yStart + Grid::TileSize)
                 {
                     pos.y -= 1;
                 }
@@ -77,7 +78,7 @@ void Platform::update()
                 {
                     direction = true;
                 }
-                else if (pos.y > yEnd - 32)
+                else if (pos.y > yEnd - Grid::TileSize)
                 {
                     pos.y += 1;
                 }
@@ -94,7 +95,7 @@ void Platform::update()
                 {
                     direction = false;
                 }
-                else if (pos.x < xStart + 16 || pos.x + 16 > xEnd)
+                else if (pos.x < xStart + Grid::HalfTile || pos.x + Grid::HalfTile > xEnd)
                 {
                     pos.x += 0.5f;
                 }
@@ -109,7 +110,7 @@ void Platform::update()
                 {
                     direction = true;
                 }
-                else if (pos.x - 16 < xStart || pos.x + 16 > xEnd)
+                else if (pos.x - Grid::HalfTile < xStart || pos.x + Grid::HalfTile > xEnd)
                 {
                     pos.x -= 0.5f;
                 }
@@ -130,7 +131,7 @@ void Platform::update()
             }
             break;
         case PlatformType::FallingSeesaw:
-            if (pos.y < Game::getGameState().gameHeight + 32)
+            if (pos.y < Game::getGameState().gameHeight + Grid::TileSize)
             {
                 pos.y += 4;
             }
@@ -144,7 +145,7 @@ void Platform::draw(Renderer& renderer)
 {
     if (type == PlatformType::Seesaw || type == PlatformType::FallingSeesaw)
     { // -- xStart = YPos 2
-        for (int i = 1; i < (xStart - yEnd) / 16 + 2; i++)
+        for (int i = 1; i < (xStart - yEnd) / Grid::HalfTile + 2; i++)
         {
             CCore::getMap()
                 .getBlock(CCore::getMap().getCurrentLevelID() == 22 ? 165 : 135)
@@ -152,8 +153,8 @@ void Platform::draw(Renderer& renderer)
                 ->getTexture()
                 ->draw(renderer,
                        (int) (xEnd + (int) CCore::getMap().getPos().x
-                              + (size * 8) / 2 + 16 - (size / 2 % 2 == 0 ? 8 : 0)),
-                       (int) (xStart - 16 * i));
+                              + (size * 8) / 2 + Grid::HalfTile - (size / 2 % 2 == 0 ? 8 : 0)),
+                       (int) (xStart - Grid::HalfTile * i));
         }
     }
 
@@ -162,7 +163,7 @@ void Platform::draw(Renderer& renderer)
         CCore::getMap()
             .getBlock(type != PlatformType::Bonus ? 74 : 126)
             ->draw(renderer,
-                   (int) pos.x + i * 16 + (int) CCore::getMap().getPos().x,
+                   (int) pos.x + i * Grid::HalfTile + (int) CCore::getMap().getPos().x,
                    (int) pos.y);
     }
 }
@@ -174,7 +175,7 @@ float Platform::getMoveX()
         case PlatformType::MovesLeftRight:
             if (direction)
             {
-                if (pos.x < xStart + 16 || pos.x + 16 > xEnd)
+                if (pos.x < xStart + Grid::HalfTile || pos.x + Grid::HalfTile > xEnd)
                 {
                     return 0.5f;
                 }
@@ -185,7 +186,7 @@ float Platform::getMoveX()
             }
             else
             {
-                if (pos.x - 16 < xStart || pos.x + 16 > xEnd)
+                if (pos.x - Grid::HalfTile < xStart || pos.x + Grid::HalfTile > xEnd)
                 {
                     return -0.5f;
                 }
@@ -215,7 +216,7 @@ int Platform::getMoveY()
         case PlatformType::MovesTopAndBottom:
             if (direction)
             {
-                if (pos.y < yStart + 32)
+                if (pos.y < yStart + Grid::TileSize)
                 {
                     return -1;
                 }
@@ -226,7 +227,7 @@ int Platform::getMoveY()
             }
             else
             {
-                if (pos.y > yEnd - 32)
+                if (pos.y > yEnd - Grid::TileSize)
                 {
                     return 1;
                 }

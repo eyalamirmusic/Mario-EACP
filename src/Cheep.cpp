@@ -2,6 +2,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 Cheep::Cheep(PointF posToUse,
              int minionType,
@@ -66,7 +67,7 @@ void Cheep::update()
             {
                 if (jumpDistance > 0)
                 {
-                    if (pos.y > state.gameHeight - 12 * 32 + 8)
+                    if (pos.y > state.gameHeight - 12 * Grid::TileSize + 8)
                     {
                         pos.y -= 0.25f;
                     }
@@ -74,7 +75,7 @@ void Cheep::update()
                 }
                 else
                 {
-                    jumpDistance = 80 * 4.0f + (rand() % 32) * 4;
+                    jumpDistance = 80 * 4.0f + (rand() % Grid::TileSize) * 4;
                     moveYDIR = !moveYDIR;
                 }
             }
@@ -87,7 +88,7 @@ void Cheep::update()
                 }
                 else
                 {
-                    jumpDistance = 80 * 4.0f + (rand() % 32) * 4;
+                    jumpDistance = 80 * 4.0f + (rand() % Grid::TileSize) * 4;
                     moveYDIR = !moveYDIR;
                 }
             }
@@ -116,37 +117,37 @@ void Cheep::update()
 
         if (moveYDIR)
         {
-            if (jumpDistance > 10 * 32)
+            if (jumpDistance > 10 * Grid::TileSize)
             {
                 pos.y -= 8;
                 jumpDistance -= 8;
             }
-            else if (jumpDistance > 9 * 32)
+            else if (jumpDistance > 9 * Grid::TileSize)
             {
                 pos.y -= 7.5f;
                 jumpDistance -= 7.5f;
             }
-            else if (jumpDistance > 8 * 32)
+            else if (jumpDistance > 8 * Grid::TileSize)
             {
                 pos.y -= 7;
                 jumpDistance -= 7;
             }
-            else if (jumpDistance > 6 * 32)
+            else if (jumpDistance > 6 * Grid::TileSize)
             {
                 pos.y -= 6.5f;
                 jumpDistance -= 6.5f;
             }
-            else if (jumpDistance > 5 * 32)
+            else if (jumpDistance > 5 * Grid::TileSize)
             {
                 pos.y -= 5.5f;
                 jumpDistance -= 5.5f;
             }
-            else if (jumpDistance > 4 * 32)
+            else if (jumpDistance > 4 * Grid::TileSize)
             {
                 pos.y -= 4.5f;
                 jumpDistance -= 4.5f;
             }
-            else if (jumpDistance > 2 * 32)
+            else if (jumpDistance > 2 * Grid::TileSize)
             {
                 pos.y -= 3.5f;
                 jumpDistance -= 3.5f;
@@ -159,42 +160,42 @@ void Cheep::update()
             else
             {
                 moveYDIR = !moveYDIR;
-                jumpDistance = 13 * 32;
+                jumpDistance = 13 * Grid::TileSize;
             }
         }
         else
         {
-            if (jumpDistance > 11 * 32)
+            if (jumpDistance > 11 * Grid::TileSize)
             {
                 pos.y += 2.5f;
                 jumpDistance -= 2.5f;
             }
-            else if (jumpDistance > 9 * 32)
+            else if (jumpDistance > 9 * Grid::TileSize)
             {
                 pos.y += 3.5f;
                 jumpDistance -= 3.5f;
             }
-            else if (jumpDistance > 8 * 32)
+            else if (jumpDistance > 8 * Grid::TileSize)
             {
                 pos.y += 4.5f;
                 jumpDistance -= 4.5f;
             }
-            else if (jumpDistance > 7 * 32)
+            else if (jumpDistance > 7 * Grid::TileSize)
             {
                 pos.y += 5.5f;
                 jumpDistance -= 5.5f;
             }
-            else if (jumpDistance > 6 * 32)
+            else if (jumpDistance > 6 * Grid::TileSize)
             {
                 pos.y += 6.5f;
                 jumpDistance -= 6.5f;
             }
-            else if (jumpDistance > 4 * 32)
+            else if (jumpDistance > 4 * Grid::TileSize)
             {
                 pos.y += 7;
                 jumpDistance -= 7;
             }
-            else if (jumpDistance > 3 * 32)
+            else if (jumpDistance > 3 * Grid::TileSize)
             {
                 pos.y += 7.5f;
                 jumpDistance -= 7.5f;

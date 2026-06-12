@@ -1,11 +1,12 @@
 #include "Spring.h"
 #include "Core.h"
+#include "Grid.h"
 
 Spring::Spring(PointF posToUse)
 {
     pos = posToUse.translated(0, 2);
 
-    hitBoxX = 32;
+    hitBoxX = Grid::TileSize;
     hitBoxY = 72;
 
     blockID = CCore::getMap().getThemedBlockID(37, 40);

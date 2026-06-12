@@ -4,6 +4,12 @@
 
 namespace JumpPhysics
 {
+// ----- Tuning constants for the rising arc.
+constexpr float ApexThreshold = 0.75f;  // fraction of the arc past which speed decays faster
+constexpr float RiseDecayFast = 0.972f; // per-frame speed multiplier past the apex
+constexpr float RiseDecaySlow = 0.986f; // per-frame speed multiplier before the apex
+constexpr float MinRiseSpeed = 2.5f;    // rising speed is never allowed below this
+
 // ----- One frame of the rising arc: decays the speed (faster near the apex)
 //       and advances the travelled distance. Returns the pixels to move up.
 inline int
@@ -13,11 +19,12 @@ inline int
     currentJumpDistance += (float) step;
 
     currentJumpSpeed *=
-        (currentJumpDistance / jumpDistance > 0.75f ? 0.972f : 0.986f);
+        (currentJumpDistance / jumpDistance > ApexThreshold ? RiseDecayFast
+                                                            : RiseDecaySlow);
 
-    if (currentJumpSpeed < 2.5f)
+    if (currentJumpSpeed < MinRiseSpeed)
     {
-        currentJumpSpeed = 2.5f;
+        currentJumpSpeed = MinRiseSpeed;
     }
 
     return step;

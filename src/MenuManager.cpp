@@ -83,7 +83,7 @@ Color MenuManager::getBackgroundColor()
     switch (currentGameState)
     {
         case gameState::eGameLoading:
-            return {0, 0, 0, 255};
+            return Colors::Black;
         case gameState::eAbout:
             return aboutMenu->getBackgroundColor();
         default:

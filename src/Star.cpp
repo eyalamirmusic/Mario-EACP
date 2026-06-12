@@ -1,5 +1,6 @@
 #include "Star.h"
 #include "Core.h"
+#include "Grid.h"
 
 Star::Star(int nX, int nY, int xToUse, int yToUse)
 {
@@ -19,7 +20,7 @@ Star::Star(int nX, int nY, int xToUse, int yToUse)
     blockID = 24;
 
     hitBoxX = 28;
-    hitBoxY = 32;
+    hitBoxY = Grid::TileSize;
 }
 
 void Star::update()
@@ -33,7 +34,7 @@ void Star::update()
         if (jumpState == JumpState::Grounded)
         {
             startJump(1);
-            jumpDistance = 32;
+            jumpDistance = Grid::TileSize;
         }
         updateXPos();
     }

@@ -1,10 +1,11 @@
 #include "Flag.h"
 #include "Core.h"
+#include "Grid.h"
 
 Flag::Flag(Vector2 posToUse)
     : pos(posToUse)
 {
-    yTextPos = Game::getGameState().gameHeight - 3 * 32;
+    yTextPos = Game::getGameState().gameHeight - 3 * Grid::TileSize;
 
     blockID =
         CCore::getMap().getLevelType() == 4 || CCore::getMap().getLevelType() == 3
@@ -43,6 +44,6 @@ void Flag::drawCastleFlag(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
               (int) (pos.x + CCore::getMap().getPos().x + castleFlagExtraXPos
-                     + 7 * 32 - 14),
-              Game::getGameState().gameHeight + 14 - 6 * 32 - castleFlagY);
+                     + 7 * Grid::TileSize - 14),
+              Game::getGameState().gameHeight + 14 - 6 * Grid::TileSize - castleFlagY);
 }

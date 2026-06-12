@@ -1,6 +1,7 @@
 #include "Minion.h"
 #include "Core.h"
 #include "JumpPhysics.h"
+#include "Grid.h"
 
 void Minion::update() {}
 void Minion::draw(Renderer&, CIMG*) {}
@@ -76,7 +77,7 @@ void Minion::physicsState1()
 void Minion::physicsState2()
 {
     updateYPos(
-        (int) JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, 1.06f));
+        (int) JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, fallAcceleration));
 
     jumpState = JumpState::Falling;
 
@@ -270,7 +271,7 @@ void Minion::startJump(int h)
 {
     jumpState = JumpState::Rising;
     currentJumpSpeed = startJumpSpeed;
-    jumpDistance = (float) (32 * h) + 16.0f;
+    jumpDistance = (float) (Grid::TileSize * h) + 16.0f;
     currentJumpDistance = 0;
 }
 

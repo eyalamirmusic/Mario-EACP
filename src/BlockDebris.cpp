@@ -1,12 +1,13 @@
 #include "BlockDebris.h"
 #include "CFG.h"
 #include "Core.h"
+#include "Grid.h"
 
 BlockDebris::BlockDebris(int xPos, int yPos)
     : positionL(xPos, yPos)
-    , positionR(xPos + 16, yPos)
-    , positionL2(xPos, yPos + 16)
-    , positionR2(xPos + 16, yPos + 16)
+    , positionR(xPos + Grid::HalfTile, yPos)
+    , positionL2(xPos, yPos + Grid::HalfTile)
+    , positionR2(xPos + Grid::HalfTile, yPos + Grid::HalfTile)
 {
 }
 

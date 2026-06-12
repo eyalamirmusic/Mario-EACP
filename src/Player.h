@@ -7,6 +7,7 @@
 #include <string>
 #include <ea_data_structures/Pointers/OwningPointer.h>
 #include <ea_data_structures/Structures/OwnedVector.h>
+#include "Grid.h"
 
 class Player
 {
@@ -188,6 +189,7 @@ private:
     float currentJumpDistance;
 
     float currentFallingSpeed = 2.7f;
+    float fallAcceleration = 1.05f; // per-frame fall-speed multiplier
 
     bool springJump = false;
 
@@ -197,8 +199,8 @@ private:
     unsigned int nextBubbleTime = 0;
     int nextFallFrameID = 0;
 
-    const static int smallX = 24, smallY = 32;
-    const static int bigX = 32, bigY = 64;
+    const static int smallX = 24, smallY = Grid::TileSize;
+    const static int bigX = Grid::TileSize, bigY = 64;
 
     int nextFireBallFrameID = 8;
 };

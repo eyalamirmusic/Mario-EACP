@@ -3,6 +3,7 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 CheepSpawner::CheepSpawner(int x, int xEndToUse)
 {
@@ -43,7 +44,7 @@ void CheepSpawner::spawnCheep()
                                          + rand() % (state.gameWidth - 128)),
                                   state.gameHeight - 4},
                                  2,
-                                 2 + rand() % 32,
+                                 2 + rand() % Grid::TileSize,
                                  !(rand() % 4 == 0));
     }
     else

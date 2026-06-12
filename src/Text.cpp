@@ -84,7 +84,7 @@ void Text::drawWS(Renderer& renderer,
         rect.y = Y + 1;
         rect.w = fontSizeToUse;
         rect.h = fontSizeToUse;
-        FONT->draw(renderer, crop, rect, {0, 0, 0, 255});
+        FONT->draw(renderer, crop, rect, Colors::Black);
         rect.x = X + fontSizeToUse * i - extraLeft + 1;
         rect.y = Y - 1;
         FONT->draw(renderer, crop, rect);

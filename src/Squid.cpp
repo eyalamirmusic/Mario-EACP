@@ -2,12 +2,13 @@
 #include "Core.h"
 #include "stdlib.h"
 #include "time.h"
+#include "Grid.h"
 
 Squid::Squid(PointF posToUse)
 {
     pos = posToUse;
 
-    hitBoxX = 32;
+    hitBoxX = Grid::TileSize;
     blockID = 29;
 
     minionState = 0;
@@ -40,7 +41,7 @@ void Squid::update()
                 if (pos.y + 52 > CCore::getMap().getPlayer().getPos().y)
                 {
                     moveDirection = CCore::getMap().getPlayerCenterX() > pos.x;
-                    moveXDistance = 96 + rand() % 32;
+                    moveXDistance = 96 + rand() % Grid::TileSize;
                     changeBlockID();
                 }
                 else
@@ -55,7 +56,7 @@ void Squid::update()
                 changeBlockID();
             pos.x += moveDirection ? 2 : -2;
 
-            if (pos.y > Game::getGameState().gameHeight - 12 * 32 - 4)
+            if (pos.y > Game::getGameState().gameHeight - 12 * Grid::TileSize - 4)
             {
                 pos.y -= 2;
             }
@@ -63,7 +64,7 @@ void Squid::update()
             if (moveXDistance <= 0)
             {
                 changeBlockID();
-                moveYDistance = 32;
+                moveYDistance = Grid::TileSize;
             }
         }
     }

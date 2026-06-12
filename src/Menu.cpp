@@ -1,6 +1,7 @@
 #include "Menu.h"
 #include "CFG.h"
 #include "Renderer.h"
+#include "Grid.h"
 
 void Menu::update() {}
 
@@ -13,7 +14,7 @@ void Menu::draw(Renderer& renderer)
     }
 
     Game::getMM().getActiveOption()->draw(renderer,
-                                          mo[activeMenuOption]->getPos().x - 32,
+                                          mo[activeMenuOption]->getPos().x - Grid::TileSize,
                                           mo[activeMenuOption]->getPos().y);
 }
 
@@ -30,7 +31,7 @@ void Menu::drawFramedRect(Renderer& renderer, Rect rect, Color fillColor)
     rect.y += 1;
     rect.h -= 2;
     rect.w -= 2;
-    renderer.drawRect(rect, {255, 255, 255, 255});
+    renderer.drawRect(rect, Colors::White);
 }
 
 void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
