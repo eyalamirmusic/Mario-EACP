@@ -22,7 +22,7 @@ void Bubble::update()
 
 void Bubble::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), pos.y);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getPos().x), pos.y);
 }
 
 int Bubble::getBlockID()

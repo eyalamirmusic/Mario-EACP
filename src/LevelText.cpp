@@ -7,16 +7,6 @@ LevelText::LevelText(int xPosToUse, int yPosToUse, std::string textToUse)
     text = textToUse;
 }
 
-int LevelText::getXPos()
-{
-    return pos.x;
-}
-
-int LevelText::getYPos()
-{
-    return pos.y;
-}
-
 void LevelText::setText(std::string textToUse)
 {
     text = textToUse;

@@ -45,17 +45,7 @@ void Coin::update()
 void Coin::draw(Renderer& renderer)
 {
     CCore::getMap().getBlock(50)->getSprite()->getTexture(spriteID)->draw(
-        renderer, pos.x + (int) CCore::getMap().getXPos(), pos.y);
-}
-
-int Coin::getXPos()
-{
-    return pos.x;
-}
-
-int Coin::getYPos()
-{
-    return pos.y;
+        renderer, pos.x + (int) CCore::getMap().getPos().x, pos.y);
 }
 
 bool Coin::getDelete()

@@ -48,9 +48,9 @@ void Lakito::update()
             return;
         }
 
-        if (pos.x < -CCore::getMap().getXPos() - 64)
+        if (pos.x < -CCore::getMap().getPos().x - 64)
         {
-            pos.x = -CCore::getMap().getXPos() - 32;
+            pos.x = -CCore::getMap().getPos().x - 32;
         }
 
         if (pos.x <= CCore::getMap().getPlayerCenterX()

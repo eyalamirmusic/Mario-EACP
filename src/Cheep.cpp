@@ -221,7 +221,7 @@ void Cheep::draw(Renderer& renderer, CIMG* img)
     else
     {
         img->draw(renderer,
-                  (int) (pos.x + CCore::getMap().getXPos()),
+                  (int) (pos.x + CCore::getMap().getPos().x),
                   (int) pos.y,
                   moveDirection);
     }

@@ -35,23 +35,23 @@ void AboutMenu::update()
 
         if (rand() % 10 < 6)
         {
-            CCore::getMap().addGoombas(-(int) CCore::getMap().getXPos()
+            CCore::getMap().addGoombas(-(int) CCore::getMap().getPos().x
                                            + rand() % (state.gameWidth + 128),
                                        -32,
                                        rand() % 2 == 0);
-            CCore::getMap().addGoombas(-(int) CCore::getMap().getXPos()
+            CCore::getMap().addGoombas(-(int) CCore::getMap().getPos().x
                                            + rand() % (state.gameWidth + 128),
                                        -32,
                                        rand() % 2 == 0);
         }
         else if (rand() % 10 < 8)
         {
-            CCore::getMap().addKoppa(-(int) CCore::getMap().getXPos()
+            CCore::getMap().addKoppa(-(int) CCore::getMap().getPos().x
                                          + rand() % (state.gameWidth + 128),
                                      -32,
                                      0,
                                      rand() % 2 == 0);
-            CCore::getMap().addKoppa(-(int) CCore::getMap().getXPos()
+            CCore::getMap().addKoppa(-(int) CCore::getMap().getPos().x
                                          + rand() % (state.gameWidth + 128),
                                      -32,
                                      0,
@@ -59,7 +59,7 @@ void AboutMenu::update()
         }
         else if (rand() % 6 < 4)
         {
-            CCore::getMap().addFire(-CCore::getMap().getXPos() + state.gameWidth
+            CCore::getMap().addFire(-CCore::getMap().getPos().x + state.gameWidth
                                         + 128,
                                     state.gameHeight - 16.0f - rand() % 16 * 32,
                                     state.gameHeight - 16 - rand() % 16 * 32);
@@ -67,14 +67,14 @@ void AboutMenu::update()
         else if (rand() % 6 < 4)
         {
             CCore::getMap().addBulletBill(
-                (int) (-CCore::getMap().getXPos() + state.gameWidth + 128),
+                (int) (-CCore::getMap().getPos().x + state.gameWidth + 128),
                 state.gameHeight - 16 - rand() % 16 * 32,
                 true,
                 1);
         }
         else
         {
-            CCore::getMap().addFireBall(-(int) CCore::getMap().getXPos()
+            CCore::getMap().addFireBall(-(int) CCore::getMap().getPos().x
                                             + rand() % (state.gameWidth + 128) + 8,
                                         state.gameHeight - 16 - rand() % 16 * 32,
                                         rand() % 8 + 4 + 8,
@@ -86,18 +86,19 @@ void AboutMenu::update()
     }
 
     if (moveDirection
-        && state.gameWidth - CCore::getMap().getXPos()
+        && state.gameWidth - CCore::getMap().getPos().x
                >= (CCore::getMap().getMapWidth() - 20) * 32)
     {
         moveDirection = !moveDirection;
     }
-    else if (!moveDirection && -CCore::getMap().getXPos() <= 0)
+    else if (!moveDirection && -CCore::getMap().getPos().x <= 0)
     {
         moveDirection = !moveDirection;
     }
 
-    CCore::getMap().setXPos(CCore::getMap().getXPos()
-                            + 4 * (moveDirection ? -1 : 1));
+    CCore::getMap().setPos(
+        {CCore::getMap().getPos().x + 4 * (moveDirection ? -1 : 1),
+         CCore::getMap().getPos().y});
 }
 
 void AboutMenu::draw(Renderer& renderer)
@@ -114,13 +115,18 @@ void AboutMenu::draw(Renderer& renderer)
 
     for (int i = 0; i < mo.size(); i++)
     {
-        Game::getText().drawWS(
-            renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos(), 0, 0, 0);
+        Game::getText().drawWS(renderer,
+                               mo[i]->getText(),
+                               mo[i]->getPos().x,
+                               mo[i]->getPos().y,
+                               0,
+                               0,
+                               0);
     }
 
     Game::getMM().getActiveOption()->draw(renderer,
-                                          mo[activeMenuOption]->getXPos() - 32,
-                                          mo[activeMenuOption]->getYPos());
+                                          mo[activeMenuOption]->getPos().x - 32,
+                                          mo[activeMenuOption]->getPos().y);
 }
 
 void AboutMenu::enter()
@@ -141,7 +147,7 @@ void AboutMenu::launch()
 
 void AboutMenu::reset()
 {
-    CCore::getMap().setXPos(0);
+    CCore::getMap().setPos({0, CCore::getMap().getPos().y});
     CCore::getMap().loadLVL();
 }
 

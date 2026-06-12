@@ -72,10 +72,6 @@ public:
     virtual void setMinionState(int minionStateToUse);
     virtual bool getPowerUP();
 
-    int getXPos();
-    int getYPos();
-    void setYPos(int yPosToUse);
-
     PointF getPos() const { return pos; }
     void setPos(PointF posToUse) { pos = posToUse; }
 

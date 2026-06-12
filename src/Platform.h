@@ -23,8 +23,6 @@ public:
     void moveY();
     void moveYReverse();
 
-    int getXPos();
-    int getYPos();
     int getSize();
 
     PointF getPos() const { return pos; }

@@ -105,7 +105,7 @@ void Map::update()
         }
         else
         {
-            points.add(new Points(coin[i]->getXPos(), coin[i]->getYPos(), "200"));
+            points.add(new Points(coin[i]->getPos().x, coin[i]->getPos().y, "200"));
             coin.removeAt(i);
         }
     }
@@ -244,7 +244,7 @@ void Map::updateMinionsCollisions()
     if (!inEvent && !player->getInLevelAnimation())
     {
         // ----- COLLISION WITH PLAYER
-        int playerListID = getListID(player->getXPos() - (int) pos.x);
+        int playerListID = getListID(player->getPos().x - (int) pos.x);
 
         for (int i = playerListID - (playerListID > 0 ? 1 : 0), size = i + 2;
              i < size;
@@ -330,7 +330,7 @@ void Map::draw(Renderer& renderer)
     for (auto& t: levelText)
     {
         Game::getText().draw(
-            renderer, t->getText(), t->getXPos() + (int) pos.x, t->getYPos());
+            renderer, t->getText(), t->getPos().x + (int) pos.x, t->getPos().y);
     }
 
     for (auto& b: bubble)
@@ -599,8 +599,8 @@ int Map::checkCollisionWithPlatform(int nX, int nY, int hitBoxX, int hitBoxY)
 
     for (int i = 0; i < platform.size(); i++)
     {
-        Rect platformBox {platform[i]->getXPos(),
-                          platform[i]->getYPos(),
+        Rect platformBox {(int) platform[i]->getPos().x,
+                          (int) platform[i]->getPos().y,
                           platform[i]->getSize() * 16,
                           16};
 
@@ -3835,8 +3835,8 @@ void Map::checkSpawnPoint()
     {
         for (int i = spawnPointID + 1; i < getNumOfSpawnPoints(); i++)
         {
-            if (getSpawnPointXPos(i) > player->getXPos() - pos.x
-                && getSpawnPointXPos(i) < player->getXPos() - pos.x + 128)
+            if (getSpawnPointXPos(i) > player->getPos().x - pos.x
+                && getSpawnPointXPos(i) < player->getPos().x - pos.x + 128)
             {
                 spawnPointID = i;
             }
@@ -4088,14 +4088,16 @@ void Map::setSpawnPoint()
     if (X > 6 * 32)
     {
         pos.x = -(X - 6 * 32);
-        player->setXPos(6 * 32);
-        player->setYPos((float) getSpawnPointYPos(spawnPointID));
+        player->setPos({6 * 32, player->getPos().y});
+        player->setPos(
+            {player->getPos().x, (float) getSpawnPointYPos(spawnPointID)});
     }
     else
     {
         pos.x = 0;
-        player->setXPos(X);
-        player->setYPos((float) getSpawnPointYPos(spawnPointID));
+        player->setPos({X, player->getPos().y});
+        player->setPos(
+            {player->getPos().x, (float) getSpawnPointYPos(spawnPointID)});
     }
 
     player->setMoveDirection(true);
@@ -10297,19 +10299,19 @@ void Map::endUse()
 
     event->eventTypeID = event->eEnd;
 
-    if (player->getYPos() < state.gameHeight - 16 - 10 * 32)
+    if (player->getPos().y < state.gameHeight - 16 - 10 * 32)
     {
         flag->points = 5000;
     }
-    else if (player->getYPos() < state.gameHeight - 16 - 8 * 32)
+    else if (player->getPos().y < state.gameHeight - 16 - 8 * 32)
     {
         flag->points = 2000;
     }
-    else if (player->getYPos() < state.gameHeight - 16 - 6 * 32)
+    else if (player->getPos().y < state.gameHeight - 16 - 6 * 32)
     {
         flag->points = 500;
     }
-    else if (player->getYPos() < state.gameHeight - 16 - 4 * 32)
+    else if (player->getPos().y < state.gameHeight - 16 - 4 * 32)
     {
         flag->points = 200;
     }
@@ -10322,11 +10324,11 @@ void Map::endUse()
     event->oldLength.add(player->getHitBoxX());
 
     event->oldDir.add(event->eENDBOT1);
-    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getYPos()
+    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getPos().y
                          - player->getHitBoxY() - 2);
 
     event->oldDir.add(event->eENDBOT2);
-    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getYPos()
+    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getPos().y
                          - player->getHitBoxY() - 2);
 
     event->oldDir.add(event->eRIGHTEND);
@@ -11051,17 +11053,17 @@ void Map::endBoss()
     {
         event->oldDir.add(event->eBOT);
         event->oldLength.add(state.gameHeight - 16 - 5 * 32
-                             - (player->getYPos() + player->getHitBoxY()));
+                             - (player->getPos().y + player->getHitBoxY()));
     }
     else
     {
         event->oldDir.add(event->eBOTRIGHTEND);
         event->oldLength.add(state.gameHeight - 16 - 5 * 32
-                             - (player->getYPos() + player->getHitBoxY()));
+                             - (player->getPos().y + player->getHitBoxY()));
 
         event->oldDir.add(event->eRIGHT);
         event->oldLength.add(32 - state.gameHeight - 16 - 5 * 32
-                             - (player->getYPos() + player->getHitBoxY()));
+                             - (player->getPos().y + player->getHitBoxY()));
         addOne = true;
     }
 
@@ -11237,7 +11239,7 @@ void Map::playerDeath(bool animation, bool instantDeath)
             event->speed = 4;
             event->newLevelType = levelType;
 
-            player->setYPos(player->getYPos() + 4.0f);
+            player->setPos({player->getPos().x, player->getPos().y + 4.0f});
 
             event->oldDir.add(event->eDEATHNOTHING);
             event->oldLength.add(30);
@@ -11246,7 +11248,7 @@ void Map::playerDeath(bool animation, bool instantDeath)
             event->oldLength.add(64);
 
             event->oldDir.add(event->eDEATHBOT);
-            event->oldLength.add(Game::getGameState().gameHeight - player->getYPos()
+            event->oldLength.add(Game::getGameState().gameHeight - player->getPos().y
                                  + 128);
         }
         else
@@ -12091,29 +12093,9 @@ Platform* Map::getPlatform(int id)
     return platform[id];
 }
 
-float Map::getXPos()
-{
-    return pos.x;
-}
-
 float Map::getPlayerCenterX()
 {
     return (float) player->getHitBox().centerX() - pos.x;
-}
-
-void Map::setXPos(float xPosToUse)
-{
-    pos.x = xPosToUse;
-}
-
-float Map::getYPos()
-{
-    return pos.y;
-}
-
-void Map::setYPos(float yPosToUse)
-{
-    pos.y = yPosToUse;
 }
 
 int Map::getLevelType()

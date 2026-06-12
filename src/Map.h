@@ -320,13 +320,9 @@ public:
     void setBlockID(int X, int Y, int blockID);
 
     // ----- get & set -----
-    float getXPos();
 
     // ----- Player's horizontal center in map (world) coordinates
     float getPlayerCenterX();
-    void setXPos(float xPosToUse);
-    float getYPos();
-    void setYPos(float yPosToUse);
 
     PointF getPos() const { return pos; }
     void setPos(PointF posToUse) { pos = posToUse; }

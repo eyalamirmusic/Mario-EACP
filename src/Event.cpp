@@ -12,7 +12,7 @@ void Event::draw(Renderer& renderer)
                               .getMapBlock(reDrawX[i], reDrawY[i])
                               ->getBlockID())
                 ->draw(renderer,
-                       32 * reDrawX[i] + (int) CCore::getMap().getXPos(),
+                       32 * reDrawX[i] + (int) CCore::getMap().getPos().x,
                        Game::getGameState().gameHeight - 32 * reDrawY[i] - 16);
     }
 }
@@ -57,47 +57,59 @@ void Event::normal()
                 switch (oldDir[stepID])
                 {
                     case eTOP: // TOP
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         oldLength[stepID] -= speed;
                         break;
                     case eBOT:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 + speed});
                         oldLength[stepID] -= speed;
                         break;
                     case eRIGHT:
-                        CCore::getMap().getPlayer().setXPos(
-                            (float) CCore::getMap().getPlayer().getXPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {(float) CCore::getMap().getPlayer().getPos().x + speed,
+                             CCore::getMap().getPlayer().getPos().y});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().moveAnimation();
                         CCore::getMap().getPlayer().setMoveDirection(true);
                         break;
                     case eRIGHTEND:
-                        CCore::getMap().setXPos((float) CCore::getMap().getXPos()
-                                                - speed);
+                        CCore::getMap().setPos(
+                            {(float) CCore::getMap().getPos().x - speed,
+                             CCore::getMap().getPos().y});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().moveAnimation();
                         CCore::getMap().getPlayer().setMoveDirection(true);
                         break;
                     case eLEFT:
-                        CCore::getMap().getPlayer().setXPos(
-                            (float) CCore::getMap().getPlayer().getXPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {(float) CCore::getMap().getPlayer().getPos().x - speed,
+                             CCore::getMap().getPlayer().getPos().y});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().moveAnimation();
                         CCore::getMap().getPlayer().setMoveDirection(false);
                         break;
                     case eBOTRIGHTEND: // BOT & RIGHT
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() + speed);
-                        CCore::getMap().setXPos((float) CCore::getMap().getXPos()
-                                                - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 + speed});
+                        CCore::getMap().setPos(
+                            {(float) CCore::getMap().getPos().x - speed,
+                             CCore::getMap().getPos().y});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().moveAnimation();
                         break;
                     case eENDBOT1:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 + speed});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(10);
                         break;
@@ -130,14 +142,18 @@ void Event::normal()
                         CCore::getMap().getPlayer().setMarioSpriteID(0);
                         break;
                     case eDEATHTOP: // DEATH TOP
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(0);
                         break;
                     case eDEATHBOT: // DEATH BOT
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 + speed});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(0);
                         break;
@@ -145,8 +161,9 @@ void Event::normal()
                         oldLength[stepID] -= 1;
                         break;
                     case ePLAYPIPERIGHT:
-                        CCore::getMap().getPlayer().setXPos(
-                            (float) CCore::getMap().getPlayer().getXPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {(float) CCore::getMap().getPlayer().getPos().x + speed,
+                             CCore::getMap().getPlayer().getPos().y});
                         oldLength[stepID] -= 1;
                         music.playChunk(music.cPIPE);
                         break;
@@ -238,8 +255,9 @@ void Event::normal()
                     case eBOTRIGHTBOSS: // BOT & RIGHT
                         CCore::getMap().getPlayer().moveAnimation();
                         CCore::getMap().getPlayer().playerPhysics();
-                        CCore::getMap().setXPos((float) CCore::getMap().getXPos()
-                                                - speed);
+                        CCore::getMap().setPos(
+                            {(float) CCore::getMap().getPos().x - speed,
+                             CCore::getMap().getPos().y});
                         oldLength[stepID] -= speed;
                         break;
                     case eBOSSTEXT1:
@@ -274,14 +292,18 @@ void Event::normal()
                         oldLength[stepID] = 0;
                         break;
                     case eVINE1:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(10);
                         break;
                     case eVINE2:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         oldLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(11);
                         break;
@@ -346,24 +368,30 @@ void Event::normal()
                 switch (newDir[stepID])
                 {
                     case eTOP: // TOP
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         newLength[stepID] -= speed;
                         break;
                     case eBOT:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 + speed});
                         newLength[stepID] -= speed;
                         break;
                     case eRIGHT:
-                        CCore::getMap().getPlayer().setXPos(
-                            (float) CCore::getMap().getPlayer().getXPos() + speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {(float) CCore::getMap().getPlayer().getPos().x + speed,
+                             CCore::getMap().getPlayer().getPos().y});
                         newLength[stepID] -= speed;
                         CCore::getMap().getPlayer().moveAnimation();
                         break;
                     case eLEFT:
-                        CCore::getMap().getPlayer().setXPos(
-                            (float) CCore::getMap().getPlayer().getXPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {(float) CCore::getMap().getPlayer().getPos().x - speed,
+                             CCore::getMap().getPlayer().getPos().y});
                         newLength[stepID] -= speed;
                         CCore::getMap().getPlayer().moveAnimation();
                         break;
@@ -375,14 +403,18 @@ void Event::normal()
                         newLength[stepID] -= 1;
                         break;
                     case eVINE1:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         newLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(10);
                         break;
                     case eVINE2:
-                        CCore::getMap().getPlayer().setYPos(
-                            (float) CCore::getMap().getPlayer().getYPos() - speed);
+                        CCore::getMap().getPlayer().setPos(
+                            {CCore::getMap().getPlayer().getPos().x,
+                             (float) CCore::getMap().getPlayer().getPos().y
+                                 - speed});
                         newLength[stepID] -= speed;
                         CCore::getMap().getPlayer().setMarioSpriteID(11);
                         break;
@@ -420,9 +452,11 @@ void Event::end()
 void Event::newLevel()
 {
     auto& menu = Game::getMM();
-    CCore::getMap().setXPos((float) newMapXPos);
-    CCore::getMap().getPlayer().setXPos((float) newPlayerXPos);
-    CCore::getMap().getPlayer().setYPos((float) newPlayerYPos);
+    CCore::getMap().setPos({(float) newMapXPos, CCore::getMap().getPos().y});
+    CCore::getMap().getPlayer().setPos(
+        {(float) newPlayerXPos, CCore::getMap().getPlayer().getPos().y});
+    CCore::getMap().getPlayer().setPos(
+        {CCore::getMap().getPlayer().getPos().x, (float) newPlayerYPos});
     CCore::getMap().setMoveMap(newMoveMap);
     if (CCore::getMap().getCurrentLevelID() != newCurrentLevel)
     {

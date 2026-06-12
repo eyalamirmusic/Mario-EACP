@@ -16,13 +16,3 @@ void MenuOption::setText(std::string textToUse)
 {
     text = textToUse;
 }
-
-int MenuOption::getXPos()
-{
-    return pos.x;
-}
-
-int MenuOption::getYPos()
-{
-    return pos.y;
-}

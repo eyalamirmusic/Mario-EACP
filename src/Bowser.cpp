@@ -30,8 +30,9 @@ Bowser::Bowser(float xPosToUse, float yPosToUse, bool spawnHammerToUse)
 
 void Bowser::update()
 {
-    moveDirection = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
-                    < pos.x + hitBoxX;
+    moveDirection =
+        CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
+        < pos.x + hitBoxX;
 
     if (!CCore::getMap().getInEvent())
     {
@@ -47,8 +48,8 @@ void Bowser::update()
 
         if (moveDirection
             && CCore::getMap().getBlockIDX(
-                   (int) (CCore::getMap().getPlayer().getXPos()
-                          - CCore::getMap().getXPos()))
+                   (int) (CCore::getMap().getPlayer().getPos().x
+                          - CCore::getMap().getPos().x))
                    > CCore::getMap().getMapWidth() / 2)
         {
             if (nextFireFrameID < 1)
@@ -129,7 +130,7 @@ void Bowser::update()
 void Bowser::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
-              (int) (pos.x + CCore::getMap().getXPos()),
+              (int) (pos.x + CCore::getMap().getPos().x),
               (int) pos.y,
               !moveDirection);
 
@@ -139,7 +140,7 @@ void Bowser::draw(Renderer& renderer, CIMG* img)
         {
             CCore::getMap().getMinionBlock(61)->getSprite()->getTexture()->draw(
                 renderer,
-                (int) (pos.x + CCore::getMap().getXPos() + 4),
+                (int) (pos.x + CCore::getMap().getPos().x + 4),
                 (int) (pos.y - 20),
                 moveDirection);
         }

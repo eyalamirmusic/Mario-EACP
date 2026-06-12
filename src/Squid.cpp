@@ -38,7 +38,7 @@ void Squid::update()
             }
             else
             {
-                if (pos.y + 52 > CCore::getMap().getPlayer().getYPos())
+                if (pos.y + 52 > CCore::getMap().getPlayer().getPos().y)
                 {
                     moveDirection = CCore::getMap().getPlayerCenterX() > pos.x;
                     moveXDistance = 96 + rand() % 32;
@@ -72,7 +72,7 @@ void Squid::update()
 
 void Squid::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), (int) pos.y);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getPos().x), (int) pos.y);
 }
 
 void Squid::minionPhysics() {}

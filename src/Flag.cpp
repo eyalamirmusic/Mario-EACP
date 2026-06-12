@@ -28,13 +28,13 @@ void Flag::updateCastleFlag()
 
 void Flag::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), pos.y);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getPos().x), pos.y);
 
     if (points > 0)
     {
         Game::getText().draw(renderer,
                              std::to_string(points),
-                             (int) (pos.x + CCore::getMap().getXPos() + 42),
+                             (int) (pos.x + CCore::getMap().getPos().x + 42),
                              yTextPos - 22,
                              8,
                              16);
@@ -44,7 +44,7 @@ void Flag::draw(Renderer& renderer, CIMG* img)
 void Flag::drawCastleFlag(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
-              (int) (pos.x + CCore::getMap().getXPos() + castleFlagExtraXPos + 7 * 32
-                     - 14),
+              (int) (pos.x + CCore::getMap().getPos().x + castleFlagExtraXPos
+                     + 7 * 32 - 14),
               Game::getGameState().gameHeight + 14 - 6 * 32 - castleFlagY);
 }

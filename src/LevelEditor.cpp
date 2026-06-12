@@ -13,7 +13,7 @@ void LevelEditor::update()
     else
     {
         block.x =
-            CCore::mouseX - (-(int) CCore::getMap().getXPos() + CCore::mouseX) % 32;
+            CCore::mouseX - (-(int) CCore::getMap().getPos().x + CCore::mouseX) % 32;
         block.y = CCore::mouseY - (CCore::mouseY - 16) % 32;
         block.w = block.h = 32;
 
@@ -67,8 +67,8 @@ void LevelEditor::editMap()
     {
         CCore::getMap()
             .getMapBlock(
-                (int) (((-CCore::getMap().getXPos() + CCore::mouseX)
-                        - (int) ((-CCore::getMap().getXPos() + CCore::mouseX)) % 32)
+                (int) (((-CCore::getMap().getPos().x + CCore::mouseX)
+                        - (int) ((-CCore::getMap().getPos().x + CCore::mouseX)) % 32)
                        / 32),
                 (Game::getGameState().gameHeight - CCore::mouseY + 16) / 32)
             ->setBlockID(currentBlockID);

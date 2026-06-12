@@ -78,11 +78,6 @@ public:
     bool getInLevelAnimation();
     void setInLevelAnimation(bool inLevelAnimationToUse);
 
-    int getXPos();
-    void setXPos(float xPosToUse);
-    int getYPos();
-    void setYPos(float yPosToUse);
-
     PointF getPos() const { return pos; }
     void setPos(PointF posToUse) { pos = posToUse; }
 

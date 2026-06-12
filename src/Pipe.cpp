@@ -40,11 +40,11 @@ void Pipe::checkUse()
     if (type == 0 || type == 2)
     {
         if (CCore::getMap().getPlayer().getSquat()
-            && -(int) CCore::getMap().getXPos()
-                       + CCore::getMap().getPlayer().getXPos()
+            && -(int) CCore::getMap().getPos().x
+                       + CCore::getMap().getPlayer().getPos().x
                    >= lx * 32 + 4
-            && -(int) CCore::getMap().getXPos()
-                       + CCore::getMap().getPlayer().getXPos()
+            && -(int) CCore::getMap().getPos().x
+                       + CCore::getMap().getPlayer().getPos().x
                        + CCore::getMap().getPlayer().getHitBoxX()
                    < (rx + 1) * 32 - 4)
         {
@@ -55,11 +55,11 @@ void Pipe::checkUse()
     {
         if (!CCore::getMap().getPlayer().getSquat()
             && CCore::getMap().getBlockIDX(
-                   -(int) CCore::getMap().getXPos()
-                   + CCore::getMap().getPlayer().getXPos()
+                   -(int) CCore::getMap().getPos().x
+                   + CCore::getMap().getPlayer().getPos().x
                    + CCore::getMap().getPlayer().getHitBoxX() / 2 + 2)
                    == rx - 1
-            && CCore::getMap().getBlockIDY(CCore::getMap().getPlayer().getYPos()
+            && CCore::getMap().getBlockIDY(CCore::getMap().getPlayer().getPos().y
                                            + CCore::getMap().getPlayer().getHitBoxY()
                                            + 2)
                    == ry - 1)

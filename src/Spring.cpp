@@ -37,26 +37,30 @@ void Spring::update()
                 case 0:
                     blockID = blockID == 37 ? 38 : 41;
                     minionState = 1;
-                    CCore::getMap().getPlayer().setYPos(
-                        CCore::getMap().getPlayer().getYPos() + 16.0f);
+                    CCore::getMap().getPlayer().setPos(
+                        {CCore::getMap().getPlayer().getPos().x,
+                         CCore::getMap().getPlayer().getPos().y + 16.0f});
                     break;
                 case 1:
                     blockID = blockID == 38 ? 39 : 42;
                     minionState = 2;
-                    CCore::getMap().getPlayer().setYPos(
-                        CCore::getMap().getPlayer().getYPos() + 16.0f);
+                    CCore::getMap().getPlayer().setPos(
+                        {CCore::getMap().getPlayer().getPos().x,
+                         CCore::getMap().getPlayer().getPos().y + 16.0f});
                     break;
                 case 2:
                     blockID = blockID == 39 ? 38 : 41;
                     minionState = 3;
-                    CCore::getMap().getPlayer().setYPos(
-                        CCore::getMap().getPlayer().getYPos() - 16.0f);
+                    CCore::getMap().getPlayer().setPos(
+                        {CCore::getMap().getPlayer().getPos().x,
+                         CCore::getMap().getPlayer().getPos().y - 16.0f});
                     break;
                 case 3:
                     blockID = blockID == 38 ? 37 : 40;
                     minionState = 0;
-                    CCore::getMap().getPlayer().setYPos(
-                        CCore::getMap().getPlayer().getYPos() - 16.0f);
+                    CCore::getMap().getPlayer().setPos(
+                        {CCore::getMap().getPlayer().getPos().x,
+                         CCore::getMap().getPlayer().getPos().y - 16.0f});
                     CCore::getMap().getPlayer().resetJump();
                     CCore::getMap().getPlayer().startJump(4 + (extraJump ? 5 : 0));
                     CCore::getMap().getPlayer().setSpringJump(true);
@@ -99,15 +103,17 @@ void Spring::collisionWithPlayer(bool TOP)
         {
             if (CCore::getMap().getPlayer().getMoveDirection())
             {
-                CCore::getMap().getPlayer().setXPos(
-                    (float) CCore::getMap().getPlayer().getXPos()
-                    - CCore::getMap().getPlayer().getMoveSpeed());
+                CCore::getMap().getPlayer().setPos(
+                    {(float) CCore::getMap().getPlayer().getPos().x
+                         - CCore::getMap().getPlayer().getMoveSpeed(),
+                     CCore::getMap().getPlayer().getPos().y});
             }
             else
             {
-                CCore::getMap().getPlayer().setXPos(
-                    (float) CCore::getMap().getPlayer().getXPos()
-                    + CCore::getMap().getPlayer().getMoveSpeed());
+                CCore::getMap().getPlayer().setPos(
+                    {(float) CCore::getMap().getPlayer().getPos().x
+                         + CCore::getMap().getPlayer().getMoveSpeed(),
+                     CCore::getMap().getPlayer().getPos().y});
             }
         }
     }

@@ -22,7 +22,7 @@ void Toad::minionPhysics() {}
 void Toad::draw(Renderer& renderer, CIMG* img)
 {
     img->draw(renderer,
-              (int) (pos.x + CCore::getMap().getXPos()),
+              (int) (pos.x + CCore::getMap().getPos().x),
               (int) pos.y,
               !moveDirection);
 }

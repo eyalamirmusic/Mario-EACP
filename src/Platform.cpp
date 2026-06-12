@@ -150,8 +150,8 @@ void Platform::draw(Renderer& renderer)
                 ->getSprite()
                 ->getTexture()
                 ->draw(renderer,
-                       (int) (xEnd + (int) CCore::getMap().getXPos() + (size * 8) / 2
-                              + 16 - (size / 2 % 2 == 0 ? 8 : 0)),
+                       (int) (xEnd + (int) CCore::getMap().getPos().x
+                              + (size * 8) / 2 + 16 - (size / 2 % 2 == 0 ? 8 : 0)),
                        (int) (xStart - 16 * i));
         }
     }
@@ -161,7 +161,7 @@ void Platform::draw(Renderer& renderer)
         CCore::getMap()
             .getBlock(type != 4 ? 74 : 126)
             ->draw(renderer,
-                   (int) pos.x + i * 16 + (int) CCore::getMap().getXPos(),
+                   (int) pos.x + i * 16 + (int) CCore::getMap().getPos().x,
                    (int) pos.y);
     }
 }
@@ -277,16 +277,6 @@ void Platform::moveYReverse()
             }
             break;
     }
-}
-
-int Platform::getXPos()
-{
-    return (int) pos.x;
-}
-
-int Platform::getYPos()
-{
-    return (int) pos.y;
 }
 
 int Platform::getSize()

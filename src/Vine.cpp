@@ -53,7 +53,7 @@ void Vine::draw(Renderer& renderer, CIMG* img)
         CCore::getMap()
             .getMinionBlock(blockID - 1)
             ->draw(renderer,
-                   (int) (x * 32 + CCore::getMap().getXPos()),
+                   (int) (x * 32 + CCore::getMap().getPos().x),
                    (int) (state.gameHeight - 16 - y * 32 - jumpDistance));
     }
     else
@@ -61,12 +61,12 @@ void Vine::draw(Renderer& renderer, CIMG* img)
         CCore::getMap()
             .getMinionBlock(blockID - 1)
             ->draw(renderer,
-                   (int) (x * 32 + CCore::getMap().getXPos()),
+                   (int) (x * 32 + CCore::getMap().getPos().x),
                    (int) (state.gameHeight - 16 - y * 32 - jumpDistance));
         for (int i = 0; i < jumpDistance / 32 - 1; i++)
         {
             img->draw(renderer,
-                      (int) (x * 32 + CCore::getMap().getXPos()),
+                      (int) (x * 32 + CCore::getMap().getPos().x),
                       (int) (Game::getGameState().gameHeight + 16 - y * 32 + i * 32
                              - jumpDistance),
                       false);
@@ -77,7 +77,7 @@ void Vine::draw(Renderer& renderer, CIMG* img)
         ->getSprite()
         ->getTexture()
         ->draw(renderer,
-               (int) (x * 32 + CCore::getMap().getXPos()),
+               (int) (x * 32 + CCore::getMap().getPos().x),
                (int) (state.gameHeight - y * 32 - 16
                       - CCore::getMap().getMapBlock((int) x, (int) y)->getYPos()));
 }
@@ -110,7 +110,7 @@ void Vine::collisionWithPlayer(bool)
         CCore::getMap().getEvent().newUnderWater = false;
 
         if (pos.x + hitBoxX / 2
-            > CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos())
+            > CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x)
         {
             CCore::getMap().getEvent().oldDir.add(CCore::getMap().getEvent().eRIGHT);
             CCore::getMap().getEvent().oldLength.add(
@@ -123,7 +123,7 @@ void Vine::collisionWithPlayer(bool)
                 CCore::getMap().getPlayer().getHitBoxX() - 4);
         }
 
-        for (int i = 0; i < CCore::getMap().getPlayer().getYPos()
+        for (int i = 0; i < CCore::getMap().getPlayer().getPos().y
                                 + CCore::getMap().getPlayer().getHitBoxY();
              i += 32)
         {

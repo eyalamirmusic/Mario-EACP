@@ -66,7 +66,7 @@ void FireBall::update()
 
 void FireBall::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), (int) pos.y);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getPos().x), (int) pos.y);
 }
 
 void FireBall::minionPhysics() {}

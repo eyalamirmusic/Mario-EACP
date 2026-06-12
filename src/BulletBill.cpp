@@ -7,7 +7,8 @@ BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
     pos.x = (float) x;
     pos.y = (float) y - 2;
 
-    moveDirection = CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+    moveDirection = CCore::getMap().getPlayer().getPos().x
+                        - CCore::getMap().getPos().x
                         + CCore::getMap().getPlayer().getHitBoxX() / 32
                     < pos.x + hitBoxX / 32;
     moveSpeed = 4;
@@ -66,7 +67,7 @@ void BulletBill::draw(Renderer& renderer, CIMG* img)
     if (minionState == 0)
         CCore::getMap().getBlock(145)->getSprite()->getTexture()->draw(
             renderer,
-            (int) (currentJumpSpeed * 32 + CCore::getMap().getXPos()),
+            (int) (currentJumpSpeed * 32 + CCore::getMap().getPos().x),
             (int) (Game::getGameState().gameHeight - 16 - currentFallingSpeed * 32)
                 + 32);
 }

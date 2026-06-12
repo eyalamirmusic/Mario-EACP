@@ -63,7 +63,7 @@ void BlockDebris::draw(Renderer& renderer)
     for (Vector2 position: {positionL, positionR, positionL2, positionR2})
     {
         texture->draw(renderer,
-                      position.x + (int) CCore::getMap().getXPos(),
+                      position.x + (int) CCore::getMap().getPos().x,
                       position.y,
                       rotate);
     }

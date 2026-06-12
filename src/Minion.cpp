@@ -7,7 +7,7 @@ void Minion::draw(Renderer&, CIMG*) {}
 
 int Minion::screenX() const
 {
-    return (int) pos.x + (int) CCore::getMap().getXPos();
+    return (int) pos.x + (int) CCore::getMap().getPos().x;
 }
 
 void Minion::drawAliveOrDead(
@@ -117,8 +117,8 @@ void Minion::hitWall()
 {
     auto& music = Game::getMusic();
     moveDirection = !moveDirection;
-    if (killOtherUnits && pos.x > -CCore::getMap().getXPos() - 64
-        && pos.x < -CCore::getMap().getXPos() + Game::getGameState().gameWidth + 64
+    if (killOtherUnits && pos.x > -CCore::getMap().getPos().x - 64
+        && pos.x < -CCore::getMap().getPos().x + Game::getGameState().gameWidth + 64
                        + hitBoxX)
         music.playChunk(music.cBLOCKHIT);
 }
@@ -205,7 +205,7 @@ void Minion::rewardStomp(int stompPoints, bool liftPlayer)
 
     if (liftPlayer)
     {
-        player.setYPos((float) player.getYPos() - 4);
+        player.setPos({player.getPos().x, (float) player.getPos().y - 4});
     }
 
     points(stompPoints);
@@ -222,7 +222,7 @@ void Minion::stompShell()
     {
         moveDirection =
             (pos.x + hitBoxX) / 2
-            < (CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos()
+            < (CCore::getMap().getPlayer().getPos().x - CCore::getMap().getPos().x
                + CCore::getMap().getPlayer().getHitBoxX())
                   / 2;
         moveSpeed = 6;
@@ -257,10 +257,10 @@ void Minion::lockMinion() {}
 void Minion::spawn()
 {
     auto& state = Game::getGameState();
-    if ((pos.x >= -CCore::getMap().getXPos()
-         && pos.x <= -CCore::getMap().getXPos() + state.gameWidth)
-        || (pos.x + hitBoxX >= -CCore::getMap().getXPos()
-            && pos.x + hitBoxX <= -CCore::getMap().getXPos() + state.gameWidth))
+    if ((pos.x >= -CCore::getMap().getPos().x
+         && pos.x <= -CCore::getMap().getPos().x + state.gameWidth)
+        || (pos.x + hitBoxX >= -CCore::getMap().getPos().x
+            && pos.x + hitBoxX <= -CCore::getMap().getPos().x + state.gameWidth))
     {
         minionSpawned = true;
     }
@@ -320,24 +320,9 @@ void Minion::setBlockID(int blockIDToUse)
     blockID = blockIDToUse;
 }
 
-int Minion::getXPos()
-{
-    return (int) pos.x;
-}
-
-int Minion::getYPos()
-{
-    return (int) pos.y;
-}
-
-void Minion::setYPos(int yPosToUse)
-{
-    pos.y = (float) yPosToUse;
-}
-
 Rect Minion::getHitBox()
 {
-    return {getXPos(), getYPos(), hitBoxX, hitBoxY};
+    return {(int) pos.x, (int) pos.y, hitBoxX, hitBoxY};
 }
 
 int Minion::getMinionState()

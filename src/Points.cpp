@@ -42,7 +42,7 @@ void Points::update()
 void Points::draw(Renderer& renderer)
 {
     Game::getText().draw(
-        renderer, text, pos.x + (int) CCore::getMap().getXPos(), pos.y, w, h);
+        renderer, text, pos.x + (int) CCore::getMap().getPos().x, pos.y, w, h);
 }
 
 bool Points::getDelete()

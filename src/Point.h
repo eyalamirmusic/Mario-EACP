@@ -19,6 +19,16 @@ struct Point
     {
     }
 
+    // ----- Construct from any two arithmetic values, converting explicitly.
+    //       Lets a PointF be built from integer tile coordinates (PointF{x, y}
+    //       with int x/y) without tripping braced-init narrowing.
+    template <class A, class B>
+    constexpr Point(A xToUse, B yToUse)
+        : x(static_cast<T>(xToUse))
+        , y(static_cast<T>(yToUse))
+    {
+    }
+
     // ----- Convert between coordinate types, e.g. a float position to the
     //       integer pixel it draws at. Explicit so int/float never mix silently.
     template <class U>

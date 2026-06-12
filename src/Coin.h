@@ -11,8 +11,6 @@ public:
     void update();
     void draw(Renderer& renderer);
 
-    int getXPos();
-    int getYPos();
     bool getDelete();
 
     Vector2 getPos() const { return pos; }

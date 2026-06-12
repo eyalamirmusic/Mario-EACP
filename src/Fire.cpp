@@ -39,7 +39,7 @@ void Fire::update()
 
 void Fire::draw(Renderer& renderer, CIMG* img)
 {
-    img->draw(renderer, (int) (pos.x + CCore::getMap().getXPos()), (int) pos.y - 4);
+    img->draw(renderer, (int) (pos.x + CCore::getMap().getPos().x), (int) pos.y - 4);
 }
 
 void Fire::minionPhysics() {}

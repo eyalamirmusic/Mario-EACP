@@ -9,12 +9,12 @@ void Menu::draw(Renderer& renderer)
     for (int i = 0; i < mo.size(); i++)
     {
         Game::getText().draw(
-            renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos());
+            renderer, mo[i]->getText(), mo[i]->getPos().x, mo[i]->getPos().y);
     }
 
     Game::getMM().getActiveOption()->draw(renderer,
-                                          mo[activeMenuOption]->getXPos() - 32,
-                                          mo[activeMenuOption]->getYPos());
+                                          mo[activeMenuOption]->getPos().x - 32,
+                                          mo[activeMenuOption]->getPos().y);
 }
 
 void Menu::addOption(std::string text, int x, int y)
@@ -43,7 +43,7 @@ void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
         {
             Game::getText().drawCenterX(renderer,
                                         mo[i]->getText(),
-                                        mo[i]->getYPos(),
+                                        mo[i]->getPos().y,
                                         16,
                                         color,
                                         color,
@@ -53,8 +53,8 @@ void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
         {
             Game::getText().draw(renderer,
                                  mo[i]->getText(),
-                                 mo[i]->getXPos(),
-                                 mo[i]->getYPos(),
+                                 mo[i]->getPos().x,
+                                 mo[i]->getPos().y,
                                  16,
                                  color,
                                  color,
