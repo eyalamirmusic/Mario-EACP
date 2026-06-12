@@ -4,7 +4,7 @@
 Vine::Vine(int nX, int nY, int minionStateToUse, int blockIDToUse)
 {
     xPos = (float) nX * 32 + 4;
-    yPos = (float) (CCFG::GAME_HEIGHT - 16 - nY * 32);
+    yPos = (float) (Game::getGameState().gameHeight - 16 - nY * 32);
 
     x = nX;
     y = nY;
@@ -27,7 +27,7 @@ void Vine::update()
 {
     if (minionState == 0)
     {
-        if (CCFG::GAME_HEIGHT + 16 - y * 32 >= jumpDistance)
+        if (Game::getGameState().gameHeight + 16 - y * 32 >= jumpDistance)
         {
             jumpDistance += 2;
             hitBoxY += 2;
@@ -47,13 +47,14 @@ void Vine::update()
 
 void Vine::draw(Renderer& renderer, CIMG* img)
 {
+    auto& state = Game::getGameState();
     if (jumpDistance < 32)
     {
         CCore::getMap()
             .getMinionBlock(blockID - 1)
             ->draw(renderer,
                    (int) (x * 32 + CCore::getMap().getXPos()),
-                   (int) (CCFG::GAME_HEIGHT - 16 - y * 32 - jumpDistance));
+                   (int) (state.gameHeight - 16 - y * 32 - jumpDistance));
     }
     else
     {
@@ -61,14 +62,14 @@ void Vine::draw(Renderer& renderer, CIMG* img)
             .getMinionBlock(blockID - 1)
             ->draw(renderer,
                    (int) (x * 32 + CCore::getMap().getXPos()),
-                   (int) (CCFG::GAME_HEIGHT - 16 - y * 32 - jumpDistance));
+                   (int) (state.gameHeight - 16 - y * 32 - jumpDistance));
         for (int i = 0; i < jumpDistance / 32 - 1; i++)
         {
-            img->draw(
-                renderer,
-                (int) (x * 32 + CCore::getMap().getXPos()),
-                (int) (CCFG::GAME_HEIGHT + 16 - y * 32 + i * 32 - jumpDistance),
-                false);
+            img->draw(renderer,
+                      (int) (x * 32 + CCore::getMap().getXPos()),
+                      (int) (Game::getGameState().gameHeight + 16 - y * 32 + i * 32
+                             - jumpDistance),
+                      false);
         }
     }
     CCore::getMap()
@@ -77,7 +78,7 @@ void Vine::draw(Renderer& renderer, CIMG* img)
         ->getTexture()
         ->draw(renderer,
                (int) (x * 32 + CCore::getMap().getXPos()),
-               (int) (CCFG::GAME_HEIGHT - y * 32 - 16
+               (int) (state.gameHeight - y * 32 - 16
                       - CCore::getMap().getMapBlock((int) x, (int) y)->getYPos()));
 }
 
@@ -85,6 +86,7 @@ void Vine::minionPhysics() {}
 
 void Vine::collisionWithPlayer(bool)
 {
+    auto& state = Game::getGameState();
     if (minionState == 0)
     {
         CCore::getMap().setInEvent(true);
@@ -138,7 +140,7 @@ void Vine::collisionWithPlayer(bool)
                 CCore::getMap().getEvent().newMapXPos = -270 * 32;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
-                    CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
+                    state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
                 CCore::getMap().getEvent().oldLength.add(274);
@@ -150,7 +152,7 @@ void Vine::collisionWithPlayer(bool)
                 CCore::getMap().getEvent().newMapXPos = -270 * 32;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
-                    CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
+                    state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().oldDir.add(
                     CCore::getMap().getEvent().eVINESPAWN);
                 CCore::getMap().getEvent().oldLength.add(274);
@@ -162,7 +164,7 @@ void Vine::collisionWithPlayer(bool)
                 CCore::getMap().getEvent().newMapXPos = -310 * 32;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
-                    CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
+                    state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().newLevelType = 0;
 
                 CCore::getMap().getEvent().oldDir.add(
@@ -175,7 +177,7 @@ void Vine::collisionWithPlayer(bool)
                 CCore::getMap().getEvent().newMapXPos = -325 * 32;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
-                    CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
+                    state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().newLevelType = 0;
 
                 CCore::getMap().getEvent().oldDir.add(
@@ -188,7 +190,7 @@ void Vine::collisionWithPlayer(bool)
                 CCore::getMap().getEvent().newMapXPos = -390 * 32;
                 CCore::getMap().getEvent().newPlayerXPos = 128;
                 CCore::getMap().getEvent().newPlayerYPos =
-                    CCFG::GAME_HEIGHT - CCore::getMap().getPlayer().getHitBoxY();
+                    state.gameHeight - CCore::getMap().getPlayer().getHitBoxY();
                 CCore::getMap().getEvent().newLevelType = 4;
 
                 CCore::getMap().getEvent().oldDir.add(

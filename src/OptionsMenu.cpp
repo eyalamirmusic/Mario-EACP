@@ -27,6 +27,8 @@ void OptionsMenu::update()
 
 void OptionsMenu::draw(Renderer& renderer)
 {
+    auto& state = Game::getGameState();
+    auto& text = Game::getText();
     drawFramedRect(renderer, rect, {4, 4, 4, 235});
 
     drawHighlightedOptions(renderer, false);
@@ -45,86 +47,88 @@ void OptionsMenu::draw(Renderer& renderer)
         renderer.drawRect(volumeBG, {160, 160, 160, 55});
     }
 
-    CCFG::getText().draw(renderer,
-                         CCFG::getKeyString(CCFG::keyIDA),
-                         185,
-                         89,
-                         16,
-                         activeMenuOption == 1 ? 255 : 90,
-                         activeMenuOption == 1 ? 255 : 90,
-                         activeMenuOption == 1 ? 255 : 90);
-    CCFG::getText().draw(renderer,
-                         CCFG::getKeyString(CCFG::keyIDS),
-                         185,
-                         113,
-                         16,
-                         activeMenuOption == 2 ? 255 : 90,
-                         activeMenuOption == 2 ? 255 : 90,
-                         activeMenuOption == 2 ? 255 : 90);
-    CCFG::getText().draw(renderer,
-                         CCFG::getKeyString(CCFG::keyIDD),
-                         185,
-                         137,
-                         16,
-                         activeMenuOption == 3 ? 255 : 90,
-                         activeMenuOption == 3 ? 255 : 90,
-                         activeMenuOption == 3 ? 255 : 90);
-    CCFG::getText().draw(renderer,
-                         CCFG::getKeyString(CCFG::keyIDSpace),
-                         185,
-                         161,
-                         16,
-                         activeMenuOption == 4 ? 255 : 90,
-                         activeMenuOption == 4 ? 255 : 90,
-                         activeMenuOption == 4 ? 255 : 90);
-    CCFG::getText().draw(renderer,
-                         CCFG::getKeyString(CCFG::keyIDShift),
-                         185,
-                         185,
-                         16,
-                         activeMenuOption == 5 ? 255 : 90,
-                         activeMenuOption == 5 ? 255 : 90,
-                         activeMenuOption == 5 ? 255 : 90);
+    text.draw(renderer,
+              Game::getKeyString(state.keyIDA),
+              185,
+              89,
+              16,
+              activeMenuOption == 1 ? 255 : 90,
+              activeMenuOption == 1 ? 255 : 90,
+              activeMenuOption == 1 ? 255 : 90);
+    text.draw(renderer,
+              Game::getKeyString(state.keyIDS),
+              185,
+              113,
+              16,
+              activeMenuOption == 2 ? 255 : 90,
+              activeMenuOption == 2 ? 255 : 90,
+              activeMenuOption == 2 ? 255 : 90);
+    text.draw(renderer,
+              Game::getKeyString(state.keyIDD),
+              185,
+              137,
+              16,
+              activeMenuOption == 3 ? 255 : 90,
+              activeMenuOption == 3 ? 255 : 90,
+              activeMenuOption == 3 ? 255 : 90);
+    text.draw(renderer,
+              Game::getKeyString(state.keyIDSpace),
+              185,
+              161,
+              16,
+              activeMenuOption == 4 ? 255 : 90,
+              activeMenuOption == 4 ? 255 : 90,
+              activeMenuOption == 4 ? 255 : 90);
+    text.draw(renderer,
+              Game::getKeyString(state.keyIDShift),
+              185,
+              185,
+              16,
+              activeMenuOption == 5 ? 255 : 90,
+              activeMenuOption == 5 ? 255 : 90,
+              activeMenuOption == 5 ? 255 : 90);
 
-    CCFG::getText().draw(renderer,
-                         CCFG::canMoveBackward ? "TRUE" : "FALSE",
-                         357,
-                         209,
-                         16,
-                         activeMenuOption == 6 ? 255 : 90,
-                         activeMenuOption == 6 ? 255 : 90,
-                         activeMenuOption == 6 ? 255 : 90);
+    text.draw(renderer,
+              state.canMoveBackward ? "TRUE" : "FALSE",
+              357,
+              209,
+              16,
+              activeMenuOption == 6 ? 255 : 90,
+              activeMenuOption == 6 ? 255 : 90,
+              activeMenuOption == 6 ? 255 : 90);
 
     if (inSetKey)
     {
         drawFramedRect(renderer, setKeyRect, {20, 20, 20, 245});
 
-        CCFG::getText().draw(renderer,
-                             "PRESS KEY FOR " + mo[activeMenuOption]->getText(),
-                             92,
-                             setKeyRect.y + 16,
-                             16,
-                             255,
-                             255,
-                             255);
-        CCFG::getText().draw(renderer,
-                             "PRESS ESC TO CANCEL",
-                             92,
-                             setKeyRect.y + 40,
-                             16,
-                             255,
-                             255,
-                             255);
+        text.draw(renderer,
+                  "PRESS KEY FOR " + mo[activeMenuOption]->getText(),
+                  92,
+                  setKeyRect.y + 16,
+                  16,
+                  255,
+                  255,
+                  255);
+        text.draw(renderer,
+                  "PRESS ESC TO CANCEL",
+                  92,
+                  setKeyRect.y + 40,
+                  16,
+                  255,
+                  255,
+                  255);
     }
-
 }
 
 void OptionsMenu::enter()
 {
+    auto& state = Game::getGameState();
+    auto& music = Game::getMusic();
+    auto& menu = Game::getMM();
     switch (activeMenuOption)
     {
         case 0:
-            CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
+            music.playChunk(music.cCOIN);
             break;
         case 1:
         case 2:
@@ -134,17 +138,18 @@ void OptionsMenu::enter()
             inSetKey = true;
             break;
         case 6:
-            CCFG::canMoveBackward = !CCFG::canMoveBackward;
+            state.canMoveBackward = !state.canMoveBackward;
             break;
         case 7:
             CCore::getMap().resetGameData();
-            CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
+            menu.setViewID(menu.eMainMenu);
             break;
     }
 }
 
 void OptionsMenu::escape()
 {
+    auto& menu = Game::getMM();
     if (inSetKey)
     {
         resetSetKey = true;
@@ -154,22 +159,23 @@ void OptionsMenu::escape()
         if (escapeToMainMenu)
         {
             CCore::getMap().resetGameData();
-            CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
+            menu.setViewID(menu.eMainMenu);
         }
         else
         {
-            CCFG::getMM().setViewID(CCFG::getMM().ePasue);
+            menu.setViewID(menu.ePasue);
         }
     }
 }
 
 static void setKeyBinding(int& targetKey, int keyID)
 {
-    int* allKeys[] = {&CCFG::keyIDA,
-                      &CCFG::keyIDS,
-                      &CCFG::keyIDD,
-                      &CCFG::keyIDSpace,
-                      &CCFG::keyIDShift};
+    auto& state = Game::getGameState();
+    int* allKeys[] = {&state.keyIDA,
+                      &state.keyIDS,
+                      &state.keyIDD,
+                      &state.keyIDSpace,
+                      &state.keyIDShift};
 
     for (int* key: allKeys)
     {
@@ -184,24 +190,25 @@ static void setKeyBinding(int& targetKey, int keyID)
 
 void OptionsMenu::setKey(int keyID)
 {
+    auto& state = Game::getGameState();
     if (inSetKey && keyID != GameKey::Return && keyID != GameKey::Escape)
     {
         switch (activeMenuOption)
         {
             case 1:
-                setKeyBinding(CCFG::keyIDA, keyID);
+                setKeyBinding(state.keyIDA, keyID);
                 break;
             case 2:
-                setKeyBinding(CCFG::keyIDS, keyID);
+                setKeyBinding(state.keyIDS, keyID);
                 break;
             case 3:
-                setKeyBinding(CCFG::keyIDD, keyID);
+                setKeyBinding(state.keyIDD, keyID);
                 break;
             case 4:
-                setKeyBinding(CCFG::keyIDSpace, keyID);
+                setKeyBinding(state.keyIDSpace, keyID);
                 break;
             case 5:
-                setKeyBinding(CCFG::keyIDShift, keyID);
+                setKeyBinding(state.keyIDShift, keyID);
                 break;
         }
         resetSetKey = true;
@@ -214,33 +221,34 @@ void OptionsMenu::setKey(int keyID)
 
 void OptionsMenu::updateActiveButton(int dir)
 {
+    auto& music = Game::getMusic();
     if (activeMenuOption == 0 && (dir == 1 || dir == 3))
     {
         switch (dir)
         {
             case 1:
-                if (CCFG::getMusic().getVolume() < 100)
+                if (music.getVolume() < 100)
                 {
-                    CCFG::getMusic().setVolume(CCFG::getMusic().getVolume() + 5);
+                    Game::getMusic().setVolume(Game::getMusic().getVolume() + 5);
                 }
                 else
                 {
-                    CCFG::getMusic().setVolume(100);
+                    music.setVolume(100);
                 }
                 break;
             case 3:
-                if (CCFG::getMusic().getVolume() > 0)
+                if (music.getVolume() > 0)
                 {
-                    CCFG::getMusic().setVolume(CCFG::getMusic().getVolume() - 5);
+                    Game::getMusic().setVolume(Game::getMusic().getVolume() - 5);
                 }
                 else
                 {
-                    CCFG::getMusic().setVolume(0);
+                    music.setVolume(0);
                 }
                 break;
         }
         updateVolumeRect();
-        CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
+        music.playChunk(music.cCOIN);
     }
     if (!inSetKey)
     {
@@ -250,7 +258,7 @@ void OptionsMenu::updateActiveButton(int dir)
 
 void OptionsMenu::updateVolumeRect()
 {
-    volume.w = CCFG::getMusic().getVolume() * 2;
+    volume.w = Game::getMusic().getVolume() * 2;
 }
 
 void OptionsMenu::setEscapeToMainMenu(bool escapeToMainMenuToUse)

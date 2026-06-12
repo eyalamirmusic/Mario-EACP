@@ -1,46 +1,36 @@
 #include "CFG.h"
 #include "Keys.h"
+#include "eacp/Core/Utils/Singleton.h"
 
-int CCFG::GAME_WIDTH = 800;
-int CCFG::GAME_HEIGHT = 448;
-
-EA::OwningPointer<Text> CCFG::text = new Text();
-EA::OwningPointer<CIMG> CCFG::smblogo = new CIMG();
-
-EA::OwningPointer<MenuManager> CCFG::mm = new MenuManager();
-EA::OwningPointer<Music> CCFG::music = new Music();
-
-bool CCFG::keySpace = false;
-
-int CCFG::keyIDA = 0;
-int CCFG::keyIDD = 0;
-int CCFG::keyIDS = 0;
-int CCFG::keyIDSpace = 0;
-int CCFG::keyIDShift = 0;
-
-bool CCFG::canMoveBackward = true;
-
-Text& CCFG::getText()
+namespace Game
 {
-    return *text;
+GameState& getGameState()
+{
+    return eacp::Singleton::get<GameState>();
 }
 
-MenuManager& CCFG::getMM()
+Text& getText()
 {
-    return *mm;
+    return getGameState().text;
 }
 
-Music& CCFG::getMusic()
+MenuManager& getMM()
 {
-    return *music;
+    return getGameState().mm;
 }
 
-CIMG& CCFG::getSMBLOGO()
+Music& getMusic()
 {
-    return *smblogo;
+    return getGameState().music;
 }
 
-std::string CCFG::getKeyString(int keyID)
+CIMG& getSMBLOGO()
+{
+    return getGameState().smblogo;
+}
+
+std::string getKeyString(int keyID)
 {
     return GameKey::toString(keyID);
 }
+} // namespace Game

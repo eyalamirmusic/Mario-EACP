@@ -6,7 +6,7 @@
 UpFire::UpFire(int x, int yJumpToUse)
 {
     xPos = (float) x;
-    yPos = (float) CCFG::GAME_HEIGHT + 16;
+    yPos = (float) Game::getGameState().gameHeight + 16;
 
     moveDirection = true;
 

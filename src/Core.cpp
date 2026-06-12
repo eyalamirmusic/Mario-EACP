@@ -26,13 +26,14 @@ bool CCore::keyDPressed = false;
 
 CCore::CCore(Renderer& renderer)
 {
+    auto& state = Game::getGameState();
     quitGame = false;
 
     map = new Map(renderer);
-    CCFG::getMM().setActiveOption(renderer);
-    CCFG::getSMBLOGO().setIMG("super_mario_bros", renderer);
+    Game::getMM().setActiveOption(renderer);
+    Game::getSMBLOGO().setIMG("super_mario_bros", renderer);
 
-    CCFG::getMusic().playMusic();
+    Game::getMusic().playMusic();
 
     keyMenuPressed = movePressed = keyS = keyW = keyA = keyD = keyShift = false;
 
@@ -40,11 +41,11 @@ CCore::CCore(Renderer& renderer)
 
     mouseX = mouseY = 0;
 
-    CCFG::keyIDA = 'a';
-    CCFG::keyIDS = 's';
-    CCFG::keyIDD = 'd';
-    CCFG::keyIDSpace = GameKey::Space;
-    CCFG::keyIDShift = GameKey::LShift;
+    state.keyIDA = 'a';
+    state.keyIDS = 's';
+    state.keyIDD = 'd';
+    state.keyIDSpace = GameKey::Space;
+    state.keyIDShift = GameKey::LShift;
 }
 
 void CCore::tick()
@@ -56,7 +57,7 @@ void CCore::tick()
 
 bool CCore::inGameplayView()
 {
-    const int viewID = CCFG::getMM().getViewID();
+    const int viewID = Game::getMM().getViewID();
     return viewID == 2 || viewID == 7;
 }
 
@@ -118,7 +119,7 @@ void CCore::onMouseButton(int button, bool down)
 
 void CCore::menuKeyDown(int key)
 {
-    CCFG::getMM().setKey(key);
+    Game::getMM().setKey(key);
 
     switch (key)
     {
@@ -126,7 +127,7 @@ void CCore::menuKeyDown(int key)
         case GameKey::Down:
             if (!keyMenuPressed)
             {
-                CCFG::getMM().keyPressed(2);
+                Game::getMM().keyPressed(2);
                 keyMenuPressed = true;
             }
             break;
@@ -134,21 +135,21 @@ void CCore::menuKeyDown(int key)
         case GameKey::Up:
             if (!keyMenuPressed)
             {
-                CCFG::getMM().keyPressed(0);
+                Game::getMM().keyPressed(0);
                 keyMenuPressed = true;
             }
             break;
         case GameKey::Return:
             if (!keyMenuPressed)
             {
-                CCFG::getMM().enter();
+                Game::getMM().enter();
                 keyMenuPressed = true;
             }
             break;
         case GameKey::Escape:
             if (!keyMenuPressed)
             {
-                CCFG::getMM().escape();
+                Game::getMM().escape();
                 keyMenuPressed = true;
             }
             break;
@@ -156,7 +157,7 @@ void CCore::menuKeyDown(int key)
         case 'd':
             if (!keyMenuPressed)
             {
-                CCFG::getMM().keyPressed(3);
+                Game::getMM().keyPressed(3);
                 keyMenuPressed = true;
             }
             break;
@@ -164,7 +165,7 @@ void CCore::menuKeyDown(int key)
         case 'a':
             if (!keyMenuPressed)
             {
-                CCFG::getMM().keyPressed(1);
+                Game::getMM().keyPressed(1);
                 keyMenuPressed = true;
             }
             break;
@@ -194,15 +195,18 @@ void CCore::menuKeyUp(int key)
 
 void CCore::pauseGame()
 {
-    CCFG::getMM().resetActiveOptionID(CCFG::getMM().ePasue);
-    CCFG::getMM().setViewID(CCFG::getMM().ePasue);
-    CCFG::getMusic().playChunk(CCFG::getMusic().cPASUE);
-    CCFG::getMusic().pauseMusic();
+    auto& music = Game::getMusic();
+    auto& menu = Game::getMM();
+    menu.resetActiveOptionID(menu.ePasue);
+    menu.setViewID(menu.ePasue);
+    music.playChunk(music.cPASUE);
+    music.pauseMusic();
 }
 
 void CCore::playerKeyUp(int key)
 {
-    if (key == CCFG::keyIDD)
+    auto& state = Game::getGameState();
+    if (key == state.keyIDD)
     {
         if (firstDir)
         {
@@ -212,13 +216,13 @@ void CCore::playerKeyUp(int key)
         keyDPressed = false;
     }
 
-    if (key == CCFG::keyIDS)
+    if (key == state.keyIDS)
     {
         map->getPlayer().setSquat(false);
         keyS = false;
     }
 
-    if (key == CCFG::keyIDA)
+    if (key == state.keyIDA)
     {
         if (!firstDir)
         {
@@ -228,12 +232,12 @@ void CCore::playerKeyUp(int key)
         keyAPressed = false;
     }
 
-    if (key == CCFG::keyIDSpace)
+    if (key == state.keyIDSpace)
     {
-        CCFG::keySpace = false;
+        state.keySpace = false;
     }
 
-    if (key == CCFG::keyIDShift)
+    if (key == state.keyIDShift)
     {
         if (keyShift)
         {
@@ -253,7 +257,9 @@ void CCore::playerKeyUp(int key)
 
 void CCore::playerKeyDown(int key)
 {
-    if (key == CCFG::keyIDD)
+    auto& state = Game::getGameState();
+    auto& menu = Game::getMM();
+    if (key == state.keyIDD)
     {
         keyDPressed = true;
         if (!keyAPressed)
@@ -262,7 +268,7 @@ void CCore::playerKeyDown(int key)
         }
     }
 
-    if (key == CCFG::keyIDS)
+    if (key == state.keyIDS)
     {
         if (!keyS)
         {
@@ -272,7 +278,7 @@ void CCore::playerKeyDown(int key)
         }
     }
 
-    if (key == CCFG::keyIDA)
+    if (key == state.keyIDA)
     {
         keyAPressed = true;
         if (!keyDPressed)
@@ -281,16 +287,16 @@ void CCore::playerKeyDown(int key)
         }
     }
 
-    if (key == CCFG::keyIDSpace)
+    if (key == state.keyIDSpace)
     {
-        if (!CCFG::keySpace)
+        if (!state.keySpace)
         {
             map->getPlayer().jump();
-            CCFG::keySpace = true;
+            state.keySpace = true;
         }
     }
 
-    if (key == CCFG::keyIDShift)
+    if (key == state.keyIDShift)
     {
         if (!keyShift)
         {
@@ -304,11 +310,11 @@ void CCore::playerKeyDown(int key)
         case GameKey::Return:
             if (!keyMenuPressed)
             {
-                CCFG::getMM().enter();
+                Game::getMM().enter();
                 keyMenuPressed = true;
             }
         case GameKey::Escape:
-            if (!keyMenuPressed && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
+            if (!keyMenuPressed && menu.getViewID() == menu.eGame)
             {
                 pauseGame();
                 keyMenuPressed = true;
@@ -370,18 +376,18 @@ void CCore::applyMovement()
 
 void CCore::resetKeys()
 {
-    movePressed = keyMenuPressed = keyS = keyW = keyA = keyD = CCFG::keySpace =
-        keyShift = keyAPressed = keyDPressed = false;
+    movePressed = keyMenuPressed = keyS = keyW = keyA = keyD =
+        Game::getGameState().keySpace = keyShift = keyAPressed = keyDPressed = false;
 }
 
 void CCore::update()
 {
-    CCFG::getMM().update();
+    Game::getMM().update();
 }
 
 void CCore::draw(Renderer& renderer)
 {
-    CCFG::getMM().draw(renderer);
+    Game::getMM().draw(renderer);
 }
 
 void CCore::resetMove()

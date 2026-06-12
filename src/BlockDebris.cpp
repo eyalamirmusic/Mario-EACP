@@ -3,10 +3,10 @@
 #include "Core.h"
 
 BlockDebris::BlockDebris(int xPos, int yPos)
-    : positionL(xPos, yPos),
-      positionR(xPos + 16, yPos),
-      positionL2(xPos, yPos + 16),
-      positionR2(xPos + 16, yPos + 16)
+    : positionL(xPos, yPos)
+    , positionR(xPos + 16, yPos)
+    , positionL2(xPos, yPos + 16)
+    , positionR2(xPos + 16, yPos + 16)
 {
 }
 
@@ -47,7 +47,7 @@ void BlockDebris::update()
     speedY *= 1.09f;
     speedX *= 1.005f;
 
-    if (positionL.y >= CCFG::GAME_HEIGHT)
+    if (positionL.y >= Game::getGameState().gameHeight)
     {
         debrisState = -1;
     }

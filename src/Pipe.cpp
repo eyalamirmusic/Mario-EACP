@@ -71,11 +71,12 @@ void Pipe::checkUse()
 
 void Pipe::setEvent()
 {
+    auto& music = Game::getMusic();
     CCore::getMap().getEvent().resetData();
     CCore::getMap().getPlayer().stopMove();
     CCore::getMap().getPlayer().resetJump();
 
-    CCFG::getMusic().playChunk(CCFG::getMusic().cPIPE);
+    music.playChunk(music.cPIPE);
 
     CCore::getMap().getEvent().eventTypeID = CCore::getMap().getEvent().eNormal;
 

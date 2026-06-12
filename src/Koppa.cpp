@@ -100,7 +100,7 @@ void Koppa::minionPhysics()
 
                 jumpState = 2;
 
-                if (yPos >= CCFG::GAME_HEIGHT)
+                if (yPos >= Game::getGameState().gameHeight)
                 {
                     minionState = -1;
                 }

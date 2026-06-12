@@ -56,7 +56,7 @@ void Squid::update()
                 changeBlockID();
             xPos += moveDirection ? 2 : -2;
 
-            if (yPos > CCFG::GAME_HEIGHT - 12 * 32 - 4)
+            if (yPos > Game::getGameState().gameHeight - 12 * 32 - 4)
             {
                 yPos -= 2;
             }

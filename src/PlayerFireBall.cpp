@@ -73,7 +73,7 @@ void PlayerFireBall::update()
 
                 jumpState = 2;
 
-                if (yPos >= CCFG::GAME_HEIGHT)
+                if (yPos >= Game::getGameState().gameHeight)
                 {
                     minionState = -1;
                 }
@@ -106,9 +106,10 @@ void PlayerFireBall::draw(Renderer& renderer, CIMG* img)
 
 void PlayerFireBall::hitWall()
 {
+    auto& music = Game::getMusic();
     destroy = true;
     collisionOnlyWithPlayer = true;
-    CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
+    music.playChunk(music.cBLOCKHIT);
 }
 
 void PlayerFireBall::minionPhysics()

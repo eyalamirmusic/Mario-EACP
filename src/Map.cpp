@@ -9,7 +9,7 @@ Map::Map(Renderer& renderer)
 {
     player = new Player(renderer, 84, 368);
 
-    CCFG::getText().setFont(renderer, "font");
+    Game::getText().setFont(renderer, "font");
 
     event = new Event();
 
@@ -21,6 +21,7 @@ Map::Map(Renderer& renderer)
 
 void Map::update()
 {
+    auto& music = Game::getMusic();
     updateBlocks();
 
     if (!player->getInLevelAnimation())
@@ -42,12 +43,12 @@ void Map::update()
                     --mapTime;
                     if (mapTime == 90)
                     {
-                        CCFG::getMusic().stopMusic();
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cLOWTIME);
+                        music.stopMusic();
+                        music.playChunk(music.cLOWTIME);
                     }
                     else if (mapTime == 86)
                     {
-                        CCFG::getMusic().changeMusic(true, true);
+                        music.changeMusic(true, true);
                     }
 
                     if (mapTime <= 0)
@@ -328,7 +329,7 @@ void Map::draw(Renderer& renderer)
 
     for (auto& t: levelText)
     {
-        CCFG::getText().draw(
+        Game::getText().draw(
             renderer, t->getText(), t->getXPos() + (int) xPos, t->getYPos());
     }
 
@@ -362,7 +363,8 @@ void Map::drawMap(Renderer& renderer)
             {
                 block[map[i][j]->getBlockID()]->draw(renderer,
                                                      32 * i + (int) xPos,
-                                                     CCFG::GAME_HEIGHT - 32 * j - 16
+                                                     Game::getGameState().gameHeight
+                                                         - 32 * j - 16
                                                          - map[i][j]->updateYPos());
             }
         }
@@ -390,35 +392,33 @@ void Map::drawMinions(Renderer& renderer)
 
 void Map::drawGameLayout(Renderer& renderer)
 {
-    CCFG::getText().draw(renderer, "MARIO", 54, 16);
+    auto& menu = Game::getMM();
+    auto& text = Game::getText();
+    text.draw(renderer, "MARIO", 54, 16);
 
     if (player->getScore() < 100)
     {
-        CCFG::getText().draw(
-            renderer, "00000" + std::to_string(player->getScore()), 54, 32);
+        text.draw(renderer, "00000" + std::to_string(player->getScore()), 54, 32);
     }
     else if (player->getScore() < 1000)
     {
-        CCFG::getText().draw(
-            renderer, "000" + std::to_string(player->getScore()), 54, 32);
+        text.draw(renderer, "000" + std::to_string(player->getScore()), 54, 32);
     }
     else if (player->getScore() < 10000)
     {
-        CCFG::getText().draw(
-            renderer, "00" + std::to_string(player->getScore()), 54, 32);
+        text.draw(renderer, "00" + std::to_string(player->getScore()), 54, 32);
     }
     else if (player->getScore() < 100000)
     {
-        CCFG::getText().draw(
-            renderer, "0" + std::to_string(player->getScore()), 54, 32);
+        text.draw(renderer, "0" + std::to_string(player->getScore()), 54, 32);
     }
     else
     {
-        CCFG::getText().draw(renderer, std::to_string(player->getScore()), 54, 32);
+        text.draw(renderer, std::to_string(player->getScore()), 54, 32);
     }
 
-    CCFG::getText().draw(renderer, "WORLD", 462, 16);
-    CCFG::getText().draw(renderer, getLevelName(), 480, 32);
+    text.draw(renderer, "WORLD", 462, 16);
+    text.draw(renderer, getLevelName(), 480, 32);
 
     if (levelType != 1)
     {
@@ -428,67 +428,71 @@ void Map::drawGameLayout(Renderer& renderer)
     {
         block[57]->draw(renderer, 268, 32);
     }
-    CCFG::getText().draw(renderer, "y", 286, 32);
-    CCFG::getText().draw(renderer,
-                         (player->getCoins() < 10 ? "0" : "")
-                             + std::to_string(player->getCoins()),
-                         302,
-                         32);
+    text.draw(renderer, "y", 286, 32);
+    text.draw(renderer,
+              (player->getCoins() < 10 ? "0" : "")
+                  + std::to_string(player->getCoins()),
+              302,
+              32);
 
-    CCFG::getText().draw(renderer, "TIME", 672, 16);
-    if (CCFG::getMM().getViewID() == CCFG::getMM().eGame)
+    text.draw(renderer, "TIME", 672, 16);
+    if (menu.getViewID() == menu.eGame)
     {
         if (mapTime > 100)
         {
-            CCFG::getText().draw(renderer, std::to_string(mapTime), 680, 32);
+            text.draw(renderer, std::to_string(mapTime), 680, 32);
         }
         else if (mapTime > 10)
         {
-            CCFG::getText().draw(renderer, "0" + std::to_string(mapTime), 680, 32);
+            text.draw(renderer, "0" + std::to_string(mapTime), 680, 32);
         }
         else
         {
-            CCFG::getText().draw(renderer, "00" + std::to_string(mapTime), 680, 32);
+            text.draw(renderer, "00" + std::to_string(mapTime), 680, 32);
         }
     }
 }
 
 void Map::drawLines(Renderer& renderer)
 {
+    auto& state = Game::getGameState();
     const auto lineColor = Color {255, 255, 255, 128};
 
-    for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
+    for (int i = 0; i < state.gameWidth / 32 + 1; i++)
     {
-        renderer.drawLineV(
-            32 * i - (-(int) xPos) % 32, 0, CCFG::GAME_HEIGHT, lineColor);
+        renderer.drawLineV(32 * i - (-(int) xPos) % 32,
+                           0,
+                           Game::getGameState().gameHeight,
+                           lineColor);
     }
 
-    for (int i = 0; i < CCFG::GAME_HEIGHT / 32 + 1; i++)
+    for (int i = 0; i < state.gameHeight / 32 + 1; i++)
     {
-        renderer.drawLineH(0, 32 * i - 16 + (int) yPos, CCFG::GAME_WIDTH, lineColor);
+        renderer.drawLineH(
+            0, 32 * i - 16 + (int) yPos, Game::getGameState().gameWidth, lineColor);
     }
 
-    for (int i = 0; i < CCFG::GAME_WIDTH / 32 + 1; i++)
+    for (int i = 0; i < state.gameWidth / 32 + 1; i++)
     {
-        for (int j = 0; j < CCFG::GAME_HEIGHT / 32; j++)
+        for (int j = 0; j < Game::getGameState().gameHeight / 32; j++)
         {
-            CCFG::getText().draw(
+            Game::getText().draw(
                 renderer,
                 std::to_string(i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
                 32 * i + 16 - (-(int) xPos) % 32
-                    - CCFG::getText().getTextWidth(
+                    - Game::getText().getTextWidth(
                           std::to_string(
                               i + (-((int) xPos + (-(int) xPos) % 32)) / 32),
                           8)
                           / 2,
-                CCFG::GAME_HEIGHT - 9 - 32 * j,
+                Game::getGameState().gameHeight - 9 - 32 * j,
                 8);
-            CCFG::getText().draw(
+            Game::getText().draw(
                 renderer,
                 std::to_string(j),
                 32 * i + 16 - (-(int) xPos) % 32
-                    - CCFG::getText().getTextWidth(std::to_string(j), 8) / 2 + 1,
-                CCFG::GAME_HEIGHT - 32 * j,
+                    - Game::getText().getTextWidth(std::to_string(j), 8) / 2 + 1,
+                Game::getGameState().gameHeight - 32 * j,
                 8);
         }
     }
@@ -514,17 +518,19 @@ int Map::getStartBlock()
 
 int Map::getEndBlock()
 {
-    return (int) (-xPos - (-(int) xPos) % 32 + CCFG::GAME_WIDTH) / 32 + 2;
+    return (int) (-xPos - (-(int) xPos) % 32 + Game::getGameState().gameWidth) / 32
+           + 2;
 }
 
 /* ---------------- COLLISION ---------------- */
 
 Vector2 Map::getBlockID(int nX, int nY)
 {
+    auto& state = Game::getGameState();
     return Vector2((int) (nX < 0 ? 0 : nX) / 32,
-                   (int) (nY > CCFG::GAME_HEIGHT - 16
+                   (int) (nY > state.gameHeight - 16
                               ? 0
-                              : (CCFG::GAME_HEIGHT - 16 - nY + 32) / 32));
+                              : (state.gameHeight - 16 - nY + 32) / 32));
 }
 
 int Map::getBlockIDX(int nX)
@@ -534,9 +540,10 @@ int Map::getBlockIDX(int nX)
 
 int Map::getBlockIDY(int nY)
 {
-    return (int) (nY > CCFG::GAME_HEIGHT - 16
+    auto& state = Game::getGameState();
+    return (int) (nY > state.gameHeight - 16
                       ? 0
-                      : (CCFG::GAME_HEIGHT - 16 - nY + 32) / 32);
+                      : (state.gameHeight - 16 - nY + 32) / 32);
 }
 
 bool Map::checkCollisionLB(int nX, int nY, int nHitBoxY, bool checkVisible)
@@ -618,6 +625,8 @@ bool Map::checkCollision(Vector2 nV, bool checkVisible)
 
 void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
 {
+    auto& state = Game::getGameState();
+    auto& music = Game::getMusic();
     switch (map[nX][nY + 1]->getBlockID())
     {
         case 29:
@@ -625,15 +634,15 @@ void Map::checkCollisionOnTopOfTheBlock(int nX, int nY)
         case 72:
         case 73: // COIN
             map[nX][nY + 1]->setBlockID(0);
-            coin.add(new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
-            CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
+            coin.add(new Coin(nX * 32 + 7, state.gameHeight - nY * 32 - 48));
+            music.playChunk(music.cCOIN);
             player->setCoins(player->getCoins() + 1);
             return;
             break;
     }
 
     // ----- The region a minion's feet occupy while standing on the hit block
-    Rect blockTopBox {nX * 32, CCFG::GAME_HEIGHT - 24 - nY * 32, 32, 40};
+    Rect blockTopBox {nX * 32, state.gameHeight - 24 - nY * 32, 32, 40};
 
     for (int i = (nX - nX % 5) / 5, end = i + 3; i < end && i < minionListSize; i++)
     {
@@ -782,10 +791,11 @@ void Map::addLakito(int X, int Y, int maxXPos)
 
 void Map::addVine(int X, int Y, int minionState, int blockID)
 {
+    auto& music = Game::getMusic();
     addMinion(X, new Vine(X, Y, minionState, blockID));
     if (minionState == 0)
     {
-        CCFG::getMusic().playChunk(CCFG::getMusic().cVINE);
+        music.playChunk(music.cVINE);
     }
 }
 
@@ -796,9 +806,9 @@ void Map::addSpring(int X, int Y)
 
 void Map::addBulletBillSpawner(int X, int Y, int minionState)
 {
-    addMinion(
-        X * 32,
-        new BulletBillSpawner(X * 32, CCFG::GAME_HEIGHT - Y * 32, minionState));
+    addMinion(X * 32,
+              new BulletBillSpawner(
+                  X * 32, Game::getGameState().gameHeight - Y * 32, minionState));
 }
 
 void Map::addBulletBill(int X, int Y, bool moveDirection, int minionState)
@@ -2823,6 +2833,7 @@ void Map::loadMinionsLVL_1_1()
 
 void Map::loadMinionsLVL_1_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     levelType = 1;
@@ -2859,136 +2870,140 @@ void Map::loadMinionsLVL_1_2()
     addKoppa(146 * 32, 368, 1, false);
 
     levelType = 1;
-    addPlant(103 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(109 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(115 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(103 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(109 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(115 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
     levelType = 0;
-    addPlant(284 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(284 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
     levelType = 1;
 }
 
 void Map::loadMinionsLVL_1_3()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     levelType = 3;
 
-    addKoppa(30 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
-    addKoppa(110 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
+    addKoppa(30 * 32 - 8, state.gameHeight - 16 - 10 * 32, 1, true);
+    addKoppa(110 * 32 - 8, state.gameHeight - 16 - 8 * 32, 1, true);
 
-    addKoppa(74 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 3, false);
-    addKoppa(114 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 9 * 32, 3, false);
+    addKoppa(74 * 32 - 8, state.gameHeight - 16 - 10 * 32, 3, false);
+    addKoppa(114 * 32 - 8, state.gameHeight - 16 - 9 * 32, 3, false);
 
-    addKoppa(133 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(133 * 32 - 8, state.gameHeight - 16 - 2 * 32, 1, true);
     levelType = 0;
 
-    addGoombas(44 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
-    addGoombas(46 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
-    addGoombas(80 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, true);
+    addGoombas(44 * 32, state.gameHeight - 16 - 11 * 32, true);
+    addGoombas(46 * 32, state.gameHeight - 16 - 11 * 32, true);
+    addGoombas(80 * 32, state.gameHeight - 16 - 9 * 32, true);
 }
 
 void Map::loadMinionsLVL_1_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
+    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
 
-    addToad(153 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(153 * 32, state.gameHeight - 3 * 32, false);
 
-    addFireBall(30 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, true);
-    addFireBall(49 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(60 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(67 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(76 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(84 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(88 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 6, rand() % 360, false);
+    addFireBall(30 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
+    addFireBall(49 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(60 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(67 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(76 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(84 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(88 * 32, state.gameHeight - 16 - 10 * 32, 6, rand() % 360, false);
 }
 
 void Map::loadMinionsLVL_2_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     addSpring(188 * 32, 336);
 
-    addGoombas(24 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, true);
+    addGoombas(24 * 32, state.gameHeight - 16 - 7 * 32, true);
 
-    addGoombas(42 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(43 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(42 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(43 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(59 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(60 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(59 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(60 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(68 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(69 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(71 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(68 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(69 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(71 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(87 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(88 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(90 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(87 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(88 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(90 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(102 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(114 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 4 * 32, true);
+    addGoombas(102 * 32 + 16, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(114 * 32 + 16, state.gameHeight - 16 - 4 * 32, true);
 
-    addGoombas(120 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(120 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(162 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(163 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(162 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(163 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
 
-    addKoppa(32 * 32 - 2, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(33 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(32 * 32 - 2, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(33 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addKoppa(55 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
-    addKoppa(66 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(55 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
+    addKoppa(66 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addKoppa(137 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(151 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(169 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(171 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
+    addKoppa(137 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(151 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(169 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(171 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
 
-    addKoppa(185 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(185 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addPlant(46 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(74 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(103 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(115 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(122 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(130 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 6 * 32);
-    addPlant(176 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
+    addPlant(46 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(74 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(103 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(115 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(122 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(130 * 32 + 16, state.gameHeight - 10 - 6 * 32);
+    addPlant(176 * 32 + 16, state.gameHeight - 10 - 4 * 32);
 }
 
 void Map::loadMinionsLVL_2_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid(22 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addSquid(46 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32);
-    addSquid(55 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(83 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
-    addSquid(94 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32);
-    addSquid(105 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
+    addSquid(22 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid(46 * 32, state.gameHeight - 16 - 5 * 32);
+    addSquid(55 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(83 * 32, state.gameHeight - 16 - 6 * 32);
+    addSquid(94 * 32, state.gameHeight - 16 - 11 * 32);
+    addSquid(105 * 32, state.gameHeight - 16 - 3 * 32);
 
-    addCheep(75 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, 1);
-    addCheep(78 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 7 * 32, 0, 1);
-    addCheep(81 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 2 * 32 - 28, 0, 1);
-    addCheep(94 * 32 + 14, CCFG::GAME_HEIGHT - 16 - 8 * 32, 0, 1);
-    addCheep(101 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, 1);
-    addCheep(97 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 11 * 32, 1, 1);
-    addCheep(117 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 0, 1);
-    addCheep(127 * 32 + 24, CCFG::GAME_HEIGHT - 16 - 4 * 32, 1, 1);
-    addCheep(131 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 3 * 32 - 4, 0, 1);
-    addCheep(136 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 6 * 32, 0, 1);
-    addCheep(145 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, 1);
-    addCheep(149 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 8 * 32 - 4, 1, 1);
-    addCheep(164 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 0, 1);
-    addCheep(167 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 1, 1);
-    addCheep(175 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32 - 4, 0, 1);
-    addCheep(183 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, 1);
-    addCheep(186 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 7 * 32, 1, 1);
+    addCheep(75 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
+    addCheep(78 * 32 + 28, state.gameHeight - 16 - 7 * 32, 0, 1);
+    addCheep(81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28, 0, 1);
+    addCheep(94 * 32 + 14, state.gameHeight - 16 - 8 * 32, 0, 1);
+    addCheep(101 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
+    addCheep(97 * 32 + 8, state.gameHeight - 16 - 11 * 32, 1, 1);
+    addCheep(117 * 32 + 8, state.gameHeight - 16 - 10 * 32, 0, 1);
+    addCheep(127 * 32 + 24, state.gameHeight - 16 - 4 * 32, 1, 1);
+    addCheep(131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4, 0, 1);
+    addCheep(136 * 32 + 16, state.gameHeight - 16 - 6 * 32, 0, 1);
+    addCheep(145 * 32 + 8, state.gameHeight - 16 - 4 * 32, 0, 1);
+    addCheep(149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4, 1, 1);
+    addCheep(164 * 32, state.gameHeight - 16 - 11 * 32, 0, 1);
+    addCheep(167 * 32, state.gameHeight - 16 - 3 * 32, 1, 1);
+    addCheep(175 * 32, state.gameHeight - 16 - 6 * 32 - 4, 0, 1);
+    addCheep(183 * 32, state.gameHeight - 16 - 10 * 32, 1, 1);
+    addCheep(186 * 32 + 16, state.gameHeight - 16 - 7 * 32, 1, 1);
 
     levelType = 0;
-    addPlant(274 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(274 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
     levelType = 2;
 }
@@ -3002,18 +3017,19 @@ void Map::loadMinionsLVL_2_3()
 
 void Map::loadMinionsLVL_2_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
+    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
 
-    addToad(153 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(153 * 32, state.gameHeight - 3 * 32, false);
 
-    addFireBall(49 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(55 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, 6, rand() % 360, true);
-    addFireBall(61 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(73 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(82 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(92 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, false);
+    addFireBall(49 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(55 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, true);
+    addFireBall(61 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(73 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(82 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(92 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, false);
 
     addUpFire(16 * 32 + 4, 9 * 32);
     addUpFire(30 * 32, 9 * 32);
@@ -3021,129 +3037,133 @@ void Map::loadMinionsLVL_2_4()
 
 void Map::loadMinionsLVL_3_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     addSpring(126 * 32, 336);
 
-    addGoombas(37 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(53 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(54 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(56 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(82 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(83 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(85 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(94 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(95 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(139 * 32 - 4, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(140 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, true);
-    addGoombas(154 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(155 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(157 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(37 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(53 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(54 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(56 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(82 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(83 * 32 + 16, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(85 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(94 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(95 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(139 * 32 - 4, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(140 * 32, state.gameHeight - 16 - 7 * 32, true);
+    addGoombas(154 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(155 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(157 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addPlant(32 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(38 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(57 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(67 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(103 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
+    addPlant(32 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(38 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(57 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(67 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(103 * 32 + 16, state.gameHeight - 10 - 5 * 32);
 
-    addKoppa(25 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(28 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(65 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(101 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(149 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(152 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
-    addKoppa(165 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(168 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(170 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
-    addKoppa(171 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(188 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
-    addKoppa(191 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
+    addKoppa(25 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(28 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(65 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(101 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(149 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(152 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
+    addKoppa(165 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(168 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(170 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
+    addKoppa(171 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(188 * 32, state.gameHeight - 16 - 8 * 32, 1, true);
+    addKoppa(191 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
 
-    addHammerBro(113 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(116 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
+    addHammerBro(113 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(116 * 32, state.gameHeight - 16 - 3 * 32);
 }
 
 void Map::loadMinionsLVL_3_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa(17 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(33 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(34 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(36 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(43 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(44 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(66 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(78 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(98 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(111 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(134 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(140 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(141 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(143 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(150 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(151 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(162 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(163 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(165 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(175 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(17 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(33 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(34 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(36 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(43 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(44 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(66 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(78 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(98 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(111 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(134 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(140 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(141 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(143 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(150 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(151 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(162 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(163 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(165 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(175 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addGoombas(24 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(25 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(27 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(71 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(72 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(74 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(119 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(120 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(122 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(179 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(180 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(182 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(188 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(189 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(191 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(24 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(25 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(27 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(71 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(72 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(74 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(119 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(120 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(122 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(179 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(180 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(182 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(188 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(189 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(191 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addPlant(169 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
+    addPlant(169 * 32 + 16, state.gameHeight - 10 - 4 * 32);
 }
 
 void Map::loadMinionsLVL_3_3()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(26 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, true);
+    addGoombas(26 * 32, state.gameHeight - 16 - 8 * 32, true);
 
     levelType = 3;
 
-    addKoppa(52 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
-    addKoppa(54 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 1, true);
-    addKoppa(73 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(52 * 32, state.gameHeight - 16 - 8 * 32, 1, true);
+    addKoppa(54 * 32, state.gameHeight - 16 - 4 * 32, 1, true);
+    addKoppa(73 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addKoppa(114 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 9 * 32, 3, false);
+    addKoppa(114 * 32 - 8, state.gameHeight - 16 - 9 * 32, 3, false);
 
-    addKoppa(124 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
-    addKoppa(126 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
+    addKoppa(124 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
+    addKoppa(126 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
 
     levelType = 4;
 }
 
 void Map::loadMinionsLVL_3_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
+    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
 
-    addToad(153 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(153 * 32, state.gameHeight - 3 * 32, false);
 
-    addFireBall(19 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(24 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(29 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(54 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(54 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, 6, rand() % 360, false);
-    addFireBall(64 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(64 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, 6, rand() % 360, false);
-    addFireBall(80 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
-    addFireBall(80 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, 6, rand() % 360, false);
+    addFireBall(19 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(24 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(29 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(54 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(54 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, false);
+    addFireBall(64 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(64 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, false);
+    addFireBall(80 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(80 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, false);
 
     addUpFire(16 * 32, 9 * 32);
     addUpFire(26 * 32, 9 * 32);
@@ -3155,223 +3175,231 @@ void Map::loadMinionsLVL_3_4()
 
 void Map::loadMinionsLVL_4_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addPlant(21 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(116 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(132 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(163 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(21 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(116 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(132 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(163 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
-    addLakito(26 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 207 * 32);
+    addLakito(26 * 32, state.gameHeight - 16 - 11 * 32, 207 * 32);
 }
 
 void Map::loadMinionsLVL_4_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(43 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(44 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(46 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
+    addGoombas(43 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(44 * 32 + 16, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(46 * 32, state.gameHeight - 16 - 6 * 32, true);
 
-    addKoppa(77 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(100 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(101 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(137 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(168 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(169 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(77 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(100 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(101 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(137 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(168 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(169 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addPlant(72 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(78 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 8 * 32);
-    addPlant(84 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(107 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(138 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(142 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(180 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 8 * 32);
+    addPlant(72 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(78 * 32 + 16, state.gameHeight - 10 - 8 * 32);
+    addPlant(84 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(107 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(138 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(142 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(180 * 32 + 16, state.gameHeight - 10 - 8 * 32);
 
-    addBeetle(83 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(88 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(154 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, true);
-    addBeetle(179 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addBeetle(83 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(88 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(154 * 32, state.gameHeight - 16 - 5 * 32, true);
+    addBeetle(179 * 32, state.gameHeight - 16 - 2 * 32, true);
 
     levelType = 0;
 
-    addPlant(394 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(394 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
     levelType = 1;
 }
 
 void Map::loadMinionsLVL_4_3()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     levelType = 3;
 
-    addKoppa(28 * 32 - 2, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
-    addKoppa(29 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
-    addKoppa(39 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 1, true);
-    addKoppa(68 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(78 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
+    addKoppa(28 * 32 - 2, state.gameHeight - 16 - 6 * 32, 1, true);
+    addKoppa(29 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
+    addKoppa(39 * 32, state.gameHeight - 16 - 3 * 32, 1, true);
+    addKoppa(68 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(78 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
 
-    addKoppa(35 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 3, false);
+    addKoppa(35 * 32, state.gameHeight - 16 - 11 * 32, 3, false);
 
     levelType = 0;
 }
 
 void Map::loadMinionsLVL_4_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(167 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
+    addBowser(167 * 32, state.gameHeight - 16 - 6 * 32);
 
-    addToad(186 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(186 * 32, state.gameHeight - 3 * 32, false);
 
-    addFireBall(53 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(60 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, false);
-    addFireBall(115 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(122 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, true);
-    addFireBall(162 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, true);
+    addFireBall(53 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(60 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, false);
+    addFireBall(115 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(122 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
+    addFireBall(162 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
 
     addUpFire(165 * 32, 9 * 32);
 
     levelType = 1;
 
-    addPlant(40 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
+    addPlant(40 * 32 + 16, state.gameHeight - 10 - 4 * 32);
 
     levelType = 3;
 }
 
 void Map::loadMinionsLVL_5_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(19 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(20 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(22 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(30 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(31 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(33 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(65 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(66 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(68 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(76 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(77 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(103 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(104 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(106 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(121 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(122 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(124 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(135 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(136 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(138 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(19 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(20 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(22 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(30 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(31 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(33 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(65 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(66 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(68 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(76 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(77 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(103 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(104 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(106 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(121 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(122 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(124 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(135 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(136 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(138 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addKoppa(16 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(41 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(42 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(61 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(87 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(127 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(144 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(145 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(178 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(182 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 1, true);
+    addKoppa(16 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(41 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(42 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(61 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(87 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(127 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(144 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(145 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(178 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(182 * 32, state.gameHeight - 16 - 6 * 32, 1, true);
 
-    addPlant(44 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(51 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(156 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 7 * 32);
-    addPlant(163 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(44 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(51 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(156 * 32 + 16, state.gameHeight - 10 - 7 * 32);
+    addPlant(163 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 }
 
 void Map::loadMinionsLVL_5_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(143 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, true);
-    addGoombas(145 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
-    addGoombas(235 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(236 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(143 * 32, state.gameHeight - 16 - 4 * 32, true);
+    addGoombas(145 * 32, state.gameHeight - 16 - 6 * 32, true);
+    addGoombas(235 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(236 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
 
-    addKoppa(103 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(120 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(186 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(243 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(246 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(266 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 0, true);
+    addKoppa(103 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(120 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(186 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(243 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(246 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(266 * 32, state.gameHeight - 16 - 7 * 32, 0, true);
 
-    addHammerBro(126 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
-    addHammerBro(161 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(200 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(204 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32);
+    addHammerBro(126 * 32, state.gameHeight - 16 - 6 * 32);
+    addHammerBro(161 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(200 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(204 * 32, state.gameHeight - 16 - 11 * 32);
 
-    addPlant(135 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(195 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(135 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(195 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
-    addBeetle(216 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(217 * 32 + 4, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(218 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addBeetle(216 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(217 * 32 + 4, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(218 * 32 + 8, state.gameHeight - 16 - 2 * 32, true);
 
     levelType = 3;
 
-    addKoppa(237 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
+    addKoppa(237 * 32, state.gameHeight - 16 - 10 * 32, 1, true);
 
     levelType = 0;
 
     // -- MAP 5-2-2
 
-    addSquid(17 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(34 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(43 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 4 * 32);
+    addSquid(17 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(34 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(43 * 32 + 16, state.gameHeight - 16 - 4 * 32);
 
-    addCheep(27 * 32 + 16, CCFG::GAME_HEIGHT - 9 * 32, 0, 1);
-    addCheep(38 * 32 + 28, CCFG::GAME_HEIGHT - 4 * 32, 0, 1);
-    addCheep(48 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, 1, 1);
-    addCheep(53 * 32 + 16, CCFG::GAME_HEIGHT - 11 * 32, 0, 1);
+    addCheep(27 * 32 + 16, state.gameHeight - 9 * 32, 0, 1);
+    addCheep(38 * 32 + 28, state.gameHeight - 4 * 32, 0, 1);
+    addCheep(48 * 32 + 16, state.gameHeight - 6 * 32, 1, 1);
+    addCheep(53 * 32 + 16, state.gameHeight - 11 * 32, 0, 1);
 }
 
 void Map::loadMinionsLVL_5_3()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     levelType = 3;
 
-    addKoppa(30 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, true);
-    addKoppa(110 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 8 * 32, 1, true);
+    addKoppa(30 * 32 - 8, state.gameHeight - 16 - 10 * 32, 1, true);
+    addKoppa(110 * 32 - 8, state.gameHeight - 16 - 8 * 32, 1, true);
 
-    addKoppa(74 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 3, false);
-    addKoppa(114 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 9 * 32, 3, false);
+    addKoppa(74 * 32 - 8, state.gameHeight - 16 - 10 * 32, 3, false);
+    addKoppa(114 * 32 - 8, state.gameHeight - 16 - 9 * 32, 3, false);
 
-    addKoppa(133 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(133 * 32 - 8, state.gameHeight - 16 - 2 * 32, 1, true);
     levelType = 0;
 
-    addGoombas(44 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
-    addGoombas(46 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, true);
-    addGoombas(80 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, true);
+    addGoombas(44 * 32, state.gameHeight - 16 - 11 * 32, true);
+    addGoombas(46 * 32, state.gameHeight - 16 - 11 * 32, true);
+    addGoombas(80 * 32, state.gameHeight - 16 - 9 * 32, true);
 
     addBulletBillSpawner(174, 3, 1);
 }
 
 void Map::loadMinionsLVL_5_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
+    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32);
 
-    addToad(153 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(153 * 32, state.gameHeight - 3 * 32, false);
 
-    addFireBall(49 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(55 * 32, CCFG::GAME_HEIGHT - 16 - 9 * 32, 6, rand() % 360, true);
-    addFireBall(61 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(73 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(82 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(92 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, false);
+    addFireBall(49 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(55 * 32, state.gameHeight - 16 - 9 * 32, 6, rand() % 360, true);
+    addFireBall(61 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(73 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(82 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(92 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, false);
 
-    addFireBall(23 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 12, rand() % 360, true);
+    addFireBall(23 * 32, state.gameHeight - 16 - 7 * 32, 12, rand() % 360, true);
 
-    addFireBall(43 * 32, CCFG::GAME_HEIGHT - 16 - 1 * 32, 6, rand() % 360, false);
-    addFireBall(55 * 32, CCFG::GAME_HEIGHT - 16 - 1 * 32, 6, rand() % 360, false);
-    addFireBall(67 * 32, CCFG::GAME_HEIGHT - 16 - 1 * 32, 6, rand() % 360, true);
+    addFireBall(43 * 32, state.gameHeight - 16 - 1 * 32, 6, rand() % 360, false);
+    addFireBall(55 * 32, state.gameHeight - 16 - 1 * 32, 6, rand() % 360, false);
+    addFireBall(67 * 32, state.gameHeight - 16 - 1 * 32, 6, rand() % 360, true);
 
-    addFireBall(103 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 6, rand() % 360, true);
+    addFireBall(103 * 32, state.gameHeight - 16 - 3 * 32, 6, rand() % 360, true);
 
     addUpFire(16 * 32 + 4, 9 * 32);
     addUpFire(30 * 32, 9 * 32);
@@ -3383,68 +3411,70 @@ void Map::loadMinionsLVL_5_4()
 
 void Map::loadMinionsLVL_6_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     levelType = 0;
 
-    addLakito(23 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 176 * 32);
+    addLakito(23 * 32, state.gameHeight - 16 - 11 * 32, 176 * 32);
 
-    addPlant(102 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
+    addPlant(102 * 32 + 16, state.gameHeight - 10 - 4 * 32);
 
     levelType = 4;
 }
 
 void Map::loadMinionsLVL_6_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid(17 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(34 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(43 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 4 * 32);
+    addSquid(17 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(34 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(43 * 32 + 16, state.gameHeight - 16 - 4 * 32);
 
-    addCheep(27 * 32 + 16, CCFG::GAME_HEIGHT - 9 * 32, 0, 1);
-    addCheep(38 * 32 + 28, CCFG::GAME_HEIGHT - 4 * 32, 0, 1);
-    addCheep(48 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, 1, 1);
-    addCheep(53 * 32 + 16, CCFG::GAME_HEIGHT - 11 * 32, 0, 1);
+    addCheep(27 * 32 + 16, state.gameHeight - 9 * 32, 0, 1);
+    addCheep(38 * 32 + 28, state.gameHeight - 4 * 32, 0, 1);
+    addCheep(48 * 32 + 16, state.gameHeight - 6 * 32, 1, 1);
+    addCheep(53 * 32 + 16, state.gameHeight - 11 * 32, 0, 1);
 
-    addKoppa(111 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(128 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(291 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 0, true);
+    addKoppa(111 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(128 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(291 * 32, state.gameHeight - 16 - 11 * 32, 0, true);
 
-    addPlant(104 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(113 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(117 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 8 * 32);
-    addPlant(120 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(122 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(131 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(141 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 6 * 32);
-    addPlant(147 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 7 * 32);
-    addPlant(152 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(165 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(169 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(172 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 7 * 32);
-    addPlant(179 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(190 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(196 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 8 * 32);
-    addPlant(200 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(216 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(220 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(238 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(252 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 8 * 32);
-    addPlant(259 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(264 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(266 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(268 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(274 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(286 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
+    addPlant(104 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(113 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(117 * 32 + 16, state.gameHeight - 10 - 8 * 32);
+    addPlant(120 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(122 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(131 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(141 * 32 + 16, state.gameHeight - 10 - 6 * 32);
+    addPlant(147 * 32 + 16, state.gameHeight - 10 - 7 * 32);
+    addPlant(152 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(165 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(169 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(172 * 32 + 16, state.gameHeight - 10 - 7 * 32);
+    addPlant(179 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(190 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(196 * 32 + 16, state.gameHeight - 10 - 8 * 32);
+    addPlant(200 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(216 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(220 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(238 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(252 * 32 + 16, state.gameHeight - 10 - 8 * 32);
+    addPlant(259 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(264 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(266 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(268 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(274 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(286 * 32 + 16, state.gameHeight - 10 - 5 * 32);
 
-    addBeetle(139 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(177 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(205 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, true);
-    addBeetle(248 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addBeetle(139 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(177 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(205 * 32, state.gameHeight - 16 - 10 * 32, true);
+    addBeetle(248 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(152 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, true);
-    addGoombas(254 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(152 * 32, state.gameHeight - 16 - 10 * 32, true);
+    addGoombas(254 * 32, state.gameHeight - 16 - 2 * 32, true);
 }
 
 void Map::loadMinionsLVL_6_3()
@@ -3456,24 +3486,25 @@ void Map::loadMinionsLVL_6_3()
 
 void Map::loadMinionsLVL_6_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addBowser(135 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
+    addBowser(135 * 32, state.gameHeight - 16 - 6 * 32, true);
 
-    addToad(153 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(153 * 32, state.gameHeight - 3 * 32, false);
 
-    addFireBall(30 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, true);
-    addFireBall(49 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(60 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(67 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(76 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(84 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
-    addFireBall(88 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 6, rand() % 360, false);
+    addFireBall(30 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, true);
+    addFireBall(49 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(60 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(67 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(76 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(84 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(88 * 32, state.gameHeight - 16 - 10 * 32, 6, rand() % 360, false);
 
-    addFireBall(23 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(37 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(80 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 6, rand() % 360, false);
-    addFireBall(92 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 6, rand() % 360, true);
+    addFireBall(23 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(37 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(80 * 32, state.gameHeight - 16 - 10 * 32, 6, rand() % 360, false);
+    addFireBall(92 * 32, state.gameHeight - 16 - 5 * 32, 6, rand() % 360, true);
 
     addUpFire(27 * 32, 9 * 32);
     addUpFire(33 * 32, 9 * 32);
@@ -3482,283 +3513,291 @@ void Map::loadMinionsLVL_6_4()
 
 void Map::loadMinionsLVL_7_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa(26 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(44 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(53 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(65 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
+    addKoppa(26 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(44 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(53 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(65 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
 
-    addKoppa(114 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(114 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addPlant(76 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(93 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(109 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(115 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(128 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(76 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(93 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(109 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(115 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(128 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
-    addHammerBro(85 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(87 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32);
-    addHammerBro(137 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(135 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
+    addHammerBro(85 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(87 * 32, state.gameHeight - 16 - 11 * 32);
+    addHammerBro(137 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(135 * 32, state.gameHeight - 16 - 3 * 32);
 
-    addBeetle(169 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, true);
+    addBeetle(169 * 32, state.gameHeight - 16 - 10 * 32, true);
 }
 
 void Map::loadMinionsLVL_7_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addSquid(22 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addSquid(24 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addSquid(46 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32);
-    addSquid(52 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addSquid(55 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(77 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32);
-    addSquid(83 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
-    addSquid(90 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addSquid(94 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32);
-    addSquid(105 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addSquid(150 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32);
-    addSquid(173 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addSquid(179 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
+    addSquid(22 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid(24 * 32, state.gameHeight - 16 - 7 * 32);
+    addSquid(46 * 32, state.gameHeight - 16 - 5 * 32);
+    addSquid(52 * 32, state.gameHeight - 16 - 7 * 32);
+    addSquid(55 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(77 * 32, state.gameHeight - 16 - 8 * 32);
+    addSquid(83 * 32, state.gameHeight - 16 - 6 * 32);
+    addSquid(90 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid(94 * 32, state.gameHeight - 16 - 11 * 32);
+    addSquid(105 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid(150 * 32, state.gameHeight - 16 - 6 * 32);
+    addSquid(173 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid(179 * 32, state.gameHeight - 16 - 3 * 32);
 
-    addCheep(75 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, 1);
-    addCheep(78 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 7 * 32, 0, 1);
-    addCheep(81 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 2 * 32 - 28, 0, 1);
-    addCheep(94 * 32 + 14, CCFG::GAME_HEIGHT - 16 - 8 * 32, 0, 1);
-    addCheep(101 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, 1);
-    addCheep(97 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 11 * 32, 1, 1);
-    addCheep(117 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 10 * 32, 0, 1);
-    addCheep(127 * 32 + 24, CCFG::GAME_HEIGHT - 16 - 4 * 32, 1, 1);
-    addCheep(131 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 3 * 32 - 4, 0, 1);
-    addCheep(136 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 6 * 32, 0, 1);
-    addCheep(145 * 32 + 8, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, 1);
-    addCheep(149 * 32 + 28, CCFG::GAME_HEIGHT - 16 - 8 * 32 - 4, 1, 1);
-    addCheep(164 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 0, 1);
-    addCheep(167 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 1, 1);
-    addCheep(175 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32 - 4, 0, 1);
-    addCheep(183 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 1, 1);
-    addCheep(186 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 7 * 32, 1, 1);
+    addCheep(75 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
+    addCheep(78 * 32 + 28, state.gameHeight - 16 - 7 * 32, 0, 1);
+    addCheep(81 * 32 + 28, state.gameHeight - 16 - 2 * 32 - 28, 0, 1);
+    addCheep(94 * 32 + 14, state.gameHeight - 16 - 8 * 32, 0, 1);
+    addCheep(101 * 32 + 28, state.gameHeight - 16 - 4 * 32, 0, 1);
+    addCheep(97 * 32 + 8, state.gameHeight - 16 - 11 * 32, 1, 1);
+    addCheep(117 * 32 + 8, state.gameHeight - 16 - 10 * 32, 0, 1);
+    addCheep(127 * 32 + 24, state.gameHeight - 16 - 4 * 32, 1, 1);
+    addCheep(131 * 32 + 8, state.gameHeight - 16 - 3 * 32 - 4, 0, 1);
+    addCheep(136 * 32 + 16, state.gameHeight - 16 - 6 * 32, 0, 1);
+    addCheep(145 * 32 + 8, state.gameHeight - 16 - 4 * 32, 0, 1);
+    addCheep(149 * 32 + 28, state.gameHeight - 16 - 8 * 32 - 4, 1, 1);
+    addCheep(164 * 32, state.gameHeight - 16 - 11 * 32, 0, 1);
+    addCheep(167 * 32, state.gameHeight - 16 - 3 * 32, 1, 1);
+    addCheep(175 * 32, state.gameHeight - 16 - 6 * 32 - 4, 0, 1);
+    addCheep(183 * 32, state.gameHeight - 16 - 10 * 32, 1, 1);
+    addCheep(186 * 32 + 16, state.gameHeight - 16 - 7 * 32, 1, 1);
 
     levelType = 0;
-    addPlant(274 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(274 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
     levelType = 2;
 }
 
 void Map::loadMinionsLVL_7_3()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     addCheepSpawner(5 * 32, 200 * 32);
 
-    addKoppa(52 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 0, true);
-    addKoppa(140 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 0, true);
-    addKoppa(156 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 0, true);
+    addKoppa(52 * 32, state.gameHeight - 16 - 6 * 32, 0, true);
+    addKoppa(140 * 32, state.gameHeight - 16 - 7 * 32, 0, true);
+    addKoppa(156 * 32, state.gameHeight - 16 - 5 * 32, 0, true);
 
     levelType = 3;
 
-    addKoppa(79 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
-    addKoppa(95 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, 1, true);
-    addKoppa(119 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(79 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
+    addKoppa(95 * 32, state.gameHeight - 16 - 5 * 32, 1, true);
+    addKoppa(119 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
     levelType = 0;
 }
 
 void Map::loadMinionsLVL_7_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
     addUpFire(20 * 32, 9 * 32);
     addUpFire(260 * 32, 9 * 32);
 
-    addFireBall(167 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 6, rand() % 360, true);
+    addFireBall(167 * 32, state.gameHeight - 16 - 7 * 32, 6, rand() % 360, true);
 
-    addBowser(263 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
+    addBowser(263 * 32, state.gameHeight - 16 - 6 * 32, true);
 
-    addToad(281 * 32, CCFG::GAME_HEIGHT - 3 * 32, false);
+    addToad(281 * 32, state.gameHeight - 3 * 32, false);
 }
 
 void Map::loadMinionsLVL_8_1()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(23 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(24 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(26 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(30 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(31 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(33 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(69 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(70 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(72 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(108 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(109 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(111 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(148 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(149 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(151 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(232 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(233 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(235 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(257 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(258 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(260 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(264 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(265 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(267 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(272 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(273 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(23 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(24 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(26 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(30 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(31 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(33 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(69 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(70 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(72 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(108 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(109 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(111 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(148 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(149 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(151 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(232 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(233 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(235 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(257 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(258 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(260 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(264 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(265 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(267 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(272 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(273 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
 
-    addKoppa(43 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(44 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(61 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(119 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(124 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(125 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(127 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(130 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(131 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(133 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(161 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(172 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(177 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(207 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(208 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(305 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(332 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(339 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(340 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
-    addKoppa(342 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(43 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(44 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(61 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(119 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(124 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(125 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(127 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(130 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(131 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(133 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(161 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(172 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(177 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(207 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(208 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(305 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(332 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(339 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(340 * 32 + 16, state.gameHeight - 16 - 2 * 32, 1, true);
+    addKoppa(342 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addBeetle(18 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(81 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(254 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(283 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addBeetle(18 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(81 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(254 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(283 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addPlant(35 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(76 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(82 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(94 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(104 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(140 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(238 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(242 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(344 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(355 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(35 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(76 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(82 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(94 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(104 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(140 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(238 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(242 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(344 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(355 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 }
 
 void Map::loadMinionsLVL_8_2()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addGoombas(184 * 32, CCFG::GAME_HEIGHT - 16 - 5 * 32, true);
-    addGoombas(186 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, true);
+    addGoombas(184 * 32, state.gameHeight - 16 - 5 * 32, true);
+    addGoombas(186 * 32, state.gameHeight - 16 - 7 * 32, true);
 
-    addKoppa(18 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 5 * 32, 0, true);
-    addKoppa(24 * 32, CCFG::GAME_HEIGHT - 16 - 10 * 32, 0, true);
-    addKoppa(57 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(66 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(69 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(92 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(95 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(139 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 0, true);
-    addKoppa(170 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(172 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(175 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 0, true);
-    addKoppa(203 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 0, true);
+    addKoppa(18 * 32 - 8, state.gameHeight - 16 - 5 * 32, 0, true);
+    addKoppa(24 * 32, state.gameHeight - 16 - 10 * 32, 0, true);
+    addKoppa(57 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(66 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(69 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(92 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(95 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(139 * 32, state.gameHeight - 16 - 2 * 32, 0, true);
+    addKoppa(170 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(172 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(175 * 32, state.gameHeight - 16 - 6 * 32, 0, true);
+    addKoppa(203 * 32, state.gameHeight - 16 - 8 * 32, 0, true);
 
-    addBeetle(111 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(121 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(123 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(189 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addBeetle(111 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(121 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(123 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(189 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addLakito(16 * 32, CCFG::GAME_HEIGHT - 16 - 11 * 32, 216 * 32);
+    addLakito(16 * 32, state.gameHeight - 16 - 11 * 32, 216 * 32);
 
-    addPlant(131 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(142 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(156 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(163 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(131 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(131 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(142 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(156 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(163 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(131 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 }
 
 void Map::loadMinionsLVL_8_3()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addKoppa(30 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(93 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(137 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, 1, true);
+    addKoppa(30 * 32, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(93 * 32, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(137 * 32, state.gameHeight - 16 - 2 * 32, 1, true);
 
-    addPlant(53 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(126 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 5 * 32);
-    addPlant(168 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
+    addPlant(53 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(126 * 32 + 16, state.gameHeight - 10 - 5 * 32);
+    addPlant(168 * 32 + 16, state.gameHeight - 10 - 4 * 32);
 
-    addHammerBro(63 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addHammerBro(65 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(117 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32);
-    addHammerBro(119 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addHammerBro(146 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addHammerBro(159 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addHammerBro(177 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addHammerBro(185 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
+    addHammerBro(63 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro(65 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(117 * 32, state.gameHeight - 16 - 7 * 32);
+    addHammerBro(119 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro(146 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro(159 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro(177 * 32, state.gameHeight - 16 - 3 * 32);
+    addHammerBro(185 * 32, state.gameHeight - 16 - 3 * 32);
 }
 
 void Map::loadMinionsLVL_8_4()
 {
+    auto& state = Game::getGameState();
     clearMinions();
 
-    addPlant(19 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(51 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(81 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 6 * 32);
-    addPlant(126 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(133 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(143 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(153 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 4 * 32);
-    addPlant(163 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 8 * 32);
-    addPlant(215 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(302 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
-    addPlant(224 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 6 * 32);
-    addPlant(232 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 7 * 32);
-    addPlant(248 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 6 * 32);
-    addPlant(309 * 32 + 16, CCFG::GAME_HEIGHT - 10 - 3 * 32);
+    addPlant(19 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(51 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(81 * 32 + 16, state.gameHeight - 10 - 6 * 32);
+    addPlant(126 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(133 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(143 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(153 * 32 + 16, state.gameHeight - 10 - 4 * 32);
+    addPlant(163 * 32 + 16, state.gameHeight - 10 - 8 * 32);
+    addPlant(215 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(302 * 32 + 16, state.gameHeight - 10 - 3 * 32);
+    addPlant(224 * 32 + 16, state.gameHeight - 10 - 6 * 32);
+    addPlant(232 * 32 + 16, state.gameHeight - 10 - 7 * 32);
+    addPlant(248 * 32 + 16, state.gameHeight - 10 - 6 * 32);
+    addPlant(309 * 32 + 16, state.gameHeight - 10 - 3 * 32);
 
-    addBeetle(139 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addBeetle(141 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addBeetle(139 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addBeetle(141 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addGoombas(56 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(57 * 32 + 16, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
-    addGoombas(59 * 32, CCFG::GAME_HEIGHT - 16 - 2 * 32, true);
+    addGoombas(56 * 32, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(57 * 32 + 16, state.gameHeight - 16 - 2 * 32, true);
+    addGoombas(59 * 32, state.gameHeight - 16 - 2 * 32, true);
 
-    addHammerBro(316 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
+    addHammerBro(316 * 32, state.gameHeight - 16 - 3 * 32);
 
     levelType = 1;
 
-    addKoppa(150 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
-    addKoppa(152 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(165 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 3 * 32, 0, true);
-    addKoppa(167 * 32 - 8, CCFG::GAME_HEIGHT - 16 - 4 * 32, 0, true);
+    addKoppa(150 * 32 - 8, state.gameHeight - 16 - 4 * 32, 0, true);
+    addKoppa(152 * 32 - 8, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(165 * 32 - 8, state.gameHeight - 16 - 3 * 32, 0, true);
+    addKoppa(167 * 32 - 8, state.gameHeight - 16 - 4 * 32, 0, true);
 
     levelType = 3;
 
     addCheepSpawner(224 * 32, 237 * 32);
 
-    addBowser(338 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, true);
+    addBowser(338 * 32, state.gameHeight - 16 - 6 * 32, true);
 
-    addToad(356 * 32, CCFG::GAME_HEIGHT - 3 * 32, true);
+    addToad(356 * 32, state.gameHeight - 3 * 32, true);
 
     addUpFire(332 * 32, 9 * 32);
 
-    addFireBall(410 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 6, rand() % 360, true);
-    addFireBall(421 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32, 6, rand() % 360, false);
-    addFireBall(430 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, 6, rand() % 360, true);
-    addFireBall(446 * 32, CCFG::GAME_HEIGHT - 16 - 6 * 32, 6, rand() % 360, true);
-    addFireBall(454 * 32, CCFG::GAME_HEIGHT - 16 - 7 * 32, 6, rand() % 360, false);
+    addFireBall(410 * 32, state.gameHeight - 16 - 7 * 32, 6, rand() % 360, true);
+    addFireBall(421 * 32, state.gameHeight - 16 - 4 * 32, 6, rand() % 360, false);
+    addFireBall(430 * 32, state.gameHeight - 16 - 8 * 32, 6, rand() % 360, true);
+    addFireBall(446 * 32, state.gameHeight - 16 - 6 * 32, 6, rand() % 360, true);
+    addFireBall(454 * 32, state.gameHeight - 16 - 7 * 32, 6, rand() % 360, false);
 
-    addSquid(418 * 32, CCFG::GAME_HEIGHT - 16 - 3 * 32);
-    addSquid(441 * 32, CCFG::GAME_HEIGHT - 16 - 4 * 32);
-    addSquid(443 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32);
+    addSquid(418 * 32, state.gameHeight - 16 - 3 * 32);
+    addSquid(441 * 32, state.gameHeight - 16 - 4 * 32);
+    addSquid(443 * 32, state.gameHeight - 16 - 8 * 32);
 }
 
 void Map::createMap()
@@ -4024,7 +4063,8 @@ int Map::getSpawnPointYPos(int id)
                 case 0:
                     return 64;
                 case 1:
-                    return CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+                    return Game::getGameState().gameHeight - 48
+                           - player->getHitBoxY();
                     ;
             }
         case 3:
@@ -4038,7 +4078,7 @@ int Map::getSpawnPointYPos(int id)
             return 150;
     }
 
-    return CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+    return Game::getGameState().gameHeight - 48 - player->getHitBoxY();
 }
 
 void Map::setSpawnPoint()
@@ -4207,7 +4247,7 @@ void Map::loadPipeEventsLVL_1_1()
                       253,
                       2,
                       163 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4218,6 +4258,7 @@ void Map::loadPipeEventsLVL_1_1()
 
 void Map::loadPipeEventsLVL_1_2()
 {
+    auto& state = Game::getGameState();
     pipe.add(new Pipe(
         0, 103, 4, 104, 4, 242 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
@@ -4227,7 +4268,7 @@ void Map::loadPipeEventsLVL_1_2()
                       253,
                       2,
                       115 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       1,
                       true,
@@ -4241,7 +4282,7 @@ void Map::loadPipeEventsLVL_1_2()
                       166,
                       5,
                       284 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4251,13 +4292,13 @@ void Map::loadPipeEventsLVL_1_2()
 
     // -- WARP ZONE 2
     pipe.add(new Pipe(
-        0, 186, 4, 187, 4, 84, CCFG::GAME_HEIGHT - 80, 4, 0, true, 350, 1, false));
+        0, 186, 4, 187, 4, 84, state.gameHeight - 80, 4, 0, true, 350, 1, false));
     // -- WARP ZONE 3
     pipe.add(new Pipe(
-        0, 182, 4, 183, 4, 84, CCFG::GAME_HEIGHT - 80, 8, 4, true, 350, 1, false));
+        0, 182, 4, 183, 4, 84, state.gameHeight - 80, 8, 4, true, 350, 1, false));
     // -- WARP ZONE 4
     pipe.add(new Pipe(
-        0, 178, 4, 179, 4, 84, CCFG::GAME_HEIGHT - 80, 12, 0, true, 350, 1, false));
+        0, 178, 4, 179, 4, 84, state.gameHeight - 80, 12, 0, true, 350, 1, false));
 }
 
 void Map::loadPipeEventsLVL_2_1()
@@ -4271,7 +4312,7 @@ void Map::loadPipeEventsLVL_2_1()
                       243,
                       2,
                       115 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4288,7 +4329,7 @@ void Map::loadPipeEventsLVL_2_2()
                       189,
                       6,
                       274 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4308,7 +4349,7 @@ void Map::loadPipeEventsLVL_3_1()
                       253,
                       2,
                       67 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       4,
                       true,
@@ -4328,7 +4369,7 @@ void Map::loadPipeEventsLVL_4_1()
                       263,
                       2,
                       163 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4339,6 +4380,7 @@ void Map::loadPipeEventsLVL_4_1()
 
 void Map::loadPipeEventsLVL_4_2()
 {
+    auto& state = Game::getGameState();
     pipe.add(new Pipe(
         0, 84, 4, 85, 4, 272 * 32, 32, currentLevelID, 1, false, 350, 1, false));
 
@@ -4348,7 +4390,7 @@ void Map::loadPipeEventsLVL_4_2()
                       283,
                       2,
                       131 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       1,
                       true,
@@ -4362,7 +4404,7 @@ void Map::loadPipeEventsLVL_4_2()
                       187,
                       5,
                       394 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4372,16 +4414,16 @@ void Map::loadPipeEventsLVL_4_2()
 
     // -- WARP ZONE 5
     pipe.add(new Pipe(
-        0, 214, 4, 215, 4, 84, CCFG::GAME_HEIGHT - 80, 16, 0, true, 350, 1, false));
+        0, 214, 4, 215, 4, 84, state.gameHeight - 80, 16, 0, true, 350, 1, false));
     // -- WARP ZONE 6
     pipe.add(new Pipe(
-        0, 368, 4, 369, 4, 84, CCFG::GAME_HEIGHT - 80, 20, 4, true, 350, 1, false));
+        0, 368, 4, 369, 4, 84, state.gameHeight - 80, 20, 4, true, 350, 1, false));
     // -- WARP ZONE 7
     pipe.add(new Pipe(
-        0, 364, 4, 365, 4, 84, CCFG::GAME_HEIGHT - 80, 24, 0, true, 350, 1, false));
+        0, 364, 4, 365, 4, 84, state.gameHeight - 80, 24, 0, true, 350, 1, false));
     // -- WARP ZONE 8
     pipe.add(new Pipe(
-        0, 360, 4, 361, 4, 84, CCFG::GAME_HEIGHT - 80, 28, 0, true, 350, 1, false));
+        0, 360, 4, 361, 4, 84, state.gameHeight - 80, 28, 0, true, 350, 1, false));
 }
 
 void Map::loadPipeEventsLVL_5_1()
@@ -4395,7 +4437,7 @@ void Map::loadPipeEventsLVL_5_1()
                       241,
                       2,
                       163 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4415,7 +4457,7 @@ void Map::loadPipeEventsLVL_5_2()
                       62,
                       6,
                       195 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4426,6 +4468,7 @@ void Map::loadPipeEventsLVL_5_2()
 
 void Map::loadPipeEventsLVL_6_2()
 {
+    auto& state = Game::getGameState();
     pipe.add(
         new Pipe(0, 141, 6, 142, 6, 0, 32, currentLevelID, 2, true, 350, 1, true));
 
@@ -4435,7 +4478,7 @@ void Map::loadPipeEventsLVL_6_2()
                       62,
                       6,
                       200 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       4,
                       true,
@@ -4452,7 +4495,7 @@ void Map::loadPipeEventsLVL_6_2()
                       343,
                       2,
                       120 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       4,
                       true,
@@ -4469,7 +4512,7 @@ void Map::loadPipeEventsLVL_6_2()
                       373,
                       2,
                       264 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       4,
                       true,
@@ -4489,7 +4532,7 @@ void Map::loadPipeEventsLVL_7_1()
                       223,
                       2,
                       115 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4506,7 +4549,7 @@ void Map::loadPipeEventsLVL_7_2()
                       189,
                       6,
                       274 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4526,7 +4569,7 @@ void Map::loadPipeEventsLVL_8_1()
                       423,
                       2,
                       115 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4546,7 +4589,7 @@ void Map::loadPipeEventsLVL_8_2()
                       253,
                       2,
                       163 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      Game::getGameState().gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       0,
                       true,
@@ -4557,13 +4600,14 @@ void Map::loadPipeEventsLVL_8_2()
 
 void Map::loadPipeEventsLVL_8_4()
 {
+    auto& state = Game::getGameState();
     pipe.add(new Pipe(2,
                       81,
                       6,
                       82,
                       6,
                       126 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4577,7 +4621,7 @@ void Map::loadPipeEventsLVL_8_4()
                       164,
                       8,
                       215 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4591,7 +4635,7 @@ void Map::loadPipeEventsLVL_8_4()
                       249,
                       6,
                       393 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       2,
                       true,
@@ -4604,7 +4648,7 @@ void Map::loadPipeEventsLVL_8_4()
                       458,
                       6,
                       302 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4618,7 +4662,7 @@ void Map::loadPipeEventsLVL_8_4()
                       52,
                       4,
                       19 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4631,7 +4675,7 @@ void Map::loadPipeEventsLVL_8_4()
                       144,
                       3,
                       19 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4644,7 +4688,7 @@ void Map::loadPipeEventsLVL_8_4()
                       232,
                       7,
                       19 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4657,7 +4701,7 @@ void Map::loadPipeEventsLVL_8_4()
                       310,
                       3,
                       19 * 32,
-                      CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                      state.gameHeight - 16 - 3 * 32,
                       currentLevelID,
                       3,
                       true,
@@ -4861,6 +4905,7 @@ void Map::loadLVL_1_1()
 
 void Map::loadLVL_1_2()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 330;
@@ -4885,7 +4930,7 @@ void Map::loadLVL_1_2()
                               139 * 32 + 16,
                               139 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               139 * 32 + 16,
                               9 * 32 + 16,
                               true));
@@ -4894,7 +4939,7 @@ void Map::loadLVL_1_2()
                               139 * 32 + 16,
                               139 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               139 * 32 + 16,
                               1 * 32 + 16,
                               true));
@@ -4904,7 +4949,7 @@ void Map::loadLVL_1_2()
                               154 * 32 + 16,
                               154 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               154 * 32 + 16,
                               10 * 32,
                               true));
@@ -4913,17 +4958,17 @@ void Map::loadLVL_1_2()
                               154 * 32 + 16,
                               154 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               154 * 32 + 16,
                               2 * 32,
                               true));
 
     levelText.add(new LevelText(
-        178 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
+        178 * 32, state.gameHeight - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText(178 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "4"));
-    levelText.add(new LevelText(182 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "3"));
-    levelText.add(new LevelText(186 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "2"));
+    levelText.add(new LevelText(178 * 32 + 16, state.gameHeight - 6 * 32, "4"));
+    levelText.add(new LevelText(182 * 32 + 16, state.gameHeight - 6 * 32, "3"));
+    levelText.add(new LevelText(186 * 32 + 16, state.gameHeight - 6 * 32, "2"));
 
     // ----- GND -----
 
@@ -5115,6 +5160,7 @@ void Map::loadLVL_1_2()
 
 void Map::loadLVL_1_3()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 270;
@@ -5134,40 +5180,40 @@ void Map::loadLVL_1_3()
                               2,
                               55 * 32,
                               55 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                              CCFG::GAME_HEIGHT - 32,
+                              state.gameHeight - 16 - 9 * 32,
+                              state.gameHeight - 32,
                               55 * 32,
-                              (float) CCFG::GAME_HEIGHT - 32,
+                              (float) state.gameHeight - 32,
                               true));
 
     platform.add(new Platform(6,
                               3,
                               83 * 32 - 16,
                               86 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
                               83 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true));
 
     platform.add(new Platform(6,
                               3,
                               91 * 32 - 16,
                               93 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              state.gameHeight - 16 - 5 * 32,
+                              state.gameHeight - 16 - 5 * 32,
                               93 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               false));
 
     platform.add(new Platform(6,
                               3,
                               127 * 32 - 16,
                               131 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               127 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     // ----- CLOUDS
@@ -5257,6 +5303,7 @@ void Map::loadLVL_1_3()
 
 void Map::loadLVL_1_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 180;
@@ -5274,10 +5321,10 @@ void Map::loadLVL_1_4()
                               3,
                               136 * 32 - 16,
                               138 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               136 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     structGND(0, 0, 3, 8);
@@ -5340,6 +5387,7 @@ void Map::loadLVL_1_4()
 
 void Map::loadLVL_2_1()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 365;
@@ -5519,10 +5567,10 @@ void Map::loadLVL_2_1()
                               4,
                               286 * 32 + 16,
                               335 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
                               286 * 32.0f + 16,
-                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              state.gameHeight - 16.0f - 4 * 32,
                               true));
 
     // -- BONUS END
@@ -5799,6 +5847,7 @@ void Map::loadLVL_2_3()
 
 void Map::loadLVL_2_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 190;
@@ -5817,7 +5866,7 @@ void Map::loadLVL_2_4()
                               85 * 32 + 24,
                               85 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               85 * 32 + 24,
                               9 * 32 + 16,
                               true));
@@ -5826,7 +5875,7 @@ void Map::loadLVL_2_4()
                               85 * 32 + 24,
                               85 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               85 * 32 + 24,
                               1 * 32 + 16,
                               true));
@@ -5836,7 +5885,7 @@ void Map::loadLVL_2_4()
                               88 * 32 + 24,
                               88 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               88 * 32 + 24,
                               10 * 32,
                               true));
@@ -5845,7 +5894,7 @@ void Map::loadLVL_2_4()
                               88 * 32 + 24,
                               88 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               88 * 32 + 24,
                               2 * 32,
                               true));
@@ -5854,10 +5903,10 @@ void Map::loadLVL_2_4()
                               3,
                               136 * 32 - 16,
                               138 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               136 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     structGND(32, 0, 52, 2);
@@ -5926,6 +5975,7 @@ void Map::loadLVL_2_4()
 
 void Map::loadLVL_3_1()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 375;
@@ -6147,10 +6197,10 @@ void Map::loadLVL_3_1()
                               4,
                               286 * 32 + 16,
                               355 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
                               286 * 32.0f + 16,
-                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              state.gameHeight - 16.0f - 4 * 32,
                               true));
 
     // -- END
@@ -6278,6 +6328,7 @@ void Map::loadLVL_3_2()
 
 void Map::loadLVL_3_3()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 180;
@@ -6370,20 +6421,20 @@ void Map::loadLVL_3_3()
                               6,
                               81 * 32,
                               81 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               81 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               true,
                               1));
     platform.add(new Platform(6,
                               6,
                               88 * 32,
                               88 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               88 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true,
                               0));
 
@@ -6392,20 +6443,20 @@ void Map::loadLVL_3_3()
                               6,
                               136 * 32,
                               136 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               136 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               3));
     platform.add(new Platform(6,
                               6,
                               140 * 32,
                               140 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               140 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true,
                               2));
     // -- SEESAW
@@ -6414,65 +6465,65 @@ void Map::loadLVL_3_3()
                               3,
                               27 * 32 - 16,
                               30 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 10 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 10 * 32,
+                              state.gameHeight - 16 - 10 * 32,
+                              state.gameHeight - 16 - 10 * 32,
                               27 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 10 * 32,
+                              (float) state.gameHeight - 16 - 10 * 32,
                               false));
     platform.add(new Platform(6,
                               3,
                               30 * 32 - 16,
                               33 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
                               33 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true));
     platform.add(new Platform(6,
                               3,
                               91 * 32 - 32,
                               94 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              state.gameHeight - 16 - 5 * 32,
+                              state.gameHeight - 16 - 5 * 32,
                               94 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true));
     platform.add(new Platform(6,
                               3,
                               92 * 32,
                               96 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              state.gameHeight - 16 - 9 * 32,
+                              state.gameHeight - 16 - 9 * 32,
                               92 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               false));
     platform.add(new Platform(6,
                               3,
                               100 * 32 - 16,
                               103 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              state.gameHeight - 16 - 3 * 32,
+                              state.gameHeight - 16 - 3 * 32,
                               103 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              (float) state.gameHeight - 16 - 3 * 32,
                               true));
     platform.add(new Platform(6,
                               3,
                               129 * 32 - 16,
                               132 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               132 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               true));
 
     platform.add(new Platform(6,
                               5,
                               60 * 32,
                               60 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               60 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               true));
 
     levelType = 4;
@@ -6480,6 +6531,7 @@ void Map::loadLVL_3_3()
 
 void Map::loadLVL_3_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 225;
@@ -6496,10 +6548,10 @@ void Map::loadLVL_3_4()
                               3,
                               136 * 32 - 16,
                               138 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               136 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     structGND(0, 0, 16, 5);
@@ -6706,6 +6758,7 @@ void Map::loadLVL_4_1()
 
 void Map::loadLVL_4_2()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 435;
@@ -6808,7 +6861,7 @@ void Map::loadLVL_4_2()
                               58 * 32 + 16,
                               58 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               58 * 32 + 16,
                               9 * 32 + 16,
                               true));
@@ -6817,7 +6870,7 @@ void Map::loadLVL_4_2()
                               58 * 32 + 16,
                               58 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               58 * 32 + 16,
                               1 * 32 + 16,
                               true));
@@ -6827,7 +6880,7 @@ void Map::loadLVL_4_2()
                               114 * 32 + 16,
                               114 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               114 * 32 + 16,
                               9 * 32 + 16,
                               true));
@@ -6836,7 +6889,7 @@ void Map::loadLVL_4_2()
                               114 * 32 + 16,
                               114 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               114 * 32 + 16,
                               1 * 32 + 16,
                               true));
@@ -6846,7 +6899,7 @@ void Map::loadLVL_4_2()
                               124 * 32,
                               124 * 32,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               124 * 32,
                               10 * 32,
                               true));
@@ -6855,7 +6908,7 @@ void Map::loadLVL_4_2()
                               124 * 32,
                               124 * 32,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               124 * 32,
                               2 * 32,
                               true));
@@ -6865,7 +6918,7 @@ void Map::loadLVL_4_2()
                               156 * 32,
                               156 * 32,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               156 * 32,
                               9 * 32 + 16,
                               true));
@@ -6874,15 +6927,15 @@ void Map::loadLVL_4_2()
                               156 * 32,
                               156 * 32,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               156 * 32,
                               1 * 32 + 16,
                               true));
 
     levelText.add(new LevelText(
-        210 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
+        210 * 32, state.gameHeight - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText(214 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "5"));
+    levelText.add(new LevelText(214 * 32 + 16, state.gameHeight - 6 * 32, "5"));
 
     // -- MAP 4-2-2
 
@@ -6964,11 +7017,11 @@ void Map::loadLVL_4_2()
     structCoins(345, 5, 2, 1);
 
     levelText.add(new LevelText(
-        360 * 32, CCFG::GAME_HEIGHT - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
+        360 * 32, state.gameHeight - 16 - 8 * 32, "WELCOME TO WARP ZONEz"));
 
-    levelText.add(new LevelText(360 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "8"));
-    levelText.add(new LevelText(364 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "7"));
-    levelText.add(new LevelText(368 * 32 + 16, CCFG::GAME_HEIGHT - 6 * 32, "6"));
+    levelText.add(new LevelText(360 * 32 + 16, state.gameHeight - 6 * 32, "8"));
+    levelText.add(new LevelText(364 * 32 + 16, state.gameHeight - 6 * 32, "7"));
+    levelText.add(new LevelText(368 * 32 + 16, state.gameHeight - 6 * 32, "6"));
 
     for (int i = 0; i < 19; i++)
     {
@@ -7022,6 +7075,7 @@ void Map::loadLVL_4_2()
 
 void Map::loadLVL_4_3()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 170;
@@ -7102,20 +7156,20 @@ void Map::loadLVL_4_3()
                               6,
                               48 * 32,
                               48 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               48 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               1));
     platform.add(new Platform(6,
                               6,
                               55 * 32,
                               55 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               55 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true,
                               0));
 
@@ -7124,20 +7178,20 @@ void Map::loadLVL_4_3()
                               6,
                               80 * 32,
                               80 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               80 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               3));
     platform.add(new Platform(6,
                               6,
                               88 * 32,
                               88 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               88 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true,
                               2));
 
@@ -7146,20 +7200,20 @@ void Map::loadLVL_4_3()
                               6,
                               91 * 32,
                               91 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               91 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               5));
     platform.add(new Platform(6,
                               6,
                               96 * 32,
                               96 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               96 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true,
                               4));
 
@@ -7168,20 +7222,20 @@ void Map::loadLVL_4_3()
                               6,
                               102 * 32,
                               102 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               102 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               7));
     platform.add(new Platform(6,
                               6,
                               108 * 32,
                               108 * 32,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               108 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true,
                               6));
     // -- SEESAW
@@ -7190,28 +7244,28 @@ void Map::loadLVL_4_3()
                               2,
                               58 * 32,
                               58 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 10 * 32,
-                              CCFG::GAME_HEIGHT - 64,
+                              state.gameHeight - 16 - 10 * 32,
+                              state.gameHeight - 64,
                               58 * 32,
-                              (float) CCFG::GAME_HEIGHT - 64,
+                              (float) state.gameHeight - 64,
                               true));
     platform.add(new Platform(6,
                               2,
                               62 * 32,
                               62 * 32,
-                              CCFG::GAME_HEIGHT - 12 * 32,
-                              CCFG::GAME_HEIGHT - 128,
+                              state.gameHeight - 12 * 32,
+                              state.gameHeight - 128,
                               62 * 32,
-                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              (float) state.gameHeight - 12 * 32,
                               false));
     platform.add(new Platform(6,
                               2,
                               136 * 32,
                               136 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                              CCFG::GAME_HEIGHT - 48,
+                              state.gameHeight - 16 - 9 * 32,
+                              state.gameHeight - 48,
                               136 * 32,
-                              (float) CCFG::GAME_HEIGHT - 6 * 32,
+                              (float) state.gameHeight - 6 * 32,
                               false));
 
     structCastleSmall(0, 2);
@@ -7467,6 +7521,7 @@ void Map::loadLVL_5_1()
 
 void Map::loadLVL_5_2()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 415;
@@ -7672,19 +7727,19 @@ void Map::loadLVL_5_2()
                               2,
                               22 * 32,
                               22 * 32,
-                              CCFG::GAME_HEIGHT - 12 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              state.gameHeight - 12 * 32,
+                              state.gameHeight - 16 - 3 * 32,
                               22 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              (float) state.gameHeight - 16 - 4 * 32,
                               true));
     platform.add(new Platform(6,
                               2,
                               28 * 32,
                               28 * 32,
-                              CCFG::GAME_HEIGHT - 12 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              state.gameHeight - 12 * 32,
+                              state.gameHeight - 16 - 3 * 32,
                               28 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              (float) state.gameHeight - 12 * 32,
                               false));
 
     levelType = 0;
@@ -7713,15 +7768,16 @@ void Map::loadLVL_5_2()
                               4,
                               341 * 32 + 16,
                               390 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
                               341 * 32.0f + 16,
-                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              state.gameHeight - 16.0f - 4 * 32,
                               true));
 }
 
 void Map::loadLVL_5_3()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 270;
@@ -7741,40 +7797,40 @@ void Map::loadLVL_5_3()
                               2,
                               55 * 32,
                               55 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
-                              CCFG::GAME_HEIGHT - 32,
+                              state.gameHeight - 16 - 9 * 32,
+                              state.gameHeight - 32,
                               55 * 32,
-                              (float) CCFG::GAME_HEIGHT - 32,
+                              (float) state.gameHeight - 32,
                               true));
 
     platform.add(new Platform(4,
                               3,
                               83 * 32 - 16,
                               86 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
                               83 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true));
 
     platform.add(new Platform(4,
                               3,
                               91 * 32 - 16,
                               93 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              state.gameHeight - 16 - 5 * 32,
+                              state.gameHeight - 16 - 5 * 32,
                               93 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               false));
 
     platform.add(new Platform(4,
                               3,
                               127 * 32 - 16,
                               131 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               127 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     // ----- CLOUDS
@@ -7864,6 +7920,7 @@ void Map::loadLVL_5_3()
 
 void Map::loadLVL_5_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 190;
@@ -7882,7 +7939,7 @@ void Map::loadLVL_5_4()
                               85 * 32 + 24,
                               85 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               85 * 32 + 24,
                               9 * 32 + 16,
                               true));
@@ -7891,7 +7948,7 @@ void Map::loadLVL_5_4()
                               85 * 32 + 24,
                               85 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               85 * 32 + 24,
                               1 * 32 + 16,
                               true));
@@ -7901,7 +7958,7 @@ void Map::loadLVL_5_4()
                               88 * 32 + 24,
                               88 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               88 * 32 + 24,
                               10 * 32,
                               true));
@@ -7910,7 +7967,7 @@ void Map::loadLVL_5_4()
                               88 * 32 + 24,
                               88 * 32 + 16,
                               -32,
-                              CCFG::GAME_HEIGHT + 32,
+                              state.gameHeight + 32,
                               88 * 32 + 24,
                               2 * 32,
                               true));
@@ -7919,10 +7976,10 @@ void Map::loadLVL_5_4()
                               3,
                               136 * 32 - 16,
                               138 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               136 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     structGND(32, 0, 52, 2);
@@ -8114,6 +8171,7 @@ void Map::loadLVL_6_1()
 
 void Map::loadLVL_6_2()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 495;
@@ -8300,19 +8358,19 @@ void Map::loadLVL_6_2()
                               2,
                               22 * 32,
                               22 * 32,
-                              CCFG::GAME_HEIGHT - 12 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              state.gameHeight - 12 * 32,
+                              state.gameHeight - 16 - 3 * 32,
                               22 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              (float) state.gameHeight - 16 - 4 * 32,
                               true));
     platform.add(new Platform(4,
                               2,
                               28 * 32,
                               28 * 32,
-                              CCFG::GAME_HEIGHT - 12 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 3 * 32,
+                              state.gameHeight - 12 * 32,
+                              state.gameHeight - 16 - 3 * 32,
                               28 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              (float) state.gameHeight - 12 * 32,
                               false));
 
     // -- MAP 6-2-3
@@ -8398,10 +8456,10 @@ void Map::loadLVL_6_2()
                               4,
                               406 * 32 + 16,
                               475 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
+                              state.gameHeight - 16 - 4 * 32,
                               406 * 32.0f + 16,
-                              CCFG::GAME_HEIGHT - 16.0f - 4 * 32,
+                              state.gameHeight - 16.0f - 4 * 32,
                               true));
 
     // -- END
@@ -8411,6 +8469,7 @@ void Map::loadLVL_6_2()
 
 void Map::loadLVL_6_3()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 200;
@@ -8487,20 +8546,20 @@ void Map::loadLVL_6_3()
                               6,
                               70 * 32 + 16,
                               70 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               70 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               1));
     platform.add(new Platform(4,
                               6,
                               74 * 32 + 16,
                               74 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               74 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true,
                               0));
 
@@ -8510,20 +8569,20 @@ void Map::loadLVL_6_3()
                               6,
                               78 * 32 + 16,
                               78 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               78 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               3));
     platform.add(new Platform(4,
                               6,
                               81 * 32 + 16,
                               81 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               81 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true,
                               2));
 
@@ -8533,20 +8592,20 @@ void Map::loadLVL_6_3()
                               6,
                               126 * 32 + 16,
                               126 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               126 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              (float) state.gameHeight - 16 - 9 * 32,
                               true,
                               5));
     platform.add(new Platform(4,
                               6,
                               129 * 32 + 16,
                               129 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16,
-                              CCFG::GAME_HEIGHT - 16 - 11 * 32,
+                              state.gameHeight - 16,
+                              state.gameHeight - 16 - 11 * 32,
                               129 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 5 * 32,
+                              (float) state.gameHeight - 16 - 5 * 32,
                               true,
                               4));
 
@@ -8556,94 +8615,94 @@ void Map::loadLVL_6_3()
                               2,
                               28 * 32,
                               28 * 32,
-                              CCFG::GAME_HEIGHT - 11 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 2 * 32,
+                              state.gameHeight - 11 * 32,
+                              state.gameHeight - 16 - 2 * 32,
                               28 * 32,
-                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              (float) state.gameHeight - 12 * 32,
                               false));
 
     platform.add(new Platform(4,
                               3,
                               39 * 32 + 16,
                               45 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 9 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                              state.gameHeight - 9 * 32,
+                              state.gameHeight - 16 - 9 * 32,
                               39 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 9 * 32,
+                              (float) state.gameHeight - 9 * 32,
                               false));
     platform.add(new Platform(4,
                               3,
                               45 * 32 + 16,
                               49 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 7 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              state.gameHeight - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
                               45 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 7 * 32,
+                              (float) state.gameHeight - 7 * 32,
                               true));
     platform.add(new Platform(4,
                               3,
                               51 * 32,
                               56 * 32,
-                              CCFG::GAME_HEIGHT - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               51 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 8 * 32,
+                              (float) state.gameHeight - 8 * 32,
                               false));
 
     platform.add(new Platform(4,
                               2,
                               60 * 32,
                               60 * 32,
-                              CCFG::GAME_HEIGHT - 11 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 2 * 32,
+                              state.gameHeight - 11 * 32,
+                              state.gameHeight - 16 - 2 * 32,
                               60 * 32,
-                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              (float) state.gameHeight - 12 * 32,
                               false));
     platform.add(new Platform(4,
                               2,
                               121 * 32 + 16,
                               121 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 11 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 2 * 32,
+                              state.gameHeight - 11 * 32,
+                              state.gameHeight - 16 - 2 * 32,
                               121 * 32 + 16,
-                              (float) CCFG::GAME_HEIGHT - 12 * 32,
+                              (float) state.gameHeight - 12 * 32,
                               false));
 
     platform.add(new Platform(4,
                               5,
                               141 * 32,
                               141 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
                               141 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              (float) state.gameHeight - 16 - 7 * 32,
                               true));
     platform.add(new Platform(4,
                               5,
                               145 * 32,
                               145 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               145 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               true));
     platform.add(new Platform(4,
                               5,
                               149 * 32,
                               149 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
                               149 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true));
     platform.add(new Platform(4,
                               5,
                               153 * 32,
                               153 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
                               153 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              (float) state.gameHeight - 16 - 7 * 32,
                               true));
 
     addSpring(38 * 32, 336);
@@ -8674,6 +8733,7 @@ void Map::loadLVL_6_3()
 
 void Map::loadLVL_6_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 180;
@@ -8691,10 +8751,10 @@ void Map::loadLVL_6_4()
                               3,
                               136 * 32 - 16,
                               138 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
+                              state.gameHeight - 16 - 8 * 32,
                               136 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 8 * 32,
+                              (float) state.gameHeight - 16 - 8 * 32,
                               false));
 
     structGND(0, 0, 3, 8);
@@ -9182,6 +9242,7 @@ void Map::loadLVL_7_3()
 
 void Map::loadLVL_7_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 300;
@@ -9250,19 +9311,19 @@ void Map::loadLVL_7_4()
                               5,
                               18 * 32,
                               18 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
+                              state.gameHeight - 16 - 7 * 32,
                               18 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                              (float) state.gameHeight - 16 - 7 * 32,
                               true));
     platform.add(new Platform(4,
                               5,
                               22 * 32,
                               22 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
-                              CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
+                              state.gameHeight - 16 - 6 * 32,
                               22 * 32,
-                              (float) CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                              (float) state.gameHeight - 16 - 6 * 32,
                               true));
 
     map[167][7]->setBlockID(56);
@@ -9874,6 +9935,7 @@ void Map::loadLVL_8_3()
 
 void Map::loadLVL_8_4()
 {
+    auto& state = Game::getGameState();
     clearMap();
 
     mapWidth = 480;
@@ -9928,10 +9990,10 @@ void Map::loadLVL_8_4()
                               3,
                               68 * 32 - 16,
                               71 * 32 + 16,
-                              CCFG::GAME_HEIGHT - 16 - 32,
-                              CCFG::GAME_HEIGHT - 16 - 32,
+                              state.gameHeight - 16 - 32,
+                              state.gameHeight - 16 - 32,
                               68 * 32 - 16,
-                              (float) CCFG::GAME_HEIGHT - 16 - 30,
+                              (float) state.gameHeight - 16 - 30,
                               true));
 
     for (int i = 0; i < 10; i++)
@@ -10005,34 +10067,38 @@ void Map::loadLVL_8_4()
 // ----- POS 0 = TOP, 1 = BOT
 void Map::spawnPowerUp(int nX, int nY)
 {
+    auto& state = Game::getGameState();
+    auto& music = Game::getMusic();
     if (map[nX][nY]->getPowerUP() && player->getPowerLVL() != 0)
     {
         addMinion(32 * nX,
-                  new Flower(32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
+                  new Flower(32 * nX, state.gameHeight - 16 - 32 * nY, nX, nY));
     }
     else
     {
         addMinion(32 * nX,
                   new Mushroom(32 * nX,
-                               CCFG::GAME_HEIGHT - 16 - 32 * nY,
+                               state.gameHeight - 16 - 32 * nY,
                                map[nX][nY]->getPowerUP(),
                                nX,
                                nY));
     }
 
-    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
+    music.playChunk(music.cMUSHROOMAPPER);
 }
 
 void Map::spawnBlockCoin(int nX, int nY)
 {
-    coin.add(new Coin(nX * 32 + 7, CCFG::GAME_HEIGHT - nY * 32 - 48));
+    auto& music = Game::getMusic();
+    coin.add(new Coin(nX * 32 + 7, Game::getGameState().gameHeight - nY * 32 - 48));
     player->setScore(player->getScore() + 200);
     player->setCoins(player->getCoins() + 1);
-    CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
+    music.playChunk(music.cCOIN);
 }
 
 bool Map::blockUse(int nX, int nY, int blockID, int POS)
 {
+    auto& music = Game::getMusic();
     if (POS == 0)
     {
         switch (blockID)
@@ -10069,9 +10135,12 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                     map[nX][nY]->setBlockID(getThemedBlockID(9, 56, 80));
                     addMinion(
                         32 * nX,
-                        new Star(32 * nX, CCFG::GAME_HEIGHT - 16 - 32 * nY, nX, nY));
+                        new Star(32 * nX,
+                                 Game::getGameState().gameHeight - 16 - 32 * nY,
+                                 nX,
+                                 nY));
                     map[nX][nY]->startBlockAnimation();
-                    CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMAPPER);
+                    Game::getMusic().playChunk(Game::getMusic().cMUSHROOMAPPER);
                 }
                 else if (map[nX][nY]->getSpawnMushroom())
                 {
@@ -10097,13 +10166,14 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
                     {
                         map[nX][nY]->setBlockID(0);
                         blockDebris.add(new BlockDebris(
-                            nX * 32, CCFG::GAME_HEIGHT - 48 - nY * 32));
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKBREAK);
+                            nX * 32,
+                            Game::getGameState().gameHeight - 48 - nY * 32));
+                        music.playChunk(music.cBLOCKBREAK);
                     }
                     else
                     {
                         map[nX][nY]->startBlockAnimation();
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cBLOCKHIT);
+                        music.playChunk(music.cBLOCKHIT);
                     }
                 }
 
@@ -10174,7 +10244,7 @@ bool Map::blockUse(int nX, int nY, int blockID, int POS)
         case 73: // COIN
             map[nX][nY]->setBlockID(levelType == 2 ? 94 : 0);
             player->addCoin();
-            CCFG::getMusic().playChunk(CCFG::getMusic().cCOIN);
+            music.playChunk(music.cCOIN);
             return false;
             break;
         case 36:
@@ -10212,6 +10282,8 @@ void Map::pipeUse()
 
 void Map::endUse()
 {
+    auto& state = Game::getGameState();
+    auto& music = Game::getMusic();
     inEvent = true;
 
     event->resetData();
@@ -10220,24 +10292,24 @@ void Map::endUse()
 
     event->newUnderWater = false;
 
-    CCFG::getMusic().stopMusic();
-    CCFG::getMusic().playChunk(CCFG::getMusic().cLEVELEND);
+    music.stopMusic();
+    music.playChunk(music.cLEVELEND);
 
     event->eventTypeID = event->eEnd;
 
-    if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 10 * 32)
+    if (player->getYPos() < state.gameHeight - 16 - 10 * 32)
     {
         flag->points = 5000;
     }
-    else if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 8 * 32)
+    else if (player->getYPos() < state.gameHeight - 16 - 8 * 32)
     {
         flag->points = 2000;
     }
-    else if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 6 * 32)
+    else if (player->getYPos() < state.gameHeight - 16 - 6 * 32)
     {
         flag->points = 500;
     }
-    else if (player->getYPos() < CCFG::GAME_HEIGHT - 16 - 4 * 32)
+    else if (player->getYPos() < state.gameHeight - 16 - 4 * 32)
     {
         flag->points = 200;
     }
@@ -10250,11 +10322,11 @@ void Map::endUse()
     event->oldLength.add(player->getHitBoxX());
 
     event->oldDir.add(event->eENDBOT1);
-    event->oldLength.add((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
+    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getYPos()
                          - player->getHitBoxY() - 2);
 
     event->oldDir.add(event->eENDBOT2);
-    event->oldLength.add((CCFG::GAME_HEIGHT - 16 - 32 * 2) - player->getYPos()
+    event->oldLength.add((state.gameHeight - 16 - 32 * 2) - player->getYPos()
                          - player->getHitBoxY() - 2);
 
     event->oldDir.add(event->eRIGHTEND);
@@ -10280,7 +10352,7 @@ void Map::endUse()
 
             event->newMapXPos = -210 * 32;
             event->newPlayerXPos = 64;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
 
             player->setMoveDirection(true);
@@ -10305,7 +10377,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10360,7 +10432,7 @@ void Map::endUse()
 
             event->newMapXPos = -220 * 32;
             event->newPlayerXPos = 64;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
 
             player->setMoveDirection(true);
@@ -10385,7 +10457,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10442,7 +10514,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10465,7 +10537,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10517,7 +10589,7 @@ void Map::endUse()
 
             event->newMapXPos = -240 * 32;
             event->newPlayerXPos = 64;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
 
             player->setMoveDirection(true);
@@ -10540,7 +10612,7 @@ void Map::endUse()
 
                 event->newMapXPos = 0;
                 event->newPlayerXPos = 84;
-                event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+                event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
                 event->newMoveMap = true;
 
                 player->setMoveDirection(true);
@@ -10593,7 +10665,7 @@ void Map::endUse()
 
             event->newMapXPos = -80 * 32;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10618,7 +10690,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10673,7 +10745,7 @@ void Map::endUse()
 
             event->newMapXPos = -85 * 32;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             event->oldDir.add(event->eRIGHT);
@@ -10703,7 +10775,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             event->oldDir.add(event->eRIGHT);
@@ -10763,7 +10835,7 @@ void Map::endUse()
 
             event->newMapXPos = -220 * 32;
             event->newPlayerXPos = 64;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = false;
 
             player->setMoveDirection(true);
@@ -10788,7 +10860,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10846,7 +10918,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10871,7 +10943,7 @@ void Map::endUse()
 
             event->newMapXPos = 0;
             event->newPlayerXPos = 84;
-            event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+            event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
             event->newMoveMap = true;
 
             player->setMoveDirection(true);
@@ -10927,6 +10999,8 @@ void Map::endUse()
 
 void Map::endBoss()
 {
+    auto& state = Game::getGameState();
+    auto& music = Game::getMusic();
     inEvent = true;
 
     event->resetData();
@@ -10941,8 +11015,8 @@ void Map::endBoss()
             event->endGame = true;
             break;
         default:
-            CCFG::getMusic().stopMusic();
-            CCFG::getMusic().playChunk(CCFG::getMusic().cCASTLEEND);
+            music.stopMusic();
+            music.playChunk(music.cCASTLEEND);
             break;
     }
 
@@ -10958,7 +11032,7 @@ void Map::endBoss()
 
     event->newMapXPos = 0;
     event->newPlayerXPos = 64;
-    event->newPlayerYPos = CCFG::GAME_HEIGHT - 48 - player->getHitBoxY();
+    event->newPlayerYPos = state.gameHeight - 48 - player->getHitBoxY();
     event->newMoveMap = true;
 
     switch (currentLevelID)
@@ -10976,17 +11050,17 @@ void Map::endBoss()
     if (map[getBlockIDX((int) getPlayerCenterX())][6]->getBlockID() == 82)
     {
         event->oldDir.add(event->eBOT);
-        event->oldLength.add(CCFG::GAME_HEIGHT - 16 - 5 * 32
+        event->oldLength.add(state.gameHeight - 16 - 5 * 32
                              - (player->getYPos() + player->getHitBoxY()));
     }
     else
     {
         event->oldDir.add(event->eBOTRIGHTEND);
-        event->oldLength.add(CCFG::GAME_HEIGHT - 16 - 5 * 32
+        event->oldLength.add(state.gameHeight - 16 - 5 * 32
                              - (player->getYPos() + player->getHitBoxY()));
 
         event->oldDir.add(event->eRIGHT);
-        event->oldLength.add(32 - CCFG::GAME_HEIGHT - 16 - 5 * 32
+        event->oldLength.add(32 - state.gameHeight - 16 - 5 * 32
                              - (player->getYPos() + player->getHitBoxY()));
         addOne = true;
     }
@@ -11025,8 +11099,8 @@ void Map::endBoss()
 
     if (currentLevelID == 31)
     {
-        CCFG::getMusic().stopMusic();
-        CCFG::getMusic().playChunk(CCFG::getMusic().cPRINCESSMUSIC);
+        music.stopMusic();
+        music.playChunk(music.cPRINCESSMUSIC);
     }
 
     event->oldDir.add(event->eBOTRIGHTBOSS);
@@ -11140,6 +11214,7 @@ void Map::endBonus()
 
 void Map::playerDeath(bool animation, bool instantDeath)
 {
+    auto& music = Game::getMusic();
     if ((player->getPowerLVL() == 0 && !player->getUnkillAble()) || instantDeath)
     {
         inEvent = true;
@@ -11171,7 +11246,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
             event->oldLength.add(64);
 
             event->oldDir.add(event->eDEATHBOT);
-            event->oldLength.add(CCFG::GAME_HEIGHT - player->getYPos() + 128);
+            event->oldLength.add(Game::getGameState().gameHeight - player->getYPos()
+                                 + 128);
         }
         else
         {
@@ -11192,8 +11268,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
-            CCFG::getMusic().stopMusic();
-            CCFG::getMusic().playChunk(CCFG::getMusic().cDEATH);
+            music.stopMusic();
+            music.playChunk(music.cDEATH);
         }
         else
         {
@@ -11202,8 +11278,8 @@ void Map::playerDeath(bool animation, bool instantDeath)
 
             player->setNumOfLives(player->getNumOfLives() - 1);
 
-            CCFG::getMusic().stopMusic();
-            CCFG::getMusic().playChunk(CCFG::getMusic().cDEATH);
+            music.stopMusic();
+            music.playChunk(music.cDEATH);
         }
     }
     else if (!player->getUnkillAble())

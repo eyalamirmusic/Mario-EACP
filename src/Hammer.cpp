@@ -64,7 +64,7 @@ void Hammer::minionPhysics()
         // ----- Hammers fall through blocks, so no collision-checked move
         yPos += JumpPhysics::fallStep(currentFallingSpeed, startJumpSpeed, 1.06f);
 
-        if (yPos >= CCFG::GAME_HEIGHT)
+        if (yPos >= Game::getGameState().gameHeight)
         {
             minionState = -1;
         }

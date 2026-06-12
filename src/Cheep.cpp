@@ -47,6 +47,7 @@ Cheep::Cheep(
 
 void Cheep::update()
 {
+    auto& state = Game::getGameState();
     if (minionState == 0 || minionState == 1)
     {
         if (xPos + hitBoxX < 0)
@@ -64,7 +65,7 @@ void Cheep::update()
             {
                 if (jumpDistance > 0)
                 {
-                    if (yPos > CCFG::GAME_HEIGHT - 12 * 32 + 8)
+                    if (yPos > state.gameHeight - 12 * 32 + 8)
                     {
                         yPos -= 0.25f;
                     }
@@ -203,7 +204,7 @@ void Cheep::update()
                 jumpDistance -= 8;
             }
 
-            if (yPos > CCFG::GAME_HEIGHT)
+            if (yPos > state.gameHeight)
             {
                 minionState = -1;
             }
@@ -235,7 +236,7 @@ void Cheep::collisionWithPlayer(bool TOP)
         setMinionState(-2);
         minionState = -2;
         moveYDIR = false;
-        jumpDistance = CCFG::GAME_HEIGHT - yPos;
+        jumpDistance = Game::getGameState().gameHeight - yPos;
     }
     else
     {

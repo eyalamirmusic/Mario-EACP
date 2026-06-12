@@ -50,8 +50,9 @@ int translateKey(const Graphics::KeyEvent& event)
 
 GameView::GameView()
 {
+    auto& state = Game::getGameState();
     setSampleCount(1);
-    sprites.emplace(CCFG::GAME_WIDTH, CCFG::GAME_HEIGHT, sampleCount());
+    sprites.emplace(state.gameWidth, state.gameHeight, sampleCount());
 
     auto renderer = Renderer {*sprites};
     core.emplace(renderer);
@@ -99,7 +100,7 @@ void GameView::update(Threads::FrameTime time)
 
 void GameView::render(GPU::Frame& frame)
 {
-    const auto bg = CCFG::getMM().getBackgroundColor();
+    const auto bg = Game::getMM().getBackgroundColor();
     auto pass = frame.beginPass(
         {Graphics::Color {bg.r / 255.0f, bg.g / 255.0f, bg.b / 255.0f}});
 
@@ -128,8 +129,7 @@ void GameView::mouseDown(const Graphics::MouseEvent& event)
 void GameView::mouseUp(const Graphics::MouseEvent& event)
 {
     core->onMouseMove((int) event.pos.x, (int) event.pos.y);
-    core->onMouseButton(event.button == Graphics::MouseButton::Right ? 1 : 0,
-                        false);
+    core->onMouseButton(event.button == Graphics::MouseButton::Right ? 1 : 0, false);
 }
 
 void GameView::mouseMoved(const Graphics::MouseEvent& event)

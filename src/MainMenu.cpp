@@ -11,45 +11,47 @@ MainMenu::MainMenu()
 
 void MainMenu::update()
 {
-    CCFG::getMusic().stopMusic();
+    Game::getMusic().stopMusic();
 
     Menu::update();
 }
 
 void MainMenu::draw(Renderer& renderer)
 {
-    CCFG::getSMBLOGO().draw(renderer, 80, 48);
+    auto& state = Game::getGameState();
+    auto& text = Game::getText();
+    Game::getSMBLOGO().draw(renderer, 80, 48);
     Menu::draw(renderer);
-    CCFG::getText().draw(
-        renderer, "WWW.LUKASZJAKOWSKI.PL", 4, CCFG::GAME_HEIGHT - 4 - 8, 8, 0, 0, 0);
-    CCFG::getText().draw(renderer,
-                         "WWW.LUKASZJAKOWSKI.PL",
-                         5,
-                         CCFG::GAME_HEIGHT - 5 - 8,
-                         8,
-                         255,
-                         255,
-                         255);
+    text.draw(
+        renderer, "WWW.LUKASZJAKOWSKI.PL", 4, state.gameHeight - 4 - 8, 8, 0, 0, 0);
+    text.draw(renderer,
+              "WWW.LUKASZJAKOWSKI.PL",
+              5,
+              state.gameHeight - 5 - 8,
+              8,
+              255,
+              255,
+              255);
 
     if (selectWorld)
     {
         drawFramedRect(renderer, selectWorldRect, {4, 4, 4, 235});
 
-        CCFG::getText().draw(renderer,
-                             "SELECT WORLD",
-                             selectWorldRect.x + selectWorldRect.w / 2
-                                 - CCFG::getText().getTextWidth("SELECT WORLD") / 2,
-                             selectWorldRect.y + 16,
-                             16,
-                             255,
-                             255,
-                             255);
+        text.draw(renderer,
+                  "SELECT WORLD",
+                  selectWorldRect.x + selectWorldRect.w / 2
+                      - text.getTextWidth("SELECT WORLD") / 2,
+                  selectWorldRect.y + 16,
+                  16,
+                  255,
+                  255,
+                  255);
 
         for (int i = 0, extraX = 0; i < 8; i++)
         {
             if (i == activeWorldID)
             {
-                CCFG::getText().draw(renderer,
+                Game::getText().draw(renderer,
                                      std::to_string(i + 1) + "-"
                                          + std::to_string(activeSecondWorldID + 1),
                                      selectWorldRect.x + 16 * (i + 1) + 16 * i
@@ -61,11 +63,10 @@ void MainMenu::draw(Renderer& renderer)
                                      255);
 
                 extraX = 32;
-
             }
             else
             {
-                CCFG::getText().draw(renderer,
+                Game::getText().draw(renderer,
                                      std::to_string(i + 1),
                                      selectWorldRect.x + 16 * (i + 1) + 16 * i
                                          + extraX,
@@ -76,12 +77,13 @@ void MainMenu::draw(Renderer& renderer)
                                      90);
             }
         }
-
     }
 }
 
 void MainMenu::enter()
 {
+    auto& music = Game::getMusic();
+    auto& menu = Game::getMM();
     switch (activeMenuOption)
     {
         case 0:
@@ -91,26 +93,26 @@ void MainMenu::enter()
             }
             else
             {
-                CCFG::getMM().getLoadingMenu()->updateTime();
+                menu.getLoadingMenu()->updateTime();
                 CCore::getMap().resetGameData();
                 CCore::getMap().setCurrentLevelID(activeWorldID * 4
                                                   + activeSecondWorldID);
-                CCFG::getMM().setViewID(CCFG::getMM().eGameLoading);
-                CCFG::getMM().getLoadingMenu()->loadingType = true;
+                menu.setViewID(menu.eGameLoading);
+                menu.getLoadingMenu()->loadingType = true;
                 CCore::getMap().setSpawnPointID(0);
                 selectWorld = false;
             }
             break;
         case 1:
-            CCFG::getMM().getOptions()->setEscapeToMainMenu(true);
-            CCFG::getMM().resetActiveOptionID(CCFG::getMM().eOptions);
-            CCFG::getMM().getOptions()->updateVolumeRect();
-            CCFG::getMM().setViewID(CCFG::getMM().eOptions);
+            menu.getOptions()->setEscapeToMainMenu(true);
+            menu.resetActiveOptionID(menu.eOptions);
+            menu.getOptions()->updateVolumeRect();
+            menu.setViewID(menu.eOptions);
             break;
         case 2:
-            CCFG::getMM().getAboutMenu()->updateTime();
-            CCFG::getMM().setViewID(CCFG::getMM().eAbout);
-            CCFG::getMusic().playMusic(CCFG::getMusic().mOVERWORLD);
+            menu.getAboutMenu()->updateTime();
+            menu.setViewID(menu.eAbout);
+            music.playMusic(music.mOVERWORLD);
             break;
     }
 }

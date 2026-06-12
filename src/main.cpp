@@ -5,9 +5,10 @@ namespace
 {
 eacp::Graphics::WindowOptions gameWindowOptions()
 {
+    auto& state = Game::getGameState();
     auto options = eacp::Graphics::WindowOptions {};
-    options.width = CCFG::GAME_WIDTH;
-    options.height = CCFG::GAME_HEIGHT;
+    options.width = state.gameWidth;
+    options.height = state.gameHeight;
     options.title = "uMario - www.LukaszJakowski.pl";
 
     // Fixed size: the game draws in its native 800x448 pixel space, which is

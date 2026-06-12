@@ -41,7 +41,7 @@ void Points::update()
 
 void Points::draw(Renderer& renderer)
 {
-    CCFG::getText().draw(
+    Game::getText().draw(
         renderer, text, xPos + (int) CCore::getMap().getXPos(), yPos, w, h);
 }
 

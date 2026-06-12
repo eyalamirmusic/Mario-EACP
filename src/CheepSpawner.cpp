@@ -35,12 +35,13 @@ void CheepSpawner::minionPhysics() {}
 
 void CheepSpawner::spawnCheep()
 {
+    auto& state = Game::getGameState();
     if (CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() > xPos
         && CCore::getMap().getPlayer().getXPos() - CCore::getMap().getXPos() < xEnd)
     {
         CCore::getMap().addCheep((int) (-CCore::getMap().getXPos() + 64
-                                        + rand() % (CCFG::GAME_WIDTH - 128)),
-                                 CCFG::GAME_HEIGHT - 4,
+                                        + rand() % (state.gameWidth - 128)),
+                                 state.gameHeight - 4,
                                  2,
                                  2 + rand() % 32,
                                  !(rand() % 4 == 0));

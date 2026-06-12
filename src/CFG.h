@@ -1,34 +1,47 @@
 #pragma once
 
 #include "Text.h"
+#include "IMG.h"
 #include "MenuManager.h"
 #include "Music.h"
-#include <ea_data_structures/Pointers/OwningPointer.h>
+#include <string>
 
-class CCFG
+namespace Game
 {
-public:
-    static std::string getKeyString(int keyID);
+// Every shared game-wide global lives here as a plain public member. The struct
+// is owned by a single lazily-constructed singleton (see getGameState() in
+// CFG.cpp), so all members are built on first use, after main() — essential for
+// Music, whose constructor loads sounds that another translation unit's static
+// initializer registers (constructing during static init would race that
+// registrar and load all audio as null).
+struct GameState
+{
+    int gameWidth = 800;
+    int gameHeight = 448;
 
-    static CIMG& getSMBLOGO();
+    bool keySpace = false;
 
-    static Text& getText();
+    int keyIDA = 0;
+    int keyIDD = 0;
+    int keyIDS = 0;
+    int keyIDSpace = 0;
+    int keyIDShift = 0;
 
-    static MenuManager& getMM();
-    static Music& getMusic();
+    bool canMoveBackward = true;
 
-private:
-    static EA::OwningPointer<MenuManager> mm;
-    static EA::OwningPointer<Text> text;
-    static EA::OwningPointer<CIMG> smblogo;
-    static EA::OwningPointer<Music> music;
-
-public:
-    static int GAME_WIDTH, GAME_HEIGHT;
-
-    static bool keySpace;
-
-    static int keyIDA, keyIDS, keyIDD, keyIDSpace, keyIDShift;
-
-    static bool canMoveBackward;
+    Text text;
+    CIMG smblogo;
+    MenuManager mm;
+    Music music;
 };
+
+GameState& getGameState();
+
+// Convenience accessors for the most frequently used members.
+Text& getText();
+MenuManager& getMM();
+Music& getMusic();
+CIMG& getSMBLOGO();
+
+std::string getKeyString(int keyID);
+} // namespace Game

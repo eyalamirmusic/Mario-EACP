@@ -20,21 +20,22 @@ void PauseMenu::draw(Renderer& renderer)
 
 void PauseMenu::enter()
 {
+    auto& menu = Game::getMM();
     switch (activeMenuOption)
     {
         case 0:
-            CCFG::getMM().setViewID(CCFG::getMM().eGame);
-            CCFG::getMusic().playMusic();
+            menu.setViewID(menu.eGame);
+            Game::getMusic().playMusic();
             break;
         case 1:
-            CCFG::getMM().getOptions()->setEscapeToMainMenu(false);
-            CCFG::getMM().resetActiveOptionID(CCFG::getMM().eOptions);
-            CCFG::getMM().getOptions()->updateVolumeRect();
-            CCFG::getMM().setViewID(CCFG::getMM().eOptions);
+            menu.getOptions()->setEscapeToMainMenu(false);
+            menu.resetActiveOptionID(menu.eOptions);
+            menu.getOptions()->updateVolumeRect();
+            menu.setViewID(menu.eOptions);
             break;
         case 2:
             CCore::getMap().resetGameData();
-            CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
+            menu.setViewID(menu.eMainMenu);
             break;
         case 3:
             CCore::quitGame = true;
@@ -44,6 +45,7 @@ void PauseMenu::enter()
 
 void PauseMenu::escape()
 {
-    CCFG::getMM().setViewID(CCFG::getMM().eGame);
-    CCFG::getMusic().pauseMusic();
+    auto& menu = Game::getMM();
+    menu.setViewID(menu.eGame);
+    Game::getMusic().pauseMusic();
 }

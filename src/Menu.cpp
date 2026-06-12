@@ -8,11 +8,11 @@ void Menu::draw(Renderer& renderer)
 {
     for (int i = 0; i < mo.size(); i++)
     {
-        CCFG::getText().draw(
+        Game::getText().draw(
             renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos());
     }
 
-    CCFG::getMM().getActiveOption()->draw(renderer,
+    Game::getMM().getActiveOption()->draw(renderer,
                                           mo[activeMenuOption]->getXPos() - 32,
                                           mo[activeMenuOption]->getYPos());
 }
@@ -41,7 +41,7 @@ void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
 
         if (centerX)
         {
-            CCFG::getText().drawCenterX(renderer,
+            Game::getText().drawCenterX(renderer,
                                         mo[i]->getText(),
                                         mo[i]->getYPos(),
                                         16,
@@ -51,7 +51,7 @@ void Menu::drawHighlightedOptions(Renderer& renderer, bool centerX)
         }
         else
         {
-            CCFG::getText().draw(renderer,
+            Game::getText().draw(renderer,
                                  mo[i]->getText(),
                                  mo[i]->getXPos(),
                                  mo[i]->getYPos(),

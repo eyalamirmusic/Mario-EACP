@@ -14,6 +14,7 @@ AboutMenu::AboutMenu()
 
 void AboutMenu::update()
 {
+    auto& state = Game::getGameState();
     if (GameTime::ticks() >= time + 35)
     {
         cR = getColorStep(cR, nR);
@@ -35,47 +36,47 @@ void AboutMenu::update()
         if (rand() % 10 < 6)
         {
             CCore::getMap().addGoombas(-(int) CCore::getMap().getXPos()
-                                           + rand() % (CCFG::GAME_WIDTH + 128),
+                                           + rand() % (state.gameWidth + 128),
                                        -32,
                                        rand() % 2 == 0);
             CCore::getMap().addGoombas(-(int) CCore::getMap().getXPos()
-                                           + rand() % (CCFG::GAME_WIDTH + 128),
+                                           + rand() % (state.gameWidth + 128),
                                        -32,
                                        rand() % 2 == 0);
         }
         else if (rand() % 10 < 8)
         {
             CCore::getMap().addKoppa(-(int) CCore::getMap().getXPos()
-                                         + rand() % (CCFG::GAME_WIDTH + 128),
+                                         + rand() % (state.gameWidth + 128),
                                      -32,
                                      0,
                                      rand() % 2 == 0);
             CCore::getMap().addKoppa(-(int) CCore::getMap().getXPos()
-                                         + rand() % (CCFG::GAME_WIDTH + 128),
+                                         + rand() % (state.gameWidth + 128),
                                      -32,
                                      0,
                                      rand() % 2 == 0);
         }
         else if (rand() % 6 < 4)
         {
-            CCore::getMap().addFire(-CCore::getMap().getXPos() + CCFG::GAME_WIDTH
+            CCore::getMap().addFire(-CCore::getMap().getXPos() + state.gameWidth
                                         + 128,
-                                    CCFG::GAME_HEIGHT - 16.0f - rand() % 16 * 32,
-                                    CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32);
+                                    state.gameHeight - 16.0f - rand() % 16 * 32,
+                                    state.gameHeight - 16 - rand() % 16 * 32);
         }
         else if (rand() % 6 < 4)
         {
             CCore::getMap().addBulletBill(
-                (int) (-CCore::getMap().getXPos() + CCFG::GAME_WIDTH + 128),
-                CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32,
+                (int) (-CCore::getMap().getXPos() + state.gameWidth + 128),
+                state.gameHeight - 16 - rand() % 16 * 32,
                 true,
                 1);
         }
         else
         {
             CCore::getMap().addFireBall(-(int) CCore::getMap().getXPos()
-                                            + rand() % (CCFG::GAME_WIDTH + 128) + 8,
-                                        CCFG::GAME_HEIGHT - 16 - rand() % 16 * 32,
+                                            + rand() % (state.gameWidth + 128) + 8,
+                                        state.gameHeight - 16 - rand() % 16 * 32,
                                         rand() % 8 + 4 + 8,
                                         rand() % 360,
                                         rand() % 2 == 0);
@@ -85,7 +86,7 @@ void AboutMenu::update()
     }
 
     if (moveDirection
-        && CCFG::GAME_WIDTH - CCore::getMap().getXPos()
+        && state.gameWidth - CCore::getMap().getXPos()
                >= (CCore::getMap().getMapWidth() - 20) * 32)
     {
         moveDirection = !moveDirection;
@@ -101,34 +102,34 @@ void AboutMenu::update()
 
 void AboutMenu::draw(Renderer& renderer)
 {
-    CCFG::getText().drawWS(
-        renderer, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);
-    CCFG::getText().drawWS(renderer, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
+    auto& text = Game::getText();
+    text.drawWS(renderer, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);
+    text.drawWS(renderer, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
 
-    CCFG::getText().drawWS(renderer, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);
-    CCFG::getText().drawWS(
-        renderer, "UNIWERSYTET SLASKI W KATOWICACH", 150, 206, 0, 0, 0);
-    CCFG::getText().drawWS(renderer, "MAJ 2014", 150, 224, 0, 0, 0);
+    text.drawWS(renderer, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);
+    text.drawWS(renderer, "UNIWERSYTET SLASKI W KATOWICACH", 150, 206, 0, 0, 0);
+    text.drawWS(renderer, "MAJ 2014", 150, 224, 0, 0, 0);
 
-    CCFG::getText().drawWS(renderer, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
+    text.drawWS(renderer, "WWW.LUKASZJAKOWSKI.PL", 150, 264, 0, 0, 0);
 
     for (int i = 0; i < mo.size(); i++)
     {
-        CCFG::getText().drawWS(
+        Game::getText().drawWS(
             renderer, mo[i]->getText(), mo[i]->getXPos(), mo[i]->getYPos(), 0, 0, 0);
     }
 
-    CCFG::getMM().getActiveOption()->draw(renderer,
+    Game::getMM().getActiveOption()->draw(renderer,
                                           mo[activeMenuOption]->getXPos() - 32,
                                           mo[activeMenuOption]->getYPos());
 }
 
 void AboutMenu::enter()
 {
-    CCFG::getMM().resetActiveOptionID(CCFG::getMM().eMainMenu);
-    CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
+    auto& menu = Game::getMM();
+    menu.resetActiveOptionID(menu.eMainMenu);
+    menu.setViewID(menu.eMainMenu);
     reset();
-    CCFG::getMusic().stopMusic();
+    Game::getMusic().stopMusic();
 }
 
 void AboutMenu::launch()

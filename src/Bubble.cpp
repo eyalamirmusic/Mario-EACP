@@ -10,7 +10,7 @@ Bubble::Bubble(int xPosToUse, int yPosToUse)
 
 void Bubble::update()
 {
-    if (yPos < CCFG::GAME_HEIGHT - 12 * 32 - 8)
+    if (yPos < Game::getGameState().gameHeight - 12 * 32 - 8)
     {
         destoy = true;
     }

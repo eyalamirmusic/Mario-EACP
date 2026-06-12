@@ -340,6 +340,7 @@ void Player::update()
 
 void Player::playerPhysics()
 {
+    auto& state = Game::getGameState();
     if (!CCore::getMap().getUnderWater())
     {
         if (jumpState == 1)
@@ -347,7 +348,7 @@ void Player::playerPhysics()
             updateYPos(-JumpPhysics::riseStep(
                 currentJumpSpeed, currentJumpDistance, jumpDistance));
 
-            if (!CCFG::keySpace && currentJumpDistance > 64 && !springJump)
+            if (!state.keySpace && currentJumpDistance > 64 && !springJump)
             {
                 jumpDistance = 16;
                 currentJumpDistance = 0;
@@ -446,7 +447,7 @@ void Player::playerPhysics()
 
         if (jumpState == 1)
         {
-            if (yPos > CCFG::GAME_HEIGHT - 12 * 32 - 16)
+            if (yPos > state.gameHeight - 12 * 32 - 16)
             {
                 updateYPos(-2);
                 currentJumpDistance += 2;
@@ -764,6 +765,7 @@ void Player::resetRun()
 
 void Player::createFireBall()
 {
+    auto& music = Game::getMusic();
     if (powerLVL == 2)
     {
         if (nextFireBallFrameID <= 0)
@@ -774,7 +776,7 @@ void Player::createFireBall()
                 (int) (yPos + getHitBoxY() / 2),
                 !moveDirection);
             nextFireBallFrameID = 16;
-            CCFG::getMusic().playChunk(CCFG::getMusic().cFIREBALL);
+            music.playChunk(music.cFIREBALL);
         }
     }
 }
@@ -794,6 +796,7 @@ void Player::jump()
 
 void Player::startJump(int h)
 {
+    auto& music = Game::getMusic();
     currentJumpSpeed = startJumpSpeed;
     jumpDistance = 32 * h + 24.0f;
     currentJumpDistance = 0;
@@ -810,18 +813,18 @@ void Player::startJump(int h)
             setMarioSpriteID(8);
             swimingAnimation();
         }
-        CCFG::getMusic().playChunk(CCFG::getMusic().cSWIM);
+        music.playChunk(music.cSWIM);
     }
 
     if (h > 1)
     {
         if (powerLVL == 0)
         {
-            CCFG::getMusic().playChunk(CCFG::getMusic().cJUMP);
+            music.playChunk(music.cJUMP);
         }
         else
         {
-            CCFG::getMusic().playChunk(CCFG::getMusic().cJUMPBIG);
+            music.playChunk(music.cJUMPBIG);
         }
     }
 
@@ -889,7 +892,8 @@ void Player::updateXPos(int n)
                                     true))))
         {
             if (xPos <= 192 && CCore::getMap().getXPos()
-                && CCore::getMap().getMoveMap() && CCFG::canMoveBackward)
+                && CCore::getMap().getMoveMap()
+                && Game::getGameState().canMoveBackward)
             {
                 CCore::getMap().moveMap(-n, 0);
             }
@@ -897,7 +901,7 @@ void Player::updateXPos(int n)
             {
                 xPos += n;
             }
-            else if (CCFG::canMoveBackward && xPos >= 0)
+            else if (Game::getGameState().canMoveBackward && xPos >= 0)
             {
                 updateXPos(n + 1);
             }
@@ -1021,7 +1025,8 @@ void Player::updateYPos(int n)
         yPos += 1;
     }
 
-    if (!CCore::getMap().getInEvent() && yPos - getHitBoxY() > CCFG::GAME_HEIGHT)
+    if (!CCore::getMap().getInEvent()
+        && yPos - getHitBoxY() > Game::getGameState().gameHeight)
     {
         CCore::getMap().playerDeath(false, true);
         yPos = -80;
@@ -1155,8 +1160,8 @@ void Player::draw(Renderer& renderer)
 
 int Player::getMarioSpriteID()
 {
-    if (starEffect && !inLevelAnimation
-        && CCFG::getMM().getViewID() == CCFG::getMM().eGame)
+    auto& menu = Game::getMM();
+    if (starEffect && !inLevelAnimation && menu.getViewID() == menu.eGame)
     {
         if (unKillAbleTimeFrameID <= 0)
         {
@@ -1165,7 +1170,7 @@ int Player::getMarioSpriteID()
 
         if (unKillAbleTimeFrameID == 35)
         {
-            CCFG::getMusic().changeMusic(true, true);
+            Game::getMusic().changeMusic(true, true);
         }
 
         ++unKillAbleFrameID;
@@ -1289,11 +1294,12 @@ int Player::getPowerLVL()
 
 void Player::setPowerLVL(int powerLVLToUse)
 {
+    auto& music = Game::getMusic();
     if (powerLVLToUse <= 2)
     {
         if (powerLVL < powerLVLToUse)
         {
-            CCFG::getMusic().playChunk(CCFG::getMusic().cMUSHROOMMEAT);
+            music.playChunk(music.cMUSHROOMMEAT);
             setScore(getScore() + 1000);
             CCore::getMap().addPoints((int) CCore::getMap().getPlayerCenterX(),
                                       (int) yPos + 16,
@@ -1308,7 +1314,7 @@ void Player::setPowerLVL(int powerLVLToUse)
         }
         else if (powerLVL > 0)
         {
-            CCFG::getMusic().playChunk(CCFG::getMusic().cSHRINK);
+            music.playChunk(music.cSHRINK);
             inLevelDownAnimation = true;
             inLevelDownAnimationFrameID = 180;
             inLevelAnimation = true;
@@ -1325,7 +1331,7 @@ void Player::setPowerLVL(int powerLVLToUse)
                                   "1UP",
                                   10,
                                   14);
-        CCFG::getMusic().playChunk(CCFG::getMusic().cONEUP);
+        music.playChunk(music.cONEUP);
     }
 }
 
@@ -1347,9 +1353,10 @@ bool Player::getStarEffect()
 
 void Player::setStarEffect(bool starEffectToUse)
 {
+    auto& music = Game::getMusic();
     if (starEffectToUse && starEffect != starEffectToUse)
     {
-        CCFG::getMusic().playMusic(CCFG::getMusic().mSTAR);
+        music.playMusic(music.mSTAR);
     }
     starEffect = starEffectToUse;
     unKillAble = starEffectToUse;

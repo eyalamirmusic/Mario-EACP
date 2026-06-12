@@ -18,7 +18,7 @@ void Spring::update()
 {
     if (inAnimation)
     {
-        if (CCFG::keySpace)
+        if (Game::getGameState().keySpace)
         {
             extraJump = true;
             CCore::getMap().getPlayer().resetJump();
@@ -93,7 +93,7 @@ void Spring::collisionWithPlayer(bool TOP)
             CCore::getMap().getPlayer().setNextFallFrameID(16);
             inAnimation = true;
             extraJump = false;
-            CCFG::keySpace = false;
+            Game::getGameState().keySpace = false;
         }
         else
         {

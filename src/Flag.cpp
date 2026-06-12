@@ -6,7 +6,7 @@ Flag::Flag(int xPosToUse, int yPosToUse)
     xPos = xPosToUse;
     yPos = yPosToUse;
 
-    yTextPos = CCFG::GAME_HEIGHT - 3 * 32;
+    yTextPos = Game::getGameState().gameHeight - 3 * 32;
 
     blockID =
         CCore::getMap().getLevelType() == 4 || CCore::getMap().getLevelType() == 3
@@ -32,7 +32,7 @@ void Flag::draw(Renderer& renderer, CIMG* img)
 
     if (points > 0)
     {
-        CCFG::getText().draw(renderer,
+        Game::getText().draw(renderer,
                              std::to_string(points),
                              (int) (xPos + CCore::getMap().getXPos() + 42),
                              yTextPos - 22,
@@ -46,5 +46,5 @@ void Flag::drawCastleFlag(Renderer& renderer, CIMG* img)
     img->draw(
         renderer,
         (int) (xPos + CCore::getMap().getXPos() + castleFlagExtraXPos + 7 * 32 - 14),
-        CCFG::GAME_HEIGHT + 14 - 6 * 32 - castleFlagY);
+        Game::getGameState().gameHeight + 14 - 6 * 32 - castleFlagY);
 }

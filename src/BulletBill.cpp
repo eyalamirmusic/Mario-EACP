@@ -3,6 +3,7 @@
 
 BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
 {
+    auto& music = Game::getMusic();
     xPos = (float) x;
     yPos = (float) y - 2;
 
@@ -31,7 +32,7 @@ BulletBill::BulletBill(int x, int y, bool, int minionStateToUse)
                     ? 303 * 32
                     : CCore::getMap().getMapWidth() * 32; // -- MAX X
 
-    CCFG::getMusic().playChunk(CCFG::getMusic().cBULLETBILL);
+    music.playChunk(music.cBULLETBILL);
 }
 
 void BulletBill::update()
@@ -66,7 +67,8 @@ void BulletBill::draw(Renderer& renderer, CIMG* img)
         CCore::getMap().getBlock(145)->getSprite()->getTexture()->draw(
             renderer,
             (int) (currentJumpSpeed * 32 + CCore::getMap().getXPos()),
-            (int) (CCFG::GAME_HEIGHT - 16 - currentFallingSpeed * 32) + 32);
+            (int) (Game::getGameState().gameHeight - 16 - currentFallingSpeed * 32)
+                + 32);
 }
 
 void BulletBill::minionPhysics() {}

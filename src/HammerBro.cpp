@@ -88,7 +88,7 @@ void HammerBro::update()
             jumpDistance = 16;
             nextJumpFrameID = rand() % 295 + 215;
             jumpState = 1;
-            if (yPos + hitBoxY < CCFG::GAME_HEIGHT - 16 - 4 * 32)
+            if (yPos + hitBoxY < Game::getGameState().gameHeight - 16 - 4 * 32)
             {
                 newY = rand() % 3 == 0;
             }

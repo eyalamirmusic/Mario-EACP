@@ -55,6 +55,7 @@ void Mushroom::draw(Renderer& renderer, CIMG* img)
 
 void Mushroom::collisionWithPlayer(bool)
 {
+    auto& music = Game::getMusic();
     if (!inSpawnState && minionState == 0)
     {
         if (powerUP)
@@ -67,7 +68,7 @@ void Mushroom::collisionWithPlayer(bool)
             CCore::getMap().getPlayer().setNumOfLives(
                 CCore::getMap().getPlayer().getNumOfLives() + 1);
             CCore::getMap().addPoints((int) xPos, (int) yPos, "1UP", 10, 14);
-            CCFG::getMusic().playChunk(CCFG::getMusic().cONEUP);
+            music.playChunk(music.cONEUP);
         }
         minionState = -1;
     }

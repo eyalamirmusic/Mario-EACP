@@ -13,7 +13,7 @@ void Event::draw(Renderer& renderer)
                               ->getBlockID())
                 ->draw(renderer,
                        32 * reDrawX[i] + (int) CCore::getMap().getXPos(),
-                       CCFG::GAME_HEIGHT - 32 * reDrawY[i] - 16);
+                       Game::getGameState().gameHeight - 32 * reDrawY[i] - 16);
     }
 }
 
@@ -45,6 +45,9 @@ void Event::animation()
 
 void Event::normal()
 {
+    auto& gameState = Game::getGameState();
+    auto& music = Game::getMusic();
+    auto& menu = Game::getMM();
     if (state)
     {
         if (oldDir.size() > stepID)
@@ -109,16 +112,16 @@ void Event::normal()
                                                        - 1);
                             CCore::getMap().getPlayer().setScore(
                                 CCore::getMap().getPlayer().getScore() + 50);
-                            if (CCFG::getMusic().musicStopped)
+                            if (Game::getMusic().musicStopped)
                             {
-                                CCFG::getMusic().playMusic(
-                                    CCFG::getMusic().mSCORERING);
+                                Game::getMusic().playMusic(
+                                    Game::getMusic().mSCORERING);
                             }
                         }
                         else
                         {
                             oldLength[stepID] = 0;
-                            CCFG::getMusic().stopMusic();
+                            music.stopMusic();
                         }
                         CCore::getMap().getFlag()->updateCastleFlag();
                         break;
@@ -145,7 +148,7 @@ void Event::normal()
                         CCore::getMap().getPlayer().setXPos(
                             (float) CCore::getMap().getPlayer().getXPos() + speed);
                         oldLength[stepID] -= 1;
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cPIPE);
+                        music.playChunk(music.cPIPE);
                         break;
                     case eLOADINGMENU:
                         oldLength[stepID] -= 1;
@@ -156,9 +159,9 @@ void Event::normal()
                             inEvent = false;
                             CCore::getMap().getPlayer().stopMove();
 
-                            CCFG::getMM().getLoadingMenu()->loadingType = true;
-                            CCFG::getMM().getLoadingMenu()->updateTime();
-                            CCFG::getMM().setViewID(CCFG::getMM().eGameLoading);
+                            menu.getLoadingMenu()->loadingType = true;
+                            menu.getLoadingMenu()->updateTime();
+                            menu.setViewID(menu.eGameLoading);
                         }
                         break;
                     case eGAMEOVER:
@@ -170,11 +173,11 @@ void Event::normal()
                             inEvent = false;
                             CCore::getMap().getPlayer().stopMove();
 
-                            CCFG::getMM().getLoadingMenu()->loadingType = false;
-                            CCFG::getMM().getLoadingMenu()->updateTime();
-                            CCFG::getMM().setViewID(CCFG::getMM().eGameLoading);
+                            menu.getLoadingMenu()->loadingType = false;
+                            menu.getLoadingMenu()->updateTime();
+                            menu.setViewID(menu.eGameLoading);
 
-                            CCFG::getMusic().playChunk(CCFG::getMusic().cGAMEOVER);
+                            music.playChunk(music.cGAMEOVER);
                         }
                         break;
                     case eBOSSEND1:
@@ -188,7 +191,7 @@ void Event::normal()
                             }
                         }
                         CCore::getMap().clearPlatforms();
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
+                        music.playChunk(music.cBRIDGEBREAK);
                         oldLength[stepID] = 0;
                         CCore::getMap().getPlayer().setMoveDirection(false);
                         break;
@@ -211,7 +214,7 @@ void Event::normal()
                                 break;
                             }
                         }
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
+                        music.playChunk(music.cBRIDGEBREAK);
                         oldLength[stepID] = 0;
                         break;
                     case eBOSSEND3:
@@ -224,12 +227,12 @@ void Event::normal()
                                 break;
                             }
                         }
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cBRIDGEBREAK);
+                        music.playChunk(music.cBRIDGEBREAK);
                         CCore::getMap().getPlayer().setMoveDirection(true);
                         oldLength[stepID] = 0;
                         break;
                     case eBOSSEND4:
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cBOWSERFALL);
+                        music.playChunk(music.cBOWSERFALL);
                         oldLength[stepID] = 0;
                         break;
                     case eBOTRIGHTBOSS: // BOT & RIGHT
@@ -241,28 +244,28 @@ void Event::normal()
                         break;
                     case eBOSSTEXT1:
                         CCore::getMap().addText(oldLength[stepID],
-                                                CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                                                gameState.gameHeight - 16 - 9 * 32,
                                                 "THANK YOU MARIOz");
                         oldLength[stepID] = 0;
                         break;
                     case eBOSSTEXT2:
                         CCore::getMap().addText(oldLength[stepID] + 16,
-                                                CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                                                gameState.gameHeight - 16 - 7 * 32,
                                                 "BUT OUR PRINCESS IS IN");
                         CCore::getMap().addText(oldLength[stepID] + 16,
-                                                CCFG::GAME_HEIGHT - 16 - 6 * 32,
+                                                gameState.gameHeight - 16 - 6 * 32,
                                                 "ANOTHER CASTLEz");
                         oldLength[stepID] = 0;
                         break;
                     case eENDGAMEBOSSTEXT1:
                         CCore::getMap().addText(oldLength[stepID],
-                                                CCFG::GAME_HEIGHT - 16 - 9 * 32,
+                                                gameState.gameHeight - 16 - 9 * 32,
                                                 "THANK YOU MARIOz");
                         oldLength[stepID] = 0;
                         break;
                     case eENDGAMEBOSSTEXT2:
                         CCore::getMap().addText(oldLength[stepID] + 16,
-                                                CCFG::GAME_HEIGHT - 16 - 7 * 32,
+                                                gameState.gameHeight - 16 - 7 * 32,
                                                 "YOUR QUEST IS OVER.");
                         oldLength[stepID] = 0;
                         break;
@@ -312,23 +315,23 @@ void Event::normal()
                     CCore::getMap().getPlayer().stopMove();
                     if (inEvent)
                     {
-                        CCFG::getMM().getLoadingMenu()->updateTime();
-                        CCFG::getMM().getLoadingMenu()->loadingType = true;
-                        CCFG::getMM().setViewID(CCFG::getMM().eGameLoading);
+                        menu.getLoadingMenu()->updateTime();
+                        menu.getLoadingMenu()->loadingType = true;
+                        menu.setViewID(menu.eGameLoading);
                         CCore::getMap().startLevelAnimation();
                     }
 
-                    CCFG::keySpace = false;
+                    gameState.keySpace = false;
                 }
             }
             else
             {
                 CCore::getMap().resetGameData();
-                CCFG::getMM().setViewID(CCFG::getMM().eMainMenu);
+                menu.setViewID(menu.eMainMenu);
                 CCore::getMap().setInEvent(false);
                 CCore::getMap().getPlayer().stopMove();
                 inEvent = false;
-                CCFG::keySpace = false;
+                gameState.keySpace = false;
                 endGame = false;
                 stepID = 0;
             }
@@ -366,7 +369,7 @@ void Event::normal()
                         break;
                     case ePLAYPIPETOP:
                         newLength[stepID] -= 1;
-                        CCFG::getMusic().playChunk(CCFG::getMusic().cPIPE);
+                        music.playChunk(music.cPIPE);
                         break;
                     case eNOTHING: // NOTHING YAY
                         newLength[stepID] -= 1;
@@ -396,9 +399,9 @@ void Event::normal()
         {
             CCore::getMap().setInEvent(false);
             CCore::getMap().getPlayer().stopMove();
-            CCFG::getMusic().changeMusic(true, true);
+            music.changeMusic(true, true);
             inEvent = false;
-            CCFG::keySpace = false;
+            gameState.keySpace = false;
             CCore::resetKeys();
         }
     }
@@ -407,7 +410,8 @@ void Event::normal()
 void Event::end()
 {
     if (CCore::getMap().getFlag() != NULL
-        && CCore::getMap().getFlag()->yPos < CCFG::GAME_HEIGHT - 16 - 3 * 32 - 4)
+        && CCore::getMap().getFlag()->yPos
+               < Game::getGameState().gameHeight - 16 - 3 * 32 - 4)
     {
         CCore::getMap().getFlag()->update();
     }
@@ -415,15 +419,16 @@ void Event::end()
 
 void Event::newLevel()
 {
+    auto& menu = Game::getMM();
     CCore::getMap().setXPos((float) newMapXPos);
     CCore::getMap().getPlayer().setXPos((float) newPlayerXPos);
     CCore::getMap().getPlayer().setYPos((float) newPlayerYPos);
     CCore::getMap().setMoveMap(newMoveMap);
     if (CCore::getMap().getCurrentLevelID() != newCurrentLevel)
     {
-        CCFG::getMM().getLoadingMenu()->updateTime();
-        CCFG::getMM().getLoadingMenu()->loadingType = true;
-        CCFG::getMM().setViewID(CCFG::getMM().eGameLoading);
+        menu.getLoadingMenu()->updateTime();
+        menu.getLoadingMenu()->loadingType = true;
+        menu.setViewID(menu.eGameLoading);
         CCore::getMap().getPlayer().setCoins(0);
     }
     CCore::getMap().setCurrentLevelID(newCurrentLevel);

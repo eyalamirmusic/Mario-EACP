@@ -34,15 +34,10 @@ void Text::draw(Renderer& renderer,
     }
 }
 
-void Text::drawCenterX(Renderer& renderer,
-                       std::string text,
-                       int Y,
-                       int fontSize,
-                       int r,
-                       int g,
-                       int b)
+void Text::drawCenterX(
+    Renderer& renderer, std::string text, int Y, int fontSize, int r, int g, int b)
 {
-    int X = CCFG::GAME_WIDTH / 2 - getTextWidth(text, fontSize) / 2;
+    int X = Game::getGameState().gameWidth / 2 - getTextWidth(text, fontSize) / 2;
 
     draw(renderer, text, X, Y, fontSize, r, g, b);
 }

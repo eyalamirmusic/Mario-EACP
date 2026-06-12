@@ -70,7 +70,7 @@ void LevelEditor::editMap()
                 (int) (((-CCore::getMap().getXPos() + CCore::mouseX)
                         - (int) ((-CCore::getMap().getXPos() + CCore::mouseX)) % 32)
                        / 32),
-                (CCFG::GAME_HEIGHT - CCore::mouseY + 16) / 32)
+                (Game::getGameState().gameHeight - CCore::mouseY + 16) / 32)
             ->setBlockID(currentBlockID);
     }
 }

@@ -11,10 +11,10 @@ void Console::draw(Renderer& renderer)
 
         for (int i = lines.size() - 1, j = 0; i >= 0; i--, j++)
         {
-            CCFG::getText().draw(renderer,
+            Game::getText().draw(renderer,
                                  lines[i],
                                  rect.x + rect.w - 5
-                                     - CCFG::getText().getTextWidth(lines[i], 8),
+                                     - Game::getText().getTextWidth(lines[i], 8),
                                  rect.y + rect.h - 5 - 8 * (j + 1) - 4 * j,
                                  8);
         }

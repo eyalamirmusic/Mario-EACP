@@ -191,9 +191,10 @@ void Bowser::minionPhysics()
 
 void Bowser::createFire()
 {
+    auto& music = Game::getMusic();
     CCore::getMap().addFire(
         xPos - 40, yPos + 16, yFireStart + 16 * (rand() % 4 + 1) + 6);
-    CCFG::getMusic().playChunk(CCFG::getMusic().cFIRE);
+    music.playChunk(music.cFIRE);
     ++fireID;
 
     if (fireID > 2)

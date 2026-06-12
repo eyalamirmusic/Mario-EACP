@@ -87,7 +87,7 @@ void Plant::draw(Renderer& renderer, CIMG* img)
                 .getBlock(CCore::getMap().getMapBlock(X + j, Y - i)->getBlockID())
                 ->draw(renderer,
                        (int) ((X + j) * 32 + CCore::getMap().getXPos()),
-                       CCFG::GAME_HEIGHT - 32 * (Y - i) - 16);
+                       Game::getGameState().gameHeight - 32 * (Y - i) - 16);
         }
     }
 }

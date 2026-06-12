@@ -131,7 +131,7 @@ void Platform::update()
             }
             break;
         case 7:
-            if (yPos < CCFG::GAME_HEIGHT + 32)
+            if (yPos < Game::getGameState().gameHeight + 32)
             {
                 yPos += 4;
             }
