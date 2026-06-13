@@ -34,7 +34,7 @@ res_embed_add(uMario
 
 target_link_libraries(uMario PRIVATE
     ea_data_structures
-    eacp-gpu
+    eacp-sprites
     SDL2::SDL2
     SDL2_mixer::SDL2_mixer)
 
@@ -52,10 +52,10 @@ endif()
 # as an isolated rendering sandbox.
 add_executable(MarioGfxDemo
         Demo/Main.cpp
+        src/Renderer.cpp
+        src/Renderer.h
         src/Gpu/GameTexture.cpp
-        src/Gpu/GameTexture.h
-        src/Gpu/SpriteRenderer.cpp
-        src/Gpu/SpriteRenderer.h)
+        src/Gpu/GameTexture.h)
 
 target_compile_features(MarioGfxDemo PRIVATE cxx_std_20)
 target_include_directories(MarioGfxDemo PRIVATE src)
@@ -66,4 +66,4 @@ res_embed_add(MarioGfxDemo
         NAMESPACE Images
         CATEGORY Images)
 
-target_link_libraries(MarioGfxDemo PRIVATE eacp-gpu)
+target_link_libraries(MarioGfxDemo PRIVATE eacp-sprites)

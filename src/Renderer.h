@@ -2,16 +2,21 @@
 
 #include "Geometry.h"
 
-class GameTexture;
+namespace eacp::Sprites
+{
 class SpriteRenderer;
+}
 
-// Mario-owned drawing seam: all drawing goes through here so game code stays
-// independent of the backend (EACP GPU via SpriteRenderer). Blending is
-// implied by the color's alpha.
+class GameTexture;
+
+// Mario-owned drawing seam: all game drawing goes through here, so game code
+// stays in integer pixel / 0-255 colour space while EACP's float sprite
+// renderer is the reusable backend. This adapter converts at the boundary.
+// Blending is implied by the colour's alpha.
 class Renderer
 {
 public:
-    explicit Renderer(SpriteRenderer& backend);
+    explicit Renderer(eacp::Sprites::SpriteRenderer& backend);
 
     void fillRect(const Rect& rect, const Color& color);
 
@@ -32,5 +37,5 @@ public:
                      const Color& tint = {});
 
 private:
-    SpriteRenderer* sprites = nullptr;
+    eacp::Sprites::SpriteRenderer* sprites = nullptr;
 };

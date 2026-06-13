@@ -11,9 +11,6 @@ class GameTexture
 public:
     explicit GameTexture(const std::string& fileName);
 
-    // Raw RGBA pixels, e.g. the renderer's 1x1 white texture for fills
-    GameTexture(const void* rgbaPixels, int width, int height);
-
     int getWidth() const;
     int getHeight() const;
     const eacp::GPU::Texture& getTexture() const;

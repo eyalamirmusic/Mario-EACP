@@ -4,24 +4,13 @@
 
 namespace
 {
-eacp::GPU::TextureDescriptor pixelArtDescriptor(int width, int height)
-{
-    auto descriptor = eacp::GPU::TextureDescriptor {};
-    descriptor.width = width;
-    descriptor.height = height;
-    descriptor.format = eacp::GPU::TextureFormat::RGBA8Unorm;
-    descriptor.filter = eacp::GPU::TextureFilter::Nearest;
-    descriptor.addressMode = eacp::GPU::TextureAddressMode::Clamp;
-    return descriptor;
-}
-
 eacp::GPU::Texture loadEmbedded(const std::string& fileName)
 {
     auto res = ResEmbed::get(fileName + ".png", "Images");
     auto image = eacp::Graphics::Image::decode((const std::uint8_t*) res.asRaw(),
                                                res.getSize());
 
-    // The legacy SDL colorkey: magenta texels become fully transparent
+    // The legacy SDL colorkey: magenta texels become fully transparent.
     auto pixels = image.pixels();
 
     for (int i = 0; i + 3 < (int) pixels.size(); i += 4)
@@ -32,19 +21,17 @@ eacp::GPU::Texture loadEmbedded(const std::string& fileName)
         }
     }
 
+    auto keyed =
+        eacp::Graphics::Image(image.width(), image.height(), std::move(pixels));
+
+    // Nearest filtering keeps the pixel art crisp at the game's integer scale.
     return eacp::GPU::Device::shared().makeTexture(
-        pixelArtDescriptor(image.width(), image.height()), pixels.data());
+        keyed, eacp::GPU::TextureFilter::Nearest);
 }
 } // namespace
 
 GameTexture::GameTexture(const std::string& fileName)
     : texture(loadEmbedded(fileName))
-{
-}
-
-GameTexture::GameTexture(const void* rgbaPixels, int width, int height)
-    : texture(eacp::GPU::Device::shared().makeTexture(
-          pixelArtDescriptor(width, height), rgbaPixels))
 {
 }
 

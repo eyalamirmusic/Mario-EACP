@@ -52,7 +52,9 @@ GameView::GameView()
 {
     auto& state = Game::getGameState();
     setSampleCount(1);
-    sprites.emplace(state.gameWidth, state.gameHeight, sampleCount());
+    sprites.emplace(
+        Graphics::Point {(float) state.gameWidth, (float) state.gameHeight},
+        sampleCount());
 
     auto renderer = Renderer {*sprites};
     core.emplace(renderer);
@@ -101,9 +103,8 @@ void GameView::update(Threads::FrameTime time)
 void GameView::render(GPU::Frame& frame)
 {
     const auto bg = Game::getMM().getBackgroundColor();
-    auto pass = frame.beginPass(
-        {Graphics::Color {
-            (float) bg.r / 255.0f, (float) bg.g / 255.0f, (float) bg.b / 255.0f}});
+    auto pass = frame.beginPass({Graphics::Color {
+        (float) bg.r / 255.0f, (float) bg.g / 255.0f, (float) bg.b / 255.0f}});
 
     sprites->begin(pass);
 

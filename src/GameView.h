@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Core.h"
-#include "Gpu/SpriteRenderer.h"
 
 #include <eacp/GPU/GPU.h>
 #include <eacp/Graphics/Graphics.h>
+#include <eacp/Sprites/Sprites.h>
 
 #include <optional>
 
@@ -34,7 +34,7 @@ private:
     // from polled keyboard state and fed through the same key handlers.
     void pollModifierEdges();
 
-    std::optional<SpriteRenderer> sprites;
+    std::optional<eacp::Sprites::SpriteRenderer> sprites;
     std::optional<CCore> core;
 
     double accumulator = 0.0;
