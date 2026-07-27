@@ -24,9 +24,7 @@ eacp::GPU::Texture loadEmbedded(const std::string& fileName)
     auto keyed =
         eacp::Graphics::Image(image.width(), image.height(), std::move(pixels));
 
-    // Nearest filtering keeps the pixel art crisp at the game's integer scale.
-    return eacp::GPU::Device::shared().makeTexture(
-        keyed, eacp::GPU::TextureFilter::Nearest);
+    return eacp::GPU::Device::shared().makeTexture(keyed);
 }
 } // namespace
 

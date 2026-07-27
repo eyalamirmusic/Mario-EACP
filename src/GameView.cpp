@@ -52,15 +52,50 @@ GameView::GameView()
 {
     auto& state = Game::getGameState();
     setSampleCount(1);
-    sprites.emplace(
-        Graphics::Point {(float) state.gameWidth, (float) state.gameHeight},
-        sampleCount());
+
+    const auto gameSize =
+        Graphics::Point {(float) state.gameWidth, (float) state.gameHeight};
+
+    auto descriptor = GPU::TextureDescriptor {};
+    descriptor.width = state.gameWidth;
+    descriptor.height = state.gameHeight;
+    descriptor.format = GPU::TextureFormat::RGBA8Unorm;
+
+    // What makes it a thing a pass can draw into rather than only sample.
+    descriptor.renderTarget = true;
+
+    gameTarget.emplace(GPU::Device::shared().makeTexture(descriptor));
+
+    // Writes into gameTarget, so its pipelines have to be built for that
+    // texture's format and not for the window's drawable.
+    sprites.emplace(gameSize, sampleCount(), GPU::pixelFormatFor(descriptor.format));
 
     auto renderer = Renderer {*sprites};
     core.emplace(renderer);
 
     setHandlesMouseEvents(true);
     setContinuous(true);
+}
+
+Graphics::Rect GameView::gameArea() const
+{
+    // The whole window: the aspect ratio is locked there (see main.cpp), so
+    // filling it is already a uniform scale and there is nothing to fit or
+    // centre. Left as its own function because the mouse mapping below has to
+    // agree with it.
+    return getLocalBounds();
+}
+
+Graphics::Point GameView::toGameSpace(Graphics::Point windowPoint) const
+{
+    const auto area = gameArea();
+    auto& state = Game::getGameState();
+
+    if (area.w <= 0.0f || area.h <= 0.0f)
+        return windowPoint;
+
+    return {(windowPoint.x - area.x) * (float) state.gameWidth / area.w,
+            (windowPoint.y - area.y) * (float) state.gameHeight / area.h};
 }
 
 void GameView::pollModifierEdges()
@@ -100,16 +135,51 @@ void GameView::update(Threads::FrameTime time)
     }
 }
 
-void GameView::render(GPU::Frame& frame)
+void GameView::drawGame(GPU::Frame& frame)
 {
     const auto bg = Game::getMM().getBackgroundColor();
-    auto pass = frame.beginPass({Graphics::Color {
-        (float) bg.r / 255.0f, (float) bg.g / 255.0f, (float) bg.b / 255.0f}});
+
+    auto pass = frame.beginPass(*gameTarget,
+                                {Graphics::Color {(float) bg.r / 255.0f,
+                                                  (float) bg.g / 255.0f,
+                                                  (float) bg.b / 255.0f}});
 
     sprites->begin(pass);
 
     auto renderer = Renderer {*sprites};
     core->draw(renderer);
+}
+
+void GameView::presentGame(GPU::Frame& frame)
+{
+    const auto bounds = getLocalBounds();
+
+    if (screen.has_value())
+        screen->setLogicalSize({bounds.w, bounds.h});
+    else
+        screen.emplace(Graphics::Point {bounds.w, bounds.h}, sampleCount());
+
+    // The clear never actually shows - the game covers every pixel - but a
+    // window is briefly its background colour before the first frame lands, and
+    // black is the least conspicuous thing to flash.
+    auto pass = frame.beginPass({Graphics::Color::black()});
+
+    screen->begin(pass);
+
+    // Nearest, the default: pixel art magnified with a linear filter goes soft,
+    // and softness is the one thing this art cannot survive. The cost is that a
+    // fractional scale makes some source pixels a row wider than others - the
+    // usual bargain, and the reason the window offers whole multiples of the
+    // native size as the sizes to prefer.
+    screen->drawTexture(*gameTarget, gameArea());
+}
+
+void GameView::render(GPU::Frame& frame)
+{
+    // Two passes on one frame, in order: the second samples what the first
+    // wrote, which is legal on a single frame and needs no fence between them.
+    drawGame(frame);
+    presentGame(frame);
 }
 
 void GameView::keyDown(const Graphics::KeyEvent& event)
@@ -124,24 +194,28 @@ void GameView::keyUp(const Graphics::KeyEvent& event)
 
 void GameView::mouseDown(const Graphics::MouseEvent& event)
 {
-    core->onMouseMove((int) event.pos.x, (int) event.pos.y);
+    const auto pos = toGameSpace(event.pos);
+    core->onMouseMove((int) pos.x, (int) pos.y);
     core->onMouseButton(event.button == Graphics::MouseButton::Right ? 1 : 0, true);
 }
 
 void GameView::mouseUp(const Graphics::MouseEvent& event)
 {
-    core->onMouseMove((int) event.pos.x, (int) event.pos.y);
+    const auto pos = toGameSpace(event.pos);
+    core->onMouseMove((int) pos.x, (int) pos.y);
     core->onMouseButton(event.button == Graphics::MouseButton::Right ? 1 : 0, false);
 }
 
 void GameView::mouseMoved(const Graphics::MouseEvent& event)
 {
-    core->onMouseMove((int) event.pos.x, (int) event.pos.y);
+    const auto pos = toGameSpace(event.pos);
+    core->onMouseMove((int) pos.x, (int) pos.y);
 }
 
 void GameView::mouseDragged(const Graphics::MouseEvent& event)
 {
-    core->onMouseMove((int) event.pos.x, (int) event.pos.y);
+    const auto pos = toGameSpace(event.pos);
+    core->onMouseMove((int) pos.x, (int) pos.y);
 }
 
 void GameView::onFocusLost()

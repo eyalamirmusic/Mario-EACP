@@ -4,8 +4,10 @@
 #include <string>
 
 // A game image on the GPU: the embedded PNG decoded with the legacy magenta
-// colorkey baked into alpha, uploaded as a Nearest-filtered RGBA8 texture so
-// the pixel art stays crisp at integer scales.
+// colorkey baked into alpha, uploaded as an RGBA8 texture. Filtering is not a
+// property of the texture in EACP - it belongs to the shader that samples it -
+// and the sprite renderer's default is Nearest, which is what keeps the pixel
+// art crisp at the game's integer scale.
 class GameTexture
 {
 public:
