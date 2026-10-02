@@ -33,8 +33,10 @@ public:
     void update(eacp::Threads::FrameTime time) override;
     void render(eacp::GPU::Frame& frame) override;
 
-    void keyDown(const eacp::Graphics::KeyEvent& event) override;
-    void keyUp(const eacp::Graphics::KeyEvent& event) override;
+    // Keys come from this, polled once a frame in update(). Set by the app once
+    // the window (which it depends on) exists; until then no keys are read.
+    void setInput(eacp::Graphics::GameInput* inputToUse);
+
     void mouseDown(const eacp::Graphics::MouseEvent& event) override;
     void mouseUp(const eacp::Graphics::MouseEvent& event) override;
     void mouseMoved(const eacp::Graphics::MouseEvent& event) override;
@@ -43,10 +45,8 @@ public:
     void onFocusLost();
 
 private:
-    // Modifier keys never arrive as key events on macOS (no flagsChanged
-    // handling in EACP yet), so their edges are synthesized once per frame
-    // from polled keyboard state and fed through the same key handlers.
-    void pollModifierEdges();
+    // Feeds the frame's key events, in arrival order, to the core.
+    void dispatchKeys();
 
     // Where the game's 800x448 image sits in the window - all of it, given the
     // locked aspect ratio.
@@ -74,6 +74,7 @@ private:
 
     std::optional<CCore> core;
 
+    eacp::Graphics::GameInput* input = nullptr;
+
     double accumulator = 0.0;
-    bool shiftDown = false, ctrlDown = false;
 };

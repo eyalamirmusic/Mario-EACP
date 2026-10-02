@@ -4,6 +4,8 @@
 #include "IMG.h"
 #include "MenuManager.h"
 #include "Music.h"
+#include "Keys.h"
+#include <cstdint>
 #include <string>
 
 namespace Game
@@ -21,11 +23,12 @@ struct GameState
 
     bool keySpace = false;
 
-    int keyIDA = 0;
-    int keyIDD = 0;
-    int keyIDS = 0;
-    int keyIDSpace = 0;
-    int keyIDShift = 0;
+    // EACP KeyCode values; set to their defaults by CCore.
+    uint16_t keyIDA = unboundKey;
+    uint16_t keyIDD = unboundKey;
+    uint16_t keyIDS = unboundKey;
+    uint16_t keyIDSpace = unboundKey;
+    uint16_t keyIDShift = unboundKey;
 
     bool canMoveBackward = true;
 
@@ -43,5 +46,5 @@ MenuManager& getMM();
 Music& getMusic();
 CIMG& getSMBLOGO();
 
-std::string getKeyString(int keyID);
+std::string getKeyString(uint16_t keyID);
 } // namespace Game

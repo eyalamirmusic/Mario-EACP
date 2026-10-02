@@ -4,15 +4,17 @@
 #include "Renderer.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
 
+#include <cstdint>
+
 class CCore
 {
 private:
     // ----- Methods
 
-    void menuKeyDown(int key);
-    void menuKeyUp(int key);
-    void playerKeyDown(int key);
-    void playerKeyUp(int key);
+    void menuKeyDown(uint16_t key);
+    void menuKeyUp(uint16_t key);
+    void playerKeyDown(uint16_t key);
+    void playerKeyUp(uint16_t key);
 
     bool inGameplayView();
 
@@ -22,9 +24,9 @@ public:
     // Loads the game's textures through the renderer
     explicit CCore(Renderer& renderer);
 
-    // ----- Input handlers (keys are GameKey values)
-    void onKeyDown(int key);
-    void onKeyUp(int key);
+    // ----- Input handlers (keys are EACP KeyCode values)
+    void onKeyDown(uint16_t key);
+    void onKeyUp(uint16_t key);
     void onMouseMove(int x, int y);
     void onMouseButton(int button, bool down);
     void onFocusLost();

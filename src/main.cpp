@@ -35,6 +35,7 @@ struct MarioApp
     MarioApp()
     {
         window.setContentView(view);
+        view.setInput(&input);
         window.events.onActivationChanged = [this](bool isKey)
         {
             if (!isKey)
@@ -48,6 +49,9 @@ struct MarioApp
 
     GameView view;
     eacp::Graphics::Window window {gameWindowOptions()};
+
+    // After the window, which it listens on and which must outlive it.
+    eacp::Graphics::GameInput input {window};
 };
 
 int main()

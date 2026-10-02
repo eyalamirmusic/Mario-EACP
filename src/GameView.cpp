@@ -1,52 +1,7 @@
 #include "GameView.h"
 #include "CFG.h"
-#include "Keys.h"
 
 using namespace eacp;
-
-namespace
-{
-// Boundary between EACP key events and Mario-owned GameKey values
-int translateKey(const Graphics::KeyEvent& event)
-{
-    const auto& chars = event.charactersIgnoringModifiers;
-
-    if (chars.size() == 1)
-    {
-        const char c = chars[0];
-
-        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
-        {
-            return c;
-        }
-
-        if (c >= 'A' && c <= 'Z')
-        {
-            return c - 'A' + 'a';
-        }
-    }
-
-    switch (event.keyCode)
-    {
-        case Graphics::KeyCode::Return:
-            return GameKey::Return;
-        case Graphics::KeyCode::Escape:
-            return GameKey::Escape;
-        case Graphics::KeyCode::Space:
-            return GameKey::Space;
-        case Graphics::KeyCode::UpArrow:
-            return GameKey::Up;
-        case Graphics::KeyCode::DownArrow:
-            return GameKey::Down;
-        case Graphics::KeyCode::LeftArrow:
-            return GameKey::Left;
-        case Graphics::KeyCode::RightArrow:
-            return GameKey::Right;
-        default:
-            return GameKey::None;
-    }
-}
-} // namespace
 
 GameView::GameView()
 {
@@ -98,27 +53,36 @@ Graphics::Point GameView::toGameSpace(Graphics::Point windowPoint) const
             (windowPoint.y - area.y) * (float) state.gameHeight / area.h};
 }
 
-void GameView::pollModifierEdges()
+void GameView::setInput(Graphics::GameInput* inputToUse)
 {
-    const auto modifiers = Graphics::Keyboard::getModifiers();
+    input = inputToUse;
+}
 
-    if (modifiers.shift != shiftDown)
-    {
-        shiftDown = modifiers.shift;
-        shiftDown ? core->onKeyDown(GameKey::LShift)
-                  : core->onKeyUp(GameKey::LShift);
-    }
+void GameView::dispatchKeys()
+{
+    if (input == nullptr)
+        return;
 
-    if (modifiers.control != ctrlDown)
+    // Exactly one snapshot per frame: it drains everything since the last.
+    const auto& frame = input->snapshot();
+
+    // The ordered event list rather than isDown/wasPressed per key: CCore is
+    // edge-driven and order-sensitive (firstDir resolves A/D by which was
+    // pressed first, and jump/run/squat latch on the down edge), so it gets
+    // the edges as they happened. A press and release inside one frame still
+    // reaches it as a down then an up, so a quick tap still jumps once.
+    for (const auto& event: frame.events())
     {
-        ctrlDown = modifiers.control;
-        ctrlDown ? core->onKeyDown(GameKey::LCtrl) : core->onKeyUp(GameKey::LCtrl);
+        if (event.type == Graphics::InputEventType::KeyDown)
+            core->onKeyDown(event.code);
+        else if (event.type == Graphics::InputEventType::KeyUp)
+            core->onKeyUp(event.code);
     }
 }
 
 void GameView::update(Threads::FrameTime time)
 {
-    pollModifierEdges();
+    dispatchKeys();
 
     constexpr auto step = 1.0 / 60.0;
     accumulator += time.delta;
@@ -180,16 +144,6 @@ void GameView::render(GPU::Frame& frame)
     // wrote, which is legal on a single frame and needs no fence between them.
     drawGame(frame);
     presentGame(frame);
-}
-
-void GameView::keyDown(const Graphics::KeyEvent& event)
-{
-    core->onKeyDown(translateKey(event));
-}
-
-void GameView::keyUp(const Graphics::KeyEvent& event)
-{
-    core->onKeyUp(translateKey(event));
 }
 
 void GameView::mouseDown(const Graphics::MouseEvent& event)

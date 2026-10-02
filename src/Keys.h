@@ -1,25 +1,16 @@
 #pragma once
 
+#include <eacp/Graphics/Graphics/Keyboard.h>
+
+#include <cstdint>
 #include <string>
 
-// Mario-owned key identifiers. Letters and digits use their ASCII values
-// (matching the SDLK values they replace, so persisted bindings survive);
-// named keys use values above the ASCII range.
-namespace GameKey
-{
-constexpr int None = 0;
+// Keys are EACP KeyCode values throughout: GameInput reports them, the
+// bindings in Game::GameState store them, and CCore matches on them.
 
-constexpr int Space = ' ';
-constexpr int Return = 0x101;
-constexpr int Escape = 0x102;
-constexpr int LShift = 0x103;
-constexpr int RShift = 0x104;
-constexpr int LCtrl = 0x105;
-constexpr int RCtrl = 0x106;
-constexpr int Up = 0x110;
-constexpr int Down = 0x111;
-constexpr int Left = 0x112;
-constexpr int Right = 0x113;
+// A binding with no key, left behind when another binding takes its key.
+// KeyCode::A is 0, so 0 cannot serve as "none".
+constexpr uint16_t unboundKey = eacp::Graphics::KeyCode::Unknown;
 
-std::string toString(int key);
-}
+// The label the options and loading menus show for a key.
+std::string keyName(uint16_t keyCode);

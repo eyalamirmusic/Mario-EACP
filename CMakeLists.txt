@@ -7,7 +7,6 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 include(CPM)
 
 find_package(eacp REQUIRED)
-find_package(EADataStructures REQUIRED)
 
 # SDL remains for audio only (SDL_mixer); EACP drives window, input and
 # rendering.

@@ -7,6 +7,8 @@
 #include "Renderer.h"
 #include "Text.h"
 
+namespace KeyCode = eacp::Graphics::KeyCode;
+
 EA::OwningPointer<Map> CCore::map = new Map();
 bool CCore::mouseLeftPressed = false;
 bool CCore::mouseRightPressed = false;
@@ -41,11 +43,11 @@ CCore::CCore(Renderer& renderer)
 
     mouseX = mouseY = 0;
 
-    state.keyIDA = 'a';
-    state.keyIDS = 's';
-    state.keyIDD = 'd';
-    state.keyIDSpace = GameKey::Space;
-    state.keyIDShift = GameKey::LShift;
+    state.keyIDA = KeyCode::A;
+    state.keyIDS = KeyCode::S;
+    state.keyIDD = KeyCode::D;
+    state.keyIDSpace = KeyCode::Space;
+    state.keyIDShift = KeyCode::Shift;
 }
 
 void CCore::tick()
@@ -62,7 +64,7 @@ bool CCore::inGameplayView()
         || static_cast<int>(viewID) == 7;
 }
 
-void CCore::onKeyDown(int key)
+void CCore::onKeyDown(uint16_t key)
 {
     if (inGameplayView())
     {
@@ -77,7 +79,7 @@ void CCore::onKeyDown(int key)
     }
 }
 
-void CCore::onKeyUp(int key)
+void CCore::onKeyUp(uint16_t key)
 {
     if (inGameplayView())
     {
@@ -118,52 +120,52 @@ void CCore::onMouseButton(int button, bool down)
     }
 }
 
-void CCore::menuKeyDown(int key)
+void CCore::menuKeyDown(uint16_t key)
 {
     Game::getMM().setKey(key);
 
     switch (key)
     {
-        case 's':
-        case GameKey::Down:
+        case KeyCode::S:
+        case KeyCode::DownArrow:
             if (!keyMenuPressed)
             {
                 Game::getMM().keyPressed(MenuDirection::Down);
                 keyMenuPressed = true;
             }
             break;
-        case 'w':
-        case GameKey::Up:
+        case KeyCode::W:
+        case KeyCode::UpArrow:
             if (!keyMenuPressed)
             {
                 Game::getMM().keyPressed(MenuDirection::Up);
                 keyMenuPressed = true;
             }
             break;
-        case GameKey::Return:
+        case KeyCode::Return:
             if (!keyMenuPressed)
             {
                 Game::getMM().enter();
                 keyMenuPressed = true;
             }
             break;
-        case GameKey::Escape:
+        case KeyCode::Escape:
             if (!keyMenuPressed)
             {
                 Game::getMM().escape();
                 keyMenuPressed = true;
             }
             break;
-        case GameKey::Left:
-        case 'd':
+        case KeyCode::LeftArrow:
+        case KeyCode::D:
             if (!keyMenuPressed)
             {
                 Game::getMM().keyPressed(MenuDirection::Left);
                 keyMenuPressed = true;
             }
             break;
-        case GameKey::Right:
-        case 'a':
+        case KeyCode::RightArrow:
+        case KeyCode::A:
             if (!keyMenuPressed)
             {
                 Game::getMM().keyPressed(MenuDirection::Right);
@@ -173,20 +175,20 @@ void CCore::menuKeyDown(int key)
     }
 }
 
-void CCore::menuKeyUp(int key)
+void CCore::menuKeyUp(uint16_t key)
 {
     switch (key)
     {
-        case 's':
-        case GameKey::Down:
-        case 'w':
-        case GameKey::Up:
-        case GameKey::Return:
-        case GameKey::Escape:
-        case 'a':
-        case GameKey::Right:
-        case GameKey::Left:
-        case 'd':
+        case KeyCode::S:
+        case KeyCode::DownArrow:
+        case KeyCode::W:
+        case KeyCode::UpArrow:
+        case KeyCode::Return:
+        case KeyCode::Escape:
+        case KeyCode::A:
+        case KeyCode::RightArrow:
+        case KeyCode::LeftArrow:
+        case KeyCode::D:
             keyMenuPressed = false;
             break;
         default:
@@ -204,7 +206,7 @@ void CCore::pauseGame()
     music.pauseMusic();
 }
 
-void CCore::playerKeyUp(int key)
+void CCore::playerKeyUp(uint16_t key)
 {
     auto& state = Game::getGameState();
     if (key == state.keyIDD)
@@ -249,14 +251,14 @@ void CCore::playerKeyUp(int key)
 
     switch (key)
     {
-        case GameKey::Return:
-        case GameKey::Escape:
+        case KeyCode::Return:
+        case KeyCode::Escape:
             keyMenuPressed = false;
             break;
     }
 }
 
-void CCore::playerKeyDown(int key)
+void CCore::playerKeyDown(uint16_t key)
 {
     auto& state = Game::getGameState();
     auto& menu = Game::getMM();
@@ -308,14 +310,14 @@ void CCore::playerKeyDown(int key)
 
     switch (key)
     {
-        case GameKey::Return:
+        case KeyCode::Return:
             if (!keyMenuPressed)
             {
                 Game::getMM().enter();
                 keyMenuPressed = true;
             }
             break;
-        case GameKey::Escape:
+        case KeyCode::Escape:
             if (!keyMenuPressed && menu.getViewID() == MenuManager::gameState::eGame)
             {
                 pauseGame();

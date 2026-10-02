@@ -139,7 +139,7 @@ void MenuManager::escape()
     }
 }
 
-void MenuManager::setKey(int keyID)
+void MenuManager::setKey(uint16_t keyID)
 {
     switch (currentGameState)
     {

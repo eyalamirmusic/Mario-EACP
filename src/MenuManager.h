@@ -10,6 +10,8 @@
 #include "PauseMenu.h"
 #include <ea_data_structures/Pointers/OwningPointer.h>
 
+#include <cstdint>
+
 class MenuManager
 {
 public:
@@ -33,7 +35,7 @@ public:
 
     void enter();
     void escape();
-    void setKey(int keyID);
+    void setKey(uint16_t keyID);
     void keyPressed(MenuDirection dir);
 
     void resetActiveOptionID(gameState ID);

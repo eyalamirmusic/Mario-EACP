@@ -1,5 +1,4 @@
 #include "CFG.h"
-#include "Keys.h"
 #include "eacp/Core/Utils/Singleton.h"
 
 namespace Game
@@ -29,8 +28,8 @@ CIMG& getSMBLOGO()
     return getGameState().smblogo;
 }
 
-std::string getKeyString(int keyID)
+std::string getKeyString(uint16_t keyID)
 {
-    return GameKey::toString(keyID);
+    return keyName(keyID);
 }
 } // namespace Game

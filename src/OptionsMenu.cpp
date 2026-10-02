@@ -169,30 +169,32 @@ void OptionsMenu::escape()
     }
 }
 
-static void setKeyBinding(int& targetKey, int keyID)
+static void setKeyBinding(uint16_t& targetKey, uint16_t keyID)
 {
     auto& state = Game::getGameState();
-    int* allKeys[] = {&state.keyIDA,
-                      &state.keyIDS,
-                      &state.keyIDD,
-                      &state.keyIDSpace,
-                      &state.keyIDShift};
+    uint16_t* allKeys[] = {&state.keyIDA,
+                           &state.keyIDS,
+                           &state.keyIDD,
+                           &state.keyIDSpace,
+                           &state.keyIDShift};
 
-    for (int* key: allKeys)
+    for (uint16_t* key: allKeys)
     {
         if (*key == keyID)
         {
-            *key = 0;
+            *key = unboundKey;
         }
     }
 
     targetKey = keyID;
 }
 
-void OptionsMenu::setKey(int keyID)
+void OptionsMenu::setKey(uint16_t keyID)
 {
+    using namespace eacp::Graphics;
+
     auto& state = Game::getGameState();
-    if (inSetKey && keyID != GameKey::Return && keyID != GameKey::Escape)
+    if (inSetKey && keyID != KeyCode::Return && keyID != KeyCode::Escape)
     {
         switch (activeMenuOption)
         {
@@ -214,7 +216,7 @@ void OptionsMenu::setKey(int keyID)
         }
         resetSetKey = true;
     }
-    else if (keyID == GameKey::Escape)
+    else if (keyID == KeyCode::Escape)
     {
         resetSetKey = true;
     }

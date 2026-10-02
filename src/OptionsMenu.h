@@ -2,6 +2,8 @@
 
 #include "Menu.h"
 
+#include <cstdint>
+
 class OptionsMenu final : public Menu
 {
 public:
@@ -12,7 +14,7 @@ public:
 
     void enter();
     void escape();
-    void setKey(int keyID);
+    void setKey(uint16_t keyID);
 
     void updateActiveButton(MenuDirection dir) override;
 
