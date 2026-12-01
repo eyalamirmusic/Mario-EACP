@@ -11,12 +11,10 @@ class CCore
 private:
     // ----- Methods
 
-    void menuKeyDown(uint16_t key);
+    void menuKeyDown(uint16_t key, bool canRebind);
     void menuKeyUp(uint16_t key);
     void playerKeyDown(uint16_t key);
     void playerKeyUp(uint16_t key);
-
-    bool inGameplayView();
 
     void pauseGame();
 
@@ -24,8 +22,13 @@ public:
     // Loads the game's textures through the renderer
     explicit CCore(Renderer& renderer);
 
+    // Whether keys currently drive the player rather than a menu
+    bool inGameplayView();
+
     // ----- Input handlers (keys are EACP KeyCode values)
-    void onKeyDown(uint16_t key);
+    // canRebind: whether the options menu may take the key as a new binding
+    // (false for the keys a gamepad stands in for)
+    void onKeyDown(uint16_t key, bool canRebind = true);
     void onKeyUp(uint16_t key);
     void onMouseMove(int x, int y);
     void onMouseButton(int button, bool down);

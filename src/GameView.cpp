@@ -1,7 +1,42 @@
 #include "GameView.h"
 #include "CFG.h"
 
+#include <algorithm>
+#include <vector>
+
 using namespace eacp;
+
+namespace
+{
+namespace KeyCode = Graphics::KeyCode;
+
+// A stick direction counts as held once it passes stickPress and lets go only
+// once it falls back under stickRelease: the gap keeps a stick resting near
+// the threshold from chattering, so one push is one press.
+constexpr float stickPress = 0.4f;
+constexpr float stickRelease = 0.25f;
+
+// Stick directions sit above the gamepad buttons in a pad's control numbers.
+constexpr int stickControlBase = 32;
+
+// Each gamepad's sources sit above every keyboard key's.
+constexpr int gamepadSourceShift = 16;
+
+float stickAmount(Graphics::Point stick, int direction)
+{
+    switch (direction)
+    {
+        case 0:
+            return -stick.x;
+        case 1:
+            return stick.x;
+        case 2:
+            return stick.y;
+        default:
+            return -stick.y;
+    }
+}
+} // namespace
 
 GameView::GameView()
 {
@@ -74,10 +109,166 @@ void GameView::dispatchKeys()
     for (const auto& event: frame.events())
     {
         if (event.type == Graphics::InputEventType::KeyDown)
-            core->onKeyDown(event.code);
+            sourceDown(event.code, event.code, true);
         else if (event.type == Graphics::InputEventType::KeyUp)
-            core->onKeyUp(event.code);
+            sourceUp(event.code);
+        else if (event.type == Graphics::InputEventType::GamepadDown
+                 || event.type == Graphics::InputEventType::GamepadUp)
+            dispatchGamepadButton(event);
     }
+
+    // Sticks are state, not events: read once the buttons are in.
+    dispatchSticks(frame);
+}
+
+GameView::Source GameView::gamepadSource(int gamepad, int control)
+{
+    return ((Source) gamepad + 1) << gamepadSourceShift | control;
+}
+
+GameView::Source GameView::stickSource(int gamepad, StickDirection direction)
+{
+    return gamepadSource(gamepad, stickControlBase + (int) direction);
+}
+
+void GameView::sourceDown(Source source, uint16_t key, bool canRebind)
+{
+    if (key == unboundKey || heldSources.contains(source))
+        return;
+
+    heldSources[source] = key;
+
+    if (++keyHolds[key] == 1)
+        core->onKeyDown(key, canRebind);
+}
+
+void GameView::sourceUp(Source source)
+{
+    const auto held = heldSources.find(source);
+
+    if (held == heldSources.end())
+        return;
+
+    const auto key = held->second;
+    heldSources.erase(held);
+
+    if (--keyHolds[key] == 0)
+    {
+        keyHolds.erase(key);
+        core->onKeyUp(key);
+    }
+}
+
+uint16_t GameView::keyForDirection(StickDirection direction)
+{
+    auto& state = Game::getGameState();
+    const auto playing = core->inGameplayView();
+
+    switch (direction)
+    {
+        case StickDirection::Left:
+            return playing ? state.keyIDA : KeyCode::LeftArrow;
+        case StickDirection::Right:
+            return playing ? state.keyIDD : KeyCode::RightArrow;
+        case StickDirection::Down:
+            return playing ? state.keyIDS : KeyCode::DownArrow;
+        case StickDirection::Up:
+            return KeyCode::UpArrow;
+    }
+
+    return unboundKey;
+}
+
+// Fixed, by position: South (A on an Xbox pad) jumps and confirms, West runs,
+// Start pauses or confirms, Back backs out, and the D-pad moves like the stick.
+uint16_t GameView::keyForGamepadButton(Graphics::GamepadButton button)
+{
+    using Graphics::GamepadButton;
+
+    auto& state = Game::getGameState();
+    const auto playing = core->inGameplayView();
+
+    switch (button)
+    {
+        case GamepadButton::South:
+            return playing ? state.keyIDSpace : KeyCode::Return;
+        case GamepadButton::West:
+            return playing ? state.keyIDShift : unboundKey;
+        case GamepadButton::Start:
+            return playing ? KeyCode::Escape : KeyCode::Return;
+        case GamepadButton::Back:
+            return KeyCode::Escape;
+        case GamepadButton::DpadLeft:
+            return keyForDirection(StickDirection::Left);
+        case GamepadButton::DpadRight:
+            return keyForDirection(StickDirection::Right);
+        case GamepadButton::DpadUp:
+            return keyForDirection(StickDirection::Up);
+        case GamepadButton::DpadDown:
+            return keyForDirection(StickDirection::Down);
+        default:
+            return unboundKey;
+    }
+}
+
+void GameView::dispatchGamepadButton(const Graphics::InputEvent& event)
+{
+    const auto source = gamepadSource(event.gamepad, event.code);
+
+    // Not rebindable: a pad button standing in for a key must not become that
+    // key's binding in the options menu.
+    if (event.type == Graphics::InputEventType::GamepadDown)
+        sourceDown(
+            source, keyForGamepadButton((Graphics::GamepadButton) event.code), false);
+    else
+        sourceUp(source);
+}
+
+void GameView::dispatchSticks(const Graphics::GameInputFrame& frame)
+{
+    const auto& pads = frame.gamepads();
+
+    for (const auto& pad: pads)
+    {
+        const auto stick = pad.leftStick();
+
+        for (int i = 0; i < 4; ++i)
+        {
+            const auto direction = (StickDirection) i;
+            const auto source = stickSource(pad.id(), direction);
+            const auto amount = stickAmount(stick, i);
+            const auto held = heldSources.contains(source);
+
+            if (!held && amount >= stickPress)
+                sourceDown(source, keyForDirection(direction), false);
+            else if (held && amount < stickRelease)
+                sourceUp(source);
+        }
+    }
+
+    // A pad that disconnected is gone from the frame (its buttons were
+    // released as events); let go of whatever its stick held.
+    auto gone = std::vector<Source> {};
+
+    for (const auto& [source, key]: heldSources)
+    {
+        const auto gamepad = (int) (source >> gamepadSourceShift) - 1;
+        const auto control = (int) (source & ((1 << gamepadSourceShift) - 1));
+
+        if (gamepad < 0 || control < stickControlBase)
+            continue;
+
+        const auto connected = std::any_of(pads.begin(),
+                                           pads.end(),
+                                           [gamepad](const auto& pad)
+                                           { return pad.id() == gamepad; });
+
+        if (!connected)
+            gone.push_back(source);
+    }
+
+    for (const auto source: gone)
+        sourceUp(source);
 }
 
 void GameView::update(Threads::FrameTime time)

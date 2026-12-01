@@ -6,6 +6,8 @@
 #include <eacp/Graphics/Graphics.h>
 #include <eacp/Sprites/Sprites.h>
 
+#include <cstdint>
+#include <map>
 #include <optional>
 
 // The game as an EACP view: a continuous GPUView whose update() runs fixed
@@ -33,8 +35,9 @@ public:
     void update(eacp::Threads::FrameTime time) override;
     void render(eacp::GPU::Frame& frame) override;
 
-    // Keys come from this, polled once a frame in update(). Set by the app once
-    // the window (which it depends on) exists; until then no keys are read.
+    // Keys and gamepads come from this, polled once a frame in update(). Set by
+    // the app once the window (which it depends on) exists; until then no
+    // input is read.
     void setInput(eacp::Graphics::GameInput* inputToUse);
 
     void mouseDown(const eacp::Graphics::MouseEvent& event) override;
@@ -45,8 +48,39 @@ public:
     void onFocusLost();
 
 private:
-    // Feeds the frame's key events, in arrival order, to the core.
+    // A physical control that can hold a key down: a keyboard key, a gamepad
+    // button, or one direction of a gamepad's left stick.
+    using Source = std::int64_t;
+
+    enum class StickDirection
+    {
+        Left,
+        Right,
+        Up,
+        Down
+    };
+
+    // Feeds the frame's key and gamepad events, in arrival order, to the core.
     void dispatchKeys();
+
+    void dispatchGamepadButton(const eacp::Graphics::InputEvent& event);
+    void dispatchSticks(const eacp::Graphics::GameInputFrame& frame);
+
+    // The key a gamepad control stands in for right now, which depends on
+    // whether a menu or the player is listening. unboundKey for none.
+    uint16_t keyForGamepadButton(eacp::Graphics::GamepadButton button);
+    uint16_t keyForDirection(StickDirection direction);
+
+    // A source pressing or releasing the key it stands for. The core sees a
+    // key go down when the first source holds it and up when the last one
+    // lets go, so a gamepad and the keyboard on the same action never cut each
+    // other off. The key is captured at press, so a release always lets go of
+    // what its press held, even if the menu or a binding changed in between.
+    void sourceDown(Source source, uint16_t key, bool canRebind);
+    void sourceUp(Source source);
+
+    static Source gamepadSource(int gamepad, int control);
+    static Source stickSource(int gamepad, StickDirection direction);
 
     // Where the game's 800x448 image sits in the window - all of it, given the
     // locked aspect ratio.
@@ -75,6 +109,10 @@ private:
     std::optional<CCore> core;
 
     eacp::Graphics::GameInput* input = nullptr;
+
+    // Source -> the key it holds down, and key -> how many sources hold it.
+    std::map<Source, uint16_t> heldSources;
+    std::map<uint16_t, int> keyHolds;
 
     double accumulator = 0.0;
 };

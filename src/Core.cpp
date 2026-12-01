@@ -64,7 +64,7 @@ bool CCore::inGameplayView()
         || static_cast<int>(viewID) == 7;
 }
 
-void CCore::onKeyDown(uint16_t key)
+void CCore::onKeyDown(uint16_t key, bool canRebind)
 {
     if (inGameplayView())
     {
@@ -75,7 +75,7 @@ void CCore::onKeyDown(uint16_t key)
     }
     else
     {
-        menuKeyDown(key);
+        menuKeyDown(key, canRebind);
     }
 }
 
@@ -120,9 +120,13 @@ void CCore::onMouseButton(int button, bool down)
     }
 }
 
-void CCore::menuKeyDown(uint16_t key)
+void CCore::menuKeyDown(uint16_t key, bool canRebind)
 {
-    Game::getMM().setKey(key);
+    // Escape cancels a rebind whichever device sent it
+    if (canRebind || key == KeyCode::Escape)
+    {
+        Game::getMM().setKey(key);
+    }
 
     switch (key)
     {
