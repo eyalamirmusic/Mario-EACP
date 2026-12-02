@@ -6,12 +6,12 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
 include(CPM)
 
+# eacp first: MakeASound depends on eacp too, and CPM dedupes by package name,
+# so this is the one copy both use.
 find_package(eacp REQUIRED)
 
-# SDL remains for audio only (SDL_mixer); EACP drives window, input and
-# rendering.
-find_package(SDL2 CONFIG REQUIRED)
-find_package(SDL2_mixer CONFIG REQUIRED)
+# Audio: the device library and MSampler, the game sample player.
+find_package(MakeASound REQUIRED)
 
 file(GLOB uMario_SOURCES CONFIGURE_DEPENDS
         src/*.cpp src/*.h
@@ -34,11 +34,7 @@ res_embed_add(uMario
 target_link_libraries(uMario PRIVATE
     ea_data_structures
     eacp-sprites
-    SDL2::SDL2
-    SDL2_mixer::SDL2_mixer)
-
-# eacp::Apps::run owns main(); SDL2main must not hijack it on Windows
-target_compile_definitions(uMario PRIVATE SDL_MAIN_HANDLED)
+    MakeASound::MSamplerPlayer)
 
 if(MSVC)
     target_compile_options(uMario PRIVATE /W4)

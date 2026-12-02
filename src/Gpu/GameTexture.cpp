@@ -10,7 +10,7 @@ eacp::GPU::Texture loadEmbedded(const std::string& fileName)
     auto image = eacp::Graphics::Image::decode((const std::uint8_t*) res.asRaw(),
                                                res.getSize());
 
-    // The legacy SDL colorkey: magenta texels become fully transparent.
+    // The original renderer's colorkey: magenta texels become fully transparent.
     auto pixels = image.pixels();
 
     for (int i = 0; i + 3 < (int) pixels.size(); i += 4)

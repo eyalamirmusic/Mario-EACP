@@ -24,7 +24,7 @@ void CIMG::draw(Renderer& renderer, int xOffset, int yOffset, bool rotate)
     rect.x = xOffset;
     rect.y = yOffset;
 
-    // The legacy SDL path drew "rotated" sprites as 180 degrees + vertical
+    // The original renderer drew "rotated" sprites as 180 degrees + vertical
     // flip, which is a horizontal mirror.
     renderer.drawTexture(*img, rect, rotate, false);
 }

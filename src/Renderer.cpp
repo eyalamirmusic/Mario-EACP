@@ -38,7 +38,7 @@ void Renderer::drawRect(const Rect& rect, const Color& color)
 
 void Renderer::drawLineH(int x, int y, int length, const Color& color)
 {
-    // Endpoints inclusive (the old SDL_RenderDrawLine behaviour): a length-L
+    // Endpoints inclusive (the original line drawing's behaviour): a length-L
     // line spans L+1 pixels.
     sprites->fillRect({(float) x, (float) y, (float) length + 1.0f, 1.0f},
                       toColor(color));

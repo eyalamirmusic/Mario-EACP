@@ -1,68 +1,125 @@
 #include "Music.h"
 #include "Core.h"
-#include "SDL.h"
-#include "SDL_mixer.h"
+#include <MakeASound/MSampler/MSampler.h>
+#include <MakeASound/MSampler/Player.h>
 #include <ResEmbed/ResEmbed.h>
 
-Music::Music()
+#include <cstdio>
+#include <string>
+
+namespace MS = MakeASound;
+namespace MSampler = MakeASound::MSampler;
+
+namespace
 {
-    // SDL_MAIN_HANDLED build: tell SDL main() is not SDL's before any init
-    SDL_SetMainReady();
-    SDL_InitSubSystem(SDL_INIT_AUDIO);
-    Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048);
+// What the old SDL_mixer setup opened at; the device is asked for it, and the
+// Player prepares the mixer for whatever rate the device ends up running.
+constexpr int preferredSampleRate = 44100;
 
-    // ----- Order must match the eMusic enum (skipping mNOTHING)
-    static const char* const musicFiles[] = {"overworld",
-                                             "overworld-fast",
-                                             "underground",
-                                             "underground-fast",
-                                             "underwater",
-                                             "underwater-fast",
-                                             "castle",
-                                             "castle-fast",
-                                             "lowtime",
-                                             "starmusic",
-                                             "starmusic-fast",
-                                             "scorering"};
+// SDL_mixer's full volume, which the game's 0..100 volume is a fraction of.
+constexpr float sdlMaxVolume = 128.f;
 
-    for (const char* fileName: musicFiles)
+float toGain(int volume)
+{
+    return (float) volume / sdlMaxVolume;
+}
+
+MSampler::SamplePtr loadSample(const std::string& fileName)
+{
+    auto res = ResEmbed::get(fileName + ".wav", "Sounds");
+    auto sample = MSampler::loadWav(res.data(), (std::size_t) res.getSize());
+
+    if (sample == nullptr)
     {
-        music.add(loadMusic(fileName));
+        std::fprintf(stderr, "Music: could not load %s.wav\n", fileName.c_str());
     }
 
-    // ----- Order must match the eChunk enum ("shrink" doubles as cPIPE)
-    static const char* const chunkFiles[] = {
-        "coin",        "blockbreak",     "blockhit",    "boom",         "bowserfall",
-        "bridgebreak", "bulletbill",     "death",       "fire",         "fireball",
-        "gameover",    "intermission",   "jump",        "jumpbig",      "levelend",
-        "lowtime",     "mushroomappear", "mushroomeat", "oneup",        "pause",
-        "shrink",      "rainboom",       "shot",        "shrink",       "stomp",
-        "swim",        "vine",           "castleend",   "princessmusic"};
+    return sample;
+}
 
-    for (const char* fileName: chunkFiles)
+MSampler::MixerOptions mixerOptions()
+{
+    auto options = MSampler::MixerOptions {};
+
+    // SDL_mixer's 8 channels, and like Mix_PlayChannel(-1) a sound played with
+    // all of them busy is dropped rather than cutting one off.
+    options.numSoundVoices = 8;
+    options.stealing = MSampler::VoiceStealing::None;
+    return options;
+}
+} // namespace
+
+struct Music::Impl
+{
+    Impl()
     {
-        chunk.add(loadChunk(fileName));
+        // ----- Order must match the eMusic enum (skipping mNOTHING)
+        static const char* const musicFiles[] = {"overworld",
+                                                 "overworld-fast",
+                                                 "underground",
+                                                 "underground-fast",
+                                                 "underwater",
+                                                 "underwater-fast",
+                                                 "castle",
+                                                 "castle-fast",
+                                                 "lowtime",
+                                                 "starmusic",
+                                                 "starmusic-fast",
+                                                 "scorering"};
+
+        for (const char* fileName: musicFiles)
+        {
+            music.add(loadSample(fileName));
+        }
+
+        // ----- Order must match the eChunk enum ("shrink" doubles as cPIPE)
+        static const char* const chunkFiles[] = {
+            "coin",        "blockbreak",     "blockhit",    "boom",         "bowserfall",
+            "bridgebreak", "bulletbill",     "death",       "fire",         "fireball",
+            "gameover",    "intermission",   "jump",        "jumpbig",      "levelend",
+            "lowtime",     "mushroomappear", "mushroomeat", "oneup",        "pause",
+            "shrink",      "rainboom",       "shot",        "shrink",       "stomp",
+            "swim",        "vine",           "castleend",   "princessmusic"};
+
+        for (const char* fileName: chunkFiles)
+        {
+            chunk.add(loadSample(fileName));
+        }
+
+        // A failure leaves the game running, silently.
+        auto error = player.start(preferredSampleRate);
+
+        if (error != MS::Error::NoError)
+        {
+            std::fprintf(stderr,
+                         "Music: could not open the audio device: %s\n",
+                         MS::getErrorMessage(error).c_str());
+        }
     }
 
+    const MSampler::SamplePtr& getMusic(eMusic musicID) const
+    {
+        return music[(int) musicID - 1];
+    }
+
+    MSampler::Mixer& mixer() { return player.getMixer(); }
+
+    MS::Vector<MSampler::SamplePtr> music;
+    MS::Vector<MSampler::SamplePtr> chunk;
+
+    // Last, so it is destroyed first: its stream stops before the samples go
+    // (they are message-thread pointers the mixer shares, so the order is safe
+    // either way).
+    MSampler::Player player {mixerOptions()};
+};
+
+Music::Music()
+    : impl(std::make_unique<Impl>())
+{
     setVolume(100);
 }
 
-Music::~Music()
-{
-    for (Mix_Music* m: music)
-    {
-        Mix_FreeMusic(m);
-    }
-
-    music.clear();
-
-    for (Mix_Chunk* c: chunk)
-    {
-        Mix_FreeChunk(c);
-    }
-
-    chunk.clear();
-}
+Music::~Music() = default;
 
 void Music::changeMusic(bool musicByLevel, bool forceChange)
 {
@@ -120,7 +177,7 @@ void Music::playMusic()
 {
     if (currentMusic != eMusic::mNOTHING)
     {
-        Mix_PlayMusic(music[(int) currentMusic - 1], -1);
+        impl->mixer().playMusic(impl->getMusic(currentMusic), true);
         musicStopped = false;
     }
     else
@@ -133,7 +190,7 @@ void Music::playMusic(eMusic musicID)
 {
     if (musicID != eMusic::mNOTHING)
     {
-        Mix_PlayMusic(music[(int) musicID - 1], -1);
+        impl->mixer().playMusic(impl->getMusic(musicID), true);
         musicStopped = false;
         currentMusic = musicID;
     }
@@ -148,41 +205,28 @@ void Music::stopMusic()
 {
     if (!musicStopped)
     {
-        Mix_HaltMusic();
+        impl->mixer().stopMusic();
         musicStopped = true;
     }
 }
 
 void Music::pauseMusic()
 {
-    if (Mix_PausedMusic() == 1)
+    if (impl->mixer().isMusicPaused())
     {
-        Mix_ResumeMusic();
+        impl->mixer().resumeMusic();
         musicStopped = false;
     }
     else
     {
-        Mix_PauseMusic();
+        impl->mixer().pauseMusic();
         musicStopped = true;
     }
 }
 
 void Music::playChunk(eChunk chunkID)
 {
-    Mix_VolumeChunk(chunk[(int) chunkID], volume);
-    Mix_PlayChannel(-1, chunk[(int) chunkID], 0);
-}
-
-Mix_Music* Music::loadMusic(std::string fileName)
-{
-    auto res = ResEmbed::get(fileName + ".wav", "Sounds");
-    return Mix_LoadMUS_RW(SDL_RWFromConstMem(res.asRaw(), res.getSize()), 1);
-}
-
-Mix_Chunk* Music::loadChunk(std::string fileName)
-{
-    auto res = ResEmbed::get(fileName + ".wav", "Sounds");
-    return Mix_LoadWAV_RW(SDL_RWFromConstMem(res.asRaw(), res.getSize()), 1);
+    impl->mixer().play(impl->chunk[(int) chunkID], toGain(volume));
 }
 
 int Music::getVolume()
@@ -193,5 +237,5 @@ int Music::getVolume()
 void Music::setVolume(int volumeToUse)
 {
     volume = volumeToUse;
-    Mix_VolumeMusic(volumeToUse);
+    impl->mixer().setMusicVolume(toGain(volumeToUse));
 }

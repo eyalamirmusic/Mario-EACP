@@ -7,8 +7,8 @@
 
 #include <optional>
 
-// Eyeball testbed for the EACP sprite renderer while the game still runs on
-// SDL: game sprites (magenta colorkey must be transparent), flipped pairs,
+// Eyeball testbed for the EACP sprite renderer, isolated from the game: game
+// sprites (magenta colorkey must be transparent), flipped pairs,
 // tinted font glyph crops, translucent fills/outlines and grid lines, all in
 // the game's 800x448 pixel space.
 struct DemoView final : eacp::GPU::GPUView

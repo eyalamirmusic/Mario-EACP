@@ -105,7 +105,7 @@ void AboutMenu::update()
 void AboutMenu::draw(Renderer& renderer)
 {
     auto& text = Game::getText();
-    text.drawWS(renderer, "MARIO V 1.03 - C++ AND SDL2", 150, 128, 0, 0, 0);
+    text.drawWS(renderer, "MARIO V 1.03 - C++ AND EACP", 150, 128, 0, 0, 0);
     text.drawWS(renderer, "AUTOR: LUKASZ JAKOWSKI", 150, 146, 0, 0, 0);
 
     text.drawWS(renderer, "INFORMATYKA INZ 2012-2016", 150, 188, 0, 0, 0);

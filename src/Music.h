@@ -1,9 +1,15 @@
 #pragma once
 
-#include "SDL_mixer.h"
-#include <string>
-#include <ea_data_structures/Structures/Vector.h>
+#include <memory>
 
+// The game's audio: 12 looping music tracks and 29 one-shot sound effects,
+// decoded from the embedded WAVs and played through a MakeASound MSampler Mixer
+// on the default output device. MakeASound stays out of this header (Impl), as
+// almost every source file includes it through CFG.h.
+//
+// One thread only: every member is called from the message (main) thread, which
+// runs the game's update ticks and input. The Mixer's command queue has a single
+// producer, and its samples must be made on the message thread.
 class Music
 {
 public:
@@ -60,6 +66,9 @@ public:
     Music();
     ~Music();
 
+    Music(const Music&) = delete;
+    Music& operator=(const Music&) = delete;
+
     void changeMusic(bool musicByLevel, bool forceChange);
 
     void playMusic();
@@ -69,22 +78,21 @@ public:
 
     void playChunk(eChunk chunkID);
 
-    Mix_Music* loadMusic(std::string fileName);
-    Mix_Chunk* loadChunk(std::string fileName);
-
     // -- get & set
 
+    // 0..100, on SDL_mixer's old 0..128 scale: 100 is a gain of 100/128. Applies
+    // to the music and to each sound effect as it starts.
     int getVolume();
     void setVolume(int volumeToUse);
 
 private:
-    EA::Vector<Mix_Music*> music;
-    EA::Vector<Mix_Chunk*> chunk;
+    struct Impl;
+    std::unique_ptr<Impl> impl;
 
-    int volume;
+    int volume = 100;
 
 public:
-    bool musicStopped;
+    bool musicStopped = false;
 
     eMusic currentMusic = eMusic::mNOTHING;
 };

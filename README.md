@@ -1,5 +1,7 @@
 # uMario_Jakowski
-uMario C++/SDL2 Game by Łukasz Jakowski
+uMario C++ Game by Łukasz Jakowski, originally written with SDL2 and ported to
+[EACP](https://github.com/eyalamirmusic/eacp) (window, input, graphics) and
+[MakeASound](https://github.com/eyalamirmusic/MakeASound) (audio)
 
 Author: Łukasz Jakowski
 
@@ -23,13 +25,13 @@ My Google Play account: https://play.google.com/store/apps/dev?id=46358492988430
 
 ## Build Pre-requisites
 
-FreeBSD:
-
-    $ pkg install cmake ninja sdl2 sdl2_image sdl2_mixer
+CMake (3.31 or newer), Ninja and a C++20 compiler (on macOS, Xcode). Every
+library (EACP, MakeASound and their dependencies) is fetched by CPM at configure
+time; nothing else needs installing.
 
 macOS (brew):
 
-    $ brew install cmake ninja sdl2 sdl2_image sdl2_mixer
+    $ brew install cmake ninja
 
 ## Building and running
 
