@@ -23,6 +23,17 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
+        },
+        {
+            "name": "wasm",
+            "displayName": "Web (Emscripten, Release)",
+            "description": "Configure with `emcmake cmake --preset wasm`; the site lands in build/wasm/site.",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_CXX_SCAN_FOR_MODULES": "OFF",
+                "UMARIO_WEB": "ON"
+            }
         }
     ],
     "buildPresets": [
@@ -33,6 +44,10 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "wasm",
+            "configurePreset": "wasm"
         }
     ]
 }

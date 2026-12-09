@@ -40,3 +40,22 @@ macOS (brew):
     $ cd build/release && ./uMario
 
 Use the `debug` preset for a debug build.
+
+## Building for the web
+
+The game also builds to WebAssembly with Emscripten (7.0.0, the release EACP
+and MakeASound build their web targets with) and runs in any browser with
+WebGPU. With emsdk activated, or Homebrew's `emscripten` installed:
+
+    $ emcmake cmake --preset wasm
+    $ cmake --build --preset wasm
+    $ cd build/wasm/site && python3 -m http.server 8000
+
+then open http://localhost:8000. `build/wasm/site` is the whole site:
+`index.html` (from `web/index.html`) and `uMario.js`, which has the wasm and
+every image and sound embedded in it. It is single-threaded, so it needs no
+special headers and runs from any static host. Sound starts once the player
+clicks the page, as browsers require.
+
+Every push to `main` builds the site and deploys it to GitHub Pages
+(`.github/workflows/pages.yml`).

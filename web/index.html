@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uMario</title>
+<link rel="icon" href="data:,">
+<!-- The wasm is embedded in uMario.js (a single-file build), so this is the one
+     download; fetch it while the player reads the start screen. -->
+<link rel="preload" href="uMario.js" as="script">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101014;
+    --text: #e7e5e4;
+    --muted: #a8a29e;
+    --accent: #e4572e;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 var(--font);
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  /* The game is 800x448 (25:14); the stage is the largest box of that shape
+     that fits, leaving room for the controls line under it. */
+  #stage {
+    position: relative;
+    width: min(100vw - 24px, (100vh - 72px) * 25 / 14);
+    aspect-ratio: 25 / 14;
+    background: #000;
+    box-shadow: 0 8px 40px rgb(0 0 0 / 60%);
+  }
+  /* eacp's window reads its size back from the canvas's layout (a
+     ResizeObserver), so the page, not the game, decides how large it is. */
+  #canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    outline: none;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    background: rgb(0 0 0 / 70%);
+  }
+  #overlay[hidden] { display: none; }
+  #start {
+    font: 600 20px var(--font);
+    color: #fff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 28px;
+    cursor: pointer;
+  }
+  #start:hover { filter: brightness(1.1); }
+  #start[hidden] { display: none; }
+  #message { margin: 0; color: var(--muted); max-width: 40em; }
+  #controls { margin: 0; color: var(--muted); text-align: center; padding: 0 12px; }
+  kbd {
+    font: 12px ui-monospace, Menlo, Consolas, monospace;
+    padding: 1px 5px;
+    border: 1px solid #44403c;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+  a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas"></canvas>
+  <div id="overlay">
+    <button id="start" type="button">Click to play</button>
+    <p id="message">Sound starts with the game, so it waits for a click.</p>
+  </div>
+</div>
+<p id="controls">
+  <kbd>A</kbd> <kbd>D</kbd> move &middot; <kbd>S</kbd> crouch &middot;
+  <kbd>Space</kbd> jump &middot; <kbd>Shift</kbd> run / fire &middot;
+  menus: arrows + <kbd>Enter</kbd>, <kbd>Esc</kbd> pause &middot;
+  <a href="https://github.com/eyalamirmusic/Mario-EACP">source</a>
+</p>
+<script>
+// The game's page: a fixed 25:14 stage, and the game loaded on the first click.
+// Loading on a click is what lets its audio play: the browser only lets a page
+// start a Web Audio context after the user has interacted with it, and the
+// game opens its audio device as it starts.
+(() =>
+{
+    const canvas = document.getElementById('canvas');
+    const overlay = document.getElementById('overlay');
+    const start = document.getElementById('start');
+    const message = document.getElementById('message');
+
+    const stop = text =>
+    {
+        overlay.hidden = false;
+        start.hidden = true;
+        message.textContent = text;
+    };
+
+    // eacp draws through WebGPU.
+    if (!('gpu' in navigator))
+        return stop('uMario needs WebGPU, which this browser does not provide. '
+                    + 'Try a recent Chrome, Edge or Safari.');
+
+    // The game's window claims the canvas by giving it a tabindex (eacp's
+    // Window-Web.js); it takes keys only while focused, so focus it then.
+    const focusWhenClaimed = () =>
+    {
+        const observer = new MutationObserver(() =>
+        {
+            if (!canvas.hasAttribute('tabindex'))
+                return;
+
+            observer.disconnect();
+            overlay.hidden = true;
+            canvas.focus();
+        });
+        observer.observe(canvas, {attributes: true});
+    };
+
+    start.addEventListener('click', () =>
+    {
+        start.hidden = true;
+        message.textContent = 'Loading...';
+        focusWhenClaimed();
+
+        globalThis.Module = {
+            canvas,
+            onExit: () => stop('The game has ended. Reload the page to play again.'),
+            onAbort: reason =>
+            {
+                console.error('uMario aborted:', reason);
+                stop('The game stopped with an error (see the browser console). '
+                     + 'Reload the page to try again.');
+            },
+        };
+
+        const script = document.createElement('script');
+        script.src = 'uMario.js';
+        script.onerror = () => stop('Could not load uMario.js.');
+        document.body.appendChild(script);
+    }, {once: true});
+
+    // A click on the game gives it the keyboard back after it lost focus.
+    canvas.addEventListener('pointerdown', () => canvas.focus());
+})();
+</script>
+</body>
+</html>
