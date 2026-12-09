@@ -15,6 +15,10 @@ jobs:
   build:
     name: Build the web game
     runs-on: ubuntu-latest
+    # configure-pages reads the repository's Pages site, which needs pages: read.
+    permissions:
+      contents: read
+      pages: read
     concurrency:
       group: pages-build-${{ github.ref }}
       cancel-in-progress: true
