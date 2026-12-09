@@ -6,8 +6,8 @@ include(CPM)
 # a different tag.
 #
 # The game needs the device library (audio output) and MSampler (sample playback)
-# and nothing else: no plugin core, hosting, validator, apps, examples or tests,
-# and no MIDI.
+# with its Ogg Vorbis loader (the sounds are .ogg), and nothing else: no plugin
+# core, hosting, validator, apps, examples or tests, and no MIDI.
 #
 # Configure with -D CPM_MakeASound_SOURCE=<path> to build a local checkout
 # instead of this one.
@@ -29,4 +29,5 @@ CPMAddPackage(
         "MAKEASOUND_INSTALL_PLUGINS OFF"
         "MAKEASOUND_BUILD_DEVICES ON"
         "MAKEASOUND_BUILD_MSAMPLER ON"
+        "MAKEASOUND_BUILD_OGG_VORBIS ON"
         "MAKEASOUND_MIDI_BACKEND Null")

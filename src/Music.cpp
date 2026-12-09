@@ -26,12 +26,12 @@ float toGain(int volume)
 
 MSampler::SamplePtr loadSample(const std::string& fileName)
 {
-    auto res = ResEmbed::get(fileName + ".wav", "Sounds");
-    auto sample = MSampler::loadWav(res.data(), (std::size_t) res.getSize());
+    auto res = ResEmbed::get(fileName + ".ogg", "Sounds");
+    auto sample = MSampler::loadOggVorbis(res.data(), (std::size_t) res.getSize());
 
     if (sample == nullptr)
     {
-        std::fprintf(stderr, "Music: could not load %s.wav\n", fileName.c_str());
+        std::fprintf(stderr, "Music: could not load %s.ogg\n", fileName.c_str());
     }
 
     return sample;
