@@ -47,30 +47,6 @@ MSampler::MixerOptions mixerOptions()
     options.stealing = MSampler::VoiceStealing::None;
     return options;
 }
-
-MS::Error startPlayer(MSampler::Player& player)
-{
-#ifdef __EMSCRIPTEN__
-    // Workaround for MakeASound on the web: miniaudio's Web Audio backend describes
-    // its one output device with 0 channels (meaning "any count"), which MakeASound
-    // reads as a device with no outputs, so start() answers NO_DEVICES_FOUND. Ask
-    // for that device in stereo explicitly. Remove once MakeASound counts it.
-    auto& devices = player.getDevices();
-    auto device = devices.getDefaultOutputDevice();
-
-    if (device.outputChannels == 0)
-    {
-        device.outputChannels = 2;
-
-        auto config = devices.getDefaultOutputConfig();
-        config.output = MS::StreamParameters(device, false);
-        config.sampleRate = preferredSampleRate;
-        return player.start(config);
-    }
-#endif
-
-    return player.start(preferredSampleRate);
-}
 } // namespace
 
 struct Music::Impl
@@ -111,7 +87,7 @@ struct Music::Impl
         }
 
         // A failure leaves the game running, silently.
-        auto error = startPlayer(player);
+        auto error = player.start(preferredSampleRate);
 
         if (error != MS::Error::NoError)
         {
