@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core.h"
+#include "TouchControls.h"
 
 #include <eacp/GPU/GPU.h>
 #include <eacp/Graphics/Graphics.h>
@@ -45,6 +46,12 @@ public:
     void mouseMoved(const eacp::Graphics::MouseEvent& event) override;
     void mouseDragged(const eacp::Graphics::MouseEvent& event) override;
 
+    // Fingers, taken only while the touch controls are showing: each goes to
+    // the control it lands on. One that lands on none is ignored.
+    void touchBegan(const eacp::Graphics::TouchEvent& event) override;
+    void touchMoved(const eacp::Graphics::TouchEvent& event) override;
+    void touchEnded(const eacp::Graphics::TouchEvent& event) override;
+
     void onFocusLost();
 
 private:
@@ -79,8 +86,16 @@ private:
     void sourceDown(Source source, uint16_t key, bool canRebind);
     void sourceUp(Source source);
 
+    // The on-screen controls, as a gamepad of their own: the same moves, jump
+    // and confirm, except that B backs out of a menu (no pad button does).
+    uint16_t keyForTouchButton(TouchButton button);
+    void touchButton(TouchButton button, bool down);
+
     static Source gamepadSource(int gamepad, int control);
     static Source stickSource(int gamepad, StickDirection direction);
+
+    // Negative, apart from every key's and every pad's.
+    static Source touchSource(TouchButton button);
 
     // Where the game's 800x448 image sits in the window - all of it, given the
     // locked aspect ratio.
@@ -113,6 +128,8 @@ private:
     // Source -> the key it holds down, and key -> how many sources hold it.
     std::map<Source, uint16_t> heldSources;
     std::map<uint16_t, int> keyHolds;
+
+    TouchControls touchControls;
 
     double accumulator = 0.0;
 };

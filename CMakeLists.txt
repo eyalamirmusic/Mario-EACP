@@ -52,6 +52,14 @@ target_link_libraries(uMario PRIVATE
     eacp-sprites
     MakeASound::MSamplerPlayer)
 
+# The touch controls show where the primary pointer is a finger; this shows
+# them everywhere, driven by the mouse on a desktop, to try them out.
+option(UMARIO_FORCE_TOUCH_CONTROLS "Show the on-screen touch controls on every platform" OFF)
+
+if(UMARIO_FORCE_TOUCH_CONTROLS)
+    target_compile_definitions(uMario PRIVATE UMARIO_FORCE_TOUCH_CONTROLS)
+endif()
+
 if(MSVC)
     target_compile_options(uMario PRIVATE /W4)
 else()

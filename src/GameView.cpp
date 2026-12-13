@@ -2,6 +2,7 @@
 #include "CFG.h"
 
 #include <algorithm>
+#include <limits>
 #include <vector>
 
 using namespace eacp;
@@ -21,6 +22,19 @@ constexpr int stickControlBase = 32;
 
 // Each gamepad's sources sit above every keyboard key's.
 constexpr int gamepadSourceShift = 16;
+
+// The mouse, as one more pointer for the touch controls when they are forced
+// on at a desktop. Kept apart from fingers' ids, as a desktop takes no touches
+// while the mouse drives the controls.
+constexpr int mousePointer = std::numeric_limits<int>::min();
+
+// Build with -D UMARIO_FORCE_TOUCH_CONTROLS=ON to see and try the touch
+// controls with a mouse.
+#ifdef UMARIO_FORCE_TOUCH_CONTROLS
+constexpr bool forceTouchControls = true;
+#else
+constexpr bool forceTouchControls = false;
+#endif
 
 float stickAmount(Graphics::Point stick, int direction)
 {
@@ -63,8 +77,22 @@ GameView::GameView()
     auto renderer = Renderer {*sprites};
     core.emplace(renderer);
 
+    touchControls.onButton = [this](TouchButton button, bool down)
+    { touchButton(button, down); };
+
     setHandlesMouseEvents(true);
     setContinuous(true);
+
+    // Asked once, at startup: the controls show where the primary pointer is
+    // a finger, or where the build forces them on.
+    const auto showTouchControls =
+        forceTouchControls || Graphics::primaryPointerIsTouch();
+
+    touchControls.setVisible(showTouchControls);
+
+    // Otherwise a finger reaches the view as the left mouse button, which is
+    // also what keeps a touch screen on a desktop working as it did.
+    setHandlesTouchEvents(showTouchControls);
 }
 
 Graphics::Rect GameView::gameArea() const
@@ -129,6 +157,49 @@ GameView::Source GameView::gamepadSource(int gamepad, int control)
 GameView::Source GameView::stickSource(int gamepad, StickDirection direction)
 {
     return gamepadSource(gamepad, stickControlBase + (int) direction);
+}
+
+GameView::Source GameView::touchSource(TouchButton button)
+{
+    return -1 - (Source) button;
+}
+
+uint16_t GameView::keyForTouchButton(TouchButton button)
+{
+    using Graphics::GamepadButton;
+
+    switch (button)
+    {
+        case TouchButton::Left:
+            return keyForDirection(StickDirection::Left);
+        case TouchButton::Right:
+            return keyForDirection(StickDirection::Right);
+        case TouchButton::Up:
+            return keyForDirection(StickDirection::Up);
+        case TouchButton::Down:
+            return keyForDirection(StickDirection::Down);
+        case TouchButton::A:
+            return keyForGamepadButton(GamepadButton::South);
+        case TouchButton::B:
+            return core->inGameplayView() ? keyForGamepadButton(GamepadButton::West)
+                                          : KeyCode::Escape;
+        case TouchButton::Start:
+            return keyForGamepadButton(GamepadButton::Start);
+        case TouchButton::Count:
+            break;
+    }
+
+    return unboundKey;
+}
+
+void GameView::touchButton(TouchButton button, bool down)
+{
+    // Not rebindable, as for a pad: an on-screen button must not become a
+    // key's binding in the options menu.
+    if (down)
+        sourceDown(touchSource(button), keyForTouchButton(button), false);
+    else
+        sourceUp(touchSource(button));
 }
 
 void GameView::sourceDown(Source source, uint16_t key, bool canRebind)
@@ -327,6 +398,11 @@ void GameView::presentGame(GPU::Frame& frame)
     // usual bargain, and the reason the window offers whole multiples of the
     // native size as the sizes to prefer.
     screen->drawTexture(*gameTarget, gameArea());
+
+    // Over the stretched image, in window points, so the controls keep their
+    // size and edges whatever the game is scaled to.
+    touchControls.layout(bounds, getSafeAreaInsets());
+    touchControls.draw(*screen, core->inGameplayView());
 }
 
 void GameView::render(GPU::Frame& frame)
@@ -339,6 +415,10 @@ void GameView::render(GPU::Frame& frame)
 
 void GameView::mouseDown(const Graphics::MouseEvent& event)
 {
+    // A press on a touch control is the control's, and the game never sees it.
+    if (touchControls.pointerDown(mousePointer, event.pos))
+        return;
+
     const auto pos = toGameSpace(event.pos);
     core->onMouseMove((int) pos.x, (int) pos.y);
     core->onMouseButton(event.button == Graphics::MouseButton::Right ? 1 : 0, true);
@@ -346,6 +426,9 @@ void GameView::mouseDown(const Graphics::MouseEvent& event)
 
 void GameView::mouseUp(const Graphics::MouseEvent& event)
 {
+    if (touchControls.pointerUp(mousePointer))
+        return;
+
     const auto pos = toGameSpace(event.pos);
     core->onMouseMove((int) pos.x, (int) pos.y);
     core->onMouseButton(event.button == Graphics::MouseButton::Right ? 1 : 0, false);
@@ -359,11 +442,31 @@ void GameView::mouseMoved(const Graphics::MouseEvent& event)
 
 void GameView::mouseDragged(const Graphics::MouseEvent& event)
 {
+    if (touchControls.pointerMoved(mousePointer, event.pos))
+        return;
+
     const auto pos = toGameSpace(event.pos);
     core->onMouseMove((int) pos.x, (int) pos.y);
 }
 
+void GameView::touchBegan(const Graphics::TouchEvent& event)
+{
+    touchControls.pointerDown(event.id, event.pos);
+}
+
+void GameView::touchMoved(const Graphics::TouchEvent& event)
+{
+    touchControls.pointerMoved(event.id, event.pos);
+}
+
+void GameView::touchEnded(const Graphics::TouchEvent& event)
+{
+    // Cancelled too: either way the finger is gone.
+    touchControls.pointerUp(event.id);
+}
+
 void GameView::onFocusLost()
 {
+    touchControls.releaseAll();
     core->onFocusLost();
 }
